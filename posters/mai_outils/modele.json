@@ -1,0 +1,109 @@
+{
+  "id": "mai_outils",
+  "nom": "Fête du travail – outils et casque",
+  "categorie": "evenement",
+  "domaine": "Fêtes et vœux",
+  "description": "Vœux pour la fête du travail (1er mai) ou une journée professionnelle, au format statut WhatsApp : titre fort, date sur un bandeau, message et outils du métier.",
+  "largeur": 1080,
+  "hauteur": 1920,
+  "polices": [
+    "Archivo Black",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2B2B2B",
+    "accent": "#FFC21A"
+  },
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Petit titre",
+      "exemple": "Bonne fête du",
+      "max": 22
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Travail",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "date_mot",
+      "label": "Date (bandeau rouge)",
+      "exemple": "1er",
+      "max": 5,
+      "requis": true
+    },
+    {
+      "cle": "date_suite",
+      "label": "Date (suite)",
+      "exemple": "mai 2027",
+      "max": 16,
+      "requis": true
+    },
+    {
+      "cle": "phrase",
+      "label": "Phrase",
+      "exemple": "Célébrons ensemble !",
+      "max": 30
+    },
+    {
+      "cle": "message",
+      "label": "Message",
+      "exemple": "À tous les travailleurs : que votre courage et votre engagement soient reconnus. Bonne fête du travail !",
+      "max": 180
+    },
+    {
+      "cle": "signature",
+      "label": "Signature (entreprise)",
+      "exemple": "Votre entreprise",
+      "max": 30,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "outils_photo",
+      "label": "Outils ou casque de votre métier (fond uni)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre_1",
+        "date_mot",
+        "date_suite"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Le message",
+      "champs": [
+        "phrase",
+        "message"
+      ],
+      "photos": [
+        "outils_photo"
+      ]
+    },
+    {
+      "titre": "Signature",
+      "champs": [
+        "signature"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

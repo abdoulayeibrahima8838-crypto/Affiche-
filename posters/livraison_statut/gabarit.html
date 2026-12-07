@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1920px; }
+#affiche { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+#affiche { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--p) 80%, #ff7a50), var(--p) 60%, color-mix(in srgb, var(--p) 60%, #000)); color: #fff; }
+.lignes { position: absolute; inset: 0; background-image: repeating-linear-gradient(165deg, rgba(0,0,0,.08) 0 3px, transparent 3px 22px); }
+.logo { position: absolute; left: 50%; top: 80px; transform: translateX(-50%); max-width: 200px; max-height: 110px; }
+.tt { position: absolute; left: 60px; width: 960px; height: 190px; text-align: center; font-family: 'Archivo Black'; font-size: 180px; line-height: 1.05; text-transform: uppercase; white-space: nowrap; text-shadow: 0 8px 0 rgba(0,0,0,.18); }
+.pinceau { position: absolute; left: 240px; top: 640px; width: 600px; height: 110px; background: var(--a); clip-path: polygon(3% 18%, 20% 6%, 50% 12%, 80% 4%, 98% 16%, 96% 60%, 100% 84%, 70% 96%, 40% 88%, 10% 96%, 0 70%); display: flex; align-items: center; justify-content: center; padding: 0 50px; transform: rotate(-3deg); }
+.pinceau span { font-family: 'Archivo Black'; font-size: 54px; color: #fff; white-space: nowrap; text-shadow: 0 3px 0 rgba(0,0,0,.2); }
+.appel { position: absolute; left: 190px; top: 800px; width: 700px; height: 90px; border-radius: 999px; border: 4px solid #fff; display: flex; align-items: center; justify-content: center; gap: 14px; font-family: 'Montserrat'; font-weight: 800; font-size: 40px; white-space: nowrap; padding: 0 30px; }
+.appel svg { flex: none; width: 40px; height: 40px; }
+.zone { position: absolute; left: 140px; top: 910px; width: 800px; height: 50px; text-align: center; font-family: 'Montserrat'; font-weight: 600; font-size: 34px; white-space: nowrap; }
+.papier { position: absolute; left: 0; top: 1300px; width: 1080px; height: 360px; background: #f2f2f2; background-image: repeating-linear-gradient(170deg, rgba(0,0,0,.05) 0 2px, transparent 2px 16px); clip-path: polygon(0 12%, 6% 4%, 12% 10%, 20% 2%, 30% 9%, 40% 3%, 52% 10%, 63% 2%, 74% 8%, 85% 1%, 94% 9%, 100% 4%, 100% 92%, 90% 100%, 78% 93%, 64% 99%, 50% 92%, 36% 100%, 22% 94%, 10% 100%, 0 94%); }
+.livreur { position: absolute; left: 90px; top: 1000px; width: 900px; height: 920px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.4)); }
+
+</style></head><body><div id="affiche">
+<div class="lignes"></div>
+{% if p.logo %}<img class="logo" src="{{ p.logo }}">{% endif %}
+<div class="tt fit" style="top:{{ 230 if t.titre_2 else 330 }}px">{{ t.titre_1 }}</div>
+{% if t.titre_2 %}<div class="tt fit" style="top:420px">{{ t.titre_2 }}</div>{% endif %}
+{% if t.prix %}<div class="pinceau"><span class="fit">{{ t.prix }}</span></div>{% endif %}
+<div class="appel">{{ ic.tel() }}<span class="fit">{{ t.telephone }}</span></div>
+{% if t.zone %}<div class="zone fit">{{ t.zone }}</div>{% endif %}
+<div class="papier"></div>
+{{ ic.photo(p.livreur_photo,'livreur contain','',apercu,silhouette) }}
+</div></body></html>

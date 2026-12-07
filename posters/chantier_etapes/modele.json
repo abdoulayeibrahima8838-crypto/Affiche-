@@ -1,0 +1,128 @@
+{
+  "id": "chantier_etapes",
+  "nom": "Chantier – étapes numérotées",
+  "categorie": "service",
+  "domaine": "Immobilier et construction",
+  "description": "Entreprise de construction, bureau d'études, agence ou centre de formation qui présente ses étapes ou son processus en 5 points, avec un portrait du professionnel et un bouton de contact.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#C8161D",
+    "accent": "#FFFFFF"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Votre projet",
+      "max": 16,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "de construction",
+      "max": 18
+    },
+    {
+      "cle": "etapes_titre",
+      "label": "Titre du cadre",
+      "exemple": "Étapes",
+      "max": 14
+    },
+    {
+      "cle": "etape_1",
+      "label": "Étape 1",
+      "exemple": "Étude et plans",
+      "max": 28,
+      "requis": true
+    },
+    {
+      "cle": "etape_2",
+      "label": "Étape 2",
+      "exemple": "Préparation du terrain",
+      "max": 28,
+      "requis": true
+    },
+    {
+      "cle": "etape_3",
+      "label": "Étape 3",
+      "exemple": "Gros œuvre",
+      "max": 28
+    },
+    {
+      "cle": "etape_4",
+      "label": "Étape 4",
+      "exemple": "Contrôle qualité",
+      "max": 28
+    },
+    {
+      "cle": "etape_5",
+      "label": "Étape 5",
+      "exemple": "Remise des clés",
+      "max": 28
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "Contactez-nous",
+      "max": 18
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Le professionnel (casque, gilet…)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2"
+      ],
+      "photos": [
+        "portrait_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Les étapes",
+      "champs": [
+        "etapes_titre",
+        "etape_1",
+        "etape_2",
+        "etape_3",
+        "etape_4",
+        "etape_5"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "bouton",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ]
+}

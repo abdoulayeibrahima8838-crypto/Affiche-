@@ -1,0 +1,107 @@
+{
+  "id": "colonne_produit",
+  "nom": "Promo produit – colonne et étiquette",
+  "categorie": "boutique",
+  "domaine": "Restauration et alimentation",
+  "description": "Promotion d'un produit unique (plat, burger, gâteau, boisson, téléphone, chaussure…) : le produit en très grand sur une colonne de couleur, et une étiquette avec le nouveau et l'ancien prix.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Lilita One",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#5A2D0C",
+    "accent": "#FFC20E"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Promo",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "Hamburger",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Commandez dès maintenant votre burger préféré à un prix imbattable.",
+      "max": 90
+    },
+    {
+      "cle": "nouveau_prix",
+      "label": "Nouveau prix",
+      "exemple": "800 F",
+      "max": 9,
+      "requis": true
+    },
+    {
+      "cle": "ancien_prix",
+      "label": "Ancien prix",
+      "exemple": "1 000 F",
+      "max": 9
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 34
+    }
+  ],
+  "photos": [
+    {
+      "cle": "produit_photo",
+      "label": "Le produit (fond uni)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le produit",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "texte"
+      ],
+      "photos": [
+        "produit_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le prix",
+      "champs": [
+        "nouveau_prix",
+        "ancien_prix"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

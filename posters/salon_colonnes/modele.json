@@ -1,0 +1,177 @@
+{
+  "id": "salon_colonnes",
+  "nom": "Beauté – trois colonnes",
+  "categorie": "service",
+  "domaine": "Beauté et cosmétiques",
+  "description": "Salon de coiffure, institut de beauté, boutique de cosmétiques ou de mode : deux portraits en haut, un grand titre, les services à gauche et une présentation à droite.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#B0128F",
+    "accent": "#F6D2EC"
+  },
+  "champs": [
+    {
+      "cle": "titre_script",
+      "label": "Titre en écriture",
+      "exemple": "Salon de beauté",
+      "max": 22,
+      "requis": true
+    },
+    {
+      "cle": "titre_caps",
+      "label": "Titre en capitales",
+      "exemple": "Chez Aïcha",
+      "max": 16,
+      "requis": true
+    },
+    {
+      "cle": "titre_gauche",
+      "label": "Titre colonne gauche",
+      "exemple": "Nos services",
+      "max": 16
+    },
+    {
+      "cle": "service_1",
+      "label": "Service 1",
+      "exemple": "Tresses",
+      "max": 22,
+      "requis": true
+    },
+    {
+      "cle": "service_2",
+      "label": "Service 2",
+      "exemple": "Maquillage",
+      "max": 22
+    },
+    {
+      "cle": "service_3",
+      "label": "Service 3",
+      "exemple": "Coloration",
+      "max": 22
+    },
+    {
+      "cle": "service_4",
+      "label": "Service 4",
+      "exemple": "Soins du visage",
+      "max": 22
+    },
+    {
+      "cle": "service_5",
+      "label": "Service 5",
+      "exemple": "",
+      "max": 22
+    },
+    {
+      "cle": "titre_droite",
+      "label": "Titre colonne droite",
+      "exemple": "Notre histoire",
+      "max": 16
+    },
+    {
+      "cle": "presentation",
+      "label": "Présentation",
+      "exemple": "Depuis 2015, nous sublimons la beauté naturelle de chaque cliente avec des produits de qualité.",
+      "max": 150
+    },
+    {
+      "cle": "appel",
+      "label": "Phrase d'appel",
+      "exemple": "Prenez rendez-vous :",
+      "max": 24
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votremarque",
+      "max": 28
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 44
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo_1",
+      "label": "Portrait 1",
+      "detourer": false
+    },
+    {
+      "cle": "photo_2",
+      "label": "Portrait 2",
+      "detourer": false
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo de l'activité (colonne du milieu)",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_script",
+        "titre_caps"
+      ],
+      "photos": [
+        "photo_1",
+        "photo_2"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "titre_gauche",
+        "service_1",
+        "service_2",
+        "service_3",
+        "service_4",
+        "service_5"
+      ],
+      "photos": [
+        "photo_3"
+      ]
+    },
+    {
+      "titre": "Présentation",
+      "champs": [
+        "titre_droite",
+        "presentation"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "appel",
+        "telephone",
+        "reseau",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

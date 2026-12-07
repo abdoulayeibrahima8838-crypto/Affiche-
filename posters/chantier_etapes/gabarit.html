@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --f: color-mix(in srgb, {{ c.principale }} 55%, #000); }
+#affiche { background: #F2F2F2; color: #fff; }
+.rouge { position: absolute; left: 0; top: 0; width: 1080px; height: 1060px; background: radial-gradient(circle at 70% 20%, color-mix(in srgb, var(--p) 80%, #ff6a4a), var(--p) 45%, var(--f)); border-radius: 0 0 0 0; }
+.lignes { position: absolute; left: 60px; top: 160px; width: 600px; height: 40px; fill: none; stroke: rgba(255,255,255,.35); stroke-width: 2; }
+.logo { position: absolute; left: 60px; top: 50px; max-height: 90px; max-width: 220px; }
+.perso { position: absolute; right: -20px; top: 60px; width: 620px; height: 1290px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.3)); z-index: 2; }
+.tt { position: absolute; left: 60px; width: 540px; height: 84px; font-family: 'Montserrat'; font-weight: 800; font-size: 74px; white-space: nowrap; }
+.cadre { position: absolute; left: 60px; top: 440px; width: 520px; height: 520px; border-radius: 26px; border: 3px solid rgba(255,255,255,.6); background: rgba(255,255,255,.08); padding: 30px 34px; }
+.cadre h3 { display: flex; align-items: center; gap: 16px; height: 50px; margin-bottom: 18px; font-family: 'Montserrat'; font-weight: 700; font-size: 32px; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+.cadre h3 i { flex: none; width: 110px; height: 26px; background: #fff; border-radius: 4px; }
+.cadre div { height: 76px; display: flex; align-items: center; gap: 14px; font-size: 32px; white-space: nowrap; }
+.cadre div b { flex: none; font-family: 'Montserrat'; font-weight: 800; }
+.contact { position: absolute; left: 60px; top: 1120px; height: 110px; border-radius: 999px; background: var(--p); display: flex; align-items: center; gap: 20px; padding: 0 40px 0 12px; box-shadow: 0 14px 30px rgba(0,0,0,.25); z-index: 3; max-width: 760px; }
+.contact .btn { flex: none; height: 86px; padding: 0 34px; border-radius: 999px; background: #fff; color: #111; display: flex; align-items: center; font-family: 'Montserrat'; font-weight: 700; font-size: 34px; white-space: nowrap; }
+.contact span { font-family: 'Montserrat'; font-weight: 800; font-size: 40px; white-space: nowrap; }
+
+</style></head><body><div id="affiche">
+<div class="rouge"></div>
+<svg class="lignes" viewBox="0 0 600 40"><path d="M0 30h420l30-24h150"/></svg>
+{% if p.logo %}<img class="logo" src="{{ p.logo }}">{% endif %}
+{{ ic.photo(p.portrait_photo,'perso contain','',apercu,silhouette) }}
+<div class="tt fit" style="top:250px">{{ t.titre_1 }}</div>
+{% if t.titre_2 %}<div class="tt fit" style="top:334px">{{ t.titre_2 }}</div>{% endif %}
+<div class="cadre"><h3><i></i><span class="fit">{{ t.etapes_titre or "Étapes" }}</span></h3>{% for i in range(1,6) %}{% if t['etape_' ~ i] %}<div><b>{{ loop.index }}.</b><span class="fit">{{ t['etape_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+<div class="contact"><span class="btn">{{ t.bouton or "Contactez-nous" }}</span><span class="fit">{{ t.telephone }}</span></div>
+</div></body></html>

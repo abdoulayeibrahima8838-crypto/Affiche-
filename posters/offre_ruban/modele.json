@@ -1,0 +1,152 @@
+{
+  "id": "offre_ruban",
+  "nom": "Service – offre limitée et ruban",
+  "categorie": "service",
+  "domaine": "Beauté et cosmétiques",
+  "description": "Salon, institut, clinique ou tout service qui annonce une offre limitée : titre en écriture, ruban « Offre limitée », carte de services cochés et grand portrait.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#7A1F12",
+    "accent": "#F2B705"
+  },
+  "champs": [
+    {
+      "cle": "titre_script",
+      "label": "Titre en écriture",
+      "exemple": "Beauté",
+      "max": 14
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "Salon",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "offre",
+      "label": "Texte du ruban",
+      "exemple": "Offre limitée",
+      "max": 22,
+      "requis": true
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Profitez de -20 % sur tous nos soins jusqu'au 31 décembre. Places limitées, réservez vite.",
+      "max": 130
+    },
+    {
+      "cle": "services_titre",
+      "label": "Titre de la carte",
+      "exemple": "Services",
+      "max": 16
+    },
+    {
+      "cle": "service_1",
+      "label": "Service 1",
+      "exemple": "Soins du visage",
+      "max": 24,
+      "requis": true
+    },
+    {
+      "cle": "service_2",
+      "label": "Service 2",
+      "exemple": "Manucure",
+      "max": 24
+    },
+    {
+      "cle": "service_3",
+      "label": "Service 3",
+      "exemple": "Pédicure",
+      "max": 24
+    },
+    {
+      "cle": "service_4",
+      "label": "Service 4",
+      "exemple": "Maquillage",
+      "max": 24
+    },
+    {
+      "cle": "service_5",
+      "label": "Service 5",
+      "exemple": "Épilation",
+      "max": 24
+    },
+    {
+      "cle": "service_6",
+      "label": "Service 6",
+      "exemple": "Et plus encore",
+      "max": 24
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@votresalon.com",
+      "max": 34
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 36
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Portrait souriant",
+      "detourer": true
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_script",
+        "titre",
+        "offre",
+        "texte"
+      ],
+      "photos": [
+        "portrait_photo"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "services_titre",
+        "service_1",
+        "service_2",
+        "service_3",
+        "service_4",
+        "service_5",
+        "service_6"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "email",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

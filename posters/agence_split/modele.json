@@ -1,0 +1,156 @@
+{
+  "id": "agence_split",
+  "nom": "Agence – portrait sur colonne",
+  "categorie": "service",
+  "domaine": "Services",
+  "description": "Agence de communication, cabinet de conseil, informaticien, comptable, auto-école ou tout prestataire : grand titre mixte, carte de services, portrait sur une colonne de couleur et numéro WhatsApp.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1F3A93",
+    "accent": "#3DBE3A"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1 (fine)",
+      "exemple": "Nous sommes",
+      "max": 16
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2 (couleur)",
+      "exemple": "l'agence",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3 (accent)",
+      "exemple": "digitale",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_4",
+      "label": "Titre, ligne 4 (fine)",
+      "exemple": "qu'il vous faut",
+      "max": 18
+    },
+    {
+      "cle": "services_surtitre",
+      "label": "Petit titre de la carte",
+      "exemple": "Ce que nous faisons",
+      "max": 24
+    },
+    {
+      "cle": "services_titre",
+      "label": "Titre de la carte",
+      "exemple": "Nos services",
+      "max": 18
+    },
+    {
+      "cle": "service_1",
+      "label": "Service 1",
+      "exemple": "Gestion des réseaux sociaux",
+      "max": 30,
+      "requis": true
+    },
+    {
+      "cle": "service_2",
+      "label": "Service 2",
+      "exemple": "Création de sites web",
+      "max": 30
+    },
+    {
+      "cle": "service_3",
+      "label": "Service 3",
+      "exemple": "Affiches et logos",
+      "max": 30
+    },
+    {
+      "cle": "service_4",
+      "label": "Service 4",
+      "exemple": "Vidéos publicitaires",
+      "max": 30
+    },
+    {
+      "cle": "service_5",
+      "label": "Service 5",
+      "exemple": "Conseil en image",
+      "max": 30
+    },
+    {
+      "cle": "telephone",
+      "label": "WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan (bas)",
+      "exemple": "Votre partenaire pour grandir plus vite",
+      "max": 60
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votreagence",
+      "max": 28
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Portrait (assis ou debout, fond uni)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "titre_4"
+      ],
+      "photos": [
+        "portrait_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "services_surtitre",
+        "services_titre",
+        "service_1",
+        "service_2",
+        "service_3",
+        "service_4",
+        "service_5"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "slogan",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

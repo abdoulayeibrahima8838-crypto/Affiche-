@@ -1,0 +1,129 @@
+{
+  "id": "immo_bloc",
+  "nom": "Immobilier – grand bloc de texte",
+  "categorie": "service",
+  "domaine": "Immobilier et construction",
+  "description": "Agence immobilière, vente de parcelles, location, gestion de biens : grand bloc arrondi avec les verbes d'action, maison en fond, personne enthousiaste et logo au centre en bas.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E8825A",
+    "accent": "#1F3A5F"
+  },
+  "champs": [
+    {
+      "cle": "verbe_1",
+      "label": "Verbe 1",
+      "exemple": "Vendez",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "verbe_2",
+      "label": "Verbe 2",
+      "exemple": "Achetez",
+      "max": 12
+    },
+    {
+      "cle": "verbe_3",
+      "label": "Verbe 3",
+      "exemple": "Louez",
+      "max": 12
+    },
+    {
+      "cle": "verbe_4",
+      "label": "Verbe 4",
+      "exemple": "Gérez",
+      "max": 12
+    },
+    {
+      "cle": "suite",
+      "label": "Suite de la phrase",
+      "exemple": "vos biens immobiliers en toute sécurité ici !",
+      "max": 70,
+      "requis": true
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'agence",
+      "exemple": "Agence Kandji",
+      "max": 24,
+      "requis": true
+    },
+    {
+      "cle": "activite",
+      "label": "Activité",
+      "exemple": "Agence immobilière",
+      "max": 30
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Siège : Quartier, Niamey",
+      "max": 60
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@agence.com",
+      "max": 34
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphones",
+      "exemple": "+227 90 00 00 00 · 96 00 00 00",
+      "max": 50,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "maison_photo",
+      "label": "Photo d'une maison ou d'un bien",
+      "detourer": false
+    },
+    {
+      "cle": "personne_photo",
+      "label": "Une personne enthousiaste",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le message",
+      "champs": [
+        "verbe_1",
+        "verbe_2",
+        "verbe_3",
+        "verbe_4",
+        "suite"
+      ],
+      "photos": [
+        "maison_photo",
+        "personne_photo"
+      ]
+    },
+    {
+      "titre": "Votre agence",
+      "champs": [
+        "nom",
+        "activite",
+        "adresse",
+        "email",
+        "telephone"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

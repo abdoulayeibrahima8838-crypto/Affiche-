@@ -2,30 +2,119 @@
   "id": "portrait",
   "nom": "Portrait – bandeau diagonal",
   "categorie": "service",
-  "domaine": "Beauté et services pro",
+  "domaine": "Beauté et cosmétiques",
   "description": "Marque, salon ou agence qui se présente avec un portrait de la personne au travail (coiffure, esthétique, couture, conseil, centre d'appel…), un slogan et un bandeau de contact.",
   "largeur": 1080,
   "hauteur": 1350,
-  "polices": ["Montserrat", "Poppins"],
-  "couleurs": { "principale": "#C8102E", "accent": "#FFFFFF" },
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#C8102E",
+    "accent": "#FFFFFF"
+  },
   "champs": [
-    { "cle": "marque", "label": "Nom de la marque", "exemple": "Votre marque", "max": 26, "requis": true },
-    { "cle": "activite", "label": "Type d'activité", "exemple": "Salon de beauté", "max": 30, "requis": true },
-    { "cle": "services", "label": "Services (séparés par |)", "exemple": "Coiffure | Tresses | Maquillage | Onglerie", "max": 70 },
-    { "cle": "slogan_1", "label": "Slogan, phrase 1", "exemple": "Votre beauté,", "max": 16, "requis": true },
-    { "cle": "slogan_2", "label": "Slogan, phrase 2", "exemple": "notre passion.", "max": 16 },
-    { "cle": "sous_texte", "label": "Sous-texte", "exemple": "Sur rendez-vous, du lundi au samedi", "max": 60 },
-    { "cle": "telephone", "label": "Téléphone", "exemple": "+227 90 00 00 00", "max": 20, "requis": true },
-    { "cle": "email", "label": "E-mail ou site", "exemple": "contact@votremarque.com", "max": 36 }
+    {
+      "cle": "marque",
+      "label": "Nom de la marque",
+      "exemple": "Votre marque",
+      "max": 26,
+      "requis": true
+    },
+    {
+      "cle": "activite",
+      "label": "Type d'activité",
+      "exemple": "Salon de beauté",
+      "max": 30,
+      "requis": true
+    },
+    {
+      "cle": "services",
+      "label": "Services (séparés par |)",
+      "exemple": "Coiffure | Tresses | Maquillage | Onglerie",
+      "max": 70
+    },
+    {
+      "cle": "slogan_1",
+      "label": "Slogan, phrase 1",
+      "exemple": "Votre beauté,",
+      "max": 16,
+      "requis": true
+    },
+    {
+      "cle": "slogan_2",
+      "label": "Slogan, phrase 2",
+      "exemple": "notre passion.",
+      "max": 16
+    },
+    {
+      "cle": "sous_texte",
+      "label": "Sous-texte",
+      "exemple": "Sur rendez-vous, du lundi au samedi",
+      "max": 60
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "email",
+      "label": "E-mail ou site",
+      "exemple": "contact@votremarque.com",
+      "max": 36
+    }
   ],
   "photos": [
-    { "cle": "portrait_photo", "label": "Portrait au travail, fond uni de préférence", "detourer": false },
-    { "cle": "logo", "label": "Logo (PNG)", "detourer": false }
+    {
+      "cle": "portrait_photo",
+      "label": "Portrait au travail, fond uni de préférence",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
   ],
   "etapes": [
-    { "titre": "Votre marque", "champs": ["marque", "activite", "services"], "photos": ["logo"] },
-    { "titre": "Le portrait", "champs": [], "photos": ["portrait_photo"] },
-    { "titre": "Le slogan", "champs": ["slogan_1", "slogan_2", "sous_texte"], "photos": [] },
-    { "titre": "Contact", "champs": ["telephone", "email"], "photos": [] }
+    {
+      "titre": "Votre marque",
+      "champs": [
+        "marque",
+        "activite",
+        "services"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le portrait",
+      "champs": [],
+      "photos": [
+        "portrait_photo"
+      ]
+    },
+    {
+      "titre": "Le slogan",
+      "champs": [
+        "slogan_1",
+        "slogan_2",
+        "sous_texte"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "email"
+      ],
+      "photos": []
+    }
   ]
 }

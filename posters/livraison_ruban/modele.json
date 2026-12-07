@@ -1,0 +1,119 @@
+{
+  "id": "livraison_ruban",
+  "nom": "Livraison – bandeaux de titre",
+  "categorie": "service",
+  "domaine": "Livraison et transport",
+  "description": "Service de livraison, coursier, transport de colis ou de courses : titre sur bandeaux, pastille ronde, livreur souriant, objets livrés et bas de page avec numéros et adresse.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E0681B",
+    "accent": "#7A1E12"
+  },
+  "champs": [
+    {
+      "cle": "accroche",
+      "label": "Accroche (petit bandeau)",
+      "exemple": "Rapide, fiable, à votre porte",
+      "max": 34
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, bandeau 1",
+      "exemple": "Livraison",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, bandeau 2",
+      "exemple": "& courses",
+      "max": 14
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Nous livrons vos colis, repas et courses en toute sécurité.",
+      "max": 90
+    },
+    {
+      "cle": "pastille",
+      "label": "Pastille ronde",
+      "exemple": "Rapide · Sûr · Pas cher",
+      "max": 28
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "",
+      "max": 20
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 44,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "livreur_photo",
+      "label": "Le livreur",
+      "detourer": true
+    },
+    {
+      "cle": "objets_photo",
+      "label": "Ce que vous livrez (colis, panier…)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "accroche",
+        "titre_1",
+        "titre_2",
+        "texte",
+        "pastille"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Les photos",
+      "champs": [],
+      "photos": [
+        "livreur_photo",
+        "objets_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

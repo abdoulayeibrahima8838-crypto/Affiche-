@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+#affiche { background: linear-gradient(160deg, var(--p) 0%, color-mix(in srgb, var(--p) 50%, var(--a)) 45%, var(--a) 100%); color: #fff; }
+.portrait { position: absolute; right: -40px; top: 220px; width: 640px; height: 1130px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.3)); }
+.ts { position: absolute; left: 50px; top: 50px; width: 520px; height: 150px; font-family: 'Great Vibes'; font-size: 130px; line-height: 1.15; color: var(--a); white-space: nowrap; padding: 0 16px; }
+.tt { position: absolute; left: 50px; top: 160px; width: 560px; height: 200px; font-family: 'Playfair Display'; font-weight: 900; font-size: 190px; line-height: 1.05; white-space: nowrap; }
+.ruban { position: absolute; left: 0; top: 390px; width: 560px; height: 76px; background: linear-gradient(90deg, #1a0d08, color-mix(in srgb, var(--p) 70%, #000)); clip-path: polygon(0 0, 94% 0, 100% 50%, 94% 100%, 0 100%); display: flex; align-items: center; padding: 0 60px 0 50px; font-family: 'Montserrat'; font-weight: 800; font-size: 36px; text-transform: uppercase; color: var(--a); white-space: nowrap; }
+.texte { position: absolute; left: 50px; top: 490px; width: 480px; height: 130px; font-size: 22px; line-height: 1.45; }
+.carte { position: absolute; left: 50px; top: 650px; width: 470px; height: 520px; border-radius: 26px; background: rgba(20,10,6,.88); padding: 30px 34px; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
+.carte h3 { height: 52px; font-family: 'Montserrat'; font-weight: 800; font-size: 40px; text-transform: uppercase; white-space: nowrap; margin-bottom: 14px; }
+.carte div { display: flex; align-items: center; gap: 14px; height: 64px; font-family: 'Montserrat'; font-weight: 600; font-size: 28px; text-transform: uppercase; white-space: nowrap; }
+.carte svg { flex: none; width: 32px; height: 32px; }
+.contact { position: absolute; right: 50px; top: 50px; width: 400px; }
+.contact div { display: flex; align-items: center; gap: 14px; height: 70px; margin-bottom: 8px; }
+.contact .ic { flex: none; width: 56px; height: 56px; border-radius: 14px; background: var(--a); display: flex; align-items: center; justify-content: center; }
+.contact .ic svg { width: 30px; height: 30px; }
+.contact span { font-family: 'Montserrat'; font-weight: 800; font-size: 26px; white-space: nowrap; }
+.adr { position: absolute; left: 50px; top: 1210px; width: 470px; height: 90px; display: flex; align-items: center; gap: 14px; font-family: 'Montserrat'; font-weight: 700; font-size: 26px; line-height: 1.3; }
+.adr .ic { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--a); display: flex; align-items: center; justify-content: center; }
+.adr svg { width: 30px; height: 30px; }
+
+</style></head><body><div id="affiche">
+{{ ic.photo(p.portrait_photo,'portrait contain','',apercu,silhouette) }}
+{% if t.titre_script %}<div class="ts fit">{{ t.titre_script }}</div>{% endif %}
+<div class="tt fit">{{ t.titre }}</div>
+<div class="ruban"><span class="fit">{{ t.offre }}</span></div>
+{% if t.texte %}<div class="texte fit">{{ t.texte }}</div>{% endif %}
+<div class="carte"><h3 class="fit">{{ t.services_titre or "Services" }}</h3>{% for i in range(1,7) %}{% if t['service_' ~ i] %}<div>{{ ic.check(c.accent) }}<span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+<div class="contact"><div><span class="ic">{{ ic.tel(c.principale) }}</span><span class="fit">{{ t.telephone }}</span></div>{% if t.email %}<div><span class="ic">{{ ic.mail(c.principale) }}</span><span class="fit" style="font-size:22px">{{ t.email }}</span></div>{% endif %}</div>
+{% if t.adresse %}<div class="adr"><span class="ic">{{ ic.pin(c.principale) }}</span><span class="fit">{{ t.adresse }}</span></div>{% endif %}
+</div></body></html>

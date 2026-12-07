@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+#affiche { background: linear-gradient(90deg, #f1f1f1, #fafafa 50%, #f1f1f1); color: var(--p); }
+.colonne { position: absolute; left: 200px; top: 0; width: 680px; height: 1100px; background: linear-gradient(180deg, color-mix(in srgb, var(--a) 70%, #fff), var(--a)); box-shadow: 0 0 60px rgba(0,0,0,.08); }
+.sol { position: absolute; left: 120px; top: 1100px; width: 840px; height: 250px; background: linear-gradient(180deg, color-mix(in srgb, var(--a) 85%, #000), var(--a)); clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%); }
+.logo { position: absolute; left: 50px; top: 40px; max-width: 130px; max-height: 110px; }
+.t1 { position: absolute; left: 220px; top: 70px; width: 640px; height: 110px; text-align: center; font-family: 'Lilita One'; font-size: 100px; white-space: nowrap; }
+.t2 { position: absolute; left: 220px; top: 170px; width: 640px; height: 130px; text-align: center; font-family: 'Lilita One'; font-size: 120px; white-space: nowrap; }
+.texte { position: absolute; left: 260px; top: 310px; width: 560px; height: 110px; text-align: center; font-family: 'Montserrat'; font-weight: 700; font-size: 26px; line-height: 1.4; }
+.produit { position: absolute; left: 80px; top: 420px; width: 920px; height: 820px; filter: drop-shadow(0 30px 30px rgba(0,0,0,.35)); }
+.etiquette { position: absolute; left: 720px; top: 400px; width: 270px; height: 270px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff4b4b, #c8101a 70%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-12deg); box-shadow: 0 16px 30px rgba(0,0,0,.3); }
+.etiquette::after { content: ''; position: absolute; right: 20px; bottom: 20px; width: 70px; height: 70px; border-radius: 0 0 50% 0; background: linear-gradient(135deg, transparent 50%, #f2f2f2 50%); }
+.etiquette b { height: 92px; max-width: 220px; font-family: 'Lilita One'; font-size: 86px; white-space: nowrap; }
+.etiquette s { height: 48px; max-width: 200px; font-family: 'Lilita One'; font-size: 44px; opacity: .85; white-space: nowrap; }
+.pied { position: absolute; left: 60px; right: 60px; top: 1270px; height: 50px; display: flex; justify-content: center; gap: 40px; font-family: 'Montserrat'; font-weight: 700; font-size: 26px; color: #fff; }
+.pied div { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+.pied svg { flex: none; width: 30px; height: 30px; }
+
+</style></head><body><div id="affiche">
+<div class="colonne"></div><div class="sol"></div>
+{% if p.logo %}<img class="logo" src="{{ p.logo }}">{% endif %}
+<div class="t1 fit">{{ t.titre_1 }}</div>
+<div class="t2 fit">{{ t.titre_2 }}</div>
+{% if t.texte %}<div class="texte fit">{{ t.texte }}</div>{% endif %}
+{{ ic.photo(p.produit_photo,'produit contain','background-position:center',apercu,silhouette) }}
+<div class="etiquette"><b class="fit">{{ t.nouveau_prix }}</b>{% if t.ancien_prix %}<s class="fit">{{ t.ancien_prix }}</s>{% endif %}</div>
+<div class="pied">{% if t.telephone %}<div>{{ ic.tel() }}<span class="fit">{{ t.telephone }}</span></div>{% endif %}{% if t.adresse %}<div>{{ ic.pin() }}<span class="fit">{{ t.adresse }}</span></div>{% endif %}</div>
+</div></body></html>

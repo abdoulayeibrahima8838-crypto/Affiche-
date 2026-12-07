@@ -1,0 +1,183 @@
+{
+  "id": "immo_cercles",
+  "nom": "Immobilier – trois photos rondes",
+  "categorie": "service",
+  "domaine": "Immobilier et construction",
+  "description": "Vente ou location d'une maison, d'un appartement ou d'une parcelle : titre fort, carte des atouts cochés, 3 photos rondes du bien et étiquette de prix.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Archivo Black",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#6E1A1A",
+    "accent": "#F26A12"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de l'agence",
+      "exemple": "Immo Sahel",
+      "max": 24,
+      "requis": true
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan",
+      "exemple": "Votre maison de rêve",
+      "max": 30
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Trouvez la",
+      "max": 14
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "maison",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "de vos rêves",
+      "max": 14
+    },
+    {
+      "cle": "atouts_titre",
+      "label": "Titre des atouts",
+      "exemple": "Les atouts",
+      "max": 20
+    },
+    {
+      "cle": "atout_1",
+      "label": "Atout 1",
+      "exemple": "4 chambres modernes",
+      "max": 28,
+      "requis": true
+    },
+    {
+      "cle": "atout_2",
+      "label": "Atout 2",
+      "exemple": "Cuisine équipée",
+      "max": 28
+    },
+    {
+      "cle": "atout_3",
+      "label": "Atout 3",
+      "exemple": "Quartier sécurisé",
+      "max": 28
+    },
+    {
+      "cle": "atout_4",
+      "label": "Atout 4",
+      "exemple": "Proche des écoles",
+      "max": 28
+    },
+    {
+      "cle": "prix_texte",
+      "label": "Texte du prix",
+      "exemple": "À partir de",
+      "max": 16
+    },
+    {
+      "cle": "prix",
+      "label": "Prix",
+      "exemple": "25 000 000 F",
+      "max": 16,
+      "requis": true
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "Visitez",
+      "max": 12
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "site",
+      "label": "Site ou réseau",
+      "exemple": "@immosahel",
+      "max": 28
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo_1",
+      "label": "Photo 1 (intérieur)",
+      "detourer": false
+    },
+    {
+      "cle": "photo_2",
+      "label": "Photo 2 (façade, la plus grande)",
+      "detourer": false
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo 3 (pièce)",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "marque",
+        "slogan",
+        "titre_1",
+        "titre_2",
+        "titre_3"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Les photos",
+      "champs": [],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3"
+      ]
+    },
+    {
+      "titre": "Les atouts",
+      "champs": [
+        "atouts_titre",
+        "atout_1",
+        "atout_2",
+        "atout_3",
+        "atout_4"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Prix et contact",
+      "champs": [
+        "prix_texte",
+        "prix",
+        "bouton",
+        "telephone",
+        "site"
+      ],
+      "photos": []
+    }
+  ]
+}

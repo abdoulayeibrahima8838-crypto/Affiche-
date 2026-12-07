@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+#affiche { background: radial-gradient(circle at 50% 30%, var(--a), var(--p) 70%); color: #fff; }
+.points { position: absolute; width: 180px; height: 150px; background-image: radial-gradient(rgba(255,255,255,.55) 3px, transparent 3.5px); background-size: 26px 26px; }
+.logo { position: absolute; right: 50px; top: 40px; max-width: 120px; max-height: 120px; }
+.titre { position: absolute; left: 40px; top: 70px; width: 1000px; height: 220px; text-align: center; font-family: 'Montserrat'; font-weight: 900; font-style: italic; font-size: 200px; letter-spacing: -0.03em; white-space: nowrap; padding: 0 20px; text-shadow: 0 10px 30px rgba(0,0,0,.2); }
+.perso { position: absolute; left: 220px; top: 230px; width: 640px; height: 860px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.3)); }
+.vague { position: absolute; left: 0; top: 860px; width: 1080px; height: 490px; }
+.nom { position: absolute; left: 60px; top: 1080px; width: 440px; height: 200px; color: var(--p); }
+.nom small { display: block; height: 40px; font-size: 30px; color: #666; }
+.nom b { display: block; height: 96px; font-family: 'Montserrat'; font-weight: 900; font-style: italic; font-size: 80px; white-space: nowrap; padding-right: 10px; }
+.nom i { display: flex; gap: 10px; margin-top: 10px; }
+.nom i span { width: 16px; height: 16px; border-radius: 50%; background: var(--p); }
+.liste { position: absolute; right: 60px; top: 950px; width: 420px; color: #333; }
+.liste .pil { display: inline-flex; height: 52px; padding: 0 22px; border-radius: 999px; background: var(--p); color: #fff; align-items: center; font-family: 'Montserrat'; font-weight: 800; font-size: 26px; text-transform: uppercase; margin-bottom: 12px; white-space: nowrap; }
+.liste div { display: flex; align-items: center; gap: 14px; height: 46px; font-size: 26px; white-space: nowrap; }
+.liste div i { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--p); }
+.social { position: absolute; right: 60px; top: 1290px; width: 520px; height: 40px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; color: var(--p); font-weight: 600; font-size: 22px; white-space: nowrap; }
+.social svg { flex: none; width: 26px; height: 26px; }
+
+</style></head><body><div id="affiche">
+<div class="points" style="left:60px;top:300px"></div><div class="points" style="left:860px;top:420px"></div>
+{% if p.logo %}<img class="logo" src="{{ p.logo }}">{% endif %}
+<div class="titre fit">{{ t.titre }}</div>
+{{ ic.photo(p.personne_photo,'perso contain','',apercu,silhouette) }}
+<svg class="vague" viewBox="0 0 1080 490" preserveAspectRatio="none"><path d="M0 120 C 260 20, 420 220, 700 120 S 1000 40, 1080 80 L1080 490 L0 490Z" fill="#fff"/><path d="M0 120 C 260 20, 420 220, 700 120 S 1000 40, 1080 80" fill="none" stroke="var(--p)" stroke-width="10"/></svg>
+<div class="nom">{% if t.chez %}<small>{{ t.chez }}</small>{% endif %}<b class="fit">{{ t.boutique }}</b><i><span></span><span></span><span></span></i></div>
+<div class="liste"><span class="pil">{{ t.liste_titre or "Produits" }}</span>{% for i in range(1,6) %}{% if t['produit_' ~ i] %}<div><i></i><span class="fit">{{ t['produit_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+<div class="social">{{ ic.insta() }}<span class="fit">{{ t.reseau }}{% if t.telephone %} · {{ t.telephone }}{% endif %}</span></div>
+</div></body></html>

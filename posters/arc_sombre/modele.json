@@ -1,0 +1,190 @@
+{
+  "id": "arc_sombre",
+  "nom": "Service – arc lumineux sur fond sombre",
+  "categorie": "service",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Photographe, vidéaste, DJ, mécanicien, informaticien ou tout professionnel : titre fort en 3 lignes, liste de services, objet du métier en rond, portrait devant un grand arc de couleur.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Anton",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E1E1E",
+    "accent": "#FFC107"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Gardez",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "vos plus",
+      "max": 10
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "beaux moments",
+      "max": 14
+    },
+    {
+      "cle": "encadre",
+      "label": "Texte encadré",
+      "exemple": "Studio photo et vidéo",
+      "max": 30
+    },
+    {
+      "cle": "service_1",
+      "label": "Service 1",
+      "exemple": "Mariages",
+      "max": 24,
+      "requis": true
+    },
+    {
+      "cle": "service_2",
+      "label": "Service 2",
+      "exemple": "Baptêmes",
+      "max": 24
+    },
+    {
+      "cle": "service_3",
+      "label": "Service 3",
+      "exemple": "Mode",
+      "max": 24
+    },
+    {
+      "cle": "service_4",
+      "label": "Service 4",
+      "exemple": "Entreprises",
+      "max": 24
+    },
+    {
+      "cle": "service_5",
+      "label": "Service 5",
+      "exemple": "Vidéo et drone",
+      "max": 24
+    },
+    {
+      "cle": "pourquoi",
+      "label": "Titre « pourquoi nous »",
+      "exemple": "Pourquoi nous choisir ?",
+      "max": 26
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Matériel professionnel, retouches soignées et livraison rapide de vos photos.",
+      "max": 120
+    },
+    {
+      "cle": "citation",
+      "label": "Citation",
+      "exemple": "Vos souvenirs méritent le meilleur.",
+      "max": 50
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "Réservez",
+      "max": 12
+    },
+    {
+      "cle": "site",
+      "label": "Site ou réseau",
+      "exemple": "@votrestudio",
+      "max": 28
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 34
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Vous, avec votre outil de travail",
+      "detourer": true
+    },
+    {
+      "cle": "objet_photo",
+      "label": "Un objet du métier (rond)",
+      "detourer": true
+    },
+    {
+      "cle": "produits_photo",
+      "label": "Votre matériel (bas)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "encadre"
+      ],
+      "photos": [
+        "portrait_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "service_1",
+        "service_2",
+        "service_3",
+        "service_4",
+        "service_5"
+      ],
+      "photos": [
+        "objet_photo"
+      ]
+    },
+    {
+      "titre": "Pourquoi vous",
+      "champs": [
+        "pourquoi",
+        "texte",
+        "citation"
+      ],
+      "photos": [
+        "produits_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "bouton",
+        "site",
+        "telephone",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

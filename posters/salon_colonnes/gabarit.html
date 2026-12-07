@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --f: color-mix(in srgb, {{ c.principale }} 45%, #000); --cl: color-mix(in srgb, {{ c.principale }} 70%, #fff); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: var(--p); }
+.fit { overflow: hidden; min-width: 0; }
+.haut { position: absolute; left: 0; top: 0; width: 1080px; height: 380px; background: linear-gradient(135deg, var(--cl), var(--p)); }
+.vague { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,.55); }
+.ph { position: absolute; top: 0; height: 380px; background-size: cover; background-position: center 25%; }
+.bande { position: absolute; left: 0; top: 380px; width: 1080px; height: 230px; background: linear-gradient(90deg, var(--f), var(--p) 50%, var(--f)); border-top: 4px solid #e9e9ef; border-bottom: 4px solid #e9e9ef; text-align: center; }
+.script { font-family: 'Great Vibes'; white-space: nowrap; padding: 0 16px; }
+.bande .s { position: absolute; left: 160px; right: 160px; top: 14px; height: 110px; font-size: 96px; line-height: 1.15; }
+.bande .c { position: absolute; left: 160px; right: 160px; top: 118px; height: 100px; font-family: 'Montserrat'; font-weight: 500; font-size: 92px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.fleur { position: absolute; top: 450px; width: 110px; height: 110px; }
+.col { position: absolute; top: 640px; height: 520px; padding: 26px 26px; text-align: center; background: linear-gradient(180deg, var(--cl), var(--p)); border: 3px solid rgba(255,255,255,.35); }
+.col h3 { height: 74px; font-family: 'Great Vibes'; font-weight: 400; font-size: 64px; white-space: nowrap; padding: 0 10px; }
+.col li { list-style: none; height: 58px; font-size: 30px; white-space: nowrap; }
+.col p { height: 380px; font-size: 26px; line-height: 1.45; margin-top: 10px; }
+.milieu { position: absolute; left: 380px; top: 640px; width: 320px; height: 520px; background-size: cover; background-position: center; border: 3px solid rgba(255,255,255,.35); background-color: var(--f); }
+.medaillon { position: absolute; left: 440px; top: 1040px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, var(--p), var(--f)); border: 6px solid #e9e9ef; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+.medaillon img { max-width: 150px; max-height: 150px; }
+.pied { position: absolute; left: 0; top: 1180px; width: 1080px; height: 170px; background: linear-gradient(180deg, var(--f), #1a0016); }
+.pied .g { position: absolute; left: 50px; top: 34px; width: 380px; height: 110px; }
+.pied .g .script { font-size: 46px; height: 56px; padding: 0; }
+.pied .g b { display: block; height: 46px; font-family: 'Montserrat'; font-weight: 800; font-size: 36px; white-space: nowrap; }
+.pied .d { position: absolute; right: 50px; top: 40px; width: 380px; height: 100px; text-align: right; font-size: 26px; line-height: 1.5; }
+.pied .d div { display: flex; align-items: center; justify-content: flex-end; gap: 10px; height: 42px; white-space: nowrap; }
+.pied svg { flex: none; width: 28px; height: 28px; }
+</style></head><body><div id="affiche">
+<div class="haut"></div>
+<div class="vague" style="left:-120px;top:120px;width:420px;height:420px"></div><div class="vague" style="left:820px;top:-160px;width:420px;height:420px"></div>
+{% if p.photo_1 and p.photo_2 %}{{ ic.photo(p.photo_1,'ph','left:0;width:540px') }}{{ ic.photo(p.photo_2,'ph','left:540px;width:540px') }}
+{% elif p.photo_1 %}{{ ic.photo(p.photo_1,'ph','left:0;width:1080px') }}
+{% elif apercu %}{{ ic.photo(None,'ph','left:140px;width:380px;background-size:contain;background-repeat:no-repeat;background-position:center bottom',apercu,silhouette) }}{{ ic.photo(None,'ph','left:560px;width:380px;background-size:contain;background-repeat:no-repeat;background-position:center bottom',apercu,silhouette) }}{% endif %}
+<div class="bande"><div class="s script fit">{{ t.titre_script }}</div><div class="c fit">{{ t.titre_caps }}</div></div>
+{% for x in [40, 930] %}<svg class="fleur" style="left:{{ x }}px" viewBox="0 0 100 100"><g fill="var(--cl)" stroke="#fff" stroke-width="2">{% for r in [0,60,120,180,240,300] %}<ellipse cx="50" cy="28" rx="16" ry="26" transform="rotate({{ r }} 50 50)"/>{% endfor %}</g><circle cx="50" cy="50" r="12" fill="#fff"/></svg>{% endfor %}
+<div class="col" style="left:40px;width:340px"><h3 class="fit">{{ t.titre_gauche or "Nos services" }}</h3><ul>{% for i in range(1,6) %}{% if t['service_' ~ i] %}<li class="fit">{{ t['service_' ~ i] }}</li>{% endif %}{% endfor %}</ul></div>
+<div class="milieu" {% if p.photo_3 %}style="background-image:url('{{ p.photo_3 }}')"{% endif %}></div>
+<div class="col" style="left:700px;width:340px"><h3 class="fit">{{ t.titre_droite or "À propos" }}</h3><p class="fit">{{ t.presentation }}</p></div>
+<div class="medaillon">{% if p.logo %}<img src="{{ p.logo }}">{% else %}<span class="script" style="font-size:44px">{{ t.titre_caps[:12] }}</span>{% endif %}</div>
+<div class="pied"><div class="g"><div class="script fit">{{ t.appel or "Prenez rendez-vous :" }}</div><b class="fit">{{ t.telephone }}</b></div>
+<div class="d">{% if t.reseau %}<div>{{ ic.insta() }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}{% if t.adresse %}<div>{{ ic.pin() }}<span class="fit">{{ t.adresse }}</span></div>{% endif %}</div></div>
+</div></body></html>

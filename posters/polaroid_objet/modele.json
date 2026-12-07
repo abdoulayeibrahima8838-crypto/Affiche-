@@ -1,0 +1,119 @@
+{
+  "id": "polaroid_objet",
+  "nom": "Produit – photo souvenir et objet géant",
+  "categorie": "boutique",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Produit ou matériel mis en avant (appareil, téléphone, montre, parfum, outil…) pour une journée, un lancement ou une promotion : grand objet, photo souvenir, titre en plusieurs lignes et badge de remise.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#8B6A55",
+    "accent": "#2A2A2A"
+  },
+  "champs": [
+    {
+      "cle": "mot_1",
+      "label": "Titre, ligne 1 (fine)",
+      "exemple": "Journée",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "mot_2",
+      "label": "Titre, ligne 2 (grasse)",
+      "exemple": "de la",
+      "max": 10
+    },
+    {
+      "cle": "mot_3",
+      "label": "Titre, ligne 3 (grasse)",
+      "exemple": "photo",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "date",
+      "label": "Date",
+      "exemple": "19.08.2026",
+      "max": 14
+    },
+    {
+      "cle": "badge_valeur",
+      "label": "Badge : valeur",
+      "exemple": "-25 %",
+      "max": 7
+    },
+    {
+      "cle": "badge_texte",
+      "label": "Badge : texte",
+      "exemple": "sur la 1re séance",
+      "max": 20
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Venez découvrir notre studio et profitez d'une remise exceptionnelle pendant toute la journée.",
+      "max": 130
+    },
+    {
+      "cle": "site",
+      "label": "Site ou réseau",
+      "exemple": "@votrestudio",
+      "max": 30
+    }
+  ],
+  "photos": [
+    {
+      "cle": "objet_photo",
+      "label": "Votre produit ou objet (fond uni)",
+      "detourer": true
+    },
+    {
+      "cle": "photo",
+      "label": "Photo souvenir",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "mot_1",
+        "mot_2",
+        "mot_3",
+        "date"
+      ],
+      "photos": [
+        "objet_photo",
+        "photo"
+      ]
+    },
+    {
+      "titre": "L'offre",
+      "champs": [
+        "badge_valeur",
+        "badge_texte",
+        "texte"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "site"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

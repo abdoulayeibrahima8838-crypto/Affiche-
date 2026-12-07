@@ -1,0 +1,161 @@
+{
+  "id": "beaute_sombre",
+  "nom": "Beauté – fond sombre et produits",
+  "categorie": "boutique",
+  "domaine": "Beauté et cosmétiques",
+  "description": "Salon de coiffure, vente de mèches, perruques ou cosmétiques : fond sombre, portrait à droite, liste « Nous offrons » et produits en premier plan.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E81CC6",
+    "accent": "#7A0F6B"
+  },
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Petit titre",
+      "exemple": "Salon de",
+      "max": 14
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "Beauté",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "liste_titre",
+      "label": "Titre de la liste",
+      "exemple": "Nous offrons :",
+      "max": 20
+    },
+    {
+      "cle": "offre_1",
+      "label": "Offre 1",
+      "exemple": "Mèches et cheveux naturels",
+      "max": 36,
+      "requis": true
+    },
+    {
+      "cle": "offre_2",
+      "label": "Offre 2",
+      "exemple": "Pose de perruques",
+      "max": 36
+    },
+    {
+      "cle": "offre_3",
+      "label": "Offre 3",
+      "exemple": "Accessoires de coiffure",
+      "max": 36
+    },
+    {
+      "cle": "offre_4",
+      "label": "Offre 4",
+      "exemple": "Produits capillaires",
+      "max": 36
+    },
+    {
+      "cle": "offre_5",
+      "label": "Offre 5",
+      "exemple": "Défrisage et soins",
+      "max": 36
+    },
+    {
+      "cle": "offre_6",
+      "label": "Offre 6",
+      "exemple": "",
+      "max": 36
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "Contactez-nous",
+      "max": 18
+    },
+    {
+      "cle": "nom",
+      "label": "Nom du salon",
+      "exemple": "Salon Belle Vue",
+      "max": 28,
+      "requis": true
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 36
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Portrait (grand, à droite)",
+      "detourer": true
+    },
+    {
+      "cle": "produits_photo",
+      "label": "Vos produits (fond uni)",
+      "detourer": true
+    },
+    {
+      "cle": "photo_2",
+      "label": "Deuxième photo (coiffure)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre"
+      ],
+      "photos": [
+        "portrait_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Vos offres",
+      "champs": [
+        "liste_titre",
+        "offre_1",
+        "offre_2",
+        "offre_3",
+        "offre_4",
+        "offre_5",
+        "offre_6"
+      ],
+      "photos": [
+        "produits_photo",
+        "photo_2"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "bouton",
+        "nom",
+        "adresse",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "id": "hexagones",
+  "nom": "Studio – collage hexagonal",
+  "categorie": "service",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Studio photo, salon, événementiel ou boutique qui veut montrer plusieurs photos : collage en hexagones, grand titre, liste de services et badge de prix.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Anton",
+    "Great Vibes",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1C1C1C",
+    "accent": "#F7C21A"
+  },
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Petit titre",
+      "exemple": "Photographie professionnelle",
+      "max": 34
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "Studio",
+      "max": 9,
+      "requis": true
+    },
+    {
+      "cle": "titre_script",
+      "label": "Titre en écriture",
+      "exemple": "Offre spéciale",
+      "max": 18
+    },
+    {
+      "cle": "services_titre",
+      "label": "Titre de la liste",
+      "exemple": "Nos services",
+      "max": 16
+    },
+    {
+      "cle": "service_1",
+      "label": "Service 1",
+      "exemple": "Mariages",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "service_2",
+      "label": "Service 2",
+      "exemple": "Baptêmes",
+      "max": 20
+    },
+    {
+      "cle": "service_3",
+      "label": "Service 3",
+      "exemple": "Mode",
+      "max": 20
+    },
+    {
+      "cle": "service_4",
+      "label": "Service 4",
+      "exemple": "Entreprises",
+      "max": 20
+    },
+    {
+      "cle": "service_5",
+      "label": "Service 5",
+      "exemple": "Portraits",
+      "max": 20
+    },
+    {
+      "cle": "appel",
+      "label": "Phrase d'appel",
+      "exemple": "On vous attend !",
+      "max": 24
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau ou site",
+      "exemple": "@studiophoto",
+      "max": 28
+    },
+    {
+      "cle": "prix",
+      "label": "Prix (badge)",
+      "exemple": "15 000 F",
+      "max": 9
+    },
+    {
+      "cle": "prix_texte",
+      "label": "Texte du badge",
+      "exemple": "la séance photo",
+      "max": 24
+    },
+    {
+      "cle": "remise",
+      "label": "Remise (coin)",
+      "exemple": "-50 %",
+      "max": 6
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo_1",
+      "label": "Photo 1",
+      "detourer": false
+    },
+    {
+      "cle": "photo_2",
+      "label": "Photo 2",
+      "detourer": false
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo 3",
+      "detourer": false
+    },
+    {
+      "cle": "photo_4",
+      "label": "Photo 4",
+      "detourer": false
+    },
+    {
+      "cle": "photo_5",
+      "label": "Photo 5",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre",
+        "titre_script"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les photos",
+      "champs": [],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3",
+        "photo_4",
+        "photo_5"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "services_titre",
+        "service_1",
+        "service_2",
+        "service_3",
+        "service_4",
+        "service_5",
+        "appel"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Prix et contact",
+      "champs": [
+        "prix",
+        "prix_texte",
+        "remise",
+        "telephone",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

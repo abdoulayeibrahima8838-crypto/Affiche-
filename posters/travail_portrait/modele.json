@@ -1,0 +1,101 @@
+{
+  "id": "travail_portrait",
+  "nom": "Fête du travail – portrait",
+  "categorie": "evenement",
+  "domaine": "Fêtes et vœux",
+  "description": "Vœux de la fête du travail (1er mai), d'une journée professionnelle ou d'un hommage aux employés : portrait d'un travailleur, grand titre, date et message, sur fond de chantier ou de lieu de travail.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1F5FD0",
+    "accent": "#FFD23F"
+  },
+  "champs": [
+    {
+      "cle": "date",
+      "label": "Date (pastille)",
+      "exemple": "1er mai",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "surtitre",
+      "label": "Petit titre",
+      "exemple": "Bonne",
+      "max": 14
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "fête du",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "Travail",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "message",
+      "label": "Message",
+      "exemple": "Merci à toutes nos équipes pour leur engagement au quotidien. Ensemble, nous bâtissons l'avenir.",
+      "max": 150
+    },
+    {
+      "cle": "signature",
+      "label": "Signature",
+      "exemple": "Votre entreprise",
+      "max": 30,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "travailleur_photo",
+      "label": "Un travailleur souriant ou fier",
+      "detourer": true
+    },
+    {
+      "cle": "fond_photo",
+      "label": "Photo du lieu de travail (chantier, atelier)",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "date",
+        "surtitre",
+        "titre_1",
+        "titre_2"
+      ],
+      "photos": [
+        "travailleur_photo",
+        "fond_photo"
+      ]
+    },
+    {
+      "titre": "Le message",
+      "champs": [
+        "message",
+        "signature"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

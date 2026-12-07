@@ -437,7 +437,11 @@ def infos_modele(m):
 
 @app.route("/modeles")
 def liste_modeles():
-    return jsonify([infos_modele(m) for m in MODELES.values()])
+    # Les domaines les plus fournis d'abord, puis les modèles par nom
+    from collections import Counter
+    nb = Counter(m.get("domaine", "") for m in MODELES.values())
+    ordre = sorted(MODELES.values(), key=lambda m: (-nb[m.get("domaine", "")], m.get("domaine", ""), m["nom"]))
+    return jsonify([infos_modele(m) for m in ordre])
 
 
 def lire_textes(modele, source):

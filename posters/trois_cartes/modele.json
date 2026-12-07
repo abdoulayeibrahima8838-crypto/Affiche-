@@ -1,0 +1,158 @@
+{
+  "id": "trois_cartes",
+  "nom": "Services – trois cartes photo",
+  "categorie": "service",
+  "domaine": "Beauté et cosmétiques",
+  "description": "Spa, institut, clinique, salle de sport ou tout service qui présente 3 prestations avec une photo chacune : grand portrait, titre élégant et coordonnées.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Anton",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#3A3532",
+    "accent": "#F2B544"
+  },
+  "champs": [
+    {
+      "cle": "titre_script",
+      "label": "Titre en écriture",
+      "exemple": "Luxe",
+      "max": 12
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Institut",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "Beauté",
+      "max": 12
+    },
+    {
+      "cle": "carte_1_titre",
+      "label": "Carte 1 : titre",
+      "exemple": "Maquillage",
+      "max": 18,
+      "requis": true
+    },
+    {
+      "cle": "carte_1_texte",
+      "label": "Carte 1 : texte",
+      "exemple": "Mariage, soirée, shooting photo",
+      "max": 60
+    },
+    {
+      "cle": "carte_2_titre",
+      "label": "Carte 2 : titre",
+      "exemple": "Soins du visage",
+      "max": 18,
+      "requis": true
+    },
+    {
+      "cle": "carte_2_texte",
+      "label": "Carte 2 : texte",
+      "exemple": "Nettoyage, gommage et hydratation",
+      "max": 60
+    },
+    {
+      "cle": "carte_3_titre",
+      "label": "Carte 3 : titre",
+      "exemple": "Massage",
+      "max": 18,
+      "requis": true
+    },
+    {
+      "cle": "carte_3_texte",
+      "label": "Carte 3 : texte",
+      "exemple": "Détente et bien-être en cabine",
+      "max": 60
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@votreinstitut.com",
+      "max": 34
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 34
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Grand portrait",
+      "detourer": true
+    },
+    {
+      "cle": "photo_1",
+      "label": "Photo carte 1",
+      "detourer": false
+    },
+    {
+      "cle": "photo_2",
+      "label": "Photo carte 2",
+      "detourer": false
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo carte 3",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_script",
+        "titre_1",
+        "titre_2"
+      ],
+      "photos": [
+        "portrait_photo"
+      ]
+    },
+    {
+      "titre": "Les 3 cartes",
+      "champs": [
+        "carte_1_titre",
+        "carte_1_texte",
+        "carte_2_titre",
+        "carte_2_texte",
+        "carte_3_titre",
+        "carte_3_texte"
+      ],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "email",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

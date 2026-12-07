@@ -1,0 +1,92 @@
+{
+  "id": "livraison_statut",
+  "nom": "Livraison – statut WhatsApp",
+  "categorie": "service",
+  "domaine": "Livraison et transport",
+  "description": "Format vertical pour le statut WhatsApp : livraison, taxi-moto, coursier, restaurant qui livre. Grand titre, prix sur un coup de pinceau, numéro et livreur.",
+  "largeur": 1080,
+  "hauteur": 1920,
+  "polices": [
+    "Archivo Black",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#C8161D",
+    "accent": "#FFD23F"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Livraison",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "en 30 min",
+      "max": 12
+    },
+    {
+      "cle": "prix",
+      "label": "Prix",
+      "exemple": "À partir de 500 F",
+      "max": 20
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "zone",
+      "label": "Zone desservie",
+      "exemple": "Partout à Niamey",
+      "max": 30
+    }
+  ],
+  "photos": [
+    {
+      "cle": "livreur_photo",
+      "label": "Le livreur (sur sa moto)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "prix"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "La photo",
+      "champs": [],
+      "photos": [
+        "livreur_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "zone"
+      ],
+      "photos": []
+    }
+  ]
+}

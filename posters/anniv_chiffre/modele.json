@@ -1,0 +1,109 @@
+{
+  "id": "anniv_chiffre",
+  "nom": "Anniversaire – chiffre géant",
+  "categorie": "evenement",
+  "domaine": "Anniversaires et félicitations",
+  "description": "Anniversaire, félicitations, réussite ou promotion d'une personne : grand chiffre en contour derrière la personne, titre élégant, prénom et date.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#0B2A6F",
+    "accent": "#FFFFFF"
+  },
+  "champs": [
+    {
+      "cle": "titre_script",
+      "label": "Titre en écriture",
+      "exemple": "Joyeux",
+      "max": 14
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "Anniversaire",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "prenom",
+      "label": "Prénom",
+      "exemple": "Esther",
+      "max": 16,
+      "requis": true
+    },
+    {
+      "cle": "nom",
+      "label": "Nom",
+      "exemple": "",
+      "max": 18
+    },
+    {
+      "cle": "chiffre",
+      "label": "Chiffre géant (âge ou jour)",
+      "exemple": "19",
+      "max": 3,
+      "requis": true
+    },
+    {
+      "cle": "date",
+      "label": "Date",
+      "exemple": "2 janvier",
+      "max": 16
+    },
+    {
+      "cle": "signature",
+      "label": "Offert par / signature",
+      "exemple": "",
+      "max": 30
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_photo",
+      "label": "La personne, en pied ou en buste",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG, facultatif)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La personne",
+      "champs": [
+        "prenom",
+        "nom"
+      ],
+      "photos": [
+        "personne_photo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_script",
+        "titre",
+        "chiffre",
+        "date"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Signature",
+      "champs": [
+        "signature"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

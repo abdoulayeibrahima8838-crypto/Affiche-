@@ -1,0 +1,91 @@
+{
+  "id": "anniv_rouge",
+  "nom": "Anniversaire – portrait et reflet",
+  "categorie": "evenement",
+  "domaine": "Anniversaires et félicitations",
+  "description": "Anniversaire, couronnement, fiançailles ou félicitations : portrait au premier plan et son reflet en grand derrière, bannière verticale, date dans une pastille et grand mot en bas.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Archivo Black",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#B3121A",
+    "accent": "#FFFFFF"
+  },
+  "champs": [
+    {
+      "cle": "vertical",
+      "label": "Mot vertical (bannière)",
+      "exemple": "Joyeux",
+      "max": 7,
+      "requis": true
+    },
+    {
+      "cle": "grand_mot",
+      "label": "Grand mot en bas",
+      "exemple": "Anniv",
+      "max": 8,
+      "requis": true
+    },
+    {
+      "cle": "prenom",
+      "label": "Prénom et nom (écriture)",
+      "exemple": "Samira Oumarou",
+      "max": 26,
+      "requis": true
+    },
+    {
+      "cle": "jour",
+      "label": "Jour",
+      "exemple": "03",
+      "max": 2,
+      "requis": true
+    },
+    {
+      "cle": "mois",
+      "label": "Mois (abrégé)",
+      "exemple": "Oct.",
+      "max": 6,
+      "requis": true
+    },
+    {
+      "cle": "message",
+      "label": "Petit message",
+      "exemple": "",
+      "max": 50
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_photo",
+      "label": "Portrait de la personne",
+      "detourer": true
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La personne",
+      "champs": [
+        "prenom",
+        "message"
+      ],
+      "photos": [
+        "personne_photo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "vertical",
+        "grand_mot",
+        "jour",
+        "mois"
+      ],
+      "photos": []
+    }
+  ]
+}

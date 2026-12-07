@@ -1,0 +1,172 @@
+{
+  "id": "formation_losanges",
+  "nom": "Formation – losanges et infos",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Formation pratique ou atelier (couture, coiffure, cuisine, foulards, pâtisserie, informatique…) : grand titre, 3 photos en losange, date, prix d'inscription et de participation, lieu.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#D7141A",
+    "accent": "#FFD23F"
+  },
+  "champs": [
+    {
+      "cle": "organisateur",
+      "label": "Organisateur (écriture)",
+      "exemple": "Atelier Zara",
+      "max": 24
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Grande",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "formation",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre (bandeau)",
+      "exemple": "Foulards et éventails",
+      "max": 30,
+      "requis": true
+    },
+    {
+      "cle": "dates",
+      "label": "Dates",
+      "exemple": "25 – 26",
+      "max": 9,
+      "requis": true
+    },
+    {
+      "cle": "mois",
+      "label": "Mois et année",
+      "exemple": "Août 2026",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "limite",
+      "label": "Date limite d'inscription",
+      "exemple": "Inscription avant le 20 août",
+      "max": 32
+    },
+    {
+      "cle": "inscription",
+      "label": "Prix d'inscription",
+      "exemple": "5 000 F",
+      "max": 12
+    },
+    {
+      "cle": "participation",
+      "label": "Prix de participation",
+      "exemple": "40 000 F",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "Quartier, près du stade",
+      "max": 36,
+      "requis": true
+    },
+    {
+      "cle": "nb",
+      "label": "Note",
+      "exemple": "Matériel offert : vous repartez avec vos créations",
+      "max": 80
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true
+    },
+    {
+      "cle": "places",
+      "label": "Mention",
+      "exemple": "Places limitées",
+      "max": 22
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Portrait (en haut à droite)",
+      "detourer": true
+    },
+    {
+      "cle": "photo_1",
+      "label": "Réalisation 1",
+      "detourer": false
+    },
+    {
+      "cle": "photo_2",
+      "label": "Réalisation 2",
+      "detourer": false
+    },
+    {
+      "cle": "photo_3",
+      "label": "Réalisation 3",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La formation",
+      "champs": [
+        "organisateur",
+        "titre_1",
+        "titre_2",
+        "sous_titre"
+      ],
+      "photos": [
+        "portrait_photo"
+      ]
+    },
+    {
+      "titre": "Les réalisations",
+      "champs": [],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3"
+      ]
+    },
+    {
+      "titre": "Date et prix",
+      "champs": [
+        "dates",
+        "mois",
+        "limite",
+        "inscription",
+        "participation",
+        "lieu"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "nb",
+        "telephone",
+        "places"
+      ],
+      "photos": []
+    }
+  ]
+}

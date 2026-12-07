@@ -1,0 +1,113 @@
+{
+  "id": "cadre_minimal",
+  "nom": "Studio – cadre minimal",
+  "categorie": "service",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Studio photo, vidéaste, salle de sport, atelier ou tout service qui annonce une offre spéciale : grande photo encadrée, titre sobre, offre surlignée, date et lieu.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2B2B2B",
+    "accent": "#F5D90A"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de la marque",
+      "exemple": "Studio Lumière",
+      "max": 26,
+      "requis": true
+    },
+    {
+      "cle": "surtitre",
+      "label": "Petit titre",
+      "exemple": "Offre spéciale",
+      "max": 22
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Studio",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "photo",
+      "max": 14
+    },
+    {
+      "cle": "offre",
+      "label": "Offre surlignée",
+      "exemple": "Jusqu'à -50 %",
+      "max": 22,
+      "requis": true
+    },
+    {
+      "cle": "date",
+      "label": "Date et heure",
+      "exemple": "Vendredi 22 juillet · 16 h",
+      "max": 36
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "Quartier, Niamey",
+      "max": 36
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@studiolumiere",
+      "max": 28
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo",
+      "label": "Grande photo",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Votre marque",
+      "champs": [
+        "marque",
+        "surtitre"
+      ],
+      "photos": [
+        "photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "offre"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Infos",
+      "champs": [
+        "date",
+        "lieu",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

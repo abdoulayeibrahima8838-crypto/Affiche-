@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+#affiche { background: radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--p) 80%, #fff 8%), var(--p) 60%); color: #fff; }
+.hex { position: absolute; width: 250px; height: 288px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background-size: cover; background-position: center; background-color: #444; }
+.cadre { position: absolute; width: 262px; height: 302px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #fff; }
+.badge { position: absolute; left: 700px; top: 700px; width: 270px; height: 312px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--a); color: var(--p); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 30px; }
+.badge b { height: 88px; max-width: 220px; font-family: 'Anton'; font-size: 80px; white-space: nowrap; }
+.badge span { height: 60px; max-width: 200px; font-family: 'Montserrat'; font-weight: 700; font-size: 22px; line-height: 1.2; }
+.sur { position: absolute; left: 50px; top: 60px; width: 520px; height: 44px; font-family: 'Montserrat'; font-weight: 700; font-size: 32px; white-space: nowrap; }
+.titre { position: absolute; left: 44px; top: 100px; width: 560px; height: 230px; font-family: 'Anton'; font-size: 220px; line-height: 1.05; color: var(--a); white-space: nowrap; }
+.script { position: absolute; left: 70px; top: 290px; width: 560px; height: 120px; font-family: 'Great Vibes'; font-size: 100px; white-space: nowrap; padding: 0 16px; transform: rotate(-4deg); text-shadow: 0 4px 10px rgba(0,0,0,.5); }
+.lt { position: absolute; left: 50px; top: 440px; width: 440px; height: 48px; font-family: 'Montserrat'; font-weight: 800; font-size: 38px; color: var(--a); text-transform: uppercase; white-space: nowrap; }
+.liste { position: absolute; left: 50px; top: 496px; width: 440px; }
+.liste div { display: flex; align-items: center; gap: 14px; height: 48px; font-family: 'Montserrat'; font-weight: 600; font-size: 30px; text-transform: uppercase; white-space: nowrap; }
+.liste i { flex: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.appel { position: absolute; left: 50px; top: 760px; width: 440px; height: 44px; font-family: 'Montserrat'; font-weight: 800; font-size: 34px; color: var(--a); white-space: nowrap; }
+.tel { position: absolute; left: 50px; top: 816px; width: 520px; height: 56px; display: flex; align-items: center; gap: 12px; font-family: 'Montserrat'; font-weight: 800; font-size: 44px; white-space: nowrap; }
+.tel svg { flex: none; width: 40px; height: 40px; }
+.reseau { position: absolute; left: 50px; top: 900px; width: 560px; height: 40px; display: flex; align-items: center; gap: 10px; font-size: 26px; white-space: nowrap; }
+.reseau svg { flex: none; width: 28px; height: 28px; }
+.remise { position: absolute; right: 30px; top: 40px; width: 130px; height: 140px; text-align: center; font-family: 'Anton'; font-size: 76px; line-height: 1; white-space: nowrap; }
+
+</style></head><body><div id="affiche">
+{% for i, x, y in [(1, 560, 60), (2, 800, 190), (3, 560, 330), (4, 800, 470), (5, 560, 600)] %}
+<div class="cadre" style="left:{{ x-6 }}px;top:{{ y-7 }}px"></div><div class="hex" style="left:{{ x }}px;top:{{ y }}px;{% if p['photo_' ~ i] %}background-image:url('{{ p['photo_' ~ i] }}'){% endif %}"></div>{% endfor %}
+{% if t.prix %}<div class="badge"><b class="fit">{{ t.prix }}</b><span class="fit">{{ t.prix_texte }}</span></div>{% endif %}
+{% if t.remise %}<div class="remise fit" style="top:{{ 920 if not t.prix else 40 }}px;{% if not t.prix %}right:60px{% endif %}">{{ t.remise }}</div>{% endif %}
+{% if t.surtitre %}<div class="sur fit">{{ t.surtitre }}</div>{% endif %}
+<div class="titre fit">{{ t.titre }}</div>
+{% if t.titre_script %}<div class="script fit">{{ t.titre_script }}</div>{% endif %}
+<div class="lt fit">{{ t.services_titre or "Nos services" }}</div>
+<div class="liste">{% for i in range(1,6) %}{% if t['service_' ~ i] %}<div><i></i><span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+{% if t.appel %}<div class="appel fit">{{ t.appel }}</div>{% endif %}
+<div class="tel">{{ ic.tel(c.accent) }}<span class="fit">{{ t.telephone }}</span></div>
+{% if t.reseau %}<div class="reseau">{{ ic.web(c.accent) }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}
+</div></body></html>

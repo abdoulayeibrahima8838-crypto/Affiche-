@@ -1,0 +1,134 @@
+{
+  "id": "vague_shopping",
+  "nom": "Boutique – vague et liste",
+  "categorie": "boutique",
+  "domaine": "Commerce et mode",
+  "description": "Boutique de vêtements, chaussures, sacs, bijoux ou articles divers : grand mot en haut, personne au centre, vague blanche avec le nom de la boutique et la liste des produits.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#B0306A",
+    "accent": "#E9A8C8"
+  },
+  "champs": [
+    {
+      "cle": "titre",
+      "label": "Grand mot",
+      "exemple": "Shopping",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "chez",
+      "label": "Petit mot avant le nom",
+      "exemple": "Chez",
+      "max": 8
+    },
+    {
+      "cle": "boutique",
+      "label": "Nom de la boutique",
+      "exemple": "Californie",
+      "max": 18,
+      "requis": true
+    },
+    {
+      "cle": "liste_titre",
+      "label": "Titre de la liste",
+      "exemple": "Produits",
+      "max": 14
+    },
+    {
+      "cle": "produit_1",
+      "label": "Produit 1",
+      "exemple": "Robes et pagnes",
+      "max": 24,
+      "requis": true
+    },
+    {
+      "cle": "produit_2",
+      "label": "Produit 2",
+      "exemple": "Sacs à main",
+      "max": 24
+    },
+    {
+      "cle": "produit_3",
+      "label": "Produit 3",
+      "exemple": "Chaussures",
+      "max": 24
+    },
+    {
+      "cle": "produit_4",
+      "label": "Produit 4",
+      "exemple": "Bijoux",
+      "max": 24
+    },
+    {
+      "cle": "produit_5",
+      "label": "Produit 5",
+      "exemple": "Parfums",
+      "max": 24
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@boutiquecalifornie",
+      "max": 28
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_photo",
+      "label": "Personne avec vos articles",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre",
+        "chez",
+        "boutique"
+      ],
+      "photos": [
+        "personne_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Vos produits",
+      "champs": [
+        "liste_titre",
+        "produit_1",
+        "produit_2",
+        "produit_3",
+        "produit_4",
+        "produit_5"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "reseau",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ]
+}
