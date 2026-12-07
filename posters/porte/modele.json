@@ -1,0 +1,130 @@
+{
+  "id": "porte",
+  "nom": "École – porte entrouverte",
+  "categorie": "evenement",
+  "domaine": "Écoles",
+  "description": "Retour en classe, rentrée ou reprise après les vacances : une porte qui s'ouvre sur le ciel, des élèves qui passent la tête, une note punaisée avec le message.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Lilita One",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#0E4A3C",
+    "accent": "#F0B323"
+  },
+  "champs": [
+    {
+      "cle": "badge_1",
+      "label": "Badge, mot 1",
+      "exemple": "Bon",
+      "max": 10
+    },
+    {
+      "cle": "badge_2",
+      "label": "Badge, mot 2",
+      "exemple": "retour !",
+      "max": 10
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "C'est la",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "rentrée !",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "message",
+      "label": "Message",
+      "exemple": "Nos portes sont ouvertes : élèves et enseignants se retrouvent pour une nouvelle année pleine de réussites.",
+      "max": 130
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'école",
+      "exemple": "Groupe scolaire Votre École",
+      "max": 36,
+      "requis": true
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votreecole",
+      "max": 28
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "+227 96 00 00 00",
+      "max": 20
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 44,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "eleves_photo",
+      "label": "Élèves qui passent la tête (accord des parents)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Écusson de l'école (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le message",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "message",
+        "badge_1",
+        "badge_2"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les élèves",
+      "champs": [],
+      "photos": [
+        "eleves_photo"
+      ]
+    },
+    {
+      "titre": "Votre école",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

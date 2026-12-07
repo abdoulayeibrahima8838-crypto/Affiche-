@@ -1,0 +1,135 @@
+{
+  "id": "voeux",
+  "nom": "Vœux du mois – calligraphie",
+  "categorie": "evenement",
+  "domaine": "Fêtes et vœux",
+  "description": "Message d'un établissement pour le mois, la rentrée ou les examens (« Bon mois de… », « Excellence ») : un mot-valeur en calligraphie, un titre rouge et le mois dans une pastille.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E0141E",
+    "accent": "#F6C9CC"
+  },
+  "champs": [
+    {
+      "cle": "devise",
+      "label": "Devise (en haut)",
+      "exemple": "Travail · Discipline · Réussite",
+      "max": 60
+    },
+    {
+      "cle": "mot_valeur",
+      "label": "Mot-valeur (calligraphie)",
+      "exemple": "Excellence",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Bon mois",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "de travail",
+      "max": 14
+    },
+    {
+      "cle": "message",
+      "label": "Message (2 lignes)",
+      "exemple": "À tous nos élèves et à leurs parents, nous souhaitons un excellent mois de",
+      "max": 90
+    },
+    {
+      "cle": "mois",
+      "label": "Mois (pastille)",
+      "exemple": "Janvier",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, BP 000, Niamey",
+      "max": 50,
+      "requis": true
+    },
+    {
+      "cle": "whatsapp",
+      "label": "WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 20
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 20 00 00 00",
+      "max": 20
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième téléphone",
+      "exemple": "",
+      "max": 20
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_photo",
+      "label": "Une personne souriante avec un objet du thème (accord des parents si enfant)",
+      "detourer": true
+    },
+    {
+      "cle": "salle_photo",
+      "label": "Photo d'une salle pour le fond",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Logo de l'établissement (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le message",
+      "champs": [
+        "mot_valeur",
+        "titre_1",
+        "titre_2",
+        "message",
+        "mois"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les photos",
+      "champs": [
+        "devise"
+      ],
+      "photos": [
+        "personne_photo",
+        "salle_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "adresse",
+        "whatsapp",
+        "telephone",
+        "telephone_2"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "id": "fete_ecole",
+  "nom": "École – fête et spectacle",
+  "categorie": "evenement",
+  "domaine": "Écoles",
+  "description": "Fête d'école ou d'association (fin d'année, kermesse, spectacle, journée culturelle) : titre cartoon, enfants qui dansent, fanions et confettis.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Lilita One",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E6B5C",
+    "accent": "#F5B800"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Grande fête",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "de fin d'année",
+      "max": 14
+    },
+    {
+      "cle": "sigle",
+      "label": "Nom ou sigle (ligne 3)",
+      "exemple": "GSVE",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "date_lieu",
+      "label": "Date et lieu",
+      "exemple": "Samedi 27 juin 2026 · Cour de l'école",
+      "max": 50
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'école",
+      "exemple": "Groupe scolaire Votre École",
+      "max": 36,
+      "requis": true
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votreecole",
+      "max": 28
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "+227 96 00 00 00",
+      "max": 20
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 44,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "enfants_photo",
+      "label": "Enfants en costume qui dansent (accord des parents)",
+      "detourer": true
+    },
+    {
+      "cle": "batiment_photo",
+      "label": "Photo du bâtiment",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Écusson de l'école (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La fête",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "sigle",
+        "date_lieu"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les photos",
+      "champs": [],
+      "photos": [
+        "enfants_photo",
+        "batiment_photo"
+      ]
+    },
+    {
+      "titre": "Votre école",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

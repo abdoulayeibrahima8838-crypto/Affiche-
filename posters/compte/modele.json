@@ -1,0 +1,137 @@
+{
+  "id": "compte",
+  "nom": "École – compte à rebours",
+  "categorie": "evenement",
+  "domaine": "Écoles",
+  "description": "Compte à rebours ludique d'une école avant un événement (rentrée, examens, fête, sortie) : « J-5 » géant, titre fantaisie, enfant joyeux.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Lilita One",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E6B5C",
+    "accent": "#E8A92A"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, mot 1",
+      "exemple": "La rentrée",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, mot 2",
+      "exemple": "arrive",
+      "max": 12
+    },
+    {
+      "cle": "question",
+      "label": "Question d'accroche",
+      "exemple": "Êtes-vous prêts",
+      "max": 24
+    },
+    {
+      "cle": "jours",
+      "label": "Nombre de jours (J-…)",
+      "exemple": "5",
+      "max": 3,
+      "requis": true
+    },
+    {
+      "cle": "message",
+      "label": "Message du bandeau",
+      "exemple": "Dernières places disponibles en maternelle et au primaire. Inscrivez vos enfants dès maintenant !",
+      "max": 130
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'école",
+      "exemple": "Groupe scolaire Votre École",
+      "max": 36,
+      "requis": true
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votreecole",
+      "max": 28
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "+227 96 00 00 00",
+      "max": 20
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 44,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "enfant_photo",
+      "label": "Un enfant joyeux en uniforme (accord des parents)",
+      "detourer": true
+    },
+    {
+      "cle": "batiment_photo",
+      "label": "Photo du bâtiment de l'école",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Écusson de l'école (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le compte à rebours",
+      "champs": [
+        "jours",
+        "titre_1",
+        "titre_2",
+        "question"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Le message",
+      "champs": [
+        "message"
+      ],
+      "photos": [
+        "enfant_photo",
+        "batiment_photo"
+      ]
+    },
+    {
+      "titre": "Votre école",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

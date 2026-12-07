@@ -1,0 +1,170 @@
+{
+  "id": "action",
+  "nom": "Service – geste du métier",
+  "categorie": "service",
+  "domaine": "Services",
+  "description": "Artisan ou prestataire montré en plein travail (couture, repassage, réparation, cuisine…), avec son rangement à gauche et 4 services à droite.",
+  "largeur": 1080,
+  "hauteur": 1440,
+  "polices": [
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E6BF0",
+    "accent": "#8BD12A"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, phrase 1",
+      "exemple": "Bien fait.",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, phrase 2",
+      "exemple": "Bien rangé.",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Chaque vêtement traité avec soin et rendu impeccable",
+      "max": 70
+    },
+    {
+      "cle": "mots_accent",
+      "label": "Mots mis en valeur (2)",
+      "exemple": "soin · impeccable",
+      "max": 30
+    },
+    {
+      "cle": "service_1_titre",
+      "label": "Service 1 : titre",
+      "exemple": "Lavage",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "service_1_detail",
+      "label": "Service 1 : détail",
+      "exemple": "Linge de maison et vêtements",
+      "max": 44
+    },
+    {
+      "cle": "service_2_titre",
+      "label": "Service 2 : titre",
+      "exemple": "Repassage",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "service_2_detail",
+      "label": "Service 2 : détail",
+      "exemple": "Bazin, costumes, chemises",
+      "max": 44
+    },
+    {
+      "cle": "service_3_titre",
+      "label": "Service 3 : titre",
+      "exemple": "Teinture",
+      "max": 20
+    },
+    {
+      "cle": "service_3_detail",
+      "label": "Service 3 : détail",
+      "exemple": "Couleurs ravivées",
+      "max": 44
+    },
+    {
+      "cle": "service_4_titre",
+      "label": "Service 4 : titre",
+      "exemple": "Livraison",
+      "max": 20
+    },
+    {
+      "cle": "service_4_detail",
+      "label": "Service 4 : détail",
+      "exemple": "Récupéré et rapporté chez vous",
+      "max": 44
+    },
+    {
+      "cle": "devise",
+      "label": "Devise",
+      "exemple": "Propre, rapide, soigné",
+      "max": 34
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau ou téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 26,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_photo",
+      "label": "Vous, en plein geste du métier",
+      "detourer": true
+    },
+    {
+      "cle": "rangement_photo",
+      "label": "Votre rangement (armoire, étagère)",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "sous_titre",
+        "mots_accent"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "service_1_titre",
+        "service_1_detail",
+        "service_2_titre",
+        "service_2_detail",
+        "service_3_titre",
+        "service_3_detail",
+        "service_4_titre",
+        "service_4_detail"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les photos",
+      "champs": [],
+      "photos": [
+        "personne_photo",
+        "rangement_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "devise",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

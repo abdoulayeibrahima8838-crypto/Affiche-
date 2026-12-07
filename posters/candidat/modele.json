@@ -1,0 +1,32 @@
+{
+  "id": "candidat",
+  "nom": "Candidature – campagne",
+  "categorie": "evenement",
+  "domaine": "Institutions et ONG",
+  "description": "Candidature ou nomination dans une école, une université, une association ou une entreprise (élection de délégué, bureau d'association, prix) : slogan en lettres géantes, portrait, nom et fonction visée.",
+  "largeur": 1240,
+  "hauteur": 1754,
+  "polices": ["Archivo Black", "Montserrat", "Poppins"],
+  "couleurs": { "principale": "#3B1C8C", "accent": "#F26A21" },
+  "champs": [
+    { "cle": "organisation", "label": "Organisation", "exemple": "Association des étudiants", "max": 40, "requis": true },
+    { "cle": "nom", "label": "Nom du candidat", "exemple": "Prénom Nom", "max": 28, "requis": true },
+    { "cle": "slogan_1", "label": "Slogan, mot 1 (lettres géantes)", "exemple": "AGIR", "max": 8, "requis": true },
+    { "cle": "slogan_2", "label": "Slogan, mot 2 (lettres géantes)", "exemple": "ENSEMBLE", "max": 9, "requis": true },
+    { "cle": "fonction", "label": "Fonction visée", "exemple": "Candidat au poste de président", "max": 40, "requis": true },
+    { "cle": "hashtag_1", "label": "Hashtag 1", "exemple": "AgirEnsemble", "max": 22 },
+    { "cle": "hashtag_2", "label": "Hashtag 2", "exemple": "VotezPourLeChangement", "max": 26 },
+    { "cle": "annee", "label": "Année", "exemple": "2027", "max": 9 }
+  ],
+  "photos": [
+    { "cle": "personne_photo", "label": "Le candidat, de face, buste et mains", "detourer": true },
+    { "cle": "fond_photo", "label": "Photo du lieu (campus, ville) pour le fond", "detourer": false },
+    { "cle": "logo", "label": "Logo de l'organisation (PNG)", "detourer": false },
+    { "cle": "logo_2", "label": "Logo de campagne ou de soutien (PNG)", "detourer": false }
+  ],
+  "etapes": [
+    { "titre": "Le candidat", "champs": ["nom", "fonction", "organisation"], "photos": ["personne_photo"] },
+    { "titre": "Le slogan", "champs": ["slogan_1", "slogan_2"], "photos": [] },
+    { "titre": "Campagne", "champs": ["hashtag_1", "hashtag_2", "annee"], "photos": ["fond_photo", "logo", "logo_2"] }
+  ]
+}

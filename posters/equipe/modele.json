@@ -1,0 +1,99 @@
+{
+  "id": "equipe",
+  "nom": "Service – équipe au travail",
+  "categorie": "service",
+  "domaine": "Services",
+  "description": "Entreprise de service qui met en avant toute son équipe au travail (pressing, nettoyage, restauration, atelier, entreprise de BTP…), avec un titre rassurant en bas.",
+  "largeur": 1080,
+  "hauteur": 1440,
+  "polices": [
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E6BF0",
+    "accent": "#8BD12A"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Dites adieu",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "aux taches !",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Notre équipe s'occupe de tout,",
+      "max": 40
+    },
+    {
+      "cle": "surligne",
+      "label": "Mots surlignés (fin du sous-titre)",
+      "exemple": "vite et bien",
+      "max": 24
+    },
+    {
+      "cle": "devise",
+      "label": "Devise",
+      "exemple": "Propre, rapide, soigné",
+      "max": 34
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau ou téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 26,
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "equipe_photo",
+      "label": "Photo de l'équipe au travail (fond clair)",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La photo d'équipe",
+      "champs": [],
+      "photos": [
+        "equipe_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "sous_titre",
+        "surligne"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "devise",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

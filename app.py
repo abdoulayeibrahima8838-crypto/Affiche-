@@ -105,6 +105,8 @@ POLICES = {
                          ("PlayfairDisplay-400-italic.woff2", "400", "italic")],
     "Caveat": [("Caveat-700.woff2", "700", "normal")],
     "Archivo Black": [("ArchivoBlack-Regular.ttf", "400", "normal")],
+    "Lilita One": [("LilitaOne.woff2", "400", "normal")],
+    "Great Vibes": [("GreatVibes.woff2", "400", "normal")],
 }
 
 
