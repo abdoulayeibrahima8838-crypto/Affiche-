@@ -1,0 +1,32 @@
+{
+  "id": "thematique",
+  "nom": "Journée thématique – fond clair",
+  "categorie": "evenement",
+  "domaine": "Institutions et ONG",
+  "description": "Sensibilisation pour une journée mondiale ou thématique (santé, environnement, lecture, eau, paix…) par une école, une ONG ou une institution : titre, message d'engagement, personnages costumés.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": ["Caveat", "Montserrat", "Poppins"],
+  "couleurs": { "principale": "#2D6B5E", "accent": "#1EA0D8" },
+  "champs": [
+    { "cle": "nom_journee", "label": "Nom de la journée", "exemple": "Journée mondiale de l'environnement", "max": 44, "requis": true },
+    { "cle": "titre_1", "label": "Titre, ligne 1", "exemple": "Protégeons", "max": 12, "requis": true },
+    { "cle": "titre_2", "label": "Titre, ligne 2", "exemple": "notre planète", "max": 14, "requis": true },
+    { "cle": "sous_titre", "label": "Sous-titre", "exemple": "Chaque geste compte, à l'école comme à la maison.", "max": 80 },
+    { "cle": "paragraphe", "label": "Message d'engagement", "exemple": "Planter un arbre, économiser l'eau, ramasser les déchets : nos élèves s'engagent pour un quartier plus propre.", "max": 180 },
+    { "cle": "nom", "label": "Nom de l'établissement", "exemple": "Votre établissement", "max": 34, "requis": true },
+    { "cle": "reseau", "label": "Réseau social", "exemple": "@votreetablissement", "max": 28 },
+    { "cle": "telephone", "label": "Téléphone", "exemple": "+227 90 00 00 00", "max": 20 },
+    { "cle": "telephone_2", "label": "Deuxième numéro", "exemple": "", "max": 20 },
+    { "cle": "adresse", "label": "Adresse", "exemple": "Quartier, Niamey", "max": 40 }
+  ],
+  "photos": [
+    { "cle": "personnages_photo", "label": "Deux personnes en tenue du thème (accord des parents si enfants)", "detourer": true },
+    { "cle": "logo", "label": "Écusson ou logo (PNG)", "detourer": false }
+  ],
+  "etapes": [
+    { "titre": "La journée", "champs": ["nom_journee", "titre_1", "titre_2"], "photos": [] },
+    { "titre": "Votre message", "champs": ["sous_titre", "paragraphe"], "photos": ["personnages_photo"] },
+    { "titre": "Votre établissement", "champs": ["nom", "reseau", "telephone", "telephone_2", "adresse"], "photos": ["logo"] }
+  ]
+}

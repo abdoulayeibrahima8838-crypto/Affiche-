@@ -1,0 +1,32 @@
+{
+  "id": "fete",
+  "nom": "Fête nationale – date géante",
+  "categorie": "evenement",
+  "domaine": "Fêtes et vœux",
+  "description": "Vœux d'une école, d'une entreprise ou d'une institution pour une fête nationale du Niger (18 décembre, 3 août, 24 avril) : date géante, drapeau du Niger, message de vœux.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": ["Montserrat", "Poppins"],
+  "couleurs": { "principale": "#2D6B5E", "accent": "#F2B01E" },
+  "champs": [
+    { "cle": "jour_num", "label": "Jour (chiffre)", "exemple": "18", "max": 2, "requis": true },
+    { "cle": "mois", "label": "Mois", "exemple": "Décembre", "max": 10, "requis": true },
+    { "cle": "voeux_1", "label": "Vœux, ligne 1", "exemple": "Bonne fête", "max": 18, "requis": true },
+    { "cle": "voeux_2", "label": "Vœux, ligne 2", "exemple": "de la République", "max": 20, "requis": true },
+    { "cle": "phrase", "label": "Phrase", "exemple": "Ensemble, construisons un Niger uni et prospère.", "max": 80 },
+    { "cle": "nom", "label": "Nom de l'établissement", "exemple": "Votre établissement", "max": 34, "requis": true },
+    { "cle": "reseau", "label": "Réseau social", "exemple": "@votreetablissement", "max": 28 },
+    { "cle": "telephone", "label": "Téléphone", "exemple": "+227 90 00 00 00", "max": 20 },
+    { "cle": "telephone_2", "label": "Deuxième numéro", "exemple": "", "max": 20 },
+    { "cle": "adresse", "label": "Adresse", "exemple": "Quartier, Niamey", "max": 40 }
+  ],
+  "photos": [
+    { "cle": "groupe_photo", "label": "Groupe qui lève le drapeau (accord des parents si enfants)", "detourer": true },
+    { "cle": "logo", "label": "Écusson ou logo (PNG)", "detourer": false }
+  ],
+  "etapes": [
+    { "titre": "La date", "champs": ["jour_num", "mois"], "photos": [] },
+    { "titre": "Vos vœux", "champs": ["voeux_1", "voeux_2", "phrase"], "photos": ["groupe_photo"] },
+    { "titre": "Votre établissement", "champs": ["nom", "reseau", "telephone", "telephone_2", "adresse"], "photos": ["logo"] }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "slogan",
+  "nom": "Pub – slogan et objet",
+  "categorie": "boutique",
+  "domaine": "Mode et produits",
+  "description": "Publicité pour un produit ou une marque (chaussures, sac, vêtement, téléphone, parfum…) : le produit en grand qui « entre » dans l'affiche, un slogan entre guillemets et un bandeau de contact.",
+  "largeur": 1080,
+  "hauteur": 1440,
+  "polices": ["Montserrat", "Poppins"],
+  "couleurs": { "principale": "#0F4D3A", "accent": "#2ECC71" },
+  "champs": [
+    { "cle": "marque", "label": "Nom de la marque", "exemple": "Votre marque", "max": 24, "requis": true },
+    { "cle": "hashtag", "label": "Hashtag", "exemple": "#NouvelleCollection", "max": 26 },
+    { "cle": "slogan", "label": "Slogan (sans guillemets)", "exemple": "Marchez avec style, chaque jour", "max": 48, "requis": true },
+    { "cle": "accroche", "label": "Phrase d'accroche", "exemple": "Chaussures en cuir, fabriquées pour durer. Livraison partout à Niamey.", "max": 90 },
+    { "cle": "telephone", "label": "Téléphone / WhatsApp", "exemple": "+227 90 00 00 00", "max": 20, "requis": true },
+    { "cle": "reseau", "label": "Réseau social", "exemple": "@votremarque", "max": 26 }
+  ],
+  "photos": [
+    { "cle": "objet_photo", "label": "Le produit (ou la personne en action), fond uni", "detourer": true },
+    { "cle": "logo", "label": "Logo (PNG)", "detourer": false }
+  ],
+  "etapes": [
+    { "titre": "Votre marque", "champs": ["marque", "hashtag"], "photos": ["logo"] },
+    { "titre": "Le produit", "champs": [], "photos": ["objet_photo"] },
+    { "titre": "Le slogan", "champs": ["slogan", "accroche"], "photos": [] },
+    { "titre": "Contact", "champs": ["telephone", "reseau"], "photos": [] }
+  ]
+}

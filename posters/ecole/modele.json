@@ -1,0 +1,35 @@
+{
+  "id": "ecole",
+  "nom": "École – inscriptions",
+  "categorie": "evenement",
+  "domaine": "Écoles",
+  "description": "École, collège, lycée ou centre de formation qui annonce l'ouverture des inscriptions : année scolaire, cycles proposés, photo d'élèves et du bâtiment.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": ["Montserrat", "Poppins"],
+  "couleurs": { "principale": "#2D6B5E", "accent": "#F0B323" },
+  "champs": [
+    { "cle": "mot_1", "label": "Titre, ligne 1", "exemple": "Inscriptions", "max": 14, "requis": true },
+    { "cle": "mot_2", "label": "Titre, ligne 2", "exemple": "ouvertes", "max": 12, "requis": true },
+    { "cle": "annee", "label": "Année scolaire", "exemple": "2026 – 2027", "max": 14, "requis": true },
+    { "cle": "cycles_1", "label": "Cycles (ligne 1)", "exemple": "Maternelle · Primaire · Collège", "max": 36, "requis": true },
+    { "cle": "cycles_2", "label": "Programmes (ligne 2)", "exemple": "Bilingue français – anglais", "max": 36 },
+    { "cle": "bouton", "label": "Texte du bouton", "exemple": "Contactez-nous", "max": 18 },
+    { "cle": "nom", "label": "Nom de l'école", "exemple": "Groupe scolaire Votre École", "max": 36, "requis": true },
+    { "cle": "reseau", "label": "Réseau social", "exemple": "@votreecole", "max": 28 },
+    { "cle": "telephone", "label": "Téléphone", "exemple": "+227 90 00 00 00", "max": 20, "requis": true },
+    { "cle": "telephone_2", "label": "Deuxième numéro", "exemple": "+227 96 00 00 00", "max": 20 },
+    { "cle": "adresse", "label": "Adresse", "exemple": "Quartier, Niamey", "max": 44, "requis": true }
+  ],
+  "photos": [
+    { "cle": "eleves_photo", "label": "Deux élèves souriants (avec l'accord des parents)", "detourer": true },
+    { "cle": "batiment_photo", "label": "Photo de la cour ou du bâtiment", "detourer": false },
+    { "cle": "logo", "label": "Écusson de l'école (PNG)", "detourer": false }
+  ],
+  "etapes": [
+    { "titre": "L'annonce", "champs": ["mot_1", "mot_2", "annee"], "photos": [] },
+    { "titre": "Vos cycles", "champs": ["cycles_1", "cycles_2", "bouton"], "photos": [] },
+    { "titre": "Les photos", "champs": [], "photos": ["eleves_photo", "batiment_photo"] },
+    { "titre": "Votre école", "champs": ["nom", "reseau", "telephone", "telephone_2", "adresse"], "photos": ["logo"] }
+  ]
+}

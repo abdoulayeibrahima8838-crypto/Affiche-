@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --pied: {{ c.principale }}; --b: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #1f2a30;
+  background: radial-gradient(circle at 88% 6%, #fff 0%, rgba(255,255,255,0) 30%), linear-gradient(180deg, #F6FAFD 0%, #EEF6FB 45%, #DCEEF8 100%); }
+.fit { overflow: hidden; min-width: 0; }
+.ville { position: absolute; left: 0; top: 820px; width: 560px; height: 370px; display: flex; align-items: flex-end; gap: 10px; opacity: .5; -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent); mask-image: linear-gradient(90deg, #000 40%, transparent); }
+.ville i { flex: 1; background: #C9DFEC; }
+.brume { position: absolute; left: 0; top: 1040px; width: 1080px; height: 160px; background: linear-gradient(180deg, rgba(255,255,255,0), #fff); }
+.logo { position: absolute; left: 50px; top: 46px; width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; }
+.logo img { max-width: 130px; max-height: 130px; }
+.journee { position: absolute; right: 50px; top: 50px; width: 520px; height: 170px; display: flex; align-items: center; gap: 18px; justify-content: flex-end; }
+.picto { flex: none; width: 110px; height: 110px; border-radius: 50%; border: 4px solid var(--b); display: flex; align-items: center; justify-content: center; color: var(--b); background: #fff; }
+.picto svg { width: 62px; height: 62px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.journee .nomj { width: 370px; height: 150px; padding: 0 12px; display: flex; align-items: center; justify-content: flex-end; font-family: 'Caveat'; font-weight: 700; font-size: 50px; line-height: 1.05; color: var(--p); text-align: right; }
+.croix { position: absolute; color: var(--b); font-family: 'Montserrat'; font-weight: 800; font-size: 34px; opacity: .8; }
+.titre { position: absolute; left: 56px; width: 640px; height: 122px; font-family: 'Montserrat'; font-weight: 900; font-size: 108px; line-height: 1.08; letter-spacing: -0.03em; color: var(--p); white-space: nowrap; }
+.sous { position: absolute; left: 60px; top: 530px; width: 560px; height: 140px; font-family: 'Montserrat'; font-weight: 700; font-size: 32px; line-height: 1.35; color: #2f3b42; }
+.para { position: absolute; left: 60px; top: 690px; width: 520px; height: 175px; font-size: 24px; line-height: 1.45; color: #56646c; }
+.trait { position: absolute; left: 58px; top: 878px; width: 260px; height: 36px; fill: none; stroke: var(--p); stroke-width: 6; stroke-linecap: round; }
+.globe { position: absolute; left: 590px; top: 900px; width: 470px; height: 470px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9BE0FF, var(--b) 45%, color-mix(in srgb, var(--b) 60%, #002a50)); box-shadow: inset -30px -30px 60px rgba(0,0,0,.2), 0 20px 40px rgba(0,60,100,.2); overflow: hidden; }
+.globe i { position: absolute; background: #6BC46D; border-radius: 45% 55% 50% 40%; opacity: .9; }
+.persos { position: absolute; left: 470px; top: 470px; width: 600px; height: 620px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 16px 24px rgba(0,0,0,.22)); }
+{% include "_commun/pied3.css" %}
+</style></head>
+<body>
+<div id="affiche">
+  <div class="ville">{% for h in [140,230,180,300,200,260,150,320,210,170] %}<i style="height:{{ h }}px"></i>{% endfor %}</div>
+  <div class="brume"></div>
+  {% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
+
+  {% set j = t.nom_journee|lower %}
+  <div class="journee">
+    <div class="nomj fit">{{ t.nom_journee }}</div>
+    <div class="picto">
+      {% if 'sant' in j or 'paludisme' in j or 'sida' in j or 'vaccin' in j or 'cancer' in j %}<svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+      {% elif 'environ' in j or 'arbre' in j or 'forêt' in j or 'climat' in j or 'terre' in j %}<svg viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 14 10"/></svg>
+      {% elif 'eau' in j %}<svg viewBox="0 0 24 24"><path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/></svg>
+      {% elif 'lecture' in j or 'livre' in j or 'éducation' in j or 'alphab' in j or 'enseignant' in j %}<svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/></svg>
+      {% elif 'femme' in j or 'enfant' in j or 'paix' in j or 'famille' in j %}<svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-3 5 5 0 0 1 8 3c0 6-8 11-8 11z"/></svg>
+      {% else %}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>{% endif %}
+    </div>
+  </div>
+  <div class="croix" style="left:520px;top:80px">+</div><div class="croix" style="left:980px;top:230px">+</div><div class="croix" style="left:640px;top:250px;font-size:24px">+</div>
+
+  <div class="titre fit" style="top:262px">{{ t.titre_1 }}</div>
+  <div class="titre fit" style="top:384px">{{ t.titre_2 }}</div>
+  {% if t.sous_titre %}<div class="sous fit">{{ t.sous_titre }}</div>{% endif %}
+  {% if t.paragraphe %}<div class="para fit">{{ t.paragraphe }}</div>{% endif %}
+  <svg class="trait" viewBox="0 0 260 36"><path d="M6 24 C 60 6, 120 34, 170 16 S 240 10, 254 18"/></svg>
+
+  <div class="globe"><i style="left:60px;top:90px;width:140px;height:90px"></i><i style="left:230px;top:60px;width:110px;height:140px"></i><i style="left:120px;top:250px;width:170px;height:110px"></i><i style="left:330px;top:230px;width:90px;height:80px"></i></div>
+  {% if p.personnages_photo or apercu %}<div class="persos" style="background-image:url('{{ p.personnages_photo or silhouette }}'){% if not p.personnages_photo %};opacity:.55;filter:grayscale(1) brightness(.8){% endif %}"></div>{% endif %}
+
+  {% include "_commun/pied3.html" %}
+</div>
+</body></html>
