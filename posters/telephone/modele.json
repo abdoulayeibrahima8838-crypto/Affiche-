@@ -1,0 +1,31 @@
+{
+  "id": "telephone",
+  "nom": "Annonce – téléphone géant",
+  "categorie": "service",
+  "domaine": "Téléphones et services en ligne",
+  "description": "Annonce d'un service pratique sur téléphone : nouveau moyen de paiement, application, inscription ou démarche en ligne, avec deux options (en ligne ou sur place).",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": ["Montserrat", "Poppins"],
+  "couleurs": { "principale": "#2D6B5E", "accent": "#F0B323" },
+  "champs": [
+    { "cle": "etablissement", "label": "Nom de l'établissement", "exemple": "Votre établissement", "max": 40, "requis": true },
+    { "cle": "reseau", "label": "Réseau social", "exemple": "@votreetablissement", "max": 26 },
+    { "cle": "titre_mot", "label": "Titre : mot mis en valeur", "exemple": "Payez", "max": 10, "requis": true },
+    { "cle": "titre_2", "label": "Titre, ligne 2", "exemple": "vos frais", "max": 14, "requis": true },
+    { "cle": "titre_3", "label": "Titre, ligne 3", "exemple": "en 2 minutes", "max": 14 },
+    { "cle": "option_1_titre", "label": "Option 1 : titre", "exemple": "En ligne", "max": 16, "requis": true },
+    { "cle": "option_1_detail", "label": "Option 1 : détail", "exemple": "Depuis votre téléphone, 24 h/24", "max": 44 },
+    { "cle": "option_2_titre", "label": "Option 2 : titre", "exemple": "Sur place", "max": 16 },
+    { "cle": "option_2_detail", "label": "Option 2 : détail", "exemple": "À l'accueil, du lundi au vendredi", "max": 44 },
+    { "cle": "adresse", "label": "Adresse", "exemple": "Quartier, Niamey", "max": 34, "requis": true },
+    { "cle": "telephone", "label": "Téléphone / WhatsApp", "exemple": "+227 90 00 00 00", "max": 20, "requis": true },
+    { "cle": "telephone_2", "label": "Deuxième numéro", "exemple": "", "max": 20 }
+  ],
+  "photos": [
+    { "cle": "capture", "label": "Capture d'écran du service (sans données personnelles)", "detourer": false },
+    { "cle": "personne_photo", "label": "Personne qui montre l'écran", "detourer": true },
+    { "cle": "lieu_photo", "label": "Photo du lieu (option sur place)", "detourer": false },
+    { "cle": "logo", "label": "Logo (PNG)", "detourer": false }
+  ]
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --f: color-mix(in srgb, {{ c.principale }} 70%, #000); --pale: color-mix(in srgb, {{ c.principale }} 7%, #fff); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1440px; }
+#affiche { position: relative; width: 1080px; height: 1440px; overflow: hidden; font-family: 'Poppins', sans-serif; background: var(--pale); color: #111; }
+.fit { overflow: hidden; min-width: 0; }
+.grille { position: absolute; left: 0; top: 0; width: 1080px; height: 760px;
+  background-image: linear-gradient(rgba(0,0,0,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.045) 1px, transparent 1px); background-size: 44px 44px; }
+.etoile { position: absolute; width: 46px; height: 46px; background: #F28C28; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.blob { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFB15C, #F28C28 55%, #C9621A); }
+.blob::after { content: ''; position: absolute; left: 30%; top: 30%; width: 34%; height: 34%; border-radius: 50%; background: rgba(120,50,0,.35); }
+.entete { position: absolute; left: 60px; top: 54px; width: 470px; height: 100px; display: flex; align-items: center; gap: 16px; }
+.icone { flex: none; width: 84px; height: 84px; border-radius: 22px; background: var(--p); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.icone img { max-width: 76px; max-height: 76px; }
+.nom { font-family: 'Montserrat'; font-weight: 900; font-size: 34px; line-height: 1.02; text-transform: uppercase; }
+.nom div { height: 36px; white-space: nowrap; }
+.pilule { position: absolute; right: 50px; top: 74px; max-width: 440px; height: 62px; border-radius: 999px; background: var(--p); color: #fff; display: flex; align-items: center; gap: 12px; padding: 0 26px; font-style: italic; font-weight: 500; font-size: 24px; white-space: nowrap; }
+.pilule i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--a); }
+.titre { position: absolute; left: 56px; width: 560px; height: 118px; font-family: 'Montserrat'; font-weight: 900; font-size: 104px; line-height: 1.1; white-space: nowrap; letter-spacing: -0.02em; }
+.t1 { top: 196px; color: var(--f); }
+.t2 { top: 312px; color: var(--a); text-shadow: 0 5px 0 rgba(0,0,0,.18); }
+.accroche { position: absolute; left: 60px; top: 452px; width: 500px; height: 170px; font-size: 27px; line-height: 1.45; color: #2a2a2a; }
+.personne { position: absolute; right: -10px; top: 150px; width: 540px; height: 640px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 20px 26px rgba(0,0,0,.25)); }
+.bas { position: absolute; left: 0; top: 760px; width: 1080px; height: 680px; background: var(--f); border-radius: 60px 60px 0 0; }
+.carte { position: absolute; left: 50px; top: 650px; width: 520px; height: 650px; background: #fff; border-radius: 34px; box-shadow: 0 24px 50px rgba(0,0,0,.25); padding: 30px 32px; }
+.carte .ptitre { display: inline-flex; align-items: center; max-width: 456px; height: 58px; padding: 0 24px; border-radius: 999px; background: var(--p); color: #fff; font-family: 'Montserrat'; font-weight: 800; font-size: 25px; white-space: nowrap; margin-bottom: 18px; }
+.ligne { display: flex; align-items: center; gap: 16px; height: 66px; font-size: 27px; font-weight: 500; white-space: nowrap; }
+.ligne > .fit { flex: 1; min-width: 0; }
+.coche { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--p); display: flex; align-items: center; justify-content: center; }
+.mosa { position: absolute; left: 610px; top: 820px; width: 420px; height: 420px; border-radius: 30px; border: 6px solid rgba(255,255,255,.9); overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(255,255,255,.9); }
+.mosa div { background-size: cover; background-position: center; background-color: color-mix(in srgb, var(--p) 45%, #fff); }
+.mosa.une div:first-child { grid-column: 1 / 3; grid-row: 1 / 3; }
+.avantage { position: absolute; left: 610px; top: 1262px; width: 420px; height: 72px; border-radius: 20px; background: var(--a); color: var(--f); display: flex; align-items: center; justify-content: center; gap: 14px; font-family: 'Montserrat'; font-weight: 800; font-size: 28px; white-space: nowrap; padding: 0 18px; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.pied { position: absolute; left: 50px; right: 50px; top: 1354px; height: 62px; border-radius: 999px; border: 2px solid rgba(255,255,255,.55); color: #fff; display: flex; align-items: center; padding: 0 28px; gap: 18px; font-size: 22px; }
+.pied .bloc { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+.pied .sep { width: 2px; height: 30px; background: rgba(255,255,255,.55); }
+.pied svg { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--a); stroke-width: 2; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="grille"></div>
+  <div class="etoile" style="left:520px;top:130px"></div>
+  <div class="etoile" style="left:600px;top:560px;width:30px;height:30px"></div>
+  <div class="etoile" style="left:470px;top:640px;width:34px;height:34px"></div>
+  <div class="blob" style="left:960px;top:190px;width:200px;height:200px"></div>
+  <div class="blob" style="left:950px;top:600px;width:110px;height:110px"></div>
+
+  <div class="entete">
+    <div class="icone">{% if p.logo %}<img src="{{ p.logo }}">{% else %}<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>{% endif %}</div>
+    <div class="nom"><div class="fit">{{ t.nom_1 }}</div>{% if t.nom_2 %}<div class="fit" style="color: var(--p)">{{ t.nom_2 }}</div>{% endif %}</div>
+  </div>
+  {% if t.slogan %}<div class="pilule"><i></i><span class="fit">{{ t.slogan }}</span></div>{% endif %}
+
+  <div class="titre t1 fit">{{ t.titre_1 }}</div>
+  <div class="titre t2 fit">{{ t.titre_2 }}</div>
+  {% if t.accroche %}<div class="accroche fit">{{ t.accroche }}</div>{% endif %}
+
+  {% if p.personne_photo or apercu %}<div class="personne" style="background-image:url('{{ p.personne_photo or silhouette }}'){% if not p.personne_photo %};opacity:.5{% endif %}"></div>{% endif %}
+
+  <div class="bas"></div>
+  <div class="carte">
+    <div class="ptitre"><span class="fit">{{ t.liste_titre or "Nos produits" }}</span></div>
+    {% for i in range(1, 9) %}{% set v = t['produit_' ~ i] %}{% if v %}
+    <div class="ligne"><span class="coche"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span class="fit">{{ v }}</span></div>
+    {% endif %}{% endfor %}
+  </div>
+
+  {% set photos_mosa = [p.mosaique_1, p.mosaique_2, p.mosaique_3, p.mosaique_4]|select|list %}
+  {% if photos_mosa or apercu %}
+  <div class="mosa{% if photos_mosa|length == 1 %} une{% endif %}">
+    {% if photos_mosa %}{% for ph in photos_mosa %}<div style="background-image:url('{{ ph }}')"></div>{% endfor %}
+    {% else %}<div></div><div style="opacity:.7"></div><div style="opacity:.8"></div><div></div>{% endif %}
+  </div>
+  {% endif %}
+  {% if t.avantage %}<div class="avantage"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span class="fit">{{ t.avantage }}</span></div>{% endif %}
+
+  <div class="pied">
+    {% if t.site %}<div class="bloc"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span class="fit">{{ t.site }}</span></div><div class="sep"></div>{% endif %}
+    <div class="bloc"><svg viewBox="0 0 24 24"><path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="fit">{{ t.adresse }}</span></div>
+  </div>
+</div>
+</body></html>

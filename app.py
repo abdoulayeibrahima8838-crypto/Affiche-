@@ -95,24 +95,31 @@ def charger_modeles():
 MODELES = charger_modeles()
 
 
-@lru_cache(maxsize=1)
-def css_polices():
-    """Polices intégrées en base64 : le rendu ne dépend pas d'internet."""
-    polices = [
-        ("Anton", "Anton-Regular.ttf", "400"),
-        ("Montserrat", "Montserrat-VF.ttf", "100 900"),
-        ("Poppins", "Poppins-Regular.ttf", "400"),
-        ("Poppins", "Poppins-Medium.ttf", "500"),
-        ("Poppins", "Poppins-Bold.ttf", "600 800"),
-    ]
+POLICES = {
+    "Anton": [("Anton-Regular.ttf", "400", "normal")],
+    "Montserrat": [("Montserrat-VF.ttf", "100 900", "normal")],
+    "Poppins": [("Poppins-Regular.ttf", "400", "normal"), ("Poppins-Medium.ttf", "500", "normal"),
+                ("Poppins-Bold.ttf", "600 800", "normal")],
+    "Playfair Display": [("PlayfairDisplay-900.woff2", "700 900", "normal"),
+                         ("PlayfairDisplay-400-italic.woff2", "400", "italic")],
+    "Caveat": [("Caveat-700.woff2", "700", "normal")],
+    "Archivo Black": [("ArchivoBlack-Regular.ttf", "400", "normal")],
+}
+
+
+@lru_cache(maxsize=32)
+def css_polices(familles=("Anton", "Montserrat", "Poppins")):
+    """Polices intégrées en base64 (seulement celles du modèle) : le rendu ne dépend pas d'internet."""
     css = []
-    for famille, fichier, poids in polices:
-        with open(os.path.join(DOSSIER_POLICES, fichier), "rb") as f:
-            donnees = base64.b64encode(f.read()).decode()
-        css.append(
-            f"@font-face{{font-family:'{famille}';font-weight:{poids};"
-            f"src:url(data:font/ttf;base64,{donnees}) format('truetype');}}"
-        )
+    for famille in familles:
+        for fichier, poids, style in POLICES[famille]:
+            with open(os.path.join(DOSSIER_POLICES, fichier), "rb") as f:
+                donnees = base64.b64encode(f.read()).decode()
+            fmt = "woff2" if fichier.endswith(".woff2") else "truetype"
+            css.append(
+                f"@font-face{{font-family:'{famille}';font-weight:{poids};font-style:{style};"
+                f"src:url(data:font/{fmt};base64,{donnees}) format('{fmt}');}}"
+            )
     return "\n".join(css)
 
 
@@ -187,11 +194,15 @@ def textes_par_claude(modele, saisis, precisions):
         "- Numéros de téléphone au format +227 XX XX XX XX quand c'est un numéro nigérien.\n"
         "- Prix en FCFA avec une espace tous les trois chiffres (10 000 FCFA).\n"
         "- Couleurs : garde celles par défaut, sauf si le client donne ses couleurs ou sa marque.\n"
-        "- Signale dans « alertes » toute incohérence (le jour ne correspond pas à la date, etc.)."
+        "- Signale dans « alertes » toute incohérence (le jour ne correspond pas à la date, prix promo plus cher que l'ancien, etc.).\n"
+        "- Vérifie que le sujet du client correspond à l'usage du modèle. Si ce n'est pas le cas "
+        "(par exemple une vente de téléphones sur un modèle de formation), ajoute une alerte qui commence par "
+        "« Modèle : » et explique en une phrase pourquoi un autre type d'affiche conviendrait mieux."
     )
 
     demande = {
         "modele": modele["nom"],
+        "usage_du_modele": modele["description"],
         "zones": {ch["cle"]: {"role": ch["label"], "max": ch["max"]} for ch in modele["champs"]},
         "saisie_du_client": saisis,
         "precisions_du_client": precisions,
@@ -227,7 +238,8 @@ def textes_par_claude(modele, saisis, precisions):
 def html_affiche(modele, textes, photos, couleurs, apercu=False):
     gabarit = gabarits.get_template(f"{modele['id']}/gabarit.html")
     return gabarit.render(
-        t=textes, p=photos, c=couleurs, polices=css_polices(),
+        t=textes, p=photos, c=couleurs,
+        polices=css_polices(tuple(modele.get("polices", ["Anton", "Montserrat", "Poppins"]))),
         silhouette=SILHOUETTE, apercu=apercu,
     )
 
