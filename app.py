@@ -129,11 +129,27 @@ def css_polices(familles=("Anton", "Montserrat", "Poppins")):
 
 # ------------------------------------------------------------------ photos
 
+def rogner_transparence(image):
+    """Retire les bords transparents d'une image détourée, pour que le sujet remplisse sa place."""
+    alpha = image.getchannel("A")
+    if alpha.getextrema()[0] == 255:
+        return image
+    boite = alpha.point(lambda v: 255 if v > 24 else 0).getbbox()
+    if not boite:
+        return image
+    l, h, r, b = boite
+    if (r - l) * (b - h) > 0.97 * image.width * image.height:
+        return image
+    m = round(max(r - l, b - h) * 0.01)
+    return image.crop((max(0, l - m), max(0, h - m), min(image.width, r + m), min(image.height, b + m)))
+
+
 def preparer_photo(fichier, detourer=False):
     """Redresse et réduit la photo. Le détourage se fait avant, dans l'écran de retouche."""
     image = ImageOps.exif_transpose(Image.open(fichier.stream))
     image.thumbnail((1600, 1600))
     image = image.convert("RGBA")
+    image = rogner_transparence(image)
     tampon = io.BytesIO()
     image.save(tampon, format="PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(tampon.getvalue()).decode()

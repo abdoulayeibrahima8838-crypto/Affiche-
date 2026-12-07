@@ -22,11 +22,13 @@ body { width: 1080px; height: 1350px; }
 .l3 { top: 404px; height: 84px; font-weight: 500; font-size: 70px; }
 .tel { position: absolute; left: 80px; top: 330px; width: 400px; height: 790px; border-radius: 64px; padding: 16px; transform: rotate(-5deg);
   background: linear-gradient(135deg, #E9EEF3, #8C97A3 45%, #DDE3EA 70%, #6F7A86); box-shadow: 0 30px 60px rgba(0,0,0,.35); }
-.ecran { width: 100%; height: 100%; border-radius: 50px; overflow: hidden; background: #fff; position: relative; background-size: cover; background-position: top center; }
+.ecran { width: 100%; height: 100%; border-radius: 50px; overflow: hidden; background: #fff; position: relative; }
+.ecran .flou { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(22px) brightness(.85); }
+.ecran .cap { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center top; }
 .encoche { position: absolute; left: 50%; top: 14px; width: 120px; height: 28px; margin-left: -60px; border-radius: 20px; background: #111; z-index: 2; }
 .maquette { position: absolute; inset: 60px 26px 26px; display: flex; flex-direction: column; gap: 18px; }
 .maquette .b { border-radius: 16px; background: #EEF2F6; }
-.personne { position: absolute; left: 360px; top: 400px; width: 420px; height: 560px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 16px 24px rgba(0,0,0,.3)); }
+.personne { position: absolute; left: 400px; top: 470px; width: 560px; height: 490px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 16px 24px rgba(0,0,0,.3)); }
 .arc { position: absolute; left: 520px; top: 520px; width: 420px; height: 300px; border: 5px solid var(--a); border-color: var(--a) transparent transparent transparent; border-radius: 50%; transform: rotate(14deg); opacity: .9; }
 .bande { position: absolute; left: 0; top: 960px; width: 1080px; height: 390px; background: var(--p); }
 .fleche { position: absolute; width: 90px; height: 70px; fill: none; stroke: var(--a); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
@@ -56,7 +58,8 @@ body { width: 1080px; height: 1350px; }
   <div class="titre l2 fit">{{ t.titre_2 }}</div>
   {% if t.titre_3 %}<div class="titre l3 fit">{{ t.titre_3 }}</div>{% endif %}
 
-  <div class="tel"><div class="ecran" {% if p.capture %}style="background-image:url('{{ p.capture }}')"{% endif %}>
+  <div class="tel"><div class="ecran">
+    {% if p.capture %}<div class="flou" style="background-image:url('{{ p.capture }}')"></div><img class="cap" src="{{ p.capture }}">{% endif %}
     <div class="encoche"></div>
     {% if not p.capture %}<div class="maquette">
       <div class="b" style="height:90px;background:var(--p);opacity:.9"></div>
