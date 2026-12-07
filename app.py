@@ -32,6 +32,7 @@ import io
 import json
 import os
 import sys
+import time
 import uuid
 from functools import lru_cache
 
@@ -195,7 +196,7 @@ def textes_par_claude(modele, saisis, precisions):
         "couleurs_par_defaut": couleurs,
     }
 
-    client = anthropic.Anthropic()
+    client = anthropic.Anthropic(timeout=40, max_retries=1)
     reponse = client.messages.create(
         model=MODELE_CLAUDE,
         max_tokens=1500,
@@ -205,6 +206,7 @@ def textes_par_claude(modele, saisis, precisions):
         messages=[{"role": "user", "content": json.dumps(demande, ensure_ascii=False)}],
     )
     resultat = next(b.input for b in reponse.content if b.type == "tool_use")
+    journal(f"Claude : {reponse.usage.input_tokens} jetons lus, {reponse.usage.output_tokens} écrits")
 
     textes = {}
     for ch in modele["champs"]:
@@ -228,19 +230,32 @@ def html_affiche(modele, textes, photos, couleurs, apercu=False):
     )
 
 
+def journal(message):
+    print(f"[affiche] {message}", flush=True)
+
+
 def rendre_png(html, largeur, hauteur, chemin, echelle=2):
     from playwright.sync_api import sync_playwright
 
+    debut = time.time()
     with sync_playwright() as pw:
-        navigateur = pw.chromium.launch(args=["--no-sandbox"])
+        # --disable-dev-shm-usage : dans Docker, la mémoire partagée est minuscule
+        # et Chromium s'y bloque sans ce réglage.
+        navigateur = pw.chromium.launch(
+            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-zygote"],
+            timeout=60000,
+        )
+        journal(f"navigateur lancé en {time.time() - debut:.1f} s")
         try:
             page = navigateur.new_page(
                 viewport={"width": largeur, "height": hauteur}, device_scale_factor=echelle
             )
+            page.set_default_timeout(60000)
             page.set_content(html, wait_until="load")
             page.evaluate("document.fonts.ready")
             page.evaluate(SCRIPT_AJUSTEMENT)
             page.locator("#affiche").screenshot(path=chemin, type="png")
+            journal(f"PNG prêt en {time.time() - debut:.1f} s")
         finally:
             navigateur.close()
 
@@ -283,7 +298,10 @@ def generer():
                 photos[ph["cle"]] = preparer_photo(f, ph.get("detourer", False))
 
         precisions = request.form.get("precisions", "").strip()[:500]
+        journal(f"demande reçue : modèle {modele['id']}, {len(photos)} photo(s)")
+        debut = time.time()
         textes, couleurs, alertes = textes_par_claude(modele, saisis, precisions)
+        journal(f"textes prêts en {time.time() - debut:.1f} s")
 
         nom = f"{uuid.uuid4().hex}.png"
         html = html_affiche(modele, textes, photos, couleurs)
