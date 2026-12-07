@@ -32,6 +32,7 @@ import io
 import json
 import os
 import sys
+import threading
 import time
 import uuid
 from functools import lru_cache
@@ -234,7 +235,15 @@ def journal(message):
     print(f"[affiche] {message}", flush=True)
 
 
+VERROU_RENDU = threading.Lock()
+
+
 def rendre_png(html, largeur, hauteur, chemin, echelle=2):
+    with VERROU_RENDU:
+        _rendre_png(html, largeur, hauteur, chemin, echelle)
+
+
+def _rendre_png(html, largeur, hauteur, chemin, echelle):
     from playwright.sync_api import sync_playwright
 
     debut = time.time()
@@ -300,7 +309,12 @@ def generer():
         precisions = request.form.get("precisions", "").strip()[:500]
         journal(f"demande reçue : modèle {modele['id']}, {len(photos)} photo(s)")
         debut = time.time()
-        textes, couleurs, alertes = textes_par_claude(modele, saisis, precisions)
+        try:
+            textes, couleurs, alertes = textes_par_claude(modele, saisis, precisions)
+        except Exception as e:  # Claude indisponible : l'affiche sort quand même
+            journal(f"Claude indisponible : {e}")
+            textes, couleurs = saisis, dict(modele["couleurs"])
+            alertes = ["Textes non relus automatiquement cette fois : vérifie l'orthographe."]
         journal(f"textes prêts en {time.time() - debut:.1f} s")
 
         nom = f"{uuid.uuid4().hex}.png"
@@ -312,6 +326,31 @@ def generer():
     except Exception as e:
         app.logger.exception("Échec de génération")
         return jsonify({"ok": False, "error": f"Erreur inattendue : {e}"}), 500
+
+
+@app.route("/sante")
+def sante():
+    """Diagnostic : clé Claude, appel Claude, fabrication d'une petite image."""
+    rapport = {"cle_claude": bool(os.environ.get("ANTHROPIC_API_KEY")), "modele_claude": MODELE_CLAUDE}
+    if rapport["cle_claude"]:
+        debut = time.time()
+        try:
+            import anthropic
+            anthropic.Anthropic(timeout=30, max_retries=0).messages.create(
+                model=MODELE_CLAUDE, max_tokens=5, messages=[{"role": "user", "content": "OK"}])
+            rapport["claude"] = f"OK en {time.time() - debut:.1f} s"
+        except Exception as e:
+            rapport["claude"] = f"ERREUR : {e}"
+    debut = time.time()
+    try:
+        m = MODELES["promo"]
+        textes = {ch["cle"]: ch["exemple"] for ch in m["champs"]}
+        rendre_png(html_affiche(m, textes, {}, m["couleurs"]), m["largeur"], m["hauteur"],
+                   os.path.join(DOSSIER_SORTIE, "sante.png"), echelle=1)
+        rapport["image"] = f"OK en {time.time() - debut:.1f} s"
+    except Exception as e:
+        rapport["image"] = f"ERREUR : {e}"
+    return jsonify(rapport)
 
 
 def fabriquer_apercus():

@@ -233,6 +233,24 @@
     go(2);
   }
 
+  // Réduit une photo de téléphone (souvent 4 à 10 Mo) à environ 300 Ko avant l'envoi.
+  function reduirePhoto(fichier, maxCote = 1600) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        const r = Math.min(1, maxCote / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * r); cv.height = Math.round(img.height * r);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        const png = /png/i.test(fichier.type);
+        cv.toBlob(b => resolve(b || fichier), png ? 'image/png' : 'image/jpeg', 0.85);
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = () => resolve(fichier);
+      img.src = URL.createObjectURL(fichier);
+    });
+  }
+
   async function generateAffiche() {
     const fd = new FormData();
     fd.append('modele', modele.id);
@@ -243,7 +261,10 @@
       fd.append(ch.cle, v);
     });
     if (manquants.length) { alert('À remplir : ' + manquants.join(', ')); return; }
-    Object.entries(photos).forEach(([k, f]) => fd.append(k, f));
+    for (const [k, f] of Object.entries(photos)) {
+      const petit = await reduirePhoto(f);
+      fd.append(k, petit, (petit.type && petit.type.includes('png')) ? k + '.png' : k + '.jpg');
+    }
     fd.append('precisions', document.getElementById('f-precisions').value.trim());
 
     go(3);
