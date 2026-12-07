@@ -2,11 +2,13 @@
 
 Affiches publicitaires générées à partir de modèles.
 L'utilisateur choisit un modèle, remplit ses infos et ajoute ses photos.
-Claude ajuste les textes (orthographe, longueur, format des numéros et des prix) et signale les incohérences.
-Le serveur remplit le gabarit HTML et l'exporte en PNG haute définition.
+Trois façons de donner ses infos : pas à pas (avec aperçu en direct), en un message, ou à partir d'une ancienne affiche.
+Claude intervient seulement AVANT la création : il lit le message ou l'affiche, puis vérifie tout
+(orthographe, longueurs, formats, dates, adéquation du modèle). Le client accepte ou refuse chaque proposition.
+La création de l'image n'appelle pas Claude : les retouches après création sont gratuites.
 
 ## Ajouter un modèle
-1. Créer `posters/<id>/modele.json` (champs, photos, couleurs, format) et `posters/<id>/gabarit.html`.
+1. Créer `posters/<id>/modele.json` (champs, photos, étapes, domaine, polices, couleurs, format) et `posters/<id>/gabarit.html`.
 2. Mettre la classe `fit` sur chaque zone de texte : la taille baisse toute seule si le texte est trop long.
 3. Lancer `python3 app.py --apercus` pour créer la miniature dans `static/modeles/`.
 

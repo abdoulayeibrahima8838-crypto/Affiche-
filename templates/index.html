@@ -2,309 +2,724 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Affiche+</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0D111C">
+<title>Affiche+ · Votre affiche pro en 2 minutes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --indigo: #1B2A4A;
-    --indigo-deep: #101B33;
-    --gold: #E3A73C;
-    --coral: #D6552F;
-    --paper: #F6EFE1;
-    --ink: #17181C;
-    --line: rgba(23,24,28,0.12);
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: 'Work Sans', sans-serif;
-    background: var(--indigo-deep);
-    background-image:
-      radial-gradient(circle at 15% 10%, rgba(227,167,60,0.08), transparent 40%),
-      radial-gradient(circle at 85% 90%, rgba(214,85,47,0.10), transparent 45%);
-    color: var(--ink);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    padding: 24px 12px 60px;
-  }
-  .phone {
-    width: 420px;
-    max-width: 100vw;
-    background: var(--paper);
-    border-radius: 28px;
-    overflow: hidden;
-    min-height: 90vh;
-  }
-  .screen { display: none; flex-direction: column; padding: 28px 20px 24px; min-height: 90vh; }
-  .screen.active { display: flex; }
+:root {
+  --fond: #0D111C; --surface: #161C2B; --surface-2: #1E2638; --ligne: #252D40; --ligne-2: #36405A;
+  --texte: #F3F1EC; --doux: #9AA3B5; --doux-2: #B7BFCE;
+  --or: #F4B740; --or-clair: #FFD27A; --corail: #FF7657; --corail-clair: #FF9B82; --vert: #3DD68C;
+  --halo: 0 0 0 4px rgba(244,183,64,.16), 0 0 26px rgba(244,183,64,.16);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--fond); color: var(--texte); font-family: Inter, system-ui, sans-serif; }
+body { min-height: 100vh; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--or); }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 16px 20px calc(28px + env(safe-area-inset-bottom)); }
+.ecran { display: none; flex-direction: column; gap: 20px; min-height: calc(100vh - 44px); animation: entree .35s ease; }
+.ecran.actif { display: flex; }
+@keyframes entree { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-  .brand { font-family: 'Fraunces', serif; font-weight: 700; font-size: 18px; color: var(--indigo); display: flex; align-items: center; gap: 6px; }
-  .brand .dot { color: var(--coral); }
-  .back { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--indigo); opacity: 0.6; cursor: pointer; border: none; background: none; padding: 4px 8px; }
+/* En-têtes */
+.barre { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.marque { display: flex; align-items: center; gap: 10px; font-family: Sora, sans-serif; font-weight: 700; font-size: 19px; }
+.marque .m { width: 30px; height: 30px; border-radius: 9px; background: var(--or); color: var(--fond); display: grid; place-items: center; font-size: 19px; }
+.marque b { color: var(--or); }
+.icone-btn { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid var(--ligne); background: var(--surface); display: grid; place-items: center; transition: border-color .2s, transform .15s; }
+.icone-btn:active { transform: scale(.94); }
+.surtitre { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--or); }
+h1 { margin: 0; font-family: Sora, sans-serif; font-weight: 700; font-size: 27px; line-height: 1.15; letter-spacing: -.02em; }
+h1.grand { font-size: 30px; }
+.sous { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--doux); }
+.titre-bloc { display: flex; flex-direction: column; gap: 8px; }
 
-  h2.title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; margin: 0 0 6px; color: var(--indigo); }
-  .sub { font-size: 13px; opacity: 0.65; margin: 0 0 20px; line-height: 1.4; }
+/* Galerie */
+.recherche { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--ligne); transition: border-color .2s, box-shadow .2s; }
+.recherche:focus-within { border-color: var(--or); box-shadow: var(--halo); }
+.recherche input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 15px; }
+.puces { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px; }
+.puces::-webkit-scrollbar { display: none; }
+.puce { flex: none; height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--ligne); background: var(--surface); font-size: 13px; font-weight: 500; white-space: nowrap; transition: all .2s; }
+.puce.on { background: var(--or); border-color: var(--or); color: var(--fond); font-weight: 700; }
+.grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.carte-modele { display: flex; flex-direction: column; gap: 10px; padding: 8px 8px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); text-align: left; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.carte-modele:hover, .carte-modele:focus-visible { border-color: var(--or); box-shadow: var(--halo); outline: none; }
+.carte-modele:active { transform: scale(.97); }
+.carte-modele .vignette { aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.carte-modele img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.carte-modele:hover img { transform: scale(1.04); }
+.carte-modele strong { font-family: Sora, sans-serif; font-size: 14px; font-weight: 600; padding: 0 4px; }
+.carte-modele span { font-size: 12px; color: var(--doux); padding: 0 4px; margin-top: -6px; }
+.vide { text-align: center; color: var(--doux); font-size: 14px; padding: 30px 0; }
 
-  .cat-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
-  .cat-card { border: 1.5px solid var(--line); border-radius: 18px; padding: 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; background: #fff; }
-  .cat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-  .cat-icon.boutique { background: rgba(227,167,60,0.18); }
-  .cat-icon.event { background: rgba(214,85,47,0.16); }
-  .cat-card strong { display: block; font-size: 15px; color: var(--indigo); }
-  .cat-card span { font-size: 12px; opacity: 0.6; }
+/* Cartes génériques */
+.carte { padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); }
+.resume { display: flex; gap: 14px; align-items: center; }
+.resume img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; flex: none; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.etiquette { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: var(--surface-2); color: var(--doux-2); }
+.etiquette.chaud { background: rgba(255,118,87,.14); color: var(--corail-clair); }
+.choix { display: flex; gap: 14px; padding: 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); text-align: left; transition: border-color .2s, box-shadow .2s, transform .15s; width: 100%; }
+.choix:hover, .choix:focus-visible { border-color: var(--or); box-shadow: var(--halo); outline: none; }
+.choix:active { transform: scale(.98); }
+.choix .ic { flex: none; width: 46px; height: 46px; border-radius: 14px; background: var(--surface-2); display: grid; place-items: center; }
+.choix.conseil .ic { background: rgba(244,183,64,.16); color: var(--or); }
+.choix strong { font-family: Sora, sans-serif; font-size: 16px; font-weight: 600; }
+.choix .p { display: block; margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--doux); }
+.badge { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: var(--or); color: var(--fond); margin-left: 8px; vertical-align: 2px; }
+.note { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--doux); }
 
-  .upload-zone { border: 2px dashed var(--line); border-radius: 18px; padding: 28px 16px; text-align: center; background: #fff; margin-bottom: 16px; cursor: pointer; }
-  .upload-zone .icon { font-size: 26px; margin-bottom: 8px; }
-  .upload-zone strong { display: block; font-size: 14px; color: var(--indigo); margin-bottom: 4px; }
-  .upload-zone span { font-size: 12px; opacity: 0.55; }
-  .thumb-preview { width: 100%; aspect-ratio: 1; border-radius: 16px; background: #e8dcc4; display: flex; align-items: center; justify-content: center; font-size: 40px; margin-bottom: 16px; border: 1.5px solid var(--line); overflow: hidden; }
-  .thumb-preview img { width: 100%; height: 100%; object-fit: cover; }
+/* Étapes */
+.progression { display: grid; gap: 6px; }
+.progression div { height: 4px; border-radius: 4px; background: var(--ligne); transition: background .3s, box-shadow .3s; }
+.progression div.fait { background: var(--or); }
+.progression div.ici { background: var(--or); box-shadow: 0 0 10px rgba(244,183,64,.75); }
+.apercu-carte { display: flex; gap: 14px; align-items: center; }
+.apercu-cadre { position: relative; flex: none; width: 128px; border-radius: 10px; overflow: hidden; background: var(--surface-2); box-shadow: 0 0 0 1px var(--ligne-2); }
+.apercu-cadre iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
+.apercu-cadre.charge::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.18) 50%, transparent 70%); background-size: 200% 100%; animation: brille 1s infinite; }
+@keyframes brille { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.direct { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--or); }
+.direct i { width: 7px; height: 7px; border-radius: 50%; background: var(--vert); box-shadow: 0 0 8px var(--vert); animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.btn-petit { align-self: flex-start; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ligne); background: var(--surface-2); font-size: 12.5px; font-weight: 500; }
+fieldset { margin: 0; padding: 16px; border-radius: 18px; border: 1px solid var(--ligne); background: var(--surface); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+fieldset.facultatif { border-style: dashed; border-color: var(--ligne-2); background: transparent; }
+legend { padding: 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+legend span { color: var(--doux); } legend span.req { color: var(--corail-clair); }
+.champ { display: flex; flex-direction: column; gap: 6px; }
+.champ label { font-size: 13px; font-weight: 600; }
+.champ input, .champ textarea { width: 100%; border-radius: 12px; border: 1px solid var(--ligne-2); background: var(--fond); padding: 0 14px; font-size: 15px; outline: none; transition: border-color .2s, box-shadow .2s; }
+.champ input { height: 50px; }
+.champ textarea { padding: 12px 14px; line-height: 1.5; resize: none; min-height: 84px; }
+.champ input:focus, .champ textarea:focus { border-color: var(--or); box-shadow: var(--halo); }
+.champ input::placeholder, .champ textarea::placeholder { color: #626B80; }
+.compteur { align-self: flex-end; font-size: 11px; color: var(--doux); }
+.compteur.trop { color: var(--corail-clair); }
+.champ.signale input, .champ.signale textarea { border-color: var(--corail); }
+.photo-champ { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; background: var(--surface-2); border: 1px dashed var(--ligne-2); text-align: left; width: 100%; transition: border-color .2s; }
+.photo-champ:hover { border-color: var(--or); }
+.photo-champ .vig { flex: none; width: 52px; height: 52px; border-radius: 12px; background: #2A3348; display: grid; place-items: center; overflow: hidden; color: var(--doux-2); }
+.photo-champ .vig img { width: 100%; height: 100%; object-fit: cover; }
+.photo-champ.ok { border-style: solid; border-color: var(--ligne); }
+.photo-champ strong { display: block; font-size: 14px; font-weight: 600; }
+.photo-champ small { display: block; font-size: 12px; color: var(--doux); margin-top: 2px; }
 
-  .style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-  .style-card { border-radius: 14px; height: 92px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid transparent; font-size: 12px; font-weight: 600; color: #fff; text-align: center; padding: 8px; }
-  .style-card.selected { border-color: var(--indigo); box-shadow: 0 0 0 2px var(--gold); }
-  .s1 { background: linear-gradient(135deg,#1B2A4A,#3A4E7A); }
-  .s2 { background: linear-gradient(135deg,#D6552F,#E3A73C); }
-  .s3 { background: linear-gradient(135deg,#2F4032,#5C7A5F); }
-  .s4 { background: linear-gradient(135deg,#5A3A5E,#8B5A8F); }
+/* Boutons principaux */
+.actions { margin-top: auto; display: flex; gap: 10px; padding-top: 6px; }
+.btn { height: 54px; border-radius: 14px; border: 1px solid var(--ligne); background: var(--surface); font-weight: 600; font-size: 15px; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: var(--texte); transition: transform .15s, box-shadow .2s, opacity .2s; }
+.btn:active { transform: scale(.97); }
+.btn.or { flex: 1; border: 0; background: var(--or); color: var(--fond); font-weight: 700; box-shadow: 0 10px 30px rgba(244,183,64,.28); }
+.btn.or:hover { box-shadow: 0 12px 36px rgba(244,183,64,.42); }
+.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.btn.plein { width: 100%; flex: none; }
 
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-family: 'Space Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--indigo); opacity: 0.7; margin-bottom: 6px; }
-  .field input { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; font-family: inherit; background: #fff; }
-  .field input:focus { outline: none; border-color: var(--gold); }
+/* Message */
+.modele-msg { border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); overflow: hidden; }
+.modele-msg .tete { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--ligne); }
+.modele-msg pre { margin: 0; padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.75; color: #D5DAE3; white-space: pre-wrap; word-break: break-word; }
+.modele-msg pre em { font-style: normal; color: var(--or); }
+.modele-msg pre .fac { color: #8A93A6; }
+.copier { height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: var(--or); color: var(--fond); font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; }
 
-  .loading-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .spinner { width: 56px; height: 56px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--coral); animation: spin 0.9s linear infinite; margin-bottom: 20px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .loading-wrap strong { font-family: 'Fraunces', serif; font-size: 16px; color: var(--indigo); margin-bottom: 6px; }
-  .loading-wrap span { font-size: 12px; opacity: 0.6; }
+/* Affiche jointe */
+.depot { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 16px; border-radius: 18px; border: 1.5px dashed var(--ligne-2); background: var(--surface); text-align: center; transition: border-color .2s; width: 100%; }
+.depot:hover { border-color: var(--or); }
+.depot img { max-height: 220px; max-width: 100%; border-radius: 10px; }
+.liste { border-radius: 16px; background: var(--surface); border: 1px solid var(--ligne); overflow: hidden; }
+.liste .l { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--ligne); font-size: 13.5px; }
+.liste .l:last-child { border-bottom: 0; }
+.liste .l .k { color: var(--doux); flex: none; max-width: 45%; }
+.liste .l .v { flex: 1; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.liste.chaude { border-color: rgba(255,118,87,.45); }
+.mini-btn { flex: none; height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: var(--corail); color: var(--fond); font-weight: 700; font-size: 12px; }
+h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 
-  .result-poster { width: 100%; border-radius: 16px; overflow: hidden; margin-bottom: 18px; border: 1.5px solid var(--line); background: #fff; }
-  .result-poster img { width: 100%; display: block; }
-  .btn-row { display: flex; gap: 10px; }
-  .btn { flex: 1; text-align: center; padding: 13px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: 'Work Sans', sans-serif; text-decoration: none; }
-  .btn.primary { background: var(--coral); color: #fff; }
-  .btn.secondary { background: #fff; color: var(--indigo); border: 1.5px solid var(--line); }
+/* Vérification */
+.compteurs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.compteurs div { padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--ligne); }
+.compteurs strong { display: block; font-family: Sora, sans-serif; font-size: 22px; }
+.compteurs span { font-size: 12px; color: var(--doux); }
+.prop { padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--ligne); display: flex; flex-direction: column; gap: 10px; }
+.prop.alerte { border-color: rgba(255,118,87,.5); }
+.prop .type { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--doux); }
+.prop.alerte .type { color: var(--corail-clair); }
+.prop p { margin: 0; font-size: 14px; line-height: 1.45; }
+.prop .avant { color: #8A93A6; text-decoration: line-through; font-size: 14px; line-height: 1.4; }
+.prop .apres { font-size: 14px; line-height: 1.4; }
+.prop .raison { font-size: 12px; color: var(--doux); }
+.prop .boutons { display: flex; gap: 8px; }
+.prop .boutons button { flex: 1; height: 40px; border-radius: 10px; border: 1px solid var(--ligne-2); background: transparent; font-weight: 600; font-size: 13px; }
+.prop .boutons button.oui { border: 0; background: var(--or); color: var(--fond); font-weight: 700; }
+.prop.regle { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+.prop.regle .rond { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(61,214,140,.16); color: var(--vert); }
+.prop.regle .rond.non { background: var(--surface-2); color: var(--doux); }
+.prop.regle div { flex: 1; font-size: 13px; line-height: 1.4; min-width: 0; }
+.prop.regle button { border: 0; background: none; color: var(--or); font-size: 12.5px; font-weight: 600; padding: 6px; }
+.accord { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--ligne); font-size: 13px; line-height: 1.45; color: #D5DAE3; cursor: pointer; }
+.accord input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--or); }
+.attente { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 40px 0; }
+.anneau { width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--ligne); border-top-color: var(--or); animation: tourne .9s linear infinite; box-shadow: 0 0 30px rgba(244,183,64,.15); }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.etapes-attente { display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--doux); text-align: left; }
+.etapes-attente div { display: flex; gap: 10px; align-items: center; transition: color .3s; }
+.etapes-attente div.ok { color: var(--texte); }
+.etapes-attente div i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ligne-2); flex: none; transition: all .3s; }
+.etapes-attente div.ok i { background: var(--vert); border-color: var(--vert); box-shadow: 0 0 8px rgba(61,214,140,.5); }
+.erreur { padding: 12px 14px; border-radius: 12px; background: rgba(255,118,87,.12); border: 1px solid rgba(255,118,87,.4); color: var(--corail-clair); font-size: 13.5px; line-height: 1.45; }
 
-  .cta { margin-top: auto; width: 100%; background: var(--indigo); color: #fff; border: none; border-radius: 12px; padding: 15px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Work Sans', sans-serif; }
-  .cta:disabled { opacity: 0.4; cursor: not-allowed; }
+/* Résultat */
+.affiche-finale { width: 100%; border-radius: 16px; display: block; box-shadow: 0 0 0 1px var(--ligne), 0 24px 60px rgba(0,0,0,.5), 0 0 60px rgba(244,183,64,.12); animation: apparait .6s ease; }
+@keyframes apparait { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
-  .error-box { background: #fdeceb; border: 1.5px solid #e8a49a; color: #8a2f22; font-size: 12.5px; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; }
-
-  .modele-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .modele-card { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer; }
-  .modele-card img { width: 100%; display: block; background: #e8dcc4; }
-  .modele-card strong { display: block; font-size: 13px; color: var(--indigo); padding: 8px 10px 2px; }
-  .modele-card span { display: block; font-size: 11px; opacity: .6; padding: 0 10px 10px; line-height: 1.3; }
-  .photo-field { display: flex; align-items: center; gap: 12px; background: #fff; border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; }
-  .photo-field .vignette { width: 48px; height: 48px; border-radius: 10px; background: #e8dcc4; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 20px; }
-  .photo-field .vignette img { width: 100%; height: 100%; object-fit: cover; }
-  .photo-field strong { font-size: 13px; color: var(--indigo); }
-  .photo-field small { display: block; font-size: 11px; opacity: .55; }
-  .field textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; font-family: inherit; background: #fff; min-height: 70px; }
-  .section { font-family: 'Space Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--coral); margin: 16px 0 10px; }
-  .alerte-box { background: #fff6e0; border: 1.5px solid #e8c77a; color: #6b4b0c; font-size: 12.5px; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; }
-  .alerte-box ul { margin: 6px 0 0 18px; padding: 0; }
+/* Grand aperçu */
+.voile { position: fixed; inset: 0; background: rgba(5,7,12,.86); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+.voile.ouvert { display: flex; }
+.voile .apercu-cadre { width: min(88vw, 460px); }
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: var(--surface-2); border: 1px solid var(--ligne-2); padding: 12px 16px; border-radius: 12px; font-size: 13.5px; opacity: 0; transition: all .3s; pointer-events: none; z-index: 20; }
+.toast.vu { opacity: 1; transform: translateX(-50%); }
 </style>
 </head>
 <body>
+<main class="app">
 
-<div class="phone">
-
-  <!-- ÉCRAN 1 : CHOIX DU MODÈLE -->
-  <div class="screen active" id="screen-1">
-    <div class="topbar"><div class="brand"><span class="dot">●</span> Affiche+</div></div>
-    <h2 class="title">Choisis ton modèle</h2>
-    <p class="sub">Touche l'affiche qui te plaît. Tu mettras tes infos juste après.</p>
-    <div class="modele-grid" id="modele-grid"></div>
+<!-- 1. GALERIE -->
+<section class="ecran actif" id="e-galerie" aria-label="Galerie des modèles">
+  <div class="barre">
+    <div class="marque"><span class="m" aria-hidden="true">+</span><span>Affiche<b>+</b></span></div>
   </div>
-
-  <!-- ÉCRAN 2 : INFOS ET PHOTOS -->
-  <div class="screen" id="screen-2">
-    <div class="topbar"><button class="back" onclick="go(1)">← Modèles</button><div class="brand"><span class="dot">●</span> Affiche+</div></div>
-    <h2 class="title" id="form-titre">Tes infos</h2>
-    <p class="sub">Les champs marqués * sont obligatoires. On corrige l'orthographe et on ajuste les textes pour toi.</p>
-    <div class="section">Photos</div>
-    <div id="photo-fields"></div>
-    <div class="section">Textes</div>
-    <div id="text-fields"></div>
-    <div class="field"><label>Précisions (facultatif)</label><textarea id="f-precisions" placeholder="Ex : couleurs de ma marque vert et blanc, ton chaleureux"></textarea></div>
-    <button class="cta" onclick="generateAffiche()">Générer mon affiche</button>
+  <div class="titre-bloc">
+    <span class="surtitre">Studio d'affiches</span>
+    <h1 class="grand">Votre affiche pro, prête en 2 minutes.</h1>
+    <p class="sous">Choisissez un modèle. Vous ajoutez vos infos, on vérifie tout avant de créer.</p>
   </div>
+  <label class="recherche">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span class="sr">Rechercher un modèle</span>
+    <input id="recherche" type="search" placeholder="Formation, promo, boutique…" autocomplete="off">
+  </label>
+  <nav class="puces" id="puces" aria-label="Domaines"></nav>
+  <div class="grille" id="grille"></div>
+</section>
 
-  <!-- ÉCRAN 3 : CRÉATION → RÉSULTAT -->
-  <div class="screen" id="screen-3">
-    <div class="topbar"><button class="back" onclick="go(2)">← Modifier</button><div class="brand"><span class="dot">●</span> Affiche+</div></div>
+<!-- 2. MODE -->
+<section class="ecran" id="e-mode" aria-label="Choisir comment remplir">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous">Modèle choisi</span><span style="width:44px"></span></div>
+  <div class="carte resume"><img id="mode-img" alt=""><div style="min-width:0"><strong id="mode-nom" style="font-family:Sora,sans-serif;font-size:17px"></strong><div class="etiquettes" id="mode-etiquettes"></div></div></div>
+  <div class="titre-bloc"><h1>Comment voulez-vous donner vos infos ?</h1><p class="sous">Les trois chemins mènent au même endroit : une vérification complète avant de créer l'affiche.</p></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <button class="choix conseil" onclick="commencerEtapes()"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg></span><span><strong>Pas à pas</strong><span class="badge">Conseillé</span><span class="p" id="mode-pas"></span></span></button>
+    <button class="choix" onclick="ouvrirMessage()"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span><span><strong>En un message</strong><span class="p">Copiez le message prêt pour ce modèle, remplacez vos infos, joignez vos photos.</span></span></button>
+    <button class="choix" onclick="ouvrirJointe()"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m4 16 5-5 4 4 3-3 4 4"/><circle cx="15" cy="8" r="1.5"/></svg></span><span><strong>J'ai déjà une affiche</strong><span class="p">Envoyez une ancienne affiche. On récupère les infos et on vous dit ce qui manque.</span></span></button>
+  </div>
+  <p class="note"><svg style="flex:none;margin-top:1px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4B740" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Rien n'est créé tant que vous n'avez pas validé la vérification.</p>
+</section>
 
-    <div id="loading-state" class="loading-wrap">
-      <div class="spinner"></div>
-      <strong>Création en cours…</strong>
-      <span>Quelques secondes suffisent</span>
-    </div>
-
-    <div id="error-state" style="display:none;">
-      <div class="error-box" id="error-message"></div>
-      <button class="cta" onclick="go(2)">Corriger</button>
-    </div>
-
-    <div id="result-state" style="display:none;">
-      <h2 class="title">C'est prêt !</h2>
-      <div class="alerte-box" id="alertes" style="display:none;"><strong>À vérifier :</strong><ul id="alertes-liste"></ul></div>
-      <div class="result-poster"><img id="result-img" src="" alt="Affiche générée"></div>
-      <div class="btn-row">
-        <button class="btn secondary" onclick="go(2)">Modifier</button>
-        <a class="btn primary" id="download-link" download="affiche.jpg">Télécharger</a>
-      </div>
+<!-- 3a. PAS À PAS -->
+<section class="ecran" id="e-etapes" aria-label="Pas à pas">
+  <div class="barre"><button class="icone-btn" onclick="etapePrecedente()" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" id="etape-num" style="font-weight:600"></span><span style="width:44px"></span></div>
+  <div class="progression" id="progression"></div>
+  <div class="carte apercu-carte">
+    <div class="apercu-cadre" id="apercu-mini"><iframe title="Aperçu de votre affiche" tabindex="-1"></iframe></div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <span class="direct"><i></i>Aperçu en direct</span>
+      <span style="font-size:13px;line-height:1.45;color:var(--doux-2)">Votre affiche se met à jour pendant que vous écrivez.</span>
+      <button class="btn-petit" onclick="agrandir()">Agrandir</button>
     </div>
   </div>
+  <div class="titre-bloc"><h1 id="etape-titre"></h1><p class="sous" id="etape-sous"></p></div>
+  <div id="etape-champs" style="display:flex;flex-direction:column;gap:14px"></div>
+  <div class="actions"><button class="btn" id="btn-prec" onclick="etapePrecedente()">Précédent</button><button class="btn or" id="btn-suiv" onclick="etapeSuivante()"></button></div>
+</section>
 
-</div>
+<!-- 3b. MESSAGE -->
+<section class="ecran" id="e-message" aria-label="En un message">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" id="msg-entete"></span><span style="width:44px"></span></div>
+  <div class="titre-bloc"><h1>Copiez, remplacez, envoyez.</h1><p class="sous">Remplacez ce qui est entre crochets. Les lignes facultatives peuvent être supprimées.</p></div>
+  <div class="modele-msg"><div class="tete"><span class="surtitre" style="color:var(--doux)">Message modèle</span><button class="copier" onclick="copierModele()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Copier</button></div><pre id="msg-modele"></pre></div>
+  <div class="champ"><label for="msg-texte">Votre message</label><textarea id="msg-texte" rows="7" placeholder="Collez ici le message rempli"></textarea></div>
+  <div><h2 class="section" style="margin-bottom:10px">Photos</h2><div id="msg-photos" style="display:flex;flex-direction:column;gap:10px"></div></div>
+  <div id="msg-erreur"></div>
+  <div class="actions"><button class="btn or" id="btn-analyser" onclick="analyserMessage()">Analyser mon message</button></div>
+</section>
+
+<!-- 3c. AFFICHE JOINTE -->
+<section class="ecran" id="e-jointe" aria-label="J'ai déjà une affiche">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" id="jointe-entete"></span><span style="width:44px"></span></div>
+  <div class="titre-bloc"><h1>Envoyez votre ancienne affiche</h1><p class="sous">On lit les informations, on les range dans le nouveau modèle et on vous dit ce qui manque.</p></div>
+  <button class="depot" id="depot" onclick="document.getElementById('jointe-fichier').click()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F4B740" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><strong>Choisir l'affiche</strong><span class="sous" style="font-size:13px">Photo ou capture d'écran, bien lisible</span></button>
+  <input type="file" id="jointe-fichier" accept="image/*" class="sr" onchange="afficheChoisie(this)">
+  <div id="jointe-resultat" style="display:flex;flex-direction:column;gap:16px"></div>
+  <div class="actions" id="jointe-actions"><button class="btn or" id="btn-lire" onclick="lireAffiche()" disabled>Lire l'affiche</button></div>
+</section>
+
+<!-- 4. VÉRIFICATION -->
+<section class="ecran" id="e-verif" aria-label="Vérification">
+  <div class="barre"><button class="icone-btn" onclick="retourDepuisVerif()" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" id="verif-reste" style="font-size:12px"></span></div>
+  <div id="verif-contenu" style="display:flex;flex-direction:column;gap:16px;flex:1"></div>
+</section>
+
+<!-- 5. RÉSULTAT -->
+<section class="ecran" id="e-resultat" aria-label="Votre affiche">
+  <div class="barre"><div class="marque"><span class="m" aria-hidden="true">+</span><span>Affiche<b>+</b></span></div><button class="btn" style="height:40px;font-size:13px" onclick="nouvelleAffiche()">Nouvelle affiche</button></div>
+  <div class="titre-bloc"><span class="surtitre" style="color:var(--vert)" id="res-temps"></span><h1>Votre affiche est prête</h1></div>
+  <img class="affiche-finale" id="res-img" alt="Votre affiche">
+  <button class="btn or plein" onclick="partager()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Partager sur WhatsApp</button>
+  <div class="deux"><a class="btn" id="res-dl" download="affiche.jpg">Télécharger</a><button class="btn" onclick="retoucher()">Retoucher</button></div>
+  <p class="note" style="justify-content:center;text-align:center">Les retouches de texte sont gratuites. Téléchargez votre affiche pour la garder : elle n'est pas conservée sur le serveur.</p>
+</section>
+
+</main>
+
+<div class="voile" id="voile" onclick="fermerApercu()"><div class="apercu-cadre" id="apercu-grand"><iframe title="Aperçu agrandi" tabindex="-1"></iframe></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="photo-fichier" accept="image/*" class="sr">
 
 <script>
-  let modeles = [];
-  let modele = null;
-  const photos = {};
+const ICONES = {
+  photo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
+  coche: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>',
+  suivant: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+};
+const MAX_VERIF = 3;
+let modeles = [], domaine = 'Tout';
+let S = null; // état de l'affiche en cours
+const pile = ['e-galerie'];
 
-  function go(n) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('screen-' + n).classList.add('active');
-    window.scrollTo(0, 0);
+function nouvelEtat(m) {
+  return { m, textes: {}, photos: {}, urls: {}, etape: 0, couleurs: { ...m.couleurs }, verifs: 0,
+           verifie: false, diag: null, decisions: {}, alertesVues: {}, depuis: 'e-mode', precisions: '' };
+}
+
+/* ---------- utilitaires ---------- */
+const $ = id => document.getElementById(id);
+function el(tag, attrs = {}, ...enfants) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined) e.setAttribute(k, v);
   }
+  for (const c of enfants) if (c !== null && c !== undefined) e.append(c);
+  return e;
+}
+function toast(t) { const x = $('toast'); x.textContent = t; x.classList.add('vu'); clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove('vu'), 2600); }
+function aller(id, sansHistorique) {
+  document.querySelectorAll('.ecran').forEach(s => s.classList.toggle('actif', s.id === id));
+  if (!sansHistorique && pile[pile.length - 1] !== id) { pile.push(id); history.pushState({ id }, ''); }
+  window.scrollTo({ top: 0 });
+}
+function retour() {
+  if (pile.length > 1) { pile.pop(); aller(pile[pile.length - 1], true); }
+}
+window.addEventListener('popstate', () => retour());
+document.querySelectorAll('[data-retour]').forEach(b => b.addEventListener('click', () => history.back()));
+const champ = cle => S.m.champs.find(c => c.cle === cle);
+const photoDef = cle => S.m.photos.find(p => p.cle === cle);
+const etapeDe = cle => S.m.etapes.findIndex(e => e.champs.includes(cle) || e.photos.includes(cle));
 
-  function el(tag, attrs = {}, text = '') {
-    const e = document.createElement(tag);
-    Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
-    if (text) e.textContent = text;
-    return e;
+function reduirePhoto(fichier, maxCote = 1600) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, maxCote / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * r); cv.height = Math.round(img.height * r);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      const png = /png/i.test(fichier.type);
+      cv.toBlob(b => resolve(b || fichier), png ? 'image/png' : 'image/jpeg', 0.86);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => resolve(fichier);
+    img.src = URL.createObjectURL(fichier);
+  });
+}
+function choisirPhoto(cle, apres) {
+  const input = $('photo-fichier');
+  input.value = '';
+  input.onchange = async () => {
+    const f = input.files[0]; if (!f) return;
+    const petit = await reduirePhoto(f);
+    if (S.urls[cle]) URL.revokeObjectURL(S.urls[cle]);
+    S.photos[cle] = petit; S.urls[cle] = URL.createObjectURL(petit);
+    apres && apres(); planifierApercu();
+  };
+  input.click();
+}
+function retirerPhoto(cle) { delete S.photos[cle]; if (S.urls[cle]) URL.revokeObjectURL(S.urls[cle]); delete S.urls[cle]; planifierApercu(); }
+function champPhoto(cle, rafraichir) {
+  const def = photoDef(cle); const ok = !!S.photos[cle];
+  const vig = el('span', { class: 'vig', html: ok ? '' : ICONES.photo });
+  if (ok) vig.append(el('img', { src: S.urls[cle], alt: '' }));
+  const b = el('button', { class: 'photo-champ' + (ok ? ' ok' : ''), type: 'button', onclick: () => choisirPhoto(cle, rafraichir) },
+    vig, el('span', { style: 'flex:1;min-width:0' }, el('strong', {}, def.label),
+      el('small', {}, ok ? (def.detourer ? 'Ajoutée · touchez pour changer' : 'Ajoutée · touchez pour changer') : (def.detourer ? 'Une photo nette, sujet bien visible' : 'Facultatif'))));
+  if (!ok) return b;
+  const wrap = el('div', { style: 'display:flex;gap:8px;align-items:center' }, b,
+    el('button', { class: 'icone-btn', type: 'button', 'aria-label': 'Retirer la photo', onclick: () => { retirerPhoto(cle); rafraichir(); },
+      html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' }));
+  return wrap;
+}
+
+/* ---------- 1. galerie ---------- */
+async function chargerModeles() {
+  modeles = await (await fetch('/modeles')).json();
+  const domaines = ['Tout', ...new Set(modeles.map(m => m.domaine).filter(Boolean))];
+  const puces = $('puces');
+  domaines.forEach(d => puces.append(el('button', { class: 'puce' + (d === 'Tout' ? ' on' : ''), type: 'button',
+    onclick: e => { domaine = d; puces.querySelectorAll('.puce').forEach(p => p.classList.toggle('on', p === e.currentTarget)); afficherGalerie(); } }, d)));
+  afficherGalerie();
+}
+function sansAccents(t) { return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function afficherGalerie() {
+  const q = sansAccents($('recherche').value);
+  const g = $('grille'); g.innerHTML = '';
+  const liste = modeles.filter(m => (domaine === 'Tout' || m.domaine === domaine) &&
+    (!q || sansAccents(m.nom + ' ' + m.description + ' ' + m.domaine).includes(q)));
+  liste.forEach(m => {
+    const req = m.champs.filter(c => c.requis).length;
+    g.append(el('button', { class: 'carte-modele', type: 'button', onclick: () => choisirModele(m) },
+      el('span', { class: 'vignette' }, el('img', { src: m.apercu, alt: 'Modèle ' + m.nom, loading: 'lazy' })),
+      el('strong', {}, m.nom), el('span', {}, `${req} infos · ${m.photos.length} photo${m.photos.length > 1 ? 's' : ''}`)));
+  });
+  if (!liste.length) g.append(el('p', { class: 'vide', style: 'grid-column:1/-1' }, 'Aucun modèle ne correspond. Essayez un autre mot.'));
+}
+$('recherche').addEventListener('input', afficherGalerie);
+
+/* ---------- 2. mode ---------- */
+function choisirModele(m) {
+  S = nouvelEtat(m);
+  $('mode-img').src = m.apercu; $('mode-nom').textContent = m.nom;
+  const req = m.champs.filter(c => c.requis).length;
+  const et = $('mode-etiquettes'); et.innerHTML = '';
+  et.append(el('span', { class: 'etiquette chaud' }, `${req} obligatoires`), el('span', { class: 'etiquette' }, `${m.champs.length - req} facultatives`),
+    el('span', { class: 'etiquette' }, `${m.photos.length} photo${m.photos.length > 1 ? 's' : ''}`));
+  $('mode-pas').textContent = `${m.etapes.length} courtes étapes. Vous voyez l'affiche se remplir pendant que vous tapez.`;
+  aller('e-mode');
+}
+
+/* ---------- 3a. pas à pas + aperçu ---------- */
+function commencerEtapes(i = 0) { S.etape = i; S.depuis = 'e-etapes'; afficherEtape(); aller('e-etapes'); planifierApercu(0); }
+function afficherEtape() {
+  const et = S.m.etapes[S.etape], n = S.m.etapes.length;
+  $('etape-num').textContent = `Étape ${S.etape + 1} sur ${n}`;
+  const pr = $('progression'); pr.style.gridTemplateColumns = `repeat(${n}, minmax(0,1fr))`; pr.innerHTML = '';
+  for (let i = 0; i < n; i++) pr.append(el('div', { class: i < S.etape ? 'fait' : i === S.etape ? 'ici' : '' }));
+  $('etape-titre').textContent = et.titre;
+  const req = et.champs.filter(c => champ(c).requis).length;
+  $('etape-sous').textContent = req ? `${req} information${req > 1 ? 's' : ''} obligatoire${req > 1 ? 's' : ''} sur cette étape.` : 'Tout est facultatif ici : complétez si vous le souhaitez.';
+  const zone = $('etape-champs'); zone.innerHTML = '';
+  const rafraichir = () => afficherEtape();
+  if (et.photos.length) {
+    const fs = el('fieldset', {}, el('legend', { html: 'Photos <span>· conseillées</span>' }));
+    et.photos.forEach(c => fs.append(champPhoto(c, rafraichir)));
+    zone.append(fs);
   }
+  const obligatoires = et.champs.filter(c => champ(c).requis), facultatifs = et.champs.filter(c => !champ(c).requis);
+  if (obligatoires.length) zone.append(blocChamps(obligatoires, 'Obligatoire', true));
+  if (facultatifs.length) zone.append(blocChamps(facultatifs, 'Facultatif', false));
+  $('btn-prec').style.display = S.etape ? '' : 'none';
+  const dernier = S.etape === n - 1;
+  $('btn-suiv').innerHTML = (dernier ? (S.verifie ? 'Recréer l\'affiche (gratuit)' : 'Vérifier mes infos') : 'Continuer') + ICONES.suivant;
+}
+function blocChamps(cles, titre, requis) {
+  const fs = el('fieldset', { class: requis ? '' : 'facultatif' }, el('legend', { html: `${requis ? 'À remplir' : 'Pour aller plus loin'} <span class="${requis ? 'req' : ''}">· ${titre.toLowerCase()}</span>` }));
+  cles.forEach(cle => {
+    const c = champ(cle), long = c.max > 50, id = 'f-' + cle;
+    const signale = S.diag && S.diag.manquants && S.diag.manquants.includes(cle);
+    const input = el(long ? 'textarea' : 'input', { id, placeholder: c.exemple ? 'Ex : ' + c.exemple : '', maxlength: 200, autocomplete: 'off', rows: long ? 3 : null });
+    input.value = S.textes[cle] || '';
+    const cpt = el('span', { class: 'compteur' });
+    const maj = () => { const l = input.value.length; cpt.textContent = l > c.max ? `${l} / ${c.max} · sera raccourci` : `${l} / ${c.max}`; cpt.classList.toggle('trop', l > c.max); };
+    input.addEventListener('input', () => { S.textes[cle] = input.value; maj(); planifierApercu(); });
+    maj();
+    fs.append(el('div', { class: 'champ' + (signale ? ' signale' : '') }, el('label', { for: id }, c.label + (c.requis ? ' *' : '')), input, cpt));
+  });
+  return fs;
+}
+function etapeSuivante() {
+  const et = S.m.etapes[S.etape];
+  const vides = et.champs.filter(c => champ(c).requis && !(S.textes[c] || '').trim());
+  if (vides.length) { toast('À remplir : ' + vides.map(c => champ(c).label).join(', ')); const f = $('f-' + vides[0]); f && f.focus(); return; }
+  if (S.etape < S.m.etapes.length - 1) { S.etape++; afficherEtape(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else if (S.verifie) creer();
+  else ouvrirVerif();
+}
+function etapePrecedente() { if (S.etape > 0) { S.etape--; afficherEtape(); } else history.back(); }
 
-  async function chargerModeles() {
-    const res = await fetch('/modeles');
-    modeles = await res.json();
-    const grid = document.getElementById('modele-grid');
-    modeles.forEach(m => {
-      const card = el('div', { class: 'modele-card' });
-      card.appendChild(el('img', { src: m.apercu, alt: m.nom, loading: 'lazy' }));
-      card.appendChild(el('strong', {}, m.nom));
-      card.appendChild(el('span', {}, m.description));
-      card.onclick = () => choisirModele(m);
-      grid.appendChild(card);
-    });
-  }
+let minuteurApercu = null, apercuNum = 0;
+function planifierApercu(delai = 650) {
+  clearTimeout(minuteurApercu);
+  minuteurApercu = setTimeout(rafraichirApercu, delai);
+}
+async function rafraichirApercu() {
+  if (!S) return;
+  const cadres = [$('apercu-mini'), $('apercu-grand')];
+  const num = ++apercuNum;
+  cadres.forEach(c => c.classList.add('charge'));
+  try {
+    const r = await fetch('/apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modele: S.m.id, textes: S.textes, photos: Object.keys(S.photos), couleurs: S.couleurs }) });
+    let html = await r.text();
+    if (num !== apercuNum) return;
+    for (const [cle, url] of Object.entries(S.urls)) html = html.split(`__PHOTO_${cle}__`).join(url);
+    cadres.forEach(c => { const f = c.querySelector('iframe'); f.srcdoc = html; ajusterCadre(c); });
+  } catch (e) { /* l'aperçu est un confort : on n'interrompt rien */ }
+  finally { setTimeout(() => cadres.forEach(c => c.classList.remove('charge')), 400); }
+}
+function ajusterCadre(c) {
+  const f = c.querySelector('iframe'), w = c.clientWidth || 128;
+  const k = w / S.m.largeur;
+  f.style.width = S.m.largeur + 'px'; f.style.height = S.m.hauteur + 'px';
+  f.style.transform = `scale(${k})`; c.style.height = Math.round(S.m.hauteur * k) + 'px';
+}
+function agrandir() { $('voile').classList.add('ouvert'); ajusterCadre($('apercu-grand')); }
+function fermerApercu() { $('voile').classList.remove('ouvert'); }
+window.addEventListener('resize', () => { if (S) ajusterCadre($('apercu-grand')); });
 
-  function choisirModele(m) {
-    modele = m;
-    Object.keys(photos).forEach(k => delete photos[k]);
-    document.getElementById('form-titre').textContent = m.nom;
+/* ---------- 3b. message ---------- */
+function ouvrirMessage() {
+  S.depuis = 'e-message';
+  $('msg-entete').textContent = S.m.nom + ' · en un message';
+  const pre = $('msg-modele'); pre.innerHTML = '';
+  S.m.champs.forEach(c => {
+    const ligne = el('div', { class: c.requis ? '' : 'fac' });
+    ligne.append(c.label + (c.requis ? '' : ' (facultatif)') + ' : ');
+    ligne.append(el('em', {}, '[' + (c.exemple || '…') + ']'));
+    pre.append(ligne);
+  });
+  afficherPhotosMessage();
+  $('msg-erreur').innerHTML = '';
+  aller('e-message');
+}
+function texteModele() { return S.m.champs.map(c => `${c.label}${c.requis ? '' : ' (facultatif)'} : [${c.exemple || '…'}]`).join('\n'); }
+async function copierModele() {
+  try { await navigator.clipboard.writeText(texteModele()); toast('Message copié. Remplacez les crochets.'); }
+  catch (e) { $('msg-texte').value = texteModele(); toast('Message placé dans la zone : remplacez les crochets.'); }
+}
+function afficherPhotosMessage() {
+  const z = $('msg-photos'); z.innerHTML = '';
+  S.m.photos.forEach(p => z.append(champPhoto(p.cle, afficherPhotosMessage)));
+}
+async function analyserMessage() {
+  const texte = $('msg-texte').value.trim();
+  if (texte.length < 10) { toast('Écrivez ou collez votre message d\'abord.'); return; }
+  const b = $('btn-analyser'); b.disabled = true; b.innerHTML = 'Lecture du message…';
+  $('msg-erreur').innerHTML = '';
+  try {
+    const fd = new FormData(); fd.append('modele', S.m.id); fd.append('texte', texte);
+    const r = await (await fetch('/extraire', { method: 'POST', body: fd })).json();
+    if (!r.ok) throw new Error(r.error);
+    Object.assign(S.textes, r.valeurs);
+    S.remarques = r.remarques || [];
+    ouvrirVerif();
+  } catch (e) {
+    $('msg-erreur').append(el('div', { class: 'erreur' }, e.message || 'Lecture impossible. Réessayez, ou utilisez le pas à pas.'));
+  } finally { b.disabled = false; b.innerHTML = 'Analyser mon message'; }
+}
 
-    const pf = document.getElementById('photo-fields');
-    pf.innerHTML = '';
-    m.photos.forEach(ph => {
-      const box = el('label', { class: 'photo-field' });
-      const vig = el('div', { class: 'vignette' }, '📷');
-      const txt = el('div');
-      txt.appendChild(el('strong', {}, ph.label));
-      txt.appendChild(el('small', {}, ph.detourer ? 'Le fond sera retiré si possible' : 'Facultatif'));
-      const input = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
-      input.onchange = () => {
-        const f = input.files[0];
-        if (!f) return;
-        photos[ph.cle] = f;
-        const r = new FileReader();
-        r.onload = e => { vig.innerHTML = ''; vig.appendChild(el('img', { src: e.target.result })); };
-        r.readAsDataURL(f);
-      };
-      box.append(vig, txt, input);
-      pf.appendChild(box);
-    });
-
-    const tf = document.getElementById('text-fields');
-    tf.innerHTML = '';
-    m.champs.forEach(ch => {
-      const f = el('div', { class: 'field' });
-      f.appendChild(el('label', {}, ch.label + (ch.requis ? ' *' : '')));
-      f.appendChild(el('input', { type: 'text', id: 'f-' + ch.cle, placeholder: 'Ex : ' + ch.exemple, maxlength: '200' }));
-      tf.appendChild(f);
-    });
-    go(2);
-  }
-
-  // Réduit une photo de téléphone (souvent 4 à 10 Mo) à environ 300 Ko avant l'envoi.
-  function reduirePhoto(fichier, maxCote = 1600) {
-    return new Promise(resolve => {
-      const img = new Image();
-      img.onload = () => {
-        const r = Math.min(1, maxCote / Math.max(img.width, img.height));
-        const cv = document.createElement('canvas');
-        cv.width = Math.round(img.width * r); cv.height = Math.round(img.height * r);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        const png = /png/i.test(fichier.type);
-        cv.toBlob(b => resolve(b || fichier), png ? 'image/png' : 'image/jpeg', 0.85);
-        URL.revokeObjectURL(img.src);
-      };
-      img.onerror = () => resolve(fichier);
-      img.src = URL.createObjectURL(fichier);
-    });
-  }
-
-  async function generateAffiche() {
-    const fd = new FormData();
-    fd.append('modele', modele.id);
-    const manquants = [];
-    modele.champs.forEach(ch => {
-      const v = document.getElementById('f-' + ch.cle).value.trim();
-      if (ch.requis && !v) manquants.push(ch.label);
-      fd.append(ch.cle, v);
-    });
-    if (manquants.length) { alert('À remplir : ' + manquants.join(', ')); return; }
-    for (const [k, f] of Object.entries(photos)) {
-      const petit = await reduirePhoto(f);
-      fd.append(k, petit, (petit.type && petit.type.includes('png')) ? k + '.png' : k + '.jpg');
+/* ---------- 3c. affiche jointe ---------- */
+let afficheFichier = null;
+function ouvrirJointe() {
+  S.depuis = 'e-jointe'; afficheFichier = null;
+  $('jointe-entete').textContent = S.m.nom + ' · depuis une affiche';
+  $('jointe-resultat').innerHTML = ''; $('btn-lire').disabled = true; $('btn-lire').textContent = 'Lire l\'affiche';
+  $('btn-lire').onclick = lireAffiche;
+  $('depot').innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F4B740" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><strong>Choisir l\'affiche</strong><span class="sous" style="font-size:13px">Photo ou capture d\'écran, bien lisible</span>';
+  aller('e-jointe');
+}
+async function afficheChoisie(input) {
+  const f = input.files[0]; if (!f) return;
+  afficheFichier = await reduirePhoto(f, 1568);
+  $('depot').innerHTML = ''; $('depot').append(el('img', { src: URL.createObjectURL(afficheFichier), alt: 'Votre ancienne affiche' }), el('span', { class: 'sous', style: 'font-size:13px' }, 'Touchez pour changer'));
+  $('btn-lire').disabled = false;
+}
+async function lireAffiche() {
+  if (!afficheFichier) return;
+  const b = $('btn-lire'); b.disabled = true; b.textContent = 'Lecture de l\'affiche…';
+  const res = $('jointe-resultat'); res.innerHTML = '';
+  try {
+    const fd = new FormData(); fd.append('modele', S.m.id); fd.append('affiche', afficheFichier, 'affiche.jpg');
+    const r = await (await fetch('/extraire', { method: 'POST', body: fd })).json();
+    if (!r.ok) throw new Error(r.error);
+    Object.assign(S.textes, r.valeurs);
+    S.remarques = r.remarques || [];
+    const trouves = Object.keys(r.valeurs), manque = r.manquants || [];
+    if (manque.length) {
+      const l = el('div', { class: 'liste chaude' });
+      manque.forEach(c => l.append(el('div', { class: 'l' }, el('span', { style: 'flex:1' }, champ(c).label),
+        el('button', { class: 'mini-btn', onclick: () => commencerEtapes(etapeDe(c)) }, 'Ajouter'))));
+      res.append(el('h2', { class: 'section', style: 'color:var(--corail-clair)' }, `À compléter · ${manque.length}`), l);
     }
-    fd.append('precisions', document.getElementById('f-precisions').value.trim());
-
-    go(3);
-    document.getElementById('loading-state').style.display = 'flex';
-    document.getElementById('result-state').style.display = 'none';
-    document.getElementById('error-state').style.display = 'none';
-
-    try {
-      const ctrl = new AbortController();
-      const minuteur = setTimeout(() => ctrl.abort(), 150000);
-      const res = await fetch('/generate', { method: 'POST', body: fd, signal: ctrl.signal });
-      clearTimeout(minuteur);
-      if (!res.ok && !(res.headers.get('content-type') || '').includes('json')) {
-        throw new Error('Le serveur a mis trop de temps (code ' + res.status + '). Réessaie dans une minute.');
-      }
-      const data = await res.json();
-      document.getElementById('loading-state').style.display = 'none';
-      if (data.ok) {
-        document.getElementById('result-img').src = data.url;
-        document.getElementById('download-link').href = data.url;
-        const box = document.getElementById('alertes'), ul = document.getElementById('alertes-liste');
-        ul.innerHTML = '';
-        (data.alertes || []).forEach(a => ul.appendChild(el('li', {}, a)));
-        box.style.display = (data.alertes || []).length ? 'block' : 'none';
-        document.getElementById('result-state').style.display = 'block';
-      } else {
-        document.getElementById('error-message').textContent = data.error || 'Une erreur est survenue.';
-        document.getElementById('error-state').style.display = 'block';
-      }
-    } catch (err) {
-      document.getElementById('loading-state').style.display = 'none';
-      document.getElementById('error-message').textContent = err.name === 'AbortError'
-        ? "La création a pris plus de 2 minutes. Réessaie : le serveur était peut-être en train de se réveiller."
-        : (err.message && err.message.startsWith('Le serveur') ? err.message : 'Impossible de contacter le serveur. Vérifie ta connexion.');
-      document.getElementById('error-state').style.display = 'block';
-    }
+    if (trouves.length) {
+      const l = el('div', { class: 'liste' });
+      trouves.forEach(c => l.append(el('div', { class: 'l' }, el('span', { class: 'k' }, champ(c).label), el('span', { class: 'v' }, r.valeurs[c]))));
+      res.append(el('h2', { class: 'section', style: 'color:var(--vert)' }, `Retrouvé sur l'affiche · ${trouves.length}`), l);
+    } else res.append(el('div', { class: 'erreur' }, 'Aucune information lisible. Essayez une photo plus nette, ou le pas à pas.'));
+    (r.remarques || []).forEach(t => res.append(el('p', { class: 'note' }, t)));
+    b.textContent = 'Compléter et vérifier'; b.disabled = false; b.onclick = () => commencerEtapes(0);
+  } catch (e) {
+    res.append(el('div', { class: 'erreur' }, e.message || 'Lecture impossible.'));
+    b.disabled = false; b.textContent = 'Lire l\'affiche';
   }
+}
 
-  chargerModeles();
+/* ---------- 4. vérification ---------- */
+function retourDepuisVerif() { history.back(); }
+function ouvrirVerif() {
+  aller('e-verif');
+  const reste = MAX_VERIF - S.verifs;
+  const c = $('verif-contenu'); c.innerHTML = '';
+  if (reste <= 0) {
+    // Plus de relecture automatique : on vérifie seulement ce qui manque.
+    S.diag = { manquants: S.m.champs.filter(x => x.requis && !(S.textes[x.cle] || '').trim()).map(x => x.cle), corrections: [], alertes: [], couleurs: S.couleurs, relu: false, limite: true };
+    afficherDiagnostic(); return;
+  }
+  c.append(el('div', { class: 'attente' }, el('div', { class: 'anneau' }),
+    el('div', {}, el('h1', { style: 'font-size:22px' }, 'On relit votre affiche'), el('p', { class: 'sous', style: 'margin-top:6px' }, 'Rien n\'est encore créé.')),
+    el('div', { class: 'etapes-attente', id: 'etapes-verif' }, ...['Informations obligatoires', 'Orthographe et accents', 'Longueur des textes', 'Dates, prix et numéros', 'Le modèle correspond au sujet'].map(t => el('div', {}, el('i'), t)))));
+  const lignes = [...document.querySelectorAll('#etapes-verif div')];
+  let k = 0; const anim = setInterval(() => { if (k < lignes.length - 1) lignes[k++].classList.add('ok'); }, 700);
+  S.verifs++;
+  fetch('/verifier', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ modele: S.m.id, textes: S.textes, precisions: S.precisions }) })
+    .then(r => r.json()).then(r => {
+      clearInterval(anim); lignes.forEach(l => l.classList.add('ok'));
+      S.diag = r; S.decisions = {}; S.alertesVues = {};
+      if (r.couleurs) S.couleurs = r.couleurs;
+      (S.remarques || []).forEach(t => r.alertes.push({ type: 'autre', message: t }));
+      S.remarques = [];
+      setTimeout(afficherDiagnostic, 350);
+    }).catch(() => {
+      clearInterval(anim);
+      S.diag = { manquants: S.m.champs.filter(x => x.requis && !(S.textes[x.cle] || '').trim()).map(x => x.cle), corrections: [], couleurs: S.couleurs, relu: false,
+        alertes: [{ type: 'autre', message: 'La relecture automatique n\'a pas répondu. Vérifiez vous-même l\'orthographe avant de créer.' }] };
+      afficherDiagnostic();
+    });
+}
+function afficherDiagnostic() {
+  const d = S.diag, c = $('verif-contenu'); c.innerHTML = '';
+  const reste = Math.max(0, MAX_VERIF - S.verifs);
+  $('verif-reste').textContent = `Relectures restantes : ${reste} sur ${MAX_VERIF}`;
+  const nbCorr = d.corrections.length, nbAl = d.alertes.length, nbMq = d.manquants.length;
+  c.append(el('div', { class: 'titre-bloc' }, el('h1', {}, nbCorr + nbAl + nbMq ? 'Voici ce qu\'on a trouvé' : 'Tout est en ordre'),
+    el('p', { class: 'sous' }, d.limite ? 'Vous avez utilisé vos relectures automatiques pour cette affiche. Vérifiez vous-même avant de créer.'
+      : (d.relu === false && !nbAl) ? 'La relecture automatique n\'est pas disponible : vérifiez vos textes vous-même.'
+      : nbCorr + nbAl + nbMq ? 'Rien n\'est encore créé. Acceptez ou refusez chaque proposition.' : 'Aucune correction nécessaire. Vous pouvez créer votre affiche.')));
+  c.append(el('div', { class: 'compteurs' },
+    el('div', {}, el('strong', { style: 'color:var(--or)' }, String(nbCorr)), el('span', {}, 'correction' + (nbCorr > 1 ? 's' : ''))),
+    el('div', {}, el('strong', { style: 'color:var(--corail-clair)' }, String(nbAl)), el('span', {}, 'alerte' + (nbAl > 1 ? 's' : ''))),
+    el('div', {}, el('strong', { style: `color:${nbMq ? 'var(--corail-clair)' : 'var(--vert)'}` }, String(nbMq)), el('span', {}, 'manquant' + (nbMq > 1 ? 's' : '')))));
+
+  d.manquants.forEach(cle => c.append(el('div', { class: 'prop alerte' }, el('span', { class: 'type' }, 'Obligatoire · manquant'),
+    el('p', {}, champ(cle).label), el('div', { class: 'boutons' }, el('button', { class: 'oui', onclick: () => commencerEtapes(etapeDe(cle)) }, 'Ajouter')))));
+
+  d.alertes.forEach((a, i) => {
+    if (S.alertesVues[i]) { c.append(ligneReglee(a.message, 'Noté', () => { delete S.alertesVues[i]; afficherDiagnostic(); })); return; }
+    const titres = { date: 'Alerte · date', modele: 'Alerte · modèle', coherence: 'Alerte · cohérence', autre: 'À savoir' };
+    const boutons = el('div', { class: 'boutons' });
+    if (a.type === 'modele') boutons.append(el('button', { class: 'oui', onclick: () => { nouvelleAffiche(); toast('Choisissez un modèle plus adapté.'); } }, 'Changer de modèle'),
+      el('button', { onclick: () => { S.alertesVues[i] = true; afficherDiagnostic(); } }, 'Garder celui-ci'));
+    else {
+      if (a.cle && champ(a.cle)) boutons.append(el('button', { class: 'oui', onclick: () => commencerEtapes(etapeDe(a.cle)) }, 'Modifier'));
+      boutons.append(el('button', { onclick: () => { S.alertesVues[i] = true; afficherDiagnostic(); } }, 'C\'est correct'));
+    }
+    c.append(el('div', { class: 'prop alerte' }, el('span', { class: 'type' }, titres[a.type] || 'À savoir'), el('p', {}, a.message), boutons));
+  });
+
+  const enAttente = d.corrections.filter((_, i) => !(i in S.decisions));
+  if (enAttente.length > 1) c.append(el('button', { class: 'btn', style: 'height:44px;font-size:13.5px', onclick: () => { d.corrections.forEach((_, i) => { if (!(i in S.decisions)) S.decisions[i] = true; }); afficherDiagnostic(); } }, `Tout accepter (${enAttente.length})`));
+  const types = { orthographe: 'Orthographe', longueur: 'Trop long', format: 'Format', clarte: 'Clarté' };
+  d.corrections.forEach((k, i) => {
+    const lab = champ(k.cle).label;
+    if (i in S.decisions) {
+      c.append(ligneReglee(S.decisions[i] ? `${lab} : « ${k.proposition} »` : `${lab} : votre texte est gardé`, 'Annuler', () => { delete S.decisions[i]; afficherDiagnostic(); }, S.decisions[i]));
+      return;
+    }
+    c.append(el('div', { class: 'prop' }, el('span', { class: 'type' }, `${types[k.type] || 'Correction'} · ${lab}`),
+      el('div', { class: 'avant' }, k.avant), el('div', { class: 'apres' }, k.proposition),
+      k.raison ? el('div', { class: 'raison' }, k.raison) : null,
+      el('div', { class: 'boutons' }, el('button', { class: 'oui', onclick: () => { S.decisions[i] = true; afficherDiagnostic(); } }, 'Accepter'),
+        el('button', { onclick: () => { S.decisions[i] = false; afficherDiagnostic(); } }, 'Garder le mien'))));
+  });
+
+  const restantes = d.corrections.filter((_, i) => !(i in S.decisions)).length;
+  const alertesOuvertes = d.alertes.filter((_, i) => !S.alertesVues[i]).length;
+  const accord = el('input', { type: 'checkbox', id: 'accord' });
+  const creerBtn = el('button', { class: 'btn or plein', id: 'btn-creer', onclick: creer, html: 'Créer mon affiche' + ICONES.suivant });
+  const maj = () => { creerBtn.disabled = !accord.checked || d.manquants.length > 0 || restantes > 0 || alertesOuvertes > 0; };
+  accord.addEventListener('change', maj);
+  const bas = el('div', { class: 'actions', style: 'flex-direction:column;gap:12px' },
+    el('label', { class: 'accord' }, accord, el('span', { html: 'J\'ai vérifié mes informations. Après création, les retouches de texte restent gratuites.' })),
+    (restantes || alertesOuvertes || d.manquants.length) ? el('p', { class: 'note', style: 'justify-content:center' }, 'Répondez à chaque point ci-dessus pour pouvoir créer.') : null,
+    creerBtn,
+    el('button', { class: 'btn', style: 'height:44px;font-size:13.5px', onclick: () => commencerEtapes(0) }, 'Revoir mes informations'));
+  c.append(bas); maj();
+}
+function ligneReglee(texte, action, fn, positif = true) {
+  return el('div', { class: 'prop regle' }, el('span', { class: 'rond' + (positif ? '' : ' non'), html: ICONES.coche }), el('div', {}, texte), el('button', { onclick: fn }, action));
+}
+
+/* ---------- création ---------- */
+async function creer() {
+  if (S.diag && S.diag.corrections) S.diag.corrections.forEach((k, i) => { if (S.decisions[i]) S.textes[k.cle] = k.proposition; });
+  if (S.diag) S.diag.corrections = S.diag.corrections.filter((_, i) => !(i in S.decisions));
+  S.decisions = {};
+  aller('e-verif');
+  const c = $('verif-contenu'); c.innerHTML = '';
+  c.append(el('div', { class: 'attente' }, el('div', { class: 'anneau' }),
+    el('div', {}, el('h1', { style: 'font-size:22px' }, 'Création de votre affiche'), el('p', { class: 'sous', style: 'margin-top:6px' }, 'Quelques secondes…')),
+    el('div', { class: 'etapes-attente', id: 'etapes-creer' }, ...['Mise en page', 'Vos photos', 'Ajustement des textes', 'Export haute définition'].map(t => el('div', {}, el('i'), t)))));
+  const lignes = [...document.querySelectorAll('#etapes-creer div')];
+  let k = 0; const anim = setInterval(() => { if (k < lignes.length - 1) lignes[k++].classList.add('ok'); }, 1500);
+  const debut = Date.now();
+  try {
+    const fd = new FormData(); fd.append('modele', S.m.id);
+    S.m.champs.forEach(ch => fd.append(ch.cle, S.textes[ch.cle] || ''));
+    fd.append('couleur_principale', S.couleurs.principale); fd.append('couleur_accent', S.couleurs.accent);
+    for (const [cle, f] of Object.entries(S.photos)) fd.append(cle, f, cle + (f.type && f.type.includes('png') ? '.png' : '.jpg'));
+    const ctrl = new AbortController(); const minuteur = setTimeout(() => ctrl.abort(), 150000);
+    const res = await fetch('/generate', { method: 'POST', body: fd, signal: ctrl.signal });
+    clearTimeout(minuteur);
+    const r = await res.json().catch(() => ({ ok: false, error: 'Le serveur a mis trop de temps. Réessayez dans une minute.' }));
+    if (!r.ok) throw new Error(r.error);
+    clearInterval(anim);
+    S.verifie = true; S.resultat = r.url;
+    $('res-img').src = r.url; $('res-dl').href = r.url;
+    $('res-temps').textContent = (n => `Créée en ${n} seconde${n > 1 ? 's' : ''}`)(Math.max(1, Math.round((Date.now() - debut) / 1000)));
+    aller('e-resultat');
+  } catch (e) {
+    clearInterval(anim);
+    c.innerHTML = '';
+    c.append(el('div', { class: 'erreur' }, e.name === 'AbortError' ? 'La création a pris trop de temps. Le serveur se réveillait peut-être : réessayez.' : (e.message || 'Création impossible.')),
+      el('button', { class: 'btn or plein', onclick: creer }, 'Réessayer'));
+  }
+}
+
+/* ---------- 5. résultat ---------- */
+async function partager() {
+  try {
+    const blob = await (await fetch(S.resultat)).blob();
+    const fichier = new File([blob], 'affiche.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [fichier] })) { await navigator.share({ files: [fichier], title: 'Mon affiche' }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  toast('Téléchargez l\'affiche, puis envoyez-la depuis WhatsApp.');
+  $('res-dl').click();
+}
+function retoucher() { commencerEtapes(0); toast('Modifiez un texte puis touchez « Recréer » : c\'est gratuit.'); }
+function nouvelleAffiche() {
+  if (S) Object.values(S.urls).forEach(u => URL.revokeObjectURL(u));
+  S = null; pile.length = 1; aller('e-galerie', true);
+}
+
+window.addEventListener('message', e => { if (e.data === 'apercu-pret') document.querySelectorAll('.apercu-cadre').forEach(c => c.classList.remove('charge')); });
+chargerModeles();
 </script>
-
 </body>
 </html>

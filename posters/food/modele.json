@@ -6,25 +6,159 @@
   "description": "Promotion d'un restaurant, d'un snack ou d'un produit alimentaire : un plat ou un produit à prix réduit (nouveau prix et ancien prix), avec une photo appétissante.",
   "largeur": 1080,
   "hauteur": 1350,
-  "polices": ["Archivo Black", "Caveat", "Poppins"],
-  "couleurs": { "principale": "#F28C00", "accent": "#1E9E3A" },
+  "polices": [
+    "Archivo Black",
+    "Caveat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#F28C00",
+    "accent": "#1E9E3A"
+  },
   "champs": [
-    { "cle": "restaurant", "label": "Nom du restaurant", "exemple": "Votre restaurant", "max": 24, "requis": true },
-    { "cle": "mot_manuscrit", "label": "Mot manuscrit", "exemple": "Spécial", "max": 12 },
-    { "cle": "mot_1", "label": "Mot géant 1", "exemple": "PROMO", "max": 8, "requis": true },
-    { "cle": "liaison", "label": "Mot de liaison", "exemple": "du", "max": 8 },
-    { "cle": "mot_2", "label": "Mot géant 2", "exemple": "WEEK-END", "max": 9, "requis": true },
-    { "cle": "produit", "label": "Produit", "exemple": "Le menu burger", "max": 26, "requis": true },
-    { "cle": "nouveau_prix", "label": "Nouveau prix", "exemple": "2 500 FCFA", "max": 12, "requis": true },
-    { "cle": "ancien_prix", "label": "Ancien prix", "exemple": "3 500 FCFA", "max": 12 },
-    { "cle": "duree", "label": "Durée de l'offre", "exemple": "Samedi et dimanche seulement", "max": 34 },
-    { "cle": "telephone", "label": "Téléphone", "exemple": "+227 90 00 00 00", "max": 20, "requis": true },
-    { "cle": "adresse", "label": "Adresse ou repère", "exemple": "Face au grand marché, Niamey", "max": 46, "requis": true }
+    {
+      "cle": "restaurant",
+      "label": "Nom du restaurant",
+      "exemple": "Votre restaurant",
+      "max": 24,
+      "requis": true
+    },
+    {
+      "cle": "mot_manuscrit",
+      "label": "Mot manuscrit",
+      "exemple": "Spécial",
+      "max": 12
+    },
+    {
+      "cle": "mot_1",
+      "label": "Mot géant 1",
+      "exemple": "PROMO",
+      "max": 8,
+      "requis": true
+    },
+    {
+      "cle": "liaison",
+      "label": "Mot de liaison",
+      "exemple": "du",
+      "max": 8
+    },
+    {
+      "cle": "mot_2",
+      "label": "Mot géant 2",
+      "exemple": "WEEK-END",
+      "max": 9,
+      "requis": true
+    },
+    {
+      "cle": "produit",
+      "label": "Produit",
+      "exemple": "Le menu burger",
+      "max": 26,
+      "requis": true
+    },
+    {
+      "cle": "nouveau_prix",
+      "label": "Nouveau prix",
+      "exemple": "2 500 FCFA",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "ancien_prix",
+      "label": "Ancien prix",
+      "exemple": "3 500 FCFA",
+      "max": 12
+    },
+    {
+      "cle": "duree",
+      "label": "Durée de l'offre",
+      "exemple": "Samedi et dimanche seulement",
+      "max": 34
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse ou repère",
+      "exemple": "Face au grand marché, Niamey",
+      "max": 46,
+      "requis": true
+    }
   ],
   "photos": [
-    { "cle": "gros_plan_photo", "label": "Gros plan : quelqu'un qui savoure le plat", "detourer": false },
-    { "cle": "produit_photo", "label": "Le produit seul", "detourer": true },
-    { "cle": "produit_photo_2", "label": "Le produit, 2e vue", "detourer": true },
-    { "cle": "logo", "label": "Logo (PNG)", "detourer": false }
+    {
+      "cle": "gros_plan_photo",
+      "label": "Gros plan : quelqu'un qui savoure le plat",
+      "detourer": false
+    },
+    {
+      "cle": "produit_photo",
+      "label": "Le produit seul",
+      "detourer": true
+    },
+    {
+      "cle": "produit_photo_2",
+      "label": "Le produit, 2e vue",
+      "detourer": true
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Votre restaurant",
+      "champs": [
+        "restaurant"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "mot_manuscrit",
+        "mot_1",
+        "liaison",
+        "mot_2"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "L'offre",
+      "champs": [
+        "produit",
+        "nouveau_prix",
+        "ancien_prix",
+        "duree"
+      ],
+      "photos": [
+        "produit_photo",
+        "produit_photo_2"
+      ]
+    },
+    {
+      "titre": "La photo",
+      "champs": [],
+      "photos": [
+        "gros_plan_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "adresse"
+      ],
+      "photos": []
+    }
   ]
 }

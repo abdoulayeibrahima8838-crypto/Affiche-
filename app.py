@@ -4,10 +4,12 @@ Affiche+ v2 — Backend Flask
 Le principe :
   1. L'utilisateur choisit un MODÈLE (un gabarit HTML dans posters/<id>/).
   2. Il remplit les infos et ajoute ses photos.
-  3. Claude (API Anthropic) relit et ajuste les textes pour qu'ils tiennent dans
-     le gabarit (orthographe, longueur, majuscules) et propose les couleurs.
+  3. Claude (API Anthropic) VÉRIFIE avant la création : orthographe, longueurs, formats,
+     cohérence des dates, adéquation du modèle. Il propose ; le client accepte ou refuse.
+     Il peut aussi lire un message libre ou une ancienne affiche pour pré-remplir.
      Claude ne dessine rien : il renvoie seulement des données (JSON).
-  4. Le serveur remplit le gabarit et l'exporte en PNG haute définition (Playwright).
+  4. Le serveur remplit le gabarit et l'exporte en image (Playwright), SANS Claude :
+     les retouches après création ne coûtent rien en IA.
 
 Ajouter un modèle = ajouter un dossier posters/<id>/ avec modele.json + gabarit.html,
 puis lancer `python3 app.py --apercus` pour fabriquer sa miniature.
@@ -18,8 +20,7 @@ VARIABLES D'ENVIRONNEMENT (Render > Environment) :
     DETOURAGE          -> facultatif, "1" pour détourer les photos avec rembg
                           (demande plus de mémoire : à activer seulement si le serveur suit)
 
-Sans ANTHROPIC_API_KEY, l'application marche quand même : elle utilise les textes
-tels que saisis (utile pour tester).
+Sans ANTHROPIC_API_KEY, l'application marche quand même, sans relecture ni lecture automatique.
 
 LANCEMENT LOCAL :
     pip install -r requirements.txt
@@ -151,95 +152,174 @@ def _session_rembg(new_session):
 
 
 # ------------------------------------------------------------------ Claude
+#
+# Claude n'intervient qu'AVANT la création :
+#   - /extraire : lire un message libre ou une ancienne affiche et ranger les infos ;
+#   - /verifier : relire les infos et proposer des corrections (le client accepte ou refuse).
+# La création de l'image (/generate) n'appelle jamais Claude : les retouches sont gratuites.
 
-def textes_par_claude(modele, saisis, precisions):
-    """
-    Demande à Claude d'ajuster les textes au gabarit.
-    Renvoie (textes, couleurs, alertes). Sans clé API : textes saisis tels quels.
-    """
-    couleurs = dict(modele["couleurs"])
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        return saisis, couleurs, []
+REGLES_FORMAT = (
+    "- Numéros de téléphone au format +227 XX XX XX XX quand c'est un numéro nigérien.\n"
+    "- Prix en FCFA avec une espace tous les trois chiffres (10 000 FCFA).\n"
+)
 
+
+def claude_disponible():
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+
+
+def appeler_claude(consignes, contenu, outil, max_tokens=1500):
     import anthropic
 
-    proprietes = {
-        ch["cle"]: {"type": "string", "description": f"{ch['label']} — {ch['max']} caractères maximum"}
-        for ch in modele["champs"]
-    }
-    proprietes["couleur_principale"] = {"type": "string", "description": "Couleur principale, code hexadécimal #RRGGBB"}
-    proprietes["couleur_accent"] = {"type": "string", "description": "Couleur d'accent, code hexadécimal #RRGGBB"}
-    proprietes["alertes"] = {
-        "type": "array", "items": {"type": "string"},
-        "description": "Problèmes à signaler au client (jour qui ne correspond pas à la date, info manquante…). Liste vide si tout va bien.",
-    }
+    client = anthropic.Anthropic(timeout=45, max_retries=1)
+    reponse = client.messages.create(
+        model=MODELE_CLAUDE, max_tokens=max_tokens, system=consignes, tools=[outil],
+        tool_choice={"type": "tool", "name": outil["name"]},
+        messages=[{"role": "user", "content": contenu}],
+    )
+    journal(f"Claude ({outil['name']}) : {reponse.usage.input_tokens} jetons lus, {reponse.usage.output_tokens} écrits")
+    return next(b.input for b in reponse.content if b.type == "tool_use")
 
+
+def zones(modele):
+    return {ch["cle"]: {"role": ch["label"], "max": ch["max"], "obligatoire": bool(ch.get("requis"))}
+            for ch in modele["champs"]}
+
+
+def manquants(modele, textes):
+    return [ch["cle"] for ch in modele["champs"] if ch.get("requis") and not textes.get(ch["cle"], "").strip()]
+
+
+def verifier_textes(modele, textes, precisions):
+    """Diagnostic avant création. Ne modifie rien : renvoie des propositions."""
+    cles = [ch["cle"] for ch in modele["champs"]]
     outil = {
-        "name": "remplir_affiche",
-        "description": "Remplit les zones de texte du gabarit d'affiche.",
+        "name": "diagnostic",
+        "description": "Diagnostic des informations d'une affiche avant sa création.",
         "input_schema": {
             "type": "object",
-            "properties": proprietes,
-            "required": [ch["cle"] for ch in modele["champs"]] + ["couleur_principale", "couleur_accent", "alertes"],
+            "properties": {
+                "corrections": {
+                    "type": "array",
+                    "description": "Seulement les zones qui ont besoin d'être corrigées. Liste vide si tout est bon.",
+                    "items": {"type": "object", "properties": {
+                        "cle": {"type": "string", "enum": cles},
+                        "proposition": {"type": "string", "description": "Le texte corrigé complet pour cette zone"},
+                        "type": {"type": "string", "enum": ["orthographe", "longueur", "format", "clarte"]},
+                        "raison": {"type": "string", "description": "Une phrase courte pour le client"},
+                    }, "required": ["cle", "proposition", "type", "raison"]},
+                },
+                "alertes": {
+                    "type": "array",
+                    "description": "Problèmes que le client doit trancher lui-même. Liste vide si rien.",
+                    "items": {"type": "object", "properties": {
+                        "type": {"type": "string", "enum": ["date", "modele", "coherence", "autre"]},
+                        "message": {"type": "string"},
+                        "cle": {"type": "string", "description": "La zone concernée, si une seule"},
+                    }, "required": ["type", "message"]},
+                },
+                "couleur_principale": {"type": "string", "description": "#RRGGBB"},
+                "couleur_accent": {"type": "string", "description": "#RRGGBB"},
+            },
+            "required": ["corrections", "alertes", "couleur_principale", "couleur_accent"],
         },
     }
-
     consignes = (
-        "Tu remplis les zones de texte d'une affiche publicitaire au Niger, en français.\n"
-        "Règles :\n"
-        "- Garde le sens et tous les faits du client : noms, dates, prix, numéros. N'invente aucun fait.\n"
-        "- Corrige l'orthographe et la ponctuation. Respecte la longueur maximale de chaque zone : raccourcis si besoin.\n"
-        "- Une zone que le client a laissée vide reste vide, sauf les petites formules de mise en page "
-        "(par exemple « Jusqu'à », « de réduction ») si elles vont de soi.\n"
-        "- Numéros de téléphone au format +227 XX XX XX XX quand c'est un numéro nigérien.\n"
-        "- Prix en FCFA avec une espace tous les trois chiffres (10 000 FCFA).\n"
+        "Tu relis les informations d'une affiche publicitaire au Niger, en français, AVANT sa création.\n"
+        "Tu ne réécris pas tout : tu proposes seulement les corrections utiles, zone par zone.\n"
+        "- Ne change aucun fait : noms, dates, prix, numéros, lieux restent ceux du client.\n"
+        "- Corrige l'orthographe, les accents, la ponctuation et les majuscules.\n"
+        "- Si un texte dépasse la longueur maximale de sa zone, propose une version plus courte qui garde le sens.\n"
+        + REGLES_FORMAT +
+        "- Ne propose rien pour une zone vide.\n"
+        "- Alerte « date » si le jour de la semaine ne correspond pas à la date, ou si la date est passée "
+        f"(nous sommes le {time.strftime('%d/%m/%Y')}).\n"
+        "- Alerte « coherence » pour un prix promo plus cher que l'ancien, un horaire impossible, etc.\n"
+        "- Alerte « modele » si le sujet du client ne correspond pas à l'usage du modèle "
+        "(par exemple une vente de téléphones sur un modèle de formation) : dis en une phrase quel type d'affiche irait mieux.\n"
         "- Couleurs : garde celles par défaut, sauf si le client donne ses couleurs ou sa marque.\n"
-        "- Signale dans « alertes » toute incohérence (le jour ne correspond pas à la date, prix promo plus cher que l'ancien, etc.).\n"
-        "- Vérifie que le sujet du client correspond à l'usage du modèle. Si ce n'est pas le cas "
-        "(par exemple une vente de téléphones sur un modèle de formation), ajoute une alerte qui commence par "
-        "« Modèle : » et explique en une phrase pourquoi un autre type d'affiche conviendrait mieux."
+        "- Écris les raisons et les alertes en phrases courtes et simples, en vouvoyant le client."
     )
-
     demande = {
-        "modele": modele["nom"],
-        "usage_du_modele": modele["description"],
-        "zones": {ch["cle"]: {"role": ch["label"], "max": ch["max"]} for ch in modele["champs"]},
-        "saisie_du_client": saisis,
-        "precisions_du_client": precisions,
-        "couleurs_par_defaut": couleurs,
+        "modele": modele["nom"], "usage_du_modele": modele["description"], "zones": zones(modele),
+        "saisie_du_client": {k: v for k, v in textes.items() if v}, "precisions_du_client": precisions,
+        "couleurs_par_defaut": modele["couleurs"],
     }
+    r = appeler_claude(consignes, json.dumps(demande, ensure_ascii=False), outil)
 
-    client = anthropic.Anthropic(timeout=40, max_retries=1)
-    reponse = client.messages.create(
-        model=MODELE_CLAUDE,
-        max_tokens=1500,
-        system=consignes,
-        tools=[outil],
-        tool_choice={"type": "tool", "name": "remplir_affiche"},
-        messages=[{"role": "user", "content": json.dumps(demande, ensure_ascii=False)}],
-    )
-    resultat = next(b.input for b in reponse.content if b.type == "tool_use")
-    journal(f"Claude : {reponse.usage.input_tokens} jetons lus, {reponse.usage.output_tokens} écrits")
-
-    textes = {}
-    for ch in modele["champs"]:
-        valeur = str(resultat.get(ch["cle"]) or saisis.get(ch["cle"], "")).strip()
-        textes[ch["cle"]] = valeur[: ch["max"] + 10]  # garde-fou ; l'ajustement fait le reste
+    maxi = {ch["cle"]: ch["max"] for ch in modele["champs"]}
+    corrections = []
+    for c in r.get("corrections", [])[:20]:
+        cle, prop = c.get("cle"), str(c.get("proposition", "")).strip()
+        if cle in maxi and prop and prop != textes.get(cle, "").strip() and textes.get(cle, "").strip():
+            corrections.append({"cle": cle, "avant": textes[cle], "proposition": prop[: maxi[cle] + 10],
+                                "type": c.get("type", "orthographe"), "raison": str(c.get("raison", ""))[:200]})
+    alertes = [{"type": a.get("type", "autre"), "message": str(a.get("message", ""))[:300], "cle": a.get("cle")}
+               for a in r.get("alertes", [])[:6] if a.get("message")]
+    couleurs = dict(modele["couleurs"])
     for cle, nom in (("couleur_principale", "principale"), ("couleur_accent", "accent")):
-        v = str(resultat.get(cle, ""))
+        v = str(r.get(cle, ""))
         if len(v) == 7 and v.startswith("#"):
             couleurs[nom] = v
-    alertes = [str(a) for a in resultat.get("alertes", [])][:5]
-    return textes, couleurs, alertes
+    return {"corrections": corrections, "alertes": alertes, "couleurs": couleurs}
+
+
+def extraire_infos(modele, texte=None, image_b64=None):
+    """Lit un message libre ou une ancienne affiche et range les infos dans les zones du modèle."""
+    proprietes = {ch["cle"]: {"type": "string", "description": f"{ch['label']} ({ch['max']} caractères max)"}
+                  for ch in modele["champs"]}
+    outil = {
+        "name": "extraction",
+        "description": "Range les informations trouvées dans les zones du modèle d'affiche.",
+        "input_schema": {"type": "object", "properties": {
+            "valeurs": {"type": "object", "properties": proprietes,
+                        "description": "Seulement les zones dont l'information a été trouvée."},
+            "remarques": {"type": "array", "items": {"type": "string"},
+                          "description": "Ce qu'il faut signaler au client (info illisible, date passée…)."},
+        }, "required": ["valeurs", "remarques"]},
+    }
+    consignes = (
+        "Tu aides un client au Niger à préparer une affiche. "
+        + ("Tu lis une ancienne affiche (image) " if image_b64 else "Tu lis un message libre ")
+        + "et tu ranges chaque information dans la zone qui lui correspond.\n"
+        "- Recopie les informations telles qu'elles sont : n'invente rien, ne complète rien.\n"
+        "- Une information introuvable ou illisible n'apparaît pas dans « valeurs ».\n"
+        "- Respecte la longueur maximale de chaque zone ; découpe un titre sur plusieurs zones si le modèle le demande.\n"
+        + REGLES_FORMAT +
+        f"- Nous sommes le {time.strftime('%d/%m/%Y')} : signale dans « remarques » une date déjà passée."
+    )
+    entete = json.dumps({"modele": modele["nom"], "usage_du_modele": modele["description"], "zones": zones(modele)},
+                        ensure_ascii=False)
+    if image_b64:
+        contenu = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": image_b64}},
+                   {"type": "text", "text": entete}]
+    else:
+        contenu = entete + "\n\nMessage du client :\n" + texte
+    r = appeler_claude(consignes, contenu, outil)
+    maxi = {ch["cle"]: ch["max"] for ch in modele["champs"]}
+    valeurs = {k: str(v).strip()[: maxi[k] + 10] for k, v in (r.get("valeurs") or {}).items() if k in maxi and str(v).strip()}
+    return {"valeurs": valeurs, "remarques": [str(x)[:200] for x in r.get("remarques", [])[:5]]}
 
 
 # ------------------------------------------------------------------ rendu
 
-def html_affiche(modele, textes, photos, couleurs, apercu=False):
+def css_polices_url(familles):
+    """Mêmes polices, chargées par adresse (le navigateur les garde en cache) : pour l'aperçu en direct."""
+    css = []
+    for famille in familles:
+        for fichier, poids, style in POLICES[famille]:
+            fmt = "woff2" if fichier.endswith(".woff2") else "truetype"
+            css.append(f"@font-face{{font-family:'{famille}';font-weight:{poids};font-style:{style};"
+                       f"src:url(/static/fonts/{fichier}) format('{fmt}');}}")
+    return "\n".join(css)
+
+
+def html_affiche(modele, textes, photos, couleurs, apercu=False, polices_par_url=False):
     gabarit = gabarits.get_template(f"{modele['id']}/gabarit.html")
+    familles = tuple(modele.get("polices", ["Anton", "Montserrat", "Poppins"]))
     return gabarit.render(
         t=textes, p=photos, c=couleurs,
-        polices=css_polices(tuple(modele.get("polices", ["Anton", "Montserrat", "Poppins"]))),
+        polices=css_polices_url(familles) if polices_par_url else css_polices(familles),
         silhouette=SILHOUETTE, apercu=apercu,
     )
 
@@ -341,53 +421,123 @@ def index():
     return render_template("index.html")
 
 
+def infos_modele(m):
+    return {
+        "id": m["id"], "nom": m["nom"], "categorie": m["categorie"], "domaine": m.get("domaine", ""),
+        "description": m["description"], "champs": m["champs"], "photos": m["photos"],
+        "etapes": m.get("etapes") or [{"titre": "Vos informations",
+                                       "champs": [c["cle"] for c in m["champs"]],
+                                       "photos": [p["cle"] for p in m["photos"]]}],
+        "couleurs": m["couleurs"], "largeur": m["largeur"], "hauteur": m["hauteur"],
+        "apercu": f"/static/modeles/{m['id']}.png",
+    }
+
+
 @app.route("/modeles")
 def liste_modeles():
-    return jsonify([
-        {
-            "id": m["id"], "nom": m["nom"], "categorie": m["categorie"],
-            "description": m["description"], "champs": m["champs"], "photos": m["photos"],
-            "apercu": f"/static/modeles/{m['id']}.png",
-        }
-        for m in MODELES.values()
-    ])
+    return jsonify([infos_modele(m) for m in MODELES.values()])
 
 
-@app.route("/generate", methods=["POST"])
-def generer():
+def lire_textes(modele, source):
+    return {ch["cle"]: str(source.get(ch["cle"], "") or "").strip()[:200] for ch in modele["champs"]}
+
+
+@app.route("/apercu", methods=["POST"])
+def apercu():
+    """Aperçu en direct : le gabarit rempli, en HTML, sans Claude ni image."""
+    d = request.get_json(silent=True) or {}
+    modele = MODELES.get(d.get("modele", ""))
+    if not modele:
+        return "Modèle inconnu", 400
+    textes = lire_textes(modele, d.get("textes") or {})
+    for ch in modele["champs"]:  # zones vides : on montre l'exemple en attendant
+        if not textes[ch["cle"]] and ch.get("requis"):
+            textes[ch["cle"]] = ch["exemple"]
+    photos = {c: f"__PHOTO_{c}__" for c in d.get("photos") or [] if c in {p["cle"] for p in modele["photos"]}}
+    couleurs = d.get("couleurs") or modele["couleurs"]
+    html = html_affiche(modele, textes, photos, couleurs, apercu=True, polices_par_url=True)
+    script = ("<script>document.fonts.ready.then(()=>{(" + SCRIPT_AJUSTEMENT.strip() + ")();"
+              "parent.postMessage('apercu-pret','*')});</script>")
+    return html.replace("</body>", script + "</body>")
+
+
+@app.route("/extraire", methods=["POST"])
+def extraire():
     try:
         modele = MODELES.get(request.form.get("modele", ""))
         if not modele:
             return jsonify({"ok": False, "error": "Modèle inconnu."}), 400
+        if not claude_disponible():
+            return jsonify({"ok": False, "error": "La lecture automatique n'est pas activée sur ce serveur."}), 503
+        texte = request.form.get("texte", "").strip()[:3000]
+        fichier = request.files.get("affiche")
+        image_b64 = None
+        if fichier and fichier.filename:
+            image = ImageOps.exif_transpose(Image.open(fichier.stream)).convert("RGB")
+            image.thumbnail((1568, 1568))
+            tampon = io.BytesIO()
+            image.save(tampon, format="JPEG", quality=88)
+            image_b64 = base64.b64encode(tampon.getvalue()).decode()
+        if not texte and not image_b64:
+            return jsonify({"ok": False, "error": "Écrivez un message ou joignez une affiche."}), 400
+        r = extraire_infos(modele, texte=texte, image_b64=image_b64)
+        r["manquants"] = manquants(modele, r["valeurs"])
+        return jsonify({"ok": True, **r})
+    except Exception as e:
+        app.logger.exception("Échec de lecture")
+        return jsonify({"ok": False, "error": f"Lecture impossible pour le moment : {e}"}), 500
 
-        saisis = {ch["cle"]: request.form.get(ch["cle"], "").strip()[:200] for ch in modele["champs"]}
-        manquants = [ch["label"] for ch in modele["champs"] if ch.get("requis") and not saisis[ch["cle"]]]
-        if manquants:
-            return jsonify({"ok": False, "error": "À remplir : " + ", ".join(manquants)}), 400
 
+@app.route("/verifier", methods=["POST"])
+def verifier():
+    try:
+        d = request.get_json(silent=True) or {}
+        modele = MODELES.get(d.get("modele", ""))
+        if not modele:
+            return jsonify({"ok": False, "error": "Modèle inconnu."}), 400
+        textes = lire_textes(modele, d.get("textes") or {})
+        precisions = str(d.get("precisions", ""))[:500]
+        resultat = {"manquants": manquants(modele, textes)}
+        if claude_disponible():
+            resultat.update(verifier_textes(modele, textes, precisions))
+            resultat["relu"] = True
+        else:
+            resultat.update({"corrections": [], "alertes": [], "couleurs": modele["couleurs"], "relu": False})
+        return jsonify({"ok": True, **resultat})
+    except Exception as e:
+        app.logger.exception("Échec de vérification")
+        return jsonify({"ok": True, "manquants": manquants(modele, textes), "corrections": [], "relu": False,
+                        "couleurs": modele["couleurs"],
+                        "alertes": [{"type": "autre", "message": "La relecture automatique n'a pas répondu. "
+                                     "Vérifiez vous-même l'orthographe avant de créer."}]})
+
+
+@app.route("/generate", methods=["POST"])
+def generer():
+    """Crée l'image à partir des textes validés. N'appelle pas Claude."""
+    try:
+        modele = MODELES.get(request.form.get("modele", ""))
+        if not modele:
+            return jsonify({"ok": False, "error": "Modèle inconnu."}), 400
+        textes = lire_textes(modele, request.form)
+        absents = [ch["label"] for ch in modele["champs"] if ch.get("requis") and not textes[ch["cle"]]]
+        if absents:
+            return jsonify({"ok": False, "error": "À remplir : " + ", ".join(absents)}), 400
+        couleurs = dict(modele["couleurs"])
+        for nom in ("principale", "accent"):
+            v = request.form.get("couleur_" + nom, "")
+            if len(v) == 7 and v.startswith("#"):
+                couleurs[nom] = v
         photos = {}
         for ph in modele["photos"]:
             f = request.files.get(ph["cle"])
             if f and f.filename:
                 photos[ph["cle"]] = preparer_photo(f, ph.get("detourer", False))
-
-        precisions = request.form.get("precisions", "").strip()[:500]
-        journal(f"demande reçue : modèle {modele['id']}, {len(photos)} photo(s)")
-        debut = time.time()
-        try:
-            textes, couleurs, alertes = textes_par_claude(modele, saisis, precisions)
-        except Exception as e:  # Claude indisponible : l'affiche sort quand même
-            journal(f"Claude indisponible : {e}")
-            textes, couleurs = saisis, dict(modele["couleurs"])
-            alertes = ["Textes non relus automatiquement cette fois : vérifie l'orthographe."]
-        journal(f"textes prêts en {time.time() - debut:.1f} s")
-
+        journal(f"création : modèle {modele['id']}, {len(photos)} photo(s)")
         nom = f"{uuid.uuid4().hex}.jpg"
         html = html_affiche(modele, textes, photos, couleurs)
         rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
-
-        return jsonify({"ok": True, "url": f"/static/generated/{nom}", "alertes": alertes, "textes": textes})
-
+        return jsonify({"ok": True, "url": f"/static/generated/{nom}"})
     except Exception as e:
         app.logger.exception("Échec de génération")
         return jsonify({"ok": False, "error": f"Erreur inattendue : {e}"}), 500

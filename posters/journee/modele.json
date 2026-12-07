@@ -6,42 +6,282 @@
   "description": "Journée de formation, séminaire ou atelier payant haut de gamme : date mise en avant, deux photos du lieu, programme en 4 points, prix, matériel et inscription.",
   "largeur": 1080,
   "hauteur": 1350,
-  "polices": ["Playfair Display", "Montserrat", "Poppins"],
-  "couleurs": { "principale": "#3DE0D2", "accent": "#F2B45C" },
+  "polices": [
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#3DE0D2",
+    "accent": "#F2B45C"
+  },
   "champs": [
-    { "cle": "surtitre", "label": "Intitulé (surtitre)", "exemple": "Journée de formation", "max": 30, "requis": true },
-    { "cle": "titre_1", "label": "Titre, segment 1 (gras blanc)", "exemple": "Maîtrisez", "max": 12, "requis": true },
-    { "cle": "titre_2", "label": "Titre, segment 2 (gras couleur)", "exemple": "Excel", "max": 12, "requis": true },
-    { "cle": "titre_3", "label": "Titre, segment 3 (italique fin)", "exemple": "pour piloter", "max": 16 },
-    { "cle": "titre_4", "label": "Titre, segment 4 (gras blanc)", "exemple": "votre activité", "max": 14 },
-    { "cle": "titre_5", "label": "Titre, segment 5 (italique doré)", "exemple": "en une journée", "max": 16 },
-    { "cle": "places", "label": "Nombre de places", "exemple": "30 places seulement", "max": 22 },
-    { "cle": "jour", "label": "Jour de la semaine", "exemple": "Samedi", "max": 10, "requis": true },
-    { "cle": "date_num", "label": "Jour du mois (chiffre)", "exemple": "19", "max": 2, "requis": true },
-    { "cle": "mois", "label": "Mois", "exemple": "Décembre", "max": 10, "requis": true },
-    { "cle": "annee", "label": "Année", "exemple": "2026", "max": 4, "requis": true },
-    { "cle": "heure", "label": "Heure de début", "exemple": "8 h 30", "max": 10 },
-    { "cle": "photo_1_legende", "label": "Légende photo 1", "exemple": "Le lieu", "max": 26 },
-    { "cle": "photo_2_legende", "label": "Légende photo 2", "exemple": "La salle", "max": 26 },
-    { "cle": "prog_1_titre", "label": "Programme 1 : titre", "exemple": "Les bases", "max": 22, "requis": true },
-    { "cle": "prog_1_detail", "label": "Programme 1 : détail", "exemple": "Formules et mise en forme", "max": 36 },
-    { "cle": "prog_2_titre", "label": "Programme 2 : titre", "exemple": "Tableaux croisés", "max": 22 },
-    { "cle": "prog_2_detail", "label": "Programme 2 : détail", "exemple": "Analyser vos ventes", "max": 36 },
-    { "cle": "prog_3_titre", "label": "Programme 3 : titre", "exemple": "Graphiques", "max": 22 },
-    { "cle": "prog_3_detail", "label": "Programme 3 : détail", "exemple": "Présenter vos chiffres", "max": 36 },
-    { "cle": "prog_4_titre", "label": "Programme 4 : titre", "exemple": "Cas pratique", "max": 22 },
-    { "cle": "prog_4_detail", "label": "Programme 4 : détail", "exemple": "Votre propre tableau de bord", "max": 36 },
-    { "cle": "mots_cles", "label": "Mots sur le livre (2 à 3)", "exemple": "Excel · Données · Gestion", "max": 34 },
-    { "cle": "prix", "label": "Prix", "exemple": "25 000 FCFA", "max": 14, "requis": true },
-    { "cle": "inclus", "label": "Ce que le prix inclut", "exemple": "Pause-café, déjeuner, attestation", "max": 40 },
-    { "cle": "materiel", "label": "Matériel à apporter", "exemple": "Ordinateur portable", "max": 30 },
-    { "cle": "telephone", "label": "Numéro d'inscription", "exemple": "+227 90 00 00 00", "max": 20, "requis": true },
-    { "cle": "telephone_2", "label": "Deuxième numéro", "exemple": "", "max": 20 },
-    { "cle": "mention", "label": "Mention en bas", "exemple": "Inscriptions ouvertes", "max": 30 },
-    { "cle": "organisateur", "label": "Organisateur", "exemple": "Votre structure", "max": 28 }
+    {
+      "cle": "surtitre",
+      "label": "Intitulé (surtitre)",
+      "exemple": "Journée de formation",
+      "max": 30,
+      "requis": true
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, segment 1 (gras blanc)",
+      "exemple": "Maîtrisez",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, segment 2 (gras couleur)",
+      "exemple": "Excel",
+      "max": 12,
+      "requis": true
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, segment 3 (italique fin)",
+      "exemple": "pour piloter",
+      "max": 16
+    },
+    {
+      "cle": "titre_4",
+      "label": "Titre, segment 4 (gras blanc)",
+      "exemple": "votre activité",
+      "max": 14
+    },
+    {
+      "cle": "titre_5",
+      "label": "Titre, segment 5 (italique doré)",
+      "exemple": "en une journée",
+      "max": 16
+    },
+    {
+      "cle": "places",
+      "label": "Nombre de places",
+      "exemple": "30 places seulement",
+      "max": 22
+    },
+    {
+      "cle": "jour",
+      "label": "Jour de la semaine",
+      "exemple": "Samedi",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "date_num",
+      "label": "Jour du mois (chiffre)",
+      "exemple": "19",
+      "max": 2,
+      "requis": true
+    },
+    {
+      "cle": "mois",
+      "label": "Mois",
+      "exemple": "Décembre",
+      "max": 10,
+      "requis": true
+    },
+    {
+      "cle": "annee",
+      "label": "Année",
+      "exemple": "2026",
+      "max": 4,
+      "requis": true
+    },
+    {
+      "cle": "heure",
+      "label": "Heure de début",
+      "exemple": "8 h 30",
+      "max": 10
+    },
+    {
+      "cle": "photo_1_legende",
+      "label": "Légende photo 1",
+      "exemple": "Le lieu",
+      "max": 26
+    },
+    {
+      "cle": "photo_2_legende",
+      "label": "Légende photo 2",
+      "exemple": "La salle",
+      "max": 26
+    },
+    {
+      "cle": "prog_1_titre",
+      "label": "Programme 1 : titre",
+      "exemple": "Les bases",
+      "max": 22,
+      "requis": true
+    },
+    {
+      "cle": "prog_1_detail",
+      "label": "Programme 1 : détail",
+      "exemple": "Formules et mise en forme",
+      "max": 36
+    },
+    {
+      "cle": "prog_2_titre",
+      "label": "Programme 2 : titre",
+      "exemple": "Tableaux croisés",
+      "max": 22
+    },
+    {
+      "cle": "prog_2_detail",
+      "label": "Programme 2 : détail",
+      "exemple": "Analyser vos ventes",
+      "max": 36
+    },
+    {
+      "cle": "prog_3_titre",
+      "label": "Programme 3 : titre",
+      "exemple": "Graphiques",
+      "max": 22
+    },
+    {
+      "cle": "prog_3_detail",
+      "label": "Programme 3 : détail",
+      "exemple": "Présenter vos chiffres",
+      "max": 36
+    },
+    {
+      "cle": "prog_4_titre",
+      "label": "Programme 4 : titre",
+      "exemple": "Cas pratique",
+      "max": 22
+    },
+    {
+      "cle": "prog_4_detail",
+      "label": "Programme 4 : détail",
+      "exemple": "Votre propre tableau de bord",
+      "max": 36
+    },
+    {
+      "cle": "mots_cles",
+      "label": "Mots sur le livre (2 à 3)",
+      "exemple": "Excel · Données · Gestion",
+      "max": 34
+    },
+    {
+      "cle": "prix",
+      "label": "Prix",
+      "exemple": "25 000 FCFA",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "inclus",
+      "label": "Ce que le prix inclut",
+      "exemple": "Pause-café, déjeuner, attestation",
+      "max": 40
+    },
+    {
+      "cle": "materiel",
+      "label": "Matériel à apporter",
+      "exemple": "Ordinateur portable",
+      "max": 30
+    },
+    {
+      "cle": "telephone",
+      "label": "Numéro d'inscription",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "requis": true
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "",
+      "max": 20
+    },
+    {
+      "cle": "mention",
+      "label": "Mention en bas",
+      "exemple": "Inscriptions ouvertes",
+      "max": 30
+    },
+    {
+      "cle": "organisateur",
+      "label": "Organisateur",
+      "exemple": "Votre structure",
+      "max": 28
+    }
   ],
   "photos": [
-    { "cle": "lieu_photo", "label": "Façade du lieu", "detourer": false },
-    { "cle": "salle_photo", "label": "Photo de la salle", "detourer": false }
+    {
+      "cle": "lieu_photo",
+      "label": "Façade du lieu",
+      "detourer": false
+    },
+    {
+      "cle": "salle_photo",
+      "label": "Photo de la salle",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "titre_4",
+        "titre_5"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "La date",
+      "champs": [
+        "jour",
+        "date_num",
+        "mois",
+        "annee",
+        "heure",
+        "places"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Le lieu",
+      "champs": [
+        "photo_1_legende",
+        "photo_2_legende"
+      ],
+      "photos": [
+        "lieu_photo",
+        "salle_photo"
+      ]
+    },
+    {
+      "titre": "Le programme",
+      "champs": [
+        "prog_1_titre",
+        "prog_1_detail",
+        "prog_2_titre",
+        "prog_2_detail",
+        "prog_3_titre",
+        "prog_3_detail",
+        "prog_4_titre",
+        "prog_4_detail",
+        "mots_cles"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Inscription",
+      "champs": [
+        "prix",
+        "inclus",
+        "materiel",
+        "telephone",
+        "telephone_2",
+        "mention",
+        "organisateur"
+      ],
+      "photos": []
+    }
   ]
 }

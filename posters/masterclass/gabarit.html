@@ -66,7 +66,7 @@ body { width: 1080px; height: 1080px; }
 
   {% if t.invite_nom %}
   <div class="carte invite">
-    <div class="photo" style="background-image:url('{{ p.invite_photo or silhouette }}')"></div>
+    {% if p.invite_photo or apercu %}<div class="photo" style="background-image:url('{{ p.invite_photo or silhouette }}')"></div>{% endif %}
     <div class="pied">
       <span class="etiquette">Invité spécial</span>
       <div class="nom fit">{{ t.invite_nom }}</div>
@@ -91,7 +91,7 @@ body { width: 1080px; height: 1080px; }
   <div class="bandeau"><span class="fit" style="max-width:512px">{{ t.sujet }}</span></div>
   {% if t.edition %}<div class="edition fit">{{ t.edition }}</div>{% endif %}
 
-  <div class="orateur" style="background-image:url('{{ p.orateur_photo or silhouette }}')"></div>
+  {% if p.orateur_photo or apercu %}<div class="orateur" style="background-image:url('{{ p.orateur_photo or silhouette }}')"></div>{% endif %}
   <div class="bulle">
     <div class="nom fit">{{ t.orateur_nom }}</div>
     <div class="fn fit">{{ t.orateur_fonction }}</div>

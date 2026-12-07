@@ -6,34 +6,220 @@
   "description": "Boutique, épicerie, pharmacie, quincaillerie ou magasin qui présente ce qu'il vend : une liste de produits, des photos du magasin et un avantage (livraison, paiement mobile).",
   "largeur": 1080,
   "hauteur": 1440,
-  "polices": ["Montserrat", "Poppins"],
-  "couleurs": { "principale": "#0B6B1E", "accent": "#F5C400" },
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#0B6B1E",
+    "accent": "#F5C400"
+  },
   "champs": [
-    { "cle": "nom_1", "label": "Nom du commerce (ligne 1)", "exemple": "Boutique", "max": 18, "requis": true },
-    { "cle": "nom_2", "label": "Nom du commerce (ligne 2)", "exemple": "Al Barka", "max": 18 },
-    { "cle": "slogan", "label": "Slogan court", "exemple": "Tout pour la maison", "max": 32 },
-    { "cle": "titre_1", "label": "Titre, ligne 1", "exemple": "Faites vos", "max": 14, "requis": true },
-    { "cle": "titre_2", "label": "Titre, ligne 2", "exemple": "courses ici", "max": 14, "requis": true },
-    { "cle": "accroche", "label": "Texte d'accroche", "exemple": "Des produits frais et de qualité, au meilleur prix du quartier, toute la semaine.", "max": 110 },
-    { "cle": "liste_titre", "label": "Titre de la liste", "exemple": "Ce que nous proposons", "max": 28 },
-    { "cle": "produit_1", "label": "Produit 1", "exemple": "Riz, sucre, huile", "max": 30, "requis": true },
-    { "cle": "produit_2", "label": "Produit 2", "exemple": "Produits laitiers", "max": 30, "requis": true },
-    { "cle": "produit_3", "label": "Produit 3", "exemple": "Boissons et jus", "max": 30, "requis": true },
-    { "cle": "produit_4", "label": "Produit 4", "exemple": "Hygiène et beauté", "max": 30 },
-    { "cle": "produit_5", "label": "Produit 5", "exemple": "Entretien de la maison", "max": 30 },
-    { "cle": "produit_6", "label": "Produit 6", "exemple": "Fournitures scolaires", "max": 30 },
-    { "cle": "produit_7", "label": "Produit 7", "exemple": "", "max": 30 },
-    { "cle": "produit_8", "label": "Produit 8", "exemple": "", "max": 30 },
-    { "cle": "avantage", "label": "Avantage (bouton)", "exemple": "Livraison rapide", "max": 24 },
-    { "cle": "site", "label": "Site ou réseau", "exemple": "facebook.com/votreboutique", "max": 32 },
-    { "cle": "adresse", "label": "Adresse", "exemple": "Quartier, Niamey", "max": 36, "requis": true }
+    {
+      "cle": "nom_1",
+      "label": "Nom du commerce (ligne 1)",
+      "exemple": "Boutique",
+      "max": 18,
+      "requis": true
+    },
+    {
+      "cle": "nom_2",
+      "label": "Nom du commerce (ligne 2)",
+      "exemple": "Al Barka",
+      "max": 18
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan court",
+      "exemple": "Tout pour la maison",
+      "max": 32
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Faites vos",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "courses ici",
+      "max": 14,
+      "requis": true
+    },
+    {
+      "cle": "accroche",
+      "label": "Texte d'accroche",
+      "exemple": "Des produits frais et de qualité, au meilleur prix du quartier, toute la semaine.",
+      "max": 110
+    },
+    {
+      "cle": "liste_titre",
+      "label": "Titre de la liste",
+      "exemple": "Ce que nous proposons",
+      "max": 28
+    },
+    {
+      "cle": "produit_1",
+      "label": "Produit 1",
+      "exemple": "Riz, sucre, huile",
+      "max": 30,
+      "requis": true
+    },
+    {
+      "cle": "produit_2",
+      "label": "Produit 2",
+      "exemple": "Produits laitiers",
+      "max": 30,
+      "requis": true
+    },
+    {
+      "cle": "produit_3",
+      "label": "Produit 3",
+      "exemple": "Boissons et jus",
+      "max": 30,
+      "requis": true
+    },
+    {
+      "cle": "produit_4",
+      "label": "Produit 4",
+      "exemple": "Hygiène et beauté",
+      "max": 30
+    },
+    {
+      "cle": "produit_5",
+      "label": "Produit 5",
+      "exemple": "Entretien de la maison",
+      "max": 30
+    },
+    {
+      "cle": "produit_6",
+      "label": "Produit 6",
+      "exemple": "Fournitures scolaires",
+      "max": 30
+    },
+    {
+      "cle": "produit_7",
+      "label": "Produit 7",
+      "exemple": "",
+      "max": 30
+    },
+    {
+      "cle": "produit_8",
+      "label": "Produit 8",
+      "exemple": "",
+      "max": 30
+    },
+    {
+      "cle": "avantage",
+      "label": "Avantage (bouton)",
+      "exemple": "Livraison rapide",
+      "max": 24
+    },
+    {
+      "cle": "site",
+      "label": "Site ou réseau",
+      "exemple": "facebook.com/votreboutique",
+      "max": 32
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 36,
+      "requis": true
+    }
   ],
   "photos": [
-    { "cle": "personne_photo", "label": "Personne souriante avec des produits", "detourer": true },
-    { "cle": "mosaique_1", "label": "Photo du magasin 1", "detourer": false },
-    { "cle": "mosaique_2", "label": "Photo du magasin 2", "detourer": false },
-    { "cle": "mosaique_3", "label": "Photo du magasin 3", "detourer": false },
-    { "cle": "mosaique_4", "label": "Photo du magasin 4", "detourer": false },
-    { "cle": "logo", "label": "Logo (PNG)", "detourer": false }
+    {
+      "cle": "personne_photo",
+      "label": "Personne souriante avec des produits",
+      "detourer": true
+    },
+    {
+      "cle": "mosaique_1",
+      "label": "Photo du magasin 1",
+      "detourer": false
+    },
+    {
+      "cle": "mosaique_2",
+      "label": "Photo du magasin 2",
+      "detourer": false
+    },
+    {
+      "cle": "mosaique_3",
+      "label": "Photo du magasin 3",
+      "detourer": false
+    },
+    {
+      "cle": "mosaique_4",
+      "label": "Photo du magasin 4",
+      "detourer": false
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Votre commerce",
+      "champs": [
+        "nom_1",
+        "nom_2",
+        "slogan"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "accroche"
+      ],
+      "photos": [
+        "personne_photo"
+      ]
+    },
+    {
+      "titre": "Vos produits",
+      "champs": [
+        "liste_titre",
+        "produit_1",
+        "produit_2",
+        "produit_3",
+        "produit_4",
+        "produit_5",
+        "produit_6",
+        "produit_7",
+        "produit_8"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Photos du magasin",
+      "champs": [
+        "avantage"
+      ],
+      "photos": [
+        "mosaique_1",
+        "mosaique_2",
+        "mosaique_3",
+        "mosaique_4"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "site",
+        "adresse"
+      ],
+      "photos": []
+    }
   ]
 }
