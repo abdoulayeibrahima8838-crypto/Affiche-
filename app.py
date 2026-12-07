@@ -17,8 +17,9 @@ puis lancer `python3 app.py --apercus` pour fabriquer sa miniature.
 VARIABLES D'ENVIRONNEMENT (Render > Environment) :
     ANTHROPIC_API_KEY  -> clé de la Console Claude (organisation liée au crédit Max)
     CLAUDE_MODEL       -> facultatif, par défaut "claude-haiku-5-5"
-    DETOURAGE          -> facultatif, "1" pour détourer les photos avec rembg
-                          (demande plus de mémoire : à activer seulement si le serveur suit)
+    DETOURAGE          -> facultatif, "1" pour activer le détourage par IA dans l'écran de retouche
+                          (isnet-general-use : ~1,3 Go de mémoire, offre Render Standard)
+    DETOURAGE_MODELE   -> facultatif, "u2netp" pour un modèle léger (~600 Mo, moins précis)
 
 Sans ANTHROPIC_API_KEY, l'application marche quand même, sans relecture ni lecture automatique.
 
@@ -128,29 +129,95 @@ def css_polices(familles=("Anton", "Montserrat", "Poppins")):
 
 # ------------------------------------------------------------------ photos
 
-def preparer_photo(fichier, detourer):
-    """Redresse, réduit et (si demandé et possible) détoure la photo. Renvoie une data-URI PNG."""
+def preparer_photo(fichier, detourer=False):
+    """Redresse et réduit la photo. Le détourage se fait avant, dans l'écran de retouche."""
     image = ImageOps.exif_transpose(Image.open(fichier.stream))
     image.thumbnail((1600, 1600))
-    if detourer and os.environ.get("DETOURAGE") == "1":
-        try:
-            from rembg import new_session, remove
-            image = remove(image, session=_session_rembg(new_session))
-        except Exception as e:  # le détourage ne doit jamais bloquer l'affiche
-            app.logger.warning("Détourage impossible : %s", e)
     image = image.convert("RGBA")
     tampon = io.BytesIO()
     image.save(tampon, format="PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(tampon.getvalue()).decode()
 
 
+# ------------------------------------------------------------------ retouche des photos et logos
+#
+# DETOURAGE=1 active le détourage par IA (rembg). Il demande de la mémoire :
+#   - isnet-general-use (par défaut, bon sur les cheveux) : ~1,3 Go -> offre Render Standard (2 Go)
+#   - u2netp (léger, moins précis) : ~600 Mo
+# Le modèle se choisit avec DETOURAGE_MODELE.
+
+DETOURAGE_IA = os.environ.get("DETOURAGE") == "1"
+MODELE_DETOURAGE = os.environ.get("DETOURAGE_MODELE", "isnet-general-use")
 _rembg = {}
+_verrou_rembg = threading.Lock()
 
 
-def _session_rembg(new_session):
-    if "s" not in _rembg:
-        _rembg["s"] = new_session("isnet-general-use")
-    return _rembg["s"]
+def detourer_ia(image):
+    from rembg import new_session, remove
+
+    with _verrou_rembg:
+        if "s" not in _rembg:
+            _rembg["s"] = new_session(MODELE_DETOURAGE)
+        return remove(image, session=_rembg["s"], post_process_mask=True)
+
+
+def retirer_fond_uni(image, tolerance=38):
+    """Retire un fond de couleur unie (souvent blanc) partant des bords : idéal pour les logos en JPG."""
+    from PIL import ImageDraw
+
+    image = image.convert("RGBA")
+    l, h = image.size
+    masque = Image.new("L", (l + 2, h + 2), 0)
+    rgb = image.convert("RGB")
+    cadre = Image.new("RGB", (l + 2, h + 2), rgb.getpixel((0, 0)))
+    cadre.paste(rgb, (1, 1))
+    # remplissage depuis le bord : tout ce qui ressemble à la couleur du coin devient transparent
+    ImageDraw.floodfill(cadre, (0, 0), (255, 0, 255), thresh=tolerance)
+    import numpy as np
+    a = np.array(cadre)
+    fond = (a[:, :, 0] == 255) & (a[:, :, 1] == 0) & (a[:, :, 2] == 255)
+    fond = fond[1:-1, 1:-1]
+    alpha = np.array(image.split()[3])
+    alpha[fond] = 0
+    image.putalpha(Image.fromarray(alpha))
+    return image
+
+
+def rogner(image):
+    image = image.convert("RGBA")
+    boite = image.split()[3].point(lambda v: 255 if v > 12 else 0).getbbox()
+    if boite:
+        marge = int(max(image.size) * 0.02)
+        x0, y0, x1, y1 = boite
+        image = image.crop((max(0, x0 - marge), max(0, y0 - marge), min(image.width, x1 + marge), min(image.height, y1 + marge)))
+    return image
+
+
+def unicolore(image, couleur):
+    image = image.convert("RGBA")
+    plein = Image.new("RGBA", image.size, couleur)
+    plein.putalpha(image.split()[3])
+    return plein
+
+
+def ameliorer(image):
+    from PIL import ImageEnhance
+
+    alpha = image.split()[3] if image.mode == "RGBA" else None
+    rgb = ImageOps.autocontrast(image.convert("RGB"), cutoff=1)
+    rgb = ImageEnhance.Color(rgb).enhance(1.08)
+    rgb = ImageEnhance.Sharpness(rgb).enhance(1.15)
+    rgb = rgb.convert("RGBA")
+    if alpha:
+        rgb.putalpha(alpha)
+    return rgb
+
+
+def agrandir(image, mini=700):
+    if max(image.size) < mini:
+        k = mini / max(image.size)
+        image = image.resize((round(image.width * k), round(image.height * k)), Image.LANCZOS)
+    return image
 
 
 # ------------------------------------------------------------------ Claude
@@ -467,6 +534,51 @@ def apercu():
     return html.replace("</body>", script + "</body>")
 
 
+@app.route("/capacites")
+def capacites():
+    return jsonify({"detourage_ia": DETOURAGE_IA})
+
+
+@app.route("/retoucher", methods=["POST"])
+def retoucher():
+    """Retouche une photo ou un logo AVANT de l'utiliser. Renvoie un PNG (fond transparent possible)."""
+    from flask import send_file
+
+    fichier = request.files.get("image")
+    if not fichier:
+        return jsonify({"ok": False, "error": "Aucune image reçue."}), 400
+    actions = [a for a in request.form.get("actions", "").split(",") if a]
+    try:
+        image = ImageOps.exif_transpose(Image.open(fichier.stream))
+        image.thumbnail((1600, 1600))
+        image = image.convert("RGBA")
+        debut = time.time()
+        if "fond_ia" in actions:
+            if not DETOURAGE_IA:
+                return jsonify({"ok": False, "error": "Le détourage automatique n'est pas activé sur ce serveur."}), 503
+            image = detourer_ia(image)
+        if "fond_uni" in actions:
+            image = retirer_fond_uni(image, int(request.form.get("tolerance", 38)))
+        if "ameliorer" in actions:
+            image = ameliorer(image)
+        if "rogner" in actions:
+            image = rogner(image)
+        if "agrandir" in actions:
+            image = agrandir(image)
+        if "blanc" in actions:
+            image = unicolore(image, (255, 255, 255, 255))
+        elif "noir" in actions:
+            image = unicolore(image, (17, 17, 17, 255))
+        journal(f"retouche {','.join(actions) or 'aucune'} en {time.time() - debut:.1f} s")
+        tampon = io.BytesIO()
+        image.save(tampon, format="PNG", optimize=True)
+        tampon.seek(0)
+        return send_file(tampon, mimetype="image/png")
+    except Exception as e:
+        app.logger.exception("Échec de retouche")
+        return jsonify({"ok": False, "error": f"Retouche impossible : {e}"}), 500
+
+
 @app.route("/extraire", methods=["POST"])
 def extraire():
     try:
@@ -538,7 +650,7 @@ def generer():
         for ph in modele["photos"]:
             f = request.files.get(ph["cle"])
             if f and f.filename:
-                photos[ph["cle"]] = preparer_photo(f, ph.get("detourer", False))
+                photos[ph["cle"]] = preparer_photo(f)
         journal(f"création : modèle {modele['id']}, {len(photos)} photo(s)")
         nom = f"{uuid.uuid4().hex}.jpg"
         html = html_affiche(modele, textes, photos, couleurs)
@@ -552,7 +664,8 @@ def generer():
 @app.route("/sante")
 def sante():
     """Diagnostic : clé Claude, appel Claude, fabrication d'une petite image."""
-    rapport = {"cle_claude": bool(os.environ.get("ANTHROPIC_API_KEY")), "modele_claude": MODELE_CLAUDE}
+    rapport = {"cle_claude": bool(os.environ.get("ANTHROPIC_API_KEY")), "modele_claude": MODELE_CLAUDE,
+               "detourage": MODELE_DETOURAGE if DETOURAGE_IA else "désactivé"}
     if rapport["cle_claude"]:
         debut = time.time()
         try:

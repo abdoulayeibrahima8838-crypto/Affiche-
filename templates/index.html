@@ -179,6 +179,29 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 @keyframes apparait { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 .deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
+/* Retouche */
+.feuille { position: fixed; inset: 0; z-index: 15; display: none; align-items: flex-end; justify-content: center; background: rgba(5,7,12,.72); backdrop-filter: blur(4px); }
+.feuille.ouverte { display: flex; }
+.feuille .corps { width: 100%; max-width: 480px; max-height: 94vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--ligne); border-radius: 24px 24px 0 0; padding: 18px 20px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; animation: monte .3s ease; }
+@keyframes monte { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.feuille .poignee { align-self: center; width: 44px; height: 5px; border-radius: 5px; background: var(--ligne-2); }
+.damier { position: relative; border-radius: 16px; overflow: hidden; height: 300px; display: flex; align-items: center; justify-content: center; background-color: #fff; background-image: linear-gradient(45deg, #e4e6ea 25%, transparent 25%), linear-gradient(-45deg, #e4e6ea 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e4e6ea 75%), linear-gradient(-45deg, transparent 75%, #e4e6ea 75%); background-size: 22px 22px; background-position: 0 0, 0 11px, 11px -11px, -11px 0; transition: background-color .2s; }
+.damier.sombre { background-color: #1b2030; background-image: linear-gradient(45deg, #252b3d 25%, transparent 25%), linear-gradient(-45deg, #252b3d 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #252b3d 75%), linear-gradient(-45deg, transparent 75%, #252b3d 75%); }
+.damier img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity .2s; }
+.damier.travail img { opacity: .35; }
+.damier .anneau { position: absolute; width: 46px; height: 46px; border-width: 4px; display: none; }
+.damier.travail .anneau { display: block; }
+.options { display: flex; flex-wrap: wrap; gap: 8px; }
+.option { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ligne-2); background: var(--surface-2); font-size: 13.5px; font-weight: 500; }
+.option.on { border-color: var(--or); background: rgba(244,183,64,.16); color: var(--or-clair); box-shadow: 0 0 0 3px rgba(244,183,64,.12); }
+.option:disabled { opacity: .45; }
+.option i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; flex: none; }
+.option.on i { background: var(--or); border-color: var(--or); box-shadow: inset 0 0 0 3px var(--surface-2); }
+.segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--surface-2); }
+.segment button { height: 38px; border-radius: 10px; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: var(--doux-2); }
+.segment button.on { background: var(--or); color: var(--fond); }
+.mini-lien { border: 0; background: none; color: var(--or); font-size: 13px; font-weight: 600; padding: 4px 0; }
+
 /* Grand aperçu */
 .voile { position: fixed; inset: 0; background: rgba(5,7,12,.86); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
 .voile.ouvert { display: flex; }
@@ -279,6 +302,19 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 </main>
 
 <div class="voile" id="voile" onclick="fermerApercu()"><div class="apercu-cadre" id="apercu-grand"><iframe title="Aperçu agrandi" tabindex="-1"></iframe></div></div>
+<div class="feuille" id="feuille" role="dialog" aria-modal="true" aria-labelledby="ret-titre">
+  <div class="corps">
+    <span class="poignee" aria-hidden="true"></span>
+    <div class="barre" style="min-height:auto"><h2 id="ret-titre" style="margin:0;font-family:Sora,sans-serif;font-size:19px">Retoucher</h2><button class="mini-lien" onclick="basculerFond()">Voir sur fond sombre</button></div>
+    <div class="damier" id="ret-damier"><img id="ret-img" alt="Aperçu de la retouche"><div class="anneau"></div></div>
+    <p class="sous" id="ret-conseil" style="font-size:13px"></p>
+    <div><h2 class="section" style="margin-bottom:10px">Retouches</h2><div class="options" id="ret-options"></div></div>
+    <div id="ret-couleur-bloc"><h2 class="section" style="margin-bottom:10px">Couleur du logo</h2><div class="segment" id="ret-couleur"><button class="on" data-c="">Original</button><button data-c="blanc">Blanc</button><button data-c="noir">Noir</button></div></div>
+    <div id="ret-erreur"></div>
+    <div class="deux"><button class="btn" onclick="retoucheOriginal()">Photo d'origine</button><button class="btn" id="ret-appliquer" onclick="appliquerRetouche()">Appliquer</button></div>
+    <button class="btn or plein" onclick="validerRetouche()">Utiliser cette image</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="photo-fichier" accept="image/*" class="sr">
 
@@ -346,22 +382,87 @@ function choisirPhoto(cle, apres) {
   input.onchange = async () => {
     const f = input.files[0]; if (!f) return;
     const petit = await reduirePhoto(f);
-    if (S.urls[cle]) URL.revokeObjectURL(S.urls[cle]);
-    S.photos[cle] = petit; S.urls[cle] = URL.createObjectURL(petit);
+    S.originaux = S.originaux || {};
+    S.originaux[cle] = petit;
+    poserPhoto(cle, petit);
     apres && apres(); planifierApercu();
+    ouvrirRetouche(cle, apres, true);
   };
   input.click();
 }
-function retirerPhoto(cle) { delete S.photos[cle]; if (S.urls[cle]) URL.revokeObjectURL(S.urls[cle]); delete S.urls[cle]; planifierApercu(); }
+function poserPhoto(cle, blob) {
+  if (S.urls[cle]) URL.revokeObjectURL(S.urls[cle]);
+  S.photos[cle] = blob; S.urls[cle] = URL.createObjectURL(blob);
+}
+function retirerPhoto(cle) { delete S.photos[cle]; if (S.originaux) delete S.originaux[cle]; if (S.urls[cle]) URL.revokeObjectURL(S.urls[cle]); delete S.urls[cle]; planifierApercu(); }
+
+/* ---------- retouche des photos et logos ---------- */
+let CAPA = { detourage_ia: false };
+fetch('/capacites').then(r => r.json()).then(c => CAPA = c).catch(() => {});
+const R = { cle: null, apres: null, resultat: null, couleur: '', actions: new Set() };
+const estLogo = cle => cle.startsWith('logo');
+function ouvrirRetouche(cle, apres, nouveau) {
+  R.cle = cle; R.apres = apres; R.resultat = null; R.couleur = '';
+  const def = photoDef(cle), logo = estLogo(cle);
+  $('ret-titre').textContent = logo ? 'Retoucher le logo' : 'Retoucher la photo';
+  $('ret-erreur').innerHTML = '';
+  $('ret-img').src = S.urls[cle];
+  $('ret-couleur-bloc').style.display = logo ? '' : 'none';
+  document.querySelectorAll('#ret-couleur button').forEach(b => { b.classList.toggle('on', b.dataset.c === ''); b.onclick = () => { R.couleur = b.dataset.c; document.querySelectorAll('#ret-couleur button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  // options proposées et cochées d'office selon le type d'image
+  const opts = logo
+    ? [['fond_uni', 'Retirer le fond blanc'], ['rogner', 'Rogner les marges'], ['agrandir', 'Agrandir s\'il est petit'], ['fond_ia', 'Détourage IA']]
+    : [['fond_ia', 'Retirer l\'arrière-plan'], ['fond_uni', 'Retirer un fond uni'], ['ameliorer', 'Améliorer les couleurs'], ['rogner', 'Rogner les bords']];
+  R.actions = new Set(logo ? ['fond_uni', 'rogner', 'agrandir'] : (def.detourer ? (CAPA.detourage_ia ? ['fond_ia', 'rogner'] : ['ameliorer']) : ['ameliorer']));
+  const zone = $('ret-options'); zone.innerHTML = '';
+  opts.forEach(([a, lib]) => {
+    const indispo = a === 'fond_ia' && !CAPA.detourage_ia;
+    const b = el('button', { class: 'option' + (R.actions.has(a) ? ' on' : ''), type: 'button', 'aria-pressed': R.actions.has(a) ? 'true' : 'false' }, el('i'), lib + (indispo ? ' (bientôt)' : ''));
+    if (indispo) b.disabled = true;
+    b.onclick = () => { R.actions.has(a) ? R.actions.delete(a) : R.actions.add(a); if (a === 'fond_ia' && R.actions.has(a)) R.actions.delete('fond_uni'); if (a === 'fond_uni' && R.actions.has(a)) R.actions.delete('fond_ia'); zone.querySelectorAll('.option').forEach((o, i) => { const on = R.actions.has(opts[i][0]); o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); }); };
+    zone.append(b);
+  });
+  $('ret-conseil').textContent = logo ? 'Un logo sur fond blanc ? Retirez le fond pour qu\'il se pose proprement sur l\'affiche. Sur un fond sombre, choisissez la version blanche.'
+    : def.detourer ? (CAPA.detourage_ia ? 'Ce modèle pose la personne ou le produit directement sur l\'affiche : retirez l\'arrière-plan.' : 'Ce modèle est plus beau avec une photo sans arrière-plan. Le détourage automatique arrive bientôt ; en attendant, choisissez une photo sur fond uni et utilisez « Retirer un fond uni ».')
+    : 'Cette photo est utilisée telle quelle : vous pouvez améliorer ses couleurs.';
+  $('feuille').classList.add('ouverte');
+  if (nouveau && R.actions.size) appliquerRetouche();
+}
+async function appliquerRetouche() {
+  const source = (S.originaux && S.originaux[R.cle]) || S.photos[R.cle];
+  const actions = [...R.actions]; if (R.couleur) actions.push(R.couleur);
+  const d = $('ret-damier'), btn = $('ret-appliquer');
+  d.classList.add('travail'); btn.disabled = true; $('ret-erreur').innerHTML = '';
+  try {
+    const fd = new FormData(); fd.append('image', source, 'image'); fd.append('actions', actions.join(','));
+    const r = await fetch('/retoucher', { method: 'POST', body: fd });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Retouche impossible.'); }
+    R.resultat = await r.blob();
+    $('ret-img').src = URL.createObjectURL(R.resultat);
+  } catch (e) { $('ret-erreur').append(el('div', { class: 'erreur' }, e.message)); }
+  finally { d.classList.remove('travail'); btn.disabled = false; }
+}
+function retoucheOriginal() { R.resultat = null; $('ret-img').src = URL.createObjectURL((S.originaux && S.originaux[R.cle]) || S.photos[R.cle]); }
+function validerRetouche() {
+  if (R.resultat) poserPhoto(R.cle, R.resultat);
+  else if (S.originaux && S.originaux[R.cle]) poserPhoto(R.cle, S.originaux[R.cle]);
+  $('feuille').classList.remove('ouverte');
+  R.apres && R.apres(); planifierApercu();
+  toast(R.resultat ? 'Image retouchée.' : 'Image d\'origine gardée.');
+}
+function basculerFond() { const d = $('ret-damier'); d.classList.toggle('sombre'); document.querySelector('#feuille .barre .mini-lien').textContent = d.classList.contains('sombre') ? 'Voir sur fond clair' : 'Voir sur fond sombre'; }
+$('feuille').addEventListener('click', e => { if (e.target.id === 'feuille') validerRetouche(); });
 function champPhoto(cle, rafraichir) {
   const def = photoDef(cle); const ok = !!S.photos[cle];
   const vig = el('span', { class: 'vig', html: ok ? '' : ICONES.photo });
   if (ok) vig.append(el('img', { src: S.urls[cle], alt: '' }));
   const b = el('button', { class: 'photo-champ' + (ok ? ' ok' : ''), type: 'button', onclick: () => choisirPhoto(cle, rafraichir) },
     vig, el('span', { style: 'flex:1;min-width:0' }, el('strong', {}, def.label),
-      el('small', {}, ok ? (def.detourer ? 'Ajoutée · touchez pour changer' : 'Ajoutée · touchez pour changer') : (def.detourer ? 'Une photo nette, sujet bien visible' : 'Facultatif'))));
+      el('small', {}, ok ? 'Ajoutée · ✦ pour retoucher' : (def.detourer ? 'Une photo nette, sujet bien visible' : 'Facultatif'))));
   if (!ok) return b;
   const wrap = el('div', { style: 'display:flex;gap:8px;align-items:center' }, b,
+    el('button', { class: 'icone-btn', type: 'button', 'aria-label': 'Retoucher', onclick: () => ouvrirRetouche(cle, rafraichir, false),
+      html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4B740" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>' }),
     el('button', { class: 'icone-btn', type: 'button', 'aria-label': 'Retirer la photo', onclick: () => { retirerPhoto(cle); rafraichir(); },
       html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' }));
   return wrap;

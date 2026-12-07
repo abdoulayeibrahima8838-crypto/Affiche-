@@ -4,5 +4,6 @@ anthropic>=0.40
 playwright==1.48.0
 pillow==10.4.0
 jinja2>=3.1
-# Facultatif (détourage, variable DETOURAGE=1) : décommenter si le serveur a assez de mémoire
-# rembg[cpu]==2.0.59
+numpy>=1.26
+# Détourage par IA (activé seulement si DETOURAGE=1 ; demande l'offre Render Standard)
+rembg[cpu]>=2.0.59
