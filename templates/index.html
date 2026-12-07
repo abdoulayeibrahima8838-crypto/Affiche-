@@ -185,7 +185,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 .feuille .corps { width: 100%; max-width: 480px; max-height: 94vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--ligne); border-radius: 24px 24px 0 0; padding: 18px 20px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; animation: monte .3s ease; }
 @keyframes monte { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .feuille .poignee { align-self: center; width: 44px; height: 5px; border-radius: 5px; background: var(--ligne-2); }
-.damier { position: relative; border-radius: 16px; overflow: hidden; height: 300px; display: flex; align-items: center; justify-content: center; background-color: #fff; background-image: linear-gradient(45deg, #e4e6ea 25%, transparent 25%), linear-gradient(-45deg, #e4e6ea 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e4e6ea 75%), linear-gradient(-45deg, transparent 75%, #e4e6ea 75%); background-size: 22px 22px; background-position: 0 0, 0 11px, 11px -11px, -11px 0; transition: background-color .2s; }
+.damier { position: relative; flex: none; border-radius: 16px; overflow: hidden; height: 300px; display: flex; align-items: center; justify-content: center; background-color: #fff; background-image: linear-gradient(45deg, #e4e6ea 25%, transparent 25%), linear-gradient(-45deg, #e4e6ea 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e4e6ea 75%), linear-gradient(-45deg, transparent 75%, #e4e6ea 75%); background-size: 22px 22px; background-position: 0 0, 0 11px, 11px -11px, -11px 0; transition: background-color .2s; }
 .damier.sombre { background-color: #1b2030; background-image: linear-gradient(45deg, #252b3d 25%, transparent 25%), linear-gradient(-45deg, #252b3d 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #252b3d 75%), linear-gradient(-45deg, transparent 75%, #252b3d 75%); }
 .damier img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity .2s; }
 .damier.travail img { opacity: .35; }
@@ -306,9 +306,10 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <div class="corps">
     <span class="poignee" aria-hidden="true"></span>
     <div class="barre" style="min-height:auto"><h2 id="ret-titre" style="margin:0;font-family:Sora,sans-serif;font-size:19px">Retoucher</h2><button class="mini-lien" onclick="basculerFond()">Voir sur fond sombre</button></div>
-    <div class="damier" id="ret-damier"><img id="ret-img" alt="Aperçu de la retouche"><div class="anneau"></div></div>
+    <div class="damier" id="ret-damier"><img id="ret-img" alt="Aperçu de la retouche"><div class="anneau"></div><span id="ret-etat" style="position:absolute;bottom:12px;left:12px;right:12px;text-align:center;font-size:13px;font-weight:600;color:#1b2030;background:rgba(255,255,255,.9);border-radius:10px;padding:6px;display:none"></span></div>
     <p class="sous" id="ret-conseil" style="font-size:13px"></p>
     <div><h2 class="section" style="margin-bottom:10px">Retouches</h2><div class="options" id="ret-options"></div></div>
+    <div id="ret-qualite-bloc" style="display:none"><h2 class="section" style="margin-bottom:10px">Qualité du détourage</h2><div class="segment" id="ret-qualite" style="grid-template-columns:1fr 1fr"><button class="on" data-q="rapide">Rapide · 5 Mo</button><button data-q="precis">Précis · 46 Mo</button></div><p class="sous" style="font-size:12px;margin-top:8px">Fait dans votre téléphone, sans frais. Le modèle se télécharge une seule fois.</p></div>
     <div id="ret-couleur-bloc"><h2 class="section" style="margin-bottom:10px">Couleur du logo</h2><div class="segment" id="ret-couleur"><button class="on" data-c="">Original</button><button data-c="blanc">Blanc</button><button data-c="noir">Noir</button></div></div>
     <div id="ret-erreur"></div>
     <div class="deux"><button class="btn" onclick="retoucheOriginal()">Photo d'origine</button><button class="btn" id="ret-appliquer" onclick="appliquerRetouche()">Appliquer</button></div>
@@ -318,6 +319,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="photo-fichier" accept="image/*" class="sr">
 
+<script src="/static/js/detourage.js"></script>
 <script>
 const ICONES = {
   photo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
@@ -399,7 +401,10 @@ function retirerPhoto(cle) { delete S.photos[cle]; if (S.originaux) delete S.ori
 /* ---------- retouche des photos et logos ---------- */
 let CAPA = { detourage_ia: false };
 fetch('/capacites').then(r => r.json()).then(c => CAPA = c).catch(() => {});
-const R = { cle: null, apres: null, resultat: null, couleur: '', actions: new Set() };
+const R = { cle: null, apres: null, resultat: null, couleur: '', actions: new Set(), qualite: 'rapide' };
+const iaDisponible = () => CAPA.detourage_ia || !!window.Detourage;
+function majQualite() { $('ret-qualite-bloc').style.display = (R.actions.has('fond_ia') && !CAPA.detourage_ia) ? '' : 'none'; }
+document.querySelectorAll('#ret-qualite button').forEach(b => b.onclick = () => { R.qualite = b.dataset.q; document.querySelectorAll('#ret-qualite button').forEach(x => x.classList.toggle('on', x === b)); });
 const estLogo = cle => cle.startsWith('logo');
 function ouvrirRetouche(cle, apres, nouveau) {
   R.cle = cle; R.apres = apres; R.resultat = null; R.couleur = '';
@@ -413,34 +418,53 @@ function ouvrirRetouche(cle, apres, nouveau) {
   const opts = logo
     ? [['fond_uni', 'Retirer le fond blanc'], ['rogner', 'Rogner les marges'], ['agrandir', 'Agrandir s\'il est petit'], ['fond_ia', 'Détourage IA']]
     : [['fond_ia', 'Retirer l\'arrière-plan'], ['fond_uni', 'Retirer un fond uni'], ['ameliorer', 'Améliorer les couleurs'], ['rogner', 'Rogner les bords']];
-  R.actions = new Set(logo ? ['fond_uni', 'rogner', 'agrandir'] : (def.detourer ? (CAPA.detourage_ia ? ['fond_ia', 'rogner'] : ['ameliorer']) : ['ameliorer']));
+  R.actions = new Set(logo ? ['fond_uni', 'rogner', 'agrandir'] : (def.detourer ? ['fond_ia', 'rogner'] : ['ameliorer']));
   const zone = $('ret-options'); zone.innerHTML = '';
   opts.forEach(([a, lib]) => {
-    const indispo = a === 'fond_ia' && !CAPA.detourage_ia;
-    const b = el('button', { class: 'option' + (R.actions.has(a) ? ' on' : ''), type: 'button', 'aria-pressed': R.actions.has(a) ? 'true' : 'false' }, el('i'), lib + (indispo ? ' (bientôt)' : ''));
+    const indispo = a === 'fond_ia' && !iaDisponible();
+    const b = el('button', { class: 'option' + (R.actions.has(a) ? ' on' : ''), type: 'button', 'aria-pressed': R.actions.has(a) ? 'true' : 'false' }, el('i'), lib + (indispo ? ' (indisponible)' : ''));
     if (indispo) b.disabled = true;
-    b.onclick = () => { R.actions.has(a) ? R.actions.delete(a) : R.actions.add(a); if (a === 'fond_ia' && R.actions.has(a)) R.actions.delete('fond_uni'); if (a === 'fond_uni' && R.actions.has(a)) R.actions.delete('fond_ia'); zone.querySelectorAll('.option').forEach((o, i) => { const on = R.actions.has(opts[i][0]); o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); }); };
+    b.onclick = () => { R.actions.has(a) ? R.actions.delete(a) : R.actions.add(a); if (a === 'fond_ia' && R.actions.has(a)) R.actions.delete('fond_uni'); if (a === 'fond_uni' && R.actions.has(a)) R.actions.delete('fond_ia'); majQualite(); zone.querySelectorAll('.option').forEach((o, i) => { const on = R.actions.has(opts[i][0]); o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); }); };
     zone.append(b);
   });
   $('ret-conseil').textContent = logo ? 'Un logo sur fond blanc ? Retirez le fond pour qu\'il se pose proprement sur l\'affiche. Sur un fond sombre, choisissez la version blanche.'
-    : def.detourer ? (CAPA.detourage_ia ? 'Ce modèle pose la personne ou le produit directement sur l\'affiche : retirez l\'arrière-plan.' : 'Ce modèle est plus beau avec une photo sans arrière-plan. Le détourage automatique arrive bientôt ; en attendant, choisissez une photo sur fond uni et utilisez « Retirer un fond uni ».')
+    : def.detourer ? 'Ce modèle pose la personne ou le produit directement sur l\'affiche : retirez l\'arrière-plan, puis touchez « Appliquer ».'
     : 'Cette photo est utilisée telle quelle : vous pouvez améliorer ses couleurs.';
+  majQualite();
   $('feuille').classList.add('ouverte');
-  if (nouveau && R.actions.size) appliquerRetouche();
+  if (nouveau && R.actions.size) {
+    // Détourage dans le téléphone : on lance tout seul seulement si le modèle est déjà téléchargé.
+    if (R.actions.has('fond_ia') && !CAPA.detourage_ia && window.Detourage) {
+      Detourage.dejaTelecharge(R.qualite).then(deja => { if (deja) appliquerRetouche(); else $('ret-conseil').textContent += ' Première fois : touchez « Appliquer » pour télécharger le détourage (5 Mo, une seule fois).'; });
+    } else appliquerRetouche();
+  }
 }
 async function appliquerRetouche() {
   const source = (S.originaux && S.originaux[R.cle]) || S.photos[R.cle];
   const actions = [...R.actions]; if (R.couleur) actions.push(R.couleur);
   const d = $('ret-damier'), btn = $('ret-appliquer');
   d.classList.add('travail'); btn.disabled = true; $('ret-erreur').innerHTML = '';
+  const etat = $('ret-etat'); const dire = t => { etat.style.display = t ? '' : 'none'; etat.textContent = t; };
   try {
-    const fd = new FormData(); fd.append('image', source, 'image'); fd.append('actions', actions.join(','));
-    const r = await fetch('/retoucher', { method: 'POST', body: fd });
-    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Retouche impossible.'); }
-    R.resultat = await r.blob();
+    let image = source, restantes = actions;
+    if (actions.includes('fond_ia') && !CAPA.detourage_ia) {
+      // Détourage fait dans le téléphone, puis les autres retouches sur le serveur
+      image = await Detourage.detourer(source, { modele: R.qualite,
+        etape: e => dire(e === 'modele' ? 'Préparation du détourage…' : 'Détourage en cours…'),
+        progression: (r, t) => dire(`Téléchargement du détourage : ${(r / 1e6).toFixed(1)} / ${(t ? t / 1e6 : Detourage.MODELES[R.qualite].mo).toFixed(0)} Mo (une seule fois)`) });
+      restantes = actions.filter(a => a !== 'fond_ia');
+    }
+    if (restantes.length) {
+      dire('Finitions…');
+      const fd = new FormData(); fd.append('image', image, 'image.png'); fd.append('actions', restantes.join(','));
+      const r = await fetch('/retoucher', { method: 'POST', body: fd });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Retouche impossible.'); }
+      image = await r.blob();
+    }
+    R.resultat = image;
     $('ret-img').src = URL.createObjectURL(R.resultat);
-  } catch (e) { $('ret-erreur').append(el('div', { class: 'erreur' }, e.message)); }
-  finally { d.classList.remove('travail'); btn.disabled = false; }
+  } catch (e) { $('ret-erreur').append(el('div', { class: 'erreur' }, e.message || 'Retouche impossible.')); }
+  finally { d.classList.remove('travail'); btn.disabled = false; dire(''); }
 }
 function retoucheOriginal() { R.resultat = null; $('ret-img').src = URL.createObjectURL((S.originaux && S.originaux[R.cle]) || S.photos[R.cle]); }
 function validerRetouche() {
