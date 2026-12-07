@@ -1,0 +1,32 @@
+{
+  "id": "masterclass",
+  "nom": "Masterclass – 2 intervenants",
+  "categorie": "evenement",
+  "description": "Conférence, masterclass ou formation avec un orateur principal et un invité spécial.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "couleurs": { "principale": "#1F5FD0", "accent": "#F26A21" },
+  "champs": [
+    { "cle": "mot_titre", "label": "Type d'événement (mot géant)", "exemple": "MASTERCLASS", "max": 12, "requis": true },
+    { "cle": "sujet", "label": "Sujet (bandeau)", "exemple": "Fiscalité des PME", "max": 32, "requis": true },
+    { "cle": "edition", "label": "Édition", "exemple": "2e édition", "max": 24 },
+    { "cle": "theme", "label": "Thème", "exemple": "Déclarer ses impôts sans pénalité", "max": 60, "requis": true },
+    { "cle": "benefice", "label": "Ce que le participant gagne", "exemple": "Repartez avec une méthode simple et vos modèles de déclaration.", "max": 90 },
+    { "cle": "orateur_nom", "label": "Orateur principal : nom", "exemple": "Nom Prénom", "max": 28, "requis": true },
+    { "cle": "orateur_fonction", "label": "Orateur principal : fonction", "exemple": "Expert-comptable", "max": 40 },
+    { "cle": "invite_nom", "label": "Invité spécial : nom", "exemple": "Nom Prénom", "max": 28 },
+    { "cle": "invite_fonction", "label": "Invité spécial : fonction", "exemple": "Inspecteur des impôts", "max": 40 },
+    { "cle": "date", "label": "Jour et date", "exemple": "Samedi 19 décembre 2026", "max": 30, "requis": true },
+    { "cle": "horaires", "label": "Horaires", "exemple": "9 h – 13 h", "max": 20 },
+    { "cle": "lieu", "label": "Lieu", "exemple": "Salle de conférence, Niamey", "max": 45, "requis": true },
+    { "cle": "prix", "label": "Participation", "exemple": "10 000 FCFA", "max": 20 },
+    { "cle": "telephone", "label": "Numéro de réservation", "exemple": "+227 90 00 00 00", "max": 20, "requis": true },
+    { "cle": "organisateurs", "label": "Organisateurs", "exemple": "Votre structure", "max": 40 }
+  ],
+  "photos": [
+    { "cle": "orateur_photo", "label": "Photo de l'orateur principal", "detourer": true },
+    { "cle": "invite_photo", "label": "Photo de l'invité spécial", "detourer": true },
+    { "cle": "fond_photo", "label": "Photo du lieu (fond)", "detourer": false },
+    { "cle": "logo", "label": "Logo (PNG)", "detourer": false }
+  ]
+}

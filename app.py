@@ -1,133 +1,312 @@
 """
-Affiche+ — Backend Flask
-Génère des affiches publicitaires à partir d'une photo produit + infos texte,
-via l'API Gemini (modèle image "Nano Banana").
+Affiche+ v2 — Backend Flask
 
-INSTALLATION LOCALE :
-    pip install flask google-genai pillow python-dotenv --break-system-packages
+Le principe :
+  1. L'utilisateur choisit un MODÈLE (un gabarit HTML dans posters/<id>/).
+  2. Il remplit les infos et ajoute ses photos.
+  3. Claude (API Anthropic) relit et ajuste les textes pour qu'ils tiennent dans
+     le gabarit (orthographe, longueur, majuscules) et propose les couleurs.
+     Claude ne dessine rien : il renvoie seulement des données (JSON).
+  4. Le serveur remplit le gabarit et l'exporte en PNG haute définition (Playwright).
 
-VARIABLES D'ENVIRONNEMENT (à définir sur Render, ou dans un fichier .env en local) :
-    GEMINI_API_KEY   -> ta clé API Gemini (aistudio.google.com)
+Ajouter un modèle = ajouter un dossier posters/<id>/ avec modele.json + gabarit.html,
+puis lancer `python3 app.py --apercus` pour fabriquer sa miniature.
+
+VARIABLES D'ENVIRONNEMENT (Render > Environment) :
+    ANTHROPIC_API_KEY  -> clé de la Console Claude (organisation liée au crédit Max)
+    CLAUDE_MODEL       -> facultatif, par défaut "claude-haiku-5-5"
+    DETOURAGE          -> facultatif, "1" pour détourer les photos avec rembg
+                          (demande plus de mémoire : à activer seulement si le serveur suit)
+
+Sans ANTHROPIC_API_KEY, l'application marche quand même : elle utilise les textes
+tels que saisis (utile pour tester).
 
 LANCEMENT LOCAL :
-    python3 app.py
-    puis ouvre http://localhost:5000
-
-DÉPLOIEMENT RENDER (comme Fisca AI) :
-    - Build command : pip install -r requirements.txt
-    - Start command : gunicorn app:app
-    - Ajouter la variable d'environnement GEMINI_API_KEY dans les settings du service
+    pip install -r requirements.txt
+    playwright install chromium
+    python3 app.py            -> http://localhost:5000
 """
 
-import os
-import uuid
 import base64
-from flask import Flask, render_template, request, jsonify, send_from_directory
-from PIL import Image
-from google import genai
+import io
+import json
+import os
+import sys
+import uuid
+from functools import lru_cache
+
+from flask import Flask, jsonify, render_template, request
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from PIL import Image, ImageOps
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 Mo par envoi
 
-UPLOAD_DIR = os.path.join(app.root_path, "static", "uploads")
-GENERATED_DIR = os.path.join(app.root_path, "static", "generated")
-os.makedirs(UPLOAD_DIR, exist_ok=True)
-os.makedirs(GENERATED_DIR, exist_ok=True)
+RACINE = app.root_path
+DOSSIER_MODELES = os.path.join(RACINE, "posters")
+DOSSIER_POLICES = os.path.join(RACINE, "static", "fonts")
+DOSSIER_SORTIE = os.path.join(RACINE, "static", "generated")
+DOSSIER_APERCUS = os.path.join(RACINE, "static", "modeles")
+os.makedirs(DOSSIER_SORTIE, exist_ok=True)
+os.makedirs(DOSSIER_APERCUS, exist_ok=True)
 
-# ---- Bibliothèque de styles (MVP : 4 styles fixes, comme dans la maquette) ----
-STYLES = {
-    "sobre":    "style sobre et élégant, tons neutres, typographie fine, épuré",
-    "festif":   "style coloré et festif, fond dynamique, ambiance vivante et chaleureuse",
-    "artisanal": "style nature et artisanal, textures organiques, tons terreux, authentique",
-    "premium":  "style moderne et premium, fond dégradé sophistiqué, finitions soignées",
+MODELE_CLAUDE = os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")
+
+gabarits = Environment(
+    loader=FileSystemLoader(DOSSIER_MODELES),
+    autoescape=select_autoescape(["html"]),
+)
+
+SILHOUETTE = "data:image/svg+xml;base64," + base64.b64encode(
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260">'
+    b'<circle cx="100" cy="70" r="46" fill="#ffffff" fill-opacity=".55"/>'
+    b'<path d="M10 260 C10 170 50 130 100 130 C150 130 190 170 190 260 Z" fill="#ffffff" fill-opacity=".55"/></svg>'
+).decode()
+
+# Réduit la taille du texte jusqu'à ce qu'il tienne dans sa zone : aucun texte coupé.
+SCRIPT_AJUSTEMENT = """
+() => {
+  for (const el of document.querySelectorAll('.fit')) {
+    let taille = parseFloat(getComputedStyle(el).fontSize);
+    while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && taille > 10) {
+      taille -= 1;
+      el.style.fontSize = taille + 'px';
+    }
+  }
 }
-
-CATEGORIES = {
-    "boutique": "affiche publicitaire pour un produit à vendre sur les réseaux sociaux (WhatsApp Statut / Instagram)",
-    "evenement": "affiche d'invitation pour un événement (mariage, baptême, anniversaire, fête)",
-}
+"""
 
 
-def get_client():
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY n'est pas configurée dans les variables d'environnement.")
-    return genai.Client(api_key=api_key)
+# ------------------------------------------------------------------ modèles
 
+def charger_modeles():
+    modeles = {}
+    for nom in sorted(os.listdir(DOSSIER_MODELES)):
+        chemin = os.path.join(DOSSIER_MODELES, nom, "modele.json")
+        if os.path.isfile(chemin):
+            with open(chemin, encoding="utf-8") as f:
+                modeles[nom] = json.load(f)
+    return modeles
+
+
+MODELES = charger_modeles()
+
+
+@lru_cache(maxsize=1)
+def css_polices():
+    """Polices intégrées en base64 : le rendu ne dépend pas d'internet."""
+    polices = [
+        ("Anton", "Anton-Regular.ttf", "400"),
+        ("Montserrat", "Montserrat-VF.ttf", "100 900"),
+        ("Poppins", "Poppins-Regular.ttf", "400"),
+        ("Poppins", "Poppins-Medium.ttf", "500"),
+        ("Poppins", "Poppins-Bold.ttf", "600 800"),
+    ]
+    css = []
+    for famille, fichier, poids in polices:
+        with open(os.path.join(DOSSIER_POLICES, fichier), "rb") as f:
+            donnees = base64.b64encode(f.read()).decode()
+        css.append(
+            f"@font-face{{font-family:'{famille}';font-weight:{poids};"
+            f"src:url(data:font/ttf;base64,{donnees}) format('truetype');}}"
+        )
+    return "\n".join(css)
+
+
+# ------------------------------------------------------------------ photos
+
+def preparer_photo(fichier, detourer):
+    """Redresse, réduit et (si demandé et possible) détoure la photo. Renvoie une data-URI PNG."""
+    image = ImageOps.exif_transpose(Image.open(fichier.stream))
+    image.thumbnail((1600, 1600))
+    if detourer and os.environ.get("DETOURAGE") == "1":
+        try:
+            from rembg import new_session, remove
+            image = remove(image, session=_session_rembg(new_session))
+        except Exception as e:  # le détourage ne doit jamais bloquer l'affiche
+            app.logger.warning("Détourage impossible : %s", e)
+    image = image.convert("RGBA")
+    tampon = io.BytesIO()
+    image.save(tampon, format="PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(tampon.getvalue()).decode()
+
+
+_rembg = {}
+
+
+def _session_rembg(new_session):
+    if "s" not in _rembg:
+        _rembg["s"] = new_session("isnet-general-use")
+    return _rembg["s"]
+
+
+# ------------------------------------------------------------------ Claude
+
+def textes_par_claude(modele, saisis, precisions):
+    """
+    Demande à Claude d'ajuster les textes au gabarit.
+    Renvoie (textes, couleurs, alertes). Sans clé API : textes saisis tels quels.
+    """
+    couleurs = dict(modele["couleurs"])
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return saisis, couleurs, []
+
+    import anthropic
+
+    proprietes = {
+        ch["cle"]: {"type": "string", "description": f"{ch['label']} — {ch['max']} caractères maximum"}
+        for ch in modele["champs"]
+    }
+    proprietes["couleur_principale"] = {"type": "string", "description": "Couleur principale, code hexadécimal #RRGGBB"}
+    proprietes["couleur_accent"] = {"type": "string", "description": "Couleur d'accent, code hexadécimal #RRGGBB"}
+    proprietes["alertes"] = {
+        "type": "array", "items": {"type": "string"},
+        "description": "Problèmes à signaler au client (jour qui ne correspond pas à la date, info manquante…). Liste vide si tout va bien.",
+    }
+
+    outil = {
+        "name": "remplir_affiche",
+        "description": "Remplit les zones de texte du gabarit d'affiche.",
+        "input_schema": {
+            "type": "object",
+            "properties": proprietes,
+            "required": [ch["cle"] for ch in modele["champs"]] + ["couleur_principale", "couleur_accent", "alertes"],
+        },
+    }
+
+    consignes = (
+        "Tu remplis les zones de texte d'une affiche publicitaire au Niger, en français.\n"
+        "Règles :\n"
+        "- Garde le sens et tous les faits du client : noms, dates, prix, numéros. N'invente aucun fait.\n"
+        "- Corrige l'orthographe et la ponctuation. Respecte la longueur maximale de chaque zone : raccourcis si besoin.\n"
+        "- Une zone que le client a laissée vide reste vide, sauf les petites formules de mise en page "
+        "(par exemple « Jusqu'à », « de réduction ») si elles vont de soi.\n"
+        "- Numéros de téléphone au format +227 XX XX XX XX quand c'est un numéro nigérien.\n"
+        "- Prix en FCFA avec une espace tous les trois chiffres (10 000 FCFA).\n"
+        "- Couleurs : garde celles par défaut, sauf si le client donne ses couleurs ou sa marque.\n"
+        "- Signale dans « alertes » toute incohérence (le jour ne correspond pas à la date, etc.)."
+    )
+
+    demande = {
+        "modele": modele["nom"],
+        "zones": {ch["cle"]: {"role": ch["label"], "max": ch["max"]} for ch in modele["champs"]},
+        "saisie_du_client": saisis,
+        "precisions_du_client": precisions,
+        "couleurs_par_defaut": couleurs,
+    }
+
+    client = anthropic.Anthropic()
+    reponse = client.messages.create(
+        model=MODELE_CLAUDE,
+        max_tokens=1500,
+        system=consignes,
+        tools=[outil],
+        tool_choice={"type": "tool", "name": "remplir_affiche"},
+        messages=[{"role": "user", "content": json.dumps(demande, ensure_ascii=False)}],
+    )
+    resultat = next(b.input for b in reponse.content if b.type == "tool_use")
+
+    textes = {}
+    for ch in modele["champs"]:
+        valeur = str(resultat.get(ch["cle"]) or saisis.get(ch["cle"], "")).strip()
+        textes[ch["cle"]] = valeur[: ch["max"] + 10]  # garde-fou ; l'ajustement fait le reste
+    for cle, nom in (("couleur_principale", "principale"), ("couleur_accent", "accent")):
+        v = str(resultat.get(cle, ""))
+        if len(v) == 7 and v.startswith("#"):
+            couleurs[nom] = v
+    alertes = [str(a) for a in resultat.get("alertes", [])][:5]
+    return textes, couleurs, alertes
+
+
+# ------------------------------------------------------------------ rendu
+
+def html_affiche(modele, textes, photos, couleurs, apercu=False):
+    gabarit = gabarits.get_template(f"{modele['id']}/gabarit.html")
+    return gabarit.render(
+        t=textes, p=photos, c=couleurs, polices=css_polices(),
+        silhouette=SILHOUETTE, apercu=apercu,
+    )
+
+
+def rendre_png(html, largeur, hauteur, chemin, echelle=2):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as pw:
+        navigateur = pw.chromium.launch(args=["--no-sandbox"])
+        try:
+            page = navigateur.new_page(
+                viewport={"width": largeur, "height": hauteur}, device_scale_factor=echelle
+            )
+            page.set_content(html, wait_until="load")
+            page.evaluate("document.fonts.ready")
+            page.evaluate(SCRIPT_AJUSTEMENT)
+            page.locator("#affiche").screenshot(path=chemin, type="png")
+        finally:
+            navigateur.close()
+
+
+# ------------------------------------------------------------------ routes
 
 @app.route("/")
 def index():
     return render_template("index.html")
 
 
+@app.route("/modeles")
+def liste_modeles():
+    return jsonify([
+        {
+            "id": m["id"], "nom": m["nom"], "categorie": m["categorie"],
+            "description": m["description"], "champs": m["champs"], "photos": m["photos"],
+            "apercu": f"/static/modeles/{m['id']}.png",
+        }
+        for m in MODELES.values()
+    ])
+
+
 @app.route("/generate", methods=["POST"])
-def generate():
-    """
-    Reçoit : photo (fichier), category, style, titre, prix_date, contact
-    Retourne : JSON avec l'URL de l'affiche générée, ou une erreur claire.
-    """
+def generer():
     try:
-        photo = request.files.get("photo")
-        category = request.form.get("category", "boutique")
-        style_key = request.form.get("style", "sobre")
-        titre = request.form.get("titre", "").strip()
-        prix_date = request.form.get("prix_date", "").strip()
-        contact = request.form.get("contact", "").strip()
+        modele = MODELES.get(request.form.get("modele", ""))
+        if not modele:
+            return jsonify({"ok": False, "error": "Modèle inconnu."}), 400
 
-        if not photo:
-            return jsonify({"ok": False, "error": "Aucune photo reçue."}), 400
-        if not titre:
-            return jsonify({"ok": False, "error": "Le titre est obligatoire."}), 400
+        saisis = {ch["cle"]: request.form.get(ch["cle"], "").strip()[:200] for ch in modele["champs"]}
+        manquants = [ch["label"] for ch in modele["champs"] if ch.get("requis") and not saisis[ch["cle"]]]
+        if manquants:
+            return jsonify({"ok": False, "error": "À remplir : " + ", ".join(manquants)}), 400
 
-        # Sauvegarde temporaire de la photo uploadée
-        ext = os.path.splitext(photo.filename)[1] or ".jpg"
-        upload_name = f"{uuid.uuid4().hex}{ext}"
-        upload_path = os.path.join(UPLOAD_DIR, upload_name)
-        photo.save(upload_path)
+        photos = {}
+        for ph in modele["photos"]:
+            f = request.files.get(ph["cle"])
+            if f and f.filename:
+                photos[ph["cle"]] = preparer_photo(f, ph.get("detourer", False))
 
-        image_produit = Image.open(upload_path)
-        style_desc = STYLES.get(style_key, STYLES["sobre"])
-        contexte = CATEGORIES.get(category, CATEGORIES["boutique"])
+        precisions = request.form.get("precisions", "").strip()[:500]
+        textes, couleurs, alertes = textes_par_claude(modele, saisis, precisions)
 
-        prompt = f"""
-        Crée une {contexte}.
+        nom = f"{uuid.uuid4().hex}.png"
+        html = html_affiche(modele, textes, photos, couleurs)
+        rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
 
-        Utilise la photo fournie en gardant le sujet bien visible et net.
-        Style visuel : {style_desc}.
-        Ajoute un fond attrayant qui met en valeur le sujet sans le cacher.
+        return jsonify({"ok": True, "url": f"/static/generated/{nom}", "alertes": alertes, "textes": textes})
 
-        Intègre ces textes de façon lisible et bien positionnée sur l'affiche :
-        - Titre : "{titre}"
-        {f'- Prix ou date : "{prix_date}"' if prix_date else ""}
-        {f'- Contact : "{contact}"' if contact else ""}
-
-        Format carré, adapté pour un post Instagram ou un statut WhatsApp.
-        """
-
-        client = get_client()
-        response = client.models.generate_content(
-            model="gemini-3.1-flash-lite-image",
-            contents=[prompt, image_produit],
-        )
-
-        for part in response.candidates[0].content.parts:
-            if part.inline_data is not None:
-                output_name = f"{uuid.uuid4().hex}.png"
-                output_path = os.path.join(GENERATED_DIR, output_name)
-                with open(output_path, "wb") as f:
-                    f.write(part.inline_data.data)
-                return jsonify({
-                    "ok": True,
-                    "url": f"/static/generated/{output_name}"
-                })
-
-        return jsonify({"ok": False, "error": "Le modèle n'a pas renvoyé d'image. Réessaie."}), 502
-
-    except RuntimeError as e:
-        return jsonify({"ok": False, "error": str(e)}), 500
     except Exception as e:
+        app.logger.exception("Échec de génération")
         return jsonify({"ok": False, "error": f"Erreur inattendue : {e}"}), 500
 
 
-if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+def fabriquer_apercus():
+    """Miniatures de la galerie, avec les textes d'exemple de chaque modèle."""
+    for m in MODELES.values():
+        textes = {ch["cle"]: ch["exemple"] for ch in m["champs"]}
+        chemin = os.path.join(DOSSIER_APERCUS, f"{m['id']}.png")
+        rendre_png(html_affiche(m, textes, {}, m["couleurs"], apercu=True), m["largeur"], m["hauteur"], chemin, echelle=0.5)
+        print("Aperçu :", chemin)
 
+
+if __name__ == "__main__":
+    if "--apercus" in sys.argv:
+        fabriquer_apercus()
+    else:
+        app.run(debug=True, host="0.0.0.0", port=5000)

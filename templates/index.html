@@ -94,72 +94,51 @@
   .cta:disabled { opacity: 0.4; cursor: not-allowed; }
 
   .error-box { background: #fdeceb; border: 1.5px solid #e8a49a; color: #8a2f22; font-size: 12.5px; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; }
+
+  .modele-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modele-card { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer; }
+  .modele-card img { width: 100%; display: block; background: #e8dcc4; }
+  .modele-card strong { display: block; font-size: 13px; color: var(--indigo); padding: 8px 10px 2px; }
+  .modele-card span { display: block; font-size: 11px; opacity: .6; padding: 0 10px 10px; line-height: 1.3; }
+  .photo-field { display: flex; align-items: center; gap: 12px; background: #fff; border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; }
+  .photo-field .vignette { width: 48px; height: 48px; border-radius: 10px; background: #e8dcc4; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 20px; }
+  .photo-field .vignette img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-field strong { font-size: 13px; color: var(--indigo); }
+  .photo-field small { display: block; font-size: 11px; opacity: .55; }
+  .field textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 14px; font-family: inherit; background: #fff; min-height: 70px; }
+  .section { font-family: 'Space Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--coral); margin: 16px 0 10px; }
+  .alerte-box { background: #fff6e0; border: 1.5px solid #e8c77a; color: #6b4b0c; font-size: 12.5px; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; }
+  .alerte-box ul { margin: 6px 0 0 18px; padding: 0; }
 </style>
 </head>
 <body>
 
 <div class="phone">
 
-  <!-- ÉCRAN 1 : ACCUEIL -->
+  <!-- ÉCRAN 1 : CHOIX DU MODÈLE -->
   <div class="screen active" id="screen-1">
     <div class="topbar"><div class="brand"><span class="dot">●</span> Affiche+</div></div>
-    <h2 class="title">Que veux-tu créer ?</h2>
-    <p class="sub">Choisis une catégorie pour commencer.</p>
-    <div class="cat-grid">
-      <div class="cat-card" onclick="setCategory('boutique')">
-        <div class="cat-icon boutique">🛍️</div>
-        <div><strong>Affiche Boutique</strong><span>Vêtements, alimentation, électronique…</span></div>
-      </div>
-      <div class="cat-card" onclick="setCategory('evenement')">
-        <div class="cat-icon event">🎉</div>
-        <div><strong>Affiche Événement</strong><span>Mariage, baptême, Tabaski, anniversaire…</span></div>
-      </div>
-    </div>
+    <h2 class="title">Choisis ton modèle</h2>
+    <p class="sub">Touche l'affiche qui te plaît. Tu mettras tes infos juste après.</p>
+    <div class="modele-grid" id="modele-grid"></div>
   </div>
 
-  <!-- ÉCRAN 2 : UPLOAD -->
+  <!-- ÉCRAN 2 : INFOS ET PHOTOS -->
   <div class="screen" id="screen-2">
-    <div class="topbar"><button class="back" onclick="go(1)">← Retour</button><div class="brand"><span class="dot">●</span> Affiche+</div></div>
-    <h2 class="title">Ta photo</h2>
-    <p class="sub">Ajoute la photo de ton produit. Fond simple, sujet bien visible.</p>
-    <div class="thumb-preview" id="thumb-preview">📷</div>
-    <div class="upload-zone" onclick="document.getElementById('photo-input').click()">
-      <div class="icon">⬆️</div>
-      <strong>Touche pour choisir une photo</strong>
-      <span>ou prends-la directement</span>
-    </div>
-    <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="onPhotoChosen(this)">
-    <button class="cta" id="btn-to-style" disabled onclick="go(3)">Continuer</button>
-  </div>
-
-  <!-- ÉCRAN 3 : STYLE -->
-  <div class="screen" id="screen-3">
-    <div class="topbar"><button class="back" onclick="go(2)">← Retour</button><div class="brand"><span class="dot">●</span> Affiche+</div></div>
-    <h2 class="title">Choisis un style</h2>
-    <p class="sub">Un aperçu suffit — pas besoin de décrire ce que tu veux.</p>
-    <div class="style-grid">
-      <div class="style-card s1 selected" data-style="sobre" onclick="selectStyle(this)">Sobre &amp; élégant</div>
-      <div class="style-card s2" data-style="festif" onclick="selectStyle(this)">Coloré &amp; festif</div>
-      <div class="style-card s3" data-style="artisanal" onclick="selectStyle(this)">Nature &amp; artisanal</div>
-      <div class="style-card s4" data-style="premium" onclick="selectStyle(this)">Moderne &amp; premium</div>
-    </div>
-    <button class="cta" style="margin-top:20px;" onclick="go(4)">Continuer</button>
-  </div>
-
-  <!-- ÉCRAN 4 : INFOS -->
-  <div class="screen" id="screen-4">
-    <div class="topbar"><button class="back" onclick="go(3)">← Retour</button><div class="brand"><span class="dot">●</span> Affiche+</div></div>
-    <h2 class="title">Les infos à afficher</h2>
-    <p class="sub">Trois champs, rien de plus.</p>
-    <div class="field"><label>Titre / Nom</label><input type="text" id="f-titre" placeholder="Ex : Robe traditionnelle en bazin"></div>
-    <div class="field"><label>Prix ou date</label><input type="text" id="f-prix" placeholder="Ex : 15 000 FCFA"></div>
-    <div class="field"><label>Contact</label><input type="text" id="f-contact" placeholder="Ex : WhatsApp 96 00 00 00"></div>
+    <div class="topbar"><button class="back" onclick="go(1)">← Modèles</button><div class="brand"><span class="dot">●</span> Affiche+</div></div>
+    <h2 class="title" id="form-titre">Tes infos</h2>
+    <p class="sub">Les champs marqués * sont obligatoires. On corrige l'orthographe et on ajuste les textes pour toi.</p>
+    <div class="section">Photos</div>
+    <div id="photo-fields"></div>
+    <div class="section">Textes</div>
+    <div id="text-fields"></div>
+    <div class="field"><label>Précisions (facultatif)</label><textarea id="f-precisions" placeholder="Ex : couleurs de ma marque vert et blanc, ton chaleureux"></textarea></div>
     <button class="cta" onclick="generateAffiche()">Générer mon affiche</button>
   </div>
 
-  <!-- ÉCRAN 5 : LOADING → RESULT -->
-  <div class="screen" id="screen-5">
-    <div class="topbar"><button class="back" onclick="go(4)">← Retour</button><div class="brand"><span class="dot">●</span> Affiche+</div></div>
+  <!-- ÉCRAN 3 : CRÉATION → RÉSULTAT -->
+  <div class="screen" id="screen-3">
+    <div class="topbar"><button class="back" onclick="go(2)">← Modifier</button><div class="brand"><span class="dot">●</span> Affiche+</div></div>
 
     <div id="loading-state" class="loading-wrap">
       <div class="spinner"></div>
@@ -169,15 +148,15 @@
 
     <div id="error-state" style="display:none;">
       <div class="error-box" id="error-message"></div>
-      <button class="cta" onclick="go(4)">Réessayer</button>
+      <button class="cta" onclick="go(2)">Corriger</button>
     </div>
 
     <div id="result-state" style="display:none;">
       <h2 class="title">C'est prêt !</h2>
-      <p class="sub">Voici ton affiche.</p>
+      <div class="alerte-box" id="alertes" style="display:none;"><strong>À vérifier :</strong><ul id="alertes-liste"></ul></div>
       <div class="result-poster"><img id="result-img" src="" alt="Affiche générée"></div>
       <div class="btn-row">
-        <button class="btn secondary" onclick="go(3)">Régénérer</button>
+        <button class="btn secondary" onclick="go(2)">Modifier</button>
         <a class="btn primary" id="download-link" download="affiche.png">Télécharger</a>
       </div>
     </div>
@@ -186,79 +165,117 @@
 </div>
 
 <script>
-  let state = { category: 'boutique', style: 'sobre', photoFile: null };
+  let modeles = [];
+  let modele = null;
+  const photos = {};
 
   function go(n) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('screen-' + n).classList.add('active');
+    window.scrollTo(0, 0);
   }
 
-  function setCategory(cat) {
-    state.category = cat;
+  function el(tag, attrs = {}, text = '') {
+    const e = document.createElement(tag);
+    Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  async function chargerModeles() {
+    const res = await fetch('/modeles');
+    modeles = await res.json();
+    const grid = document.getElementById('modele-grid');
+    modeles.forEach(m => {
+      const card = el('div', { class: 'modele-card' });
+      card.appendChild(el('img', { src: m.apercu, alt: m.nom, loading: 'lazy' }));
+      card.appendChild(el('strong', {}, m.nom));
+      card.appendChild(el('span', {}, m.description));
+      card.onclick = () => choisirModele(m);
+      grid.appendChild(card);
+    });
+  }
+
+  function choisirModele(m) {
+    modele = m;
+    Object.keys(photos).forEach(k => delete photos[k]);
+    document.getElementById('form-titre').textContent = m.nom;
+
+    const pf = document.getElementById('photo-fields');
+    pf.innerHTML = '';
+    m.photos.forEach(ph => {
+      const box = el('label', { class: 'photo-field' });
+      const vig = el('div', { class: 'vignette' }, '📷');
+      const txt = el('div');
+      txt.appendChild(el('strong', {}, ph.label));
+      txt.appendChild(el('small', {}, ph.detourer ? 'Le fond sera retiré si possible' : 'Facultatif'));
+      const input = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+      input.onchange = () => {
+        const f = input.files[0];
+        if (!f) return;
+        photos[ph.cle] = f;
+        const r = new FileReader();
+        r.onload = e => { vig.innerHTML = ''; vig.appendChild(el('img', { src: e.target.result })); };
+        r.readAsDataURL(f);
+      };
+      box.append(vig, txt, input);
+      pf.appendChild(box);
+    });
+
+    const tf = document.getElementById('text-fields');
+    tf.innerHTML = '';
+    m.champs.forEach(ch => {
+      const f = el('div', { class: 'field' });
+      f.appendChild(el('label', {}, ch.label + (ch.requis ? ' *' : '')));
+      f.appendChild(el('input', { type: 'text', id: 'f-' + ch.cle, placeholder: 'Ex : ' + ch.exemple, maxlength: '200' }));
+      tf.appendChild(f);
+    });
     go(2);
   }
 
-  function onPhotoChosen(input) {
-    const file = input.files[0];
-    if (!file) return;
-    state.photoFile = file;
-    const reader = new FileReader();
-    reader.onload = e => {
-      document.getElementById('thumb-preview').innerHTML = `<img src="${e.target.result}">`;
-    };
-    reader.readAsDataURL(file);
-    document.getElementById('btn-to-style').disabled = false;
-  }
-
-  function selectStyle(el) {
-    document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
-    state.style = el.dataset.style;
-  }
-
   async function generateAffiche() {
-    const titre = document.getElementById('f-titre').value.trim();
-    const prix = document.getElementById('f-prix').value.trim();
-    const contact = document.getElementById('f-contact').value.trim();
+    const fd = new FormData();
+    fd.append('modele', modele.id);
+    const manquants = [];
+    modele.champs.forEach(ch => {
+      const v = document.getElementById('f-' + ch.cle).value.trim();
+      if (ch.requis && !v) manquants.push(ch.label);
+      fd.append(ch.cle, v);
+    });
+    if (manquants.length) { alert('À remplir : ' + manquants.join(', ')); return; }
+    Object.entries(photos).forEach(([k, f]) => fd.append(k, f));
+    fd.append('precisions', document.getElementById('f-precisions').value.trim());
 
-    if (!titre) { alert('Le titre est obligatoire.'); return; }
-    if (!state.photoFile) { alert('Ajoute une photo avant de continuer.'); go(2); return; }
-
-    go(5);
+    go(3);
     document.getElementById('loading-state').style.display = 'flex';
     document.getElementById('result-state').style.display = 'none';
     document.getElementById('error-state').style.display = 'none';
 
-    const formData = new FormData();
-    formData.append('photo', state.photoFile);
-    formData.append('category', state.category);
-    formData.append('style', state.style);
-    formData.append('titre', titre);
-    formData.append('prix_date', prix);
-    formData.append('contact', contact);
-
     try {
-      const res = await fetch('/generate', { method: 'POST', body: formData });
+      const res = await fetch('/generate', { method: 'POST', body: fd });
       const data = await res.json();
-
       document.getElementById('loading-state').style.display = 'none';
-
       if (data.ok) {
         document.getElementById('result-img').src = data.url;
         document.getElementById('download-link').href = data.url;
+        const box = document.getElementById('alertes'), ul = document.getElementById('alertes-liste');
+        ul.innerHTML = '';
+        (data.alertes || []).forEach(a => ul.appendChild(el('li', {}, a)));
+        box.style.display = (data.alertes || []).length ? 'block' : 'none';
         document.getElementById('result-state').style.display = 'block';
       } else {
-        document.getElementById('error-message').textContent = data.error || "Une erreur est survenue.";
+        document.getElementById('error-message').textContent = data.error || 'Une erreur est survenue.';
         document.getElementById('error-state').style.display = 'block';
       }
     } catch (err) {
       document.getElementById('loading-state').style.display = 'none';
-      document.getElementById('error-message').textContent = "Impossible de contacter le serveur. Vérifie ta connexion.";
+      document.getElementById('error-message').textContent = 'Impossible de contacter le serveur. Vérifie ta connexion.';
       document.getElementById('error-state').style.display = 'block';
     }
   }
+
+  chargerModeles();
 </script>
 
 </body>
 </html>
-

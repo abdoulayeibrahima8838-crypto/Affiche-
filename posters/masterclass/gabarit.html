@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff;
+  background: linear-gradient(150deg, var(--p) 0%, color-mix(in srgb, var(--p) 55%, #000) 100%); }
+.fond { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.voile { position: absolute; inset: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--p) 78%, transparent), color-mix(in srgb, var(--p) 92%, #000)); }
+.cercle { position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.16); }
+.carte { position: absolute; border-radius: 26px; box-shadow: 0 14px 34px rgba(0,0,0,.28); overflow: hidden; }
+.etiquette { display: inline-block; background: var(--a); color: #fff; font-family: 'Montserrat'; font-weight: 800; font-size: 17px;
+  text-transform: uppercase; letter-spacing: .06em; padding: 6px 16px; border-radius: 999px; }
+.fit { overflow: hidden; }
+/* Invité spécial */
+.invite { left: 40px; top: 40px; width: 380px; height: 470px; background: color-mix(in srgb, var(--p) 70%, #000); }
+.invite .photo { position: absolute; left: 0; right: 0; top: 0; bottom: 120px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.invite .pied { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: #fff; color: #111; padding: 12px 20px; }
+.invite .pied .nom { font-family: 'Montserrat'; font-weight: 800; font-size: 24px; text-transform: uppercase; height: 34px; margin-top: 6px; white-space: nowrap; }
+.invite .pied .fn { font-size: 15px; color: #555; height: 24px; white-space: nowrap; }
+/* Organisateurs + thème */
+.orgas { position: absolute; left: 460px; top: 40px; width: 580px; height: 74px; border-radius: 999px; background: rgba(255,255,255,.9);
+  color: #111; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 28px; font-family: 'Montserrat'; font-weight: 800; font-size: 22px; }
+.orgas img { max-height: 52px; max-width: 220px; }
+.orgas .trait { width: 2px; height: 40px; background: #bbb; }
+.theme-tag { position: absolute; left: 460px; top: 140px; }
+.theme { left: 460px; top: 186px; width: 580px; height: 120px; background: #fff; color: color-mix(in srgb, var(--p) 75%, #000);
+  font-family: 'Montserrat'; font-weight: 800; font-size: 34px; line-height: 1.12; padding: 16px 26px; display: flex; align-items: center; }
+.benef { left: 460px; top: 322px; width: 580px; height: 96px; background: color-mix(in srgb, var(--p) 60%, #000); border: 2px solid rgba(255,255,255,.25);
+  font-size: 21px; line-height: 1.3; padding: 14px 26px; display: flex; align-items: center; }
+/* Titre */
+.mot { position: absolute; left: 36px; top: 520px; width: 600px; height: 160px; font-family: 'Anton'; font-size: 150px; line-height: 1.05;
+  text-transform: uppercase; white-space: nowrap; text-shadow: 0 6px 0 rgba(0,0,0,.25); }
+.bandeau { position: absolute; left: 30px; top: 690px; width: 560px; height: 64px; background: var(--a); transform: rotate(-3deg);
+  font-family: 'Montserrat'; font-weight: 800; font-size: 32px; text-transform: uppercase; display: flex; align-items: center; padding: 0 24px; white-space: nowrap; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.edition { position: absolute; left: 44px; top: 770px; width: 520px; height: 30px; font-size: 19px; font-weight: 500; opacity: .9; white-space: nowrap; }
+/* Infos */
+.infos { left: 40px; top: 812px; width: 500px; height: 228px; background: #fff; color: #111; padding: 20px 24px; }
+.ligne { display: flex; align-items: center; gap: 12px; height: 38px; font-size: 19px; font-weight: 500; white-space: nowrap; }
+.ligne svg { width: 26px; height: 26px; flex: none; fill: var(--p); }
+.ligne span { flex: 1; min-width: 0; }
+.ligne .date { color: var(--a); font-weight: 700; }
+.prix { margin-top: 10px; display: flex; align-items: center; gap: 14px; height: 50px; }
+.prix .val { font-family: 'Montserrat'; font-weight: 900; font-size: 32px; color: color-mix(in srgb, var(--p) 75%, #000); white-space: nowrap; }
+/* Orateur */
+.orateur { position: absolute; right: -10px; bottom: 0; width: 560px; height: 600px; background-size: contain; background-repeat: no-repeat; background-position: center bottom;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
+.bulle { position: absolute; left: 556px; top: 790px; width: 300px; height: 92px; background: #fff; color: #111; border-radius: 22px; padding: 12px 18px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+.bulle .nom { font-family: 'Montserrat'; font-weight: 800; font-size: 22px; height: 32px; white-space: nowrap; text-transform: uppercase; }
+.bulle .fn { font-size: 15px; color: var(--p); font-weight: 600; height: 24px; white-space: nowrap; }
+/* Réservation */
+.resa-tag { position: absolute; right: 40px; top: 905px; }
+.resa { right: 40px; top: 950px; width: 470px; height: 90px; background: #fff; color: color-mix(in srgb, var(--p) 75%, #000);
+  font-family: 'Montserrat'; font-weight: 900; font-size: 48px; display: flex; align-items: center; justify-content: center; white-space: nowrap; padding: 0 20px; }
+</style></head>
+<body>
+<div id="affiche">
+  {% if p.fond_photo %}<div class="fond" style="background-image:url('{{ p.fond_photo }}')"></div>{% endif %}
+  <div class="voile"></div>
+  <div class="cercle" style="left:-180px;top:380px;width:620px;height:620px"></div>
+  <div class="cercle" style="left:640px;top:-260px;width:700px;height:700px"></div>
+  <div class="cercle" style="left:560px;top:520px;width:520px;height:520px"></div>
+
+  {% if t.invite_nom %}
+  <div class="carte invite">
+    <div class="photo" style="background-image:url('{{ p.invite_photo or silhouette }}')"></div>
+    <div class="pied">
+      <span class="etiquette">Invité spécial</span>
+      <div class="nom fit">{{ t.invite_nom }}</div>
+      <div class="fn fit">{{ t.invite_fonction }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if p.logo or t.organisateurs %}
+  <div class="orgas">
+    {% if p.logo %}<img src="{{ p.logo }}">{% endif %}
+    {% if p.logo and t.organisateurs %}<div class="trait"></div>{% endif %}
+    {% if t.organisateurs %}<span class="fit" style="white-space:nowrap;max-width:420px">{{ t.organisateurs }}</span>{% endif %}
+  </div>
+  {% endif %}
+
+  <span class="etiquette theme-tag">Thème</span>
+  <div class="carte theme"><div class="fit" style="width:100%;max-height:96px">{{ t.theme }}</div></div>
+  {% if t.benefice %}<div class="carte benef"><div class="fit" style="width:100%;max-height:70px">{{ t.benefice }}</div></div>{% endif %}
+
+  <div class="mot fit">{{ t.mot_titre }}</div>
+  <div class="bandeau"><span class="fit" style="max-width:512px">{{ t.sujet }}</span></div>
+  {% if t.edition %}<div class="edition fit">{{ t.edition }}</div>{% endif %}
+
+  <div class="orateur" style="background-image:url('{{ p.orateur_photo or silhouette }}')"></div>
+  <div class="bulle">
+    <div class="nom fit">{{ t.orateur_nom }}</div>
+    <div class="fn fit">{{ t.orateur_fonction }}</div>
+  </div>
+
+  <div class="carte infos">
+    <div class="ligne"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm-2 7h14v11H5V9z"/></svg><span class="date fit">{{ t.date }}</span></div>
+    {% if t.horaires %}<div class="ligne"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.4l4 2.4-1 1.7-5-3V7h2z"/></svg><span class="fit">{{ t.horaires }}</span></div>{% endif %}
+    <div class="ligne"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg><span class="fit">{{ t.lieu }}</span></div>
+    {% if t.prix %}<div class="prix"><span class="etiquette">Participation</span><span class="val fit">{{ t.prix }}</span></div>{% endif %}
+  </div>
+
+  <span class="etiquette resa-tag">Info et réservation</span>
+  <div class="carte resa"><span class="fit">{{ t.telephone }}</span></div>
+</div>
+</body></html>
