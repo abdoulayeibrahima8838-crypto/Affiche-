@@ -31,6 +31,7 @@ import base64
 import io
 import json
 import os
+import queue
 import sys
 import threading
 import time
@@ -235,41 +236,93 @@ def journal(message):
     print(f"[affiche] {message}", flush=True)
 
 
-VERROU_RENDU = threading.Lock()
+class Rendeur:
+    """
+    Un seul navigateur Chromium, lancé une fois et gardé ouvert dans son propre fil.
+    Sur le serveur gratuit, lancer Chromium prend ~25 s : on ne le paie qu'au démarrage.
+    """
+
+    def __init__(self):
+        self.taches = queue.Queue()
+        threading.Thread(target=self._boucle, daemon=True).start()
+
+    def _lancer(self, pw):
+        debut = time.time()
+        nav = pw.chromium.launch(
+            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-zygote"],
+            timeout=90000,
+        )
+        journal(f"navigateur lancé en {time.time() - debut:.1f} s")
+        return nav
+
+    def _boucle(self):
+        from playwright.sync_api import sync_playwright
+
+        pw = sync_playwright().start()
+        nav = None
+        while True:
+            tache = self.taches.get()
+            if tache is None:  # préchauffage
+                try:
+                    nav = nav if nav and nav.is_connected() else self._lancer(pw)
+                except Exception as e:
+                    journal(f"préchauffage impossible : {e}")
+                continue
+            html, largeur, hauteur, chemin, echelle, fini = tache
+            try:
+                if not (nav and nav.is_connected()):
+                    nav = self._lancer(pw)
+                debut = time.time()
+                page = nav.new_page(viewport={"width": largeur, "height": hauteur}, device_scale_factor=echelle)
+                try:
+                    page.set_default_timeout(90000)
+                    page.set_content(html, wait_until="load")
+                    page.evaluate("document.fonts.ready")
+                    page.evaluate(SCRIPT_AJUSTEMENT)
+                    jpeg = chemin.endswith(".jpg")
+                    page.locator("#affiche").screenshot(
+                        path=chemin, type="jpeg" if jpeg else "png", **({"quality": 92} if jpeg else {}))
+                finally:
+                    page.close()
+                journal(f"image prête en {time.time() - debut:.1f} s")
+                fini["ok"] = True
+            except Exception as e:
+                fini["erreur"] = e
+                try:
+                    nav.close()
+                except Exception:
+                    pass
+                nav = None
+            finally:
+                fini["evt"].set()
+
+    def prechauffer(self):
+        self.taches.put(None)
+
+    def rendre(self, html, largeur, hauteur, chemin, echelle=2, delai=140):
+        fini = {"evt": threading.Event()}
+        self.taches.put((html, largeur, hauteur, chemin, echelle, fini))
+        if not fini["evt"].wait(delai):
+            raise RuntimeError("Le serveur est trop lent en ce moment, réessaie dans une minute.")
+        if "erreur" in fini:
+            raise fini["erreur"]
+
+
+_rendeur = {}
 
 
 def rendre_png(html, largeur, hauteur, chemin, echelle=2):
-    with VERROU_RENDU:
-        _rendre_png(html, largeur, hauteur, chemin, echelle)
-
-
-def _rendre_png(html, largeur, hauteur, chemin, echelle):
-    from playwright.sync_api import sync_playwright
-
-    debut = time.time()
-    with sync_playwright() as pw:
-        # --disable-dev-shm-usage : dans Docker, la mémoire partagée est minuscule
-        # et Chromium s'y bloque sans ce réglage.
-        navigateur = pw.chromium.launch(
-            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-zygote"],
-            timeout=60000,
-        )
-        journal(f"navigateur lancé en {time.time() - debut:.1f} s")
-        try:
-            page = navigateur.new_page(
-                viewport={"width": largeur, "height": hauteur}, device_scale_factor=echelle
-            )
-            page.set_default_timeout(60000)
-            page.set_content(html, wait_until="load")
-            page.evaluate("document.fonts.ready")
-            page.evaluate(SCRIPT_AJUSTEMENT)
-            page.locator("#affiche").screenshot(path=chemin, type="png")
-            journal(f"PNG prêt en {time.time() - debut:.1f} s")
-        finally:
-            navigateur.close()
+    if "r" not in _rendeur:
+        _rendeur["r"] = Rendeur()
+    _rendeur["r"].rendre(html, largeur, hauteur, chemin, echelle)
 
 
 # ------------------------------------------------------------------ routes
+
+if os.environ.get("PRECHAUFFAGE", "1") == "1" and "--apercus" not in sys.argv:
+    _rendeur["r"] = Rendeur()
+    _rendeur["r"].prechauffer()
+
 
 @app.route("/")
 def index():
@@ -317,7 +370,7 @@ def generer():
             alertes = ["Textes non relus automatiquement cette fois : vérifie l'orthographe."]
         journal(f"textes prêts en {time.time() - debut:.1f} s")
 
-        nom = f"{uuid.uuid4().hex}.png"
+        nom = f"{uuid.uuid4().hex}.jpg"
         html = html_affiche(modele, textes, photos, couleurs)
         rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
 
@@ -346,7 +399,7 @@ def sante():
         m = MODELES["promo"]
         textes = {ch["cle"]: ch["exemple"] for ch in m["champs"]}
         rendre_png(html_affiche(m, textes, {}, m["couleurs"]), m["largeur"], m["hauteur"],
-                   os.path.join(DOSSIER_SORTIE, "sante.png"), echelle=1)
+                   os.path.join(DOSSIER_SORTIE, "sante.jpg"), echelle=1)
         rapport["image"] = f"OK en {time.time() - debut:.1f} s"
     except Exception as e:
         rapport["image"] = f"ERREUR : {e}"
