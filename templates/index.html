@@ -200,6 +200,19 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 .segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--surface-2); }
 .segment button { height: 38px; border-radius: 10px; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: var(--doux-2); }
 .segment button.on { background: var(--or); color: var(--fond); }
+.ambiance { padding: 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); display: flex; flex-direction: column; gap: 12px; }
+.ambiance .haut { display: flex; gap: 14px; align-items: flex-start; }
+.ambiance .apercu-cadre { width: 112px; }
+.ambiance .choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.ambiance .choix button { position: relative; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--ligne-2); background: var(--surface-2); color: inherit; font: inherit; }
+.ambiance .choix button b { display: block; font-size: 14px; }
+.ambiance .choix button span { display: block; font-size: 11.5px; color: var(--doux-2); margin-top: 2px; line-height: 1.3; }
+.ambiance .choix button.on { border-color: var(--or); background: rgba(244,183,64,.14); box-shadow: 0 0 0 3px rgba(244,183,64,.12); }
+.ambiance .choix button i { position: absolute; top: -8px; right: 8px; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 2px 7px; border-radius: 999px; background: var(--or); color: var(--fond); }
+.ambiance .reglage { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; font-size: 13px; color: var(--doux-2); }
+.ambiance .reglage .segment { grid-template-columns: repeat(var(--n, 3), 1fr); }
+.ambiance .reglage .segment button { height: 34px; font-size: 12px; }
+.ambiance .attention { font-size: 13px; line-height: 1.45; color: var(--corail-clair); }
 .mini-lien { border: 0; background: none; color: var(--or); font-size: 13px; font-weight: 600; padding: 4px 0; }
 
 /* Grand aperçu */
@@ -325,6 +338,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 
 <script src="/static/js/detourage.js"></script>
 <script src="/static/js/analyse_photos.js"></script>
+<script src="/static/js/effets.js"></script>
 <script>
 const ICONES = {
   photo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
@@ -338,7 +352,8 @@ const pile = ['e-galerie'];
 
 function nouvelEtat(m) {
   return { m, textes: {}, photos: {}, urls: {}, etape: 0, couleurs: { ...m.couleurs }, verifs: 0,
-           verifie: false, diag: null, decisions: {}, alertesVues: {}, depuis: 'e-mode', precisions: '' };
+           verifie: false, diag: null, decisions: {}, alertesVues: {}, depuis: 'e-mode', precisions: '',
+           effets: null, effetsChoisis: false, persoOuvert: false };
 }
 
 /* ---------- utilitaires ---------- */
@@ -656,6 +671,8 @@ function etapeSuivante() {
 function etapePrecedente() { if (S.etape > 0) { S.etape--; afficherEtape(); } else history.back(); }
 
 let minuteurApercu = null, apercuNum = 0;
+// photo détourée (PNG, hors logo) : reçoit halo et ombre de l'ambiance
+const marquee = cle => S.effets && !estLogo(cle) && S.photos[cle] && /png/i.test(S.photos[cle].type);
 function planifierApercu(delai = 650) {
   clearTimeout(minuteurApercu);
   minuteurApercu = setTimeout(rafraichirApercu, delai);
@@ -667,11 +684,12 @@ async function rafraichirApercu() {
   cadres.forEach(c => c.classList.add('charge'));
   try {
     const r = await fetch('/apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ modele: S.m.id, textes: S.textes, photos: Object.keys(S.photos), couleurs: S.couleurs }) });
+      body: JSON.stringify({ modele: S.m.id, textes: S.textes, photos: Object.keys(S.photos), couleurs: S.couleurs, effets: S.effets }) });
     let html = await r.text();
     if (num !== apercuNum) return;
-    for (const [cle, url] of Object.entries(S.urls)) html = html.split(`__PHOTO_${cle}__`).join(url);
+    for (const [cle, url] of Object.entries(S.urls)) html = html.split(`__PHOTO_${cle}__`).join(url + (marquee(cle) ? '#fx-d' : ''));
     S.apercuHtml = html;
+    if ($('apercu-verif')) cadres.push($('apercu-verif'));
     cadres.forEach(c => { const f = c.querySelector('iframe'); f.srcdoc = html; ajusterCadre(c); });
   } catch (e) { /* l'aperçu est un confort : on n'interrompt rien */ }
   finally { setTimeout(() => cadres.forEach(c => c.classList.remove('charge')), 400); }
@@ -825,6 +843,7 @@ async function ouvrirVerif() {
       clearInterval(anim); lignes.forEach(l => l.classList.add('ok'));
       S.diag = r; S.decisions = {}; S.alertesVues = {};
       if (r.couleurs) S.couleurs = r.couleurs;
+      if (r.ambiance && !S.effetsChoisis) choisirAmbiance(r.ambiance.conseil, { elements: r.ambiance.elements }, false);
       (S.remarques || []).forEach(t => r.alertes.push({ type: 'autre', message: t }));
       S.remarques = [];
       photosPretes.then(() => setTimeout(afficherDiagnostic, 350));
@@ -912,6 +931,7 @@ function afficherDiagnostic() {
   const restantes = d.corrections.filter((_, i) => !(i in S.decisions)).length;
   const alertesOuvertes = d.alertes.filter((_, i) => !S.alertesVues[i]).length
     + (S.photosDiag || []).filter(r => (r.proposition && !S.photosVues[r.cle]) || (r.tresPetite && !S.photosVues[r.cle + ':tp'])).length;
+  c.append(carteAmbiance());
   const accord = el('input', { type: 'checkbox', id: 'accord' });
   const creerBtn = el('button', { class: 'btn or plein', id: 'btn-creer', onclick: creer, html: 'Créer mon affiche' + ICONES.suivant });
   const maj = () => { creerBtn.disabled = !accord.checked || d.manquants.length > 0 || restantes > 0 || alertesOuvertes > 0; };
@@ -922,6 +942,68 @@ function afficherDiagnostic() {
     creerBtn,
     el('button', { class: 'btn', style: 'height:44px;font-size:13.5px', onclick: () => commencerEtapes(0) }, 'Revoir mes informations'));
   c.append(bas); maj();
+}
+/* ---------- ambiance : lumières, ombres, zones sombres, éléments créatifs ---------- */
+async function placerEffets() {
+  if (!S.effets || !S.apercuHtml) return;
+  if (S.effets.elements === 'aucun') { S.effets.placements = []; return; }
+  const f = el('iframe', { 'aria-hidden': 'true', tabindex: '-1', style: `position:fixed;left:-20000px;top:0;width:${S.m.largeur}px;height:${S.m.hauteur}px;border:0;visibility:hidden` });
+  document.body.append(f);
+  try {
+    await new Promise(ok => { f.onload = ok; f.srcdoc = S.apercuHtml; setTimeout(ok, 8000); });
+    if (f.contentDocument.fonts) await f.contentDocument.fonts.ready;
+    await new Promise(ok => setTimeout(ok, 250));
+    const r = Effets.placer(f.contentDocument, S.effets.elements, S.effets.graine, S.m.largeur, S.m.hauteur);
+    S.effets.couche = r.couche; S.effets.placements = r.placements;
+  } finally { f.remove(); }
+}
+async function choisirAmbiance(nom, surcharge = {}, parClient = true) {
+  const base = Effets.AMBIANCES[nom] || Effets.AMBIANCES.naturel;
+  const graine = (S.effets && S.effets.graine) || Math.floor(Math.random() * 1e9);
+  S.effets = { ambiance: nom, lumiere: base.lumiere, ombre: base.ombre, sombre: base.sombre, halo: base.halo, elements: base.elements, teinte: base.teinte, ...surcharge, graine };
+  if (parClient) S.effetsChoisis = true;
+  await majEffets();
+}
+async function reglerEffet(k, v) {
+  S.effets = { ...(S.effets || { ...Effets.AMBIANCES.naturel, graine: Math.floor(Math.random() * 1e9) }), [k]: v, ambiance: 'perso' };
+  S.effetsChoisis = true; await majEffets();
+}
+async function majEffets() {
+  if (S.diag && $('verif-contenu').querySelector('.ambiance')) afficherDiagnostic();
+  try { await rafraichirApercu(); await placerEffets(); } catch (e) {}
+  planifierApercu(0);
+}
+function carteAmbiance() {
+  const a = (S.diag && S.diag.ambiance) || null, e = S.effets || { ambiance: 'naturel', ...Effets.AMBIANCES.naturel };
+  const carte = el('div', { class: 'ambiance' });
+  const cadre = el('div', { class: 'apercu-cadre', id: 'apercu-verif' }, el('iframe', { title: 'Aperçu avec l\'ambiance', tabindex: '-1' }));
+  carte.append(el('div', { class: 'haut' }, cadre,
+    el('div', { style: 'display:flex;flex-direction:column;gap:6px;min-width:0' },
+      el('span', { class: 'type', style: 'font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--or)' }, 'Ambiance de l\'affiche'),
+      el('span', { style: 'font-size:13.5px;line-height:1.45;color:var(--doux-2)' }, a && a.raison ? `✦ Claude conseille « ${Effets.AMBIANCES[a.conseil].nom} » : ${a.raison}` : 'Lumières, ombres et petits éléments créatifs. Ils évitent vos textes.'),
+      el('button', { class: 'btn-petit', onclick: agrandir }, 'Agrandir'))));
+  const choix = el('div', { class: 'choix' });
+  Object.entries(Effets.AMBIANCES).forEach(([k, v]) => choix.append(el('button', { type: 'button', class: e.ambiance === k ? 'on' : '', onclick: () => choisirAmbiance(k) },
+    a && a.conseil === k ? el('i', {}, 'CONSEILLÉ') : null, el('b', {}, v.nom), el('span', {}, v.desc))));
+  carte.append(choix);
+  // validation de Claude : ambiance ou élément qui jure avec le sujet
+  if (a && (a.deconseillees.includes(e.ambiance) || a.elements_deconseilles.includes(e.elements)))
+    carte.append(el('p', { class: 'attention' }, '⚠ ' + (a.pourquoi || 'Claude déconseille ce choix pour ce sujet.'),
+      ' ', el('button', { class: 'mini-lien', onclick: () => choisirAmbiance(a.conseil, { elements: a.elements }) }, 'Revenir au conseil')));
+  const seg = (lib, k, opts) => el('div', { class: 'reglage' }, el('span', {}, lib),
+    el('div', { class: 'segment', style: `--n:${opts.length}` }, ...opts.map(([v, t]) => el('button', { type: 'button', class: e[k] === v ? 'on' : '', onclick: () => reglerEffet(k, v) }, t))));
+  const perso = el('div', { style: `display:${S.persoOuvert ? 'flex' : 'none'};flex-direction:column;gap:8px` },
+    seg('Lumière', 'lumiere', [[0, 'Aucune'], [1, 'Douce'], [2, 'Forte']]),
+    seg('Teinte', 'teinte', [['chaude', 'Chaude'], ['froide', 'Froide'], ['or', 'Or'], ['accent', 'Marque']]),
+    seg('Zones sombres', 'sombre', [[0, 'Aucune'], [1, 'Légères'], [2, 'Marquées']]),
+    seg('Ombres', 'ombre', [[0, 'Aucune'], [1, 'Douces'], [2, 'Fortes']]),
+    seg('Halo', 'halo', [[0, 'Non'], [1, 'Oui']]),
+    seg('Éléments', 'elements', Object.entries(Effets.ELEMENTS).slice(0, 3)),
+    seg('', 'elements', Object.entries(Effets.ELEMENTS).slice(3)),
+    e.elements !== 'aucun' ? el('button', { class: 'btn', style: 'height:40px;font-size:13px', onclick: () => { S.effets.graine = Math.floor(Math.random() * 1e9); S.effetsChoisis = true; majEffets(); } }, 'Autre disposition des éléments') : null);
+  carte.append(el('button', { class: 'mini-lien', style: 'align-self:flex-start', onclick: () => { S.persoOuvert = !S.persoOuvert; afficherDiagnostic(); } }, S.persoOuvert ? 'Masquer les réglages' : 'Personnaliser'), perso);
+  setTimeout(() => { const f = cadre.querySelector('iframe'); if (S.apercuHtml) f.srcdoc = S.apercuHtml; ajusterCadre(cadre); }, 0);
+  return carte;
 }
 function ligneReglee(texte, action, fn, positif = true) {
   return el('div', { class: 'prop regle' }, el('span', { class: 'rond' + (positif ? '' : ' non'), html: ICONES.coche }), el('div', {}, texte), el('button', { onclick: fn }, action));
@@ -934,6 +1016,8 @@ async function creer() {
   S.decisions = {};
   aller('e-verif');
   const c = $('verif-contenu'); c.innerHTML = '';
+  if (S.effets && S.effets.elements !== 'aucun') { try { await rafraichirApercu(); await placerEffets(); } catch (e) {} }
+  c.innerHTML = '';
   c.append(el('div', { class: 'attente' }, el('div', { class: 'anneau' }),
     el('div', {}, el('h1', { style: 'font-size:22px' }, 'Création de votre affiche'), el('p', { class: 'sous', style: 'margin-top:6px' }, 'Quelques secondes…')),
     el('div', { class: 'etapes-attente', id: 'etapes-creer' }, ...['Mise en page', 'Vos photos', 'Ajustement des textes', 'Export haute définition'].map(t => el('div', {}, el('i'), t)))));
@@ -944,6 +1028,7 @@ async function creer() {
     const fd = new FormData(); fd.append('modele', S.m.id);
     S.m.champs.forEach(ch => fd.append(ch.cle, S.textes[ch.cle] || ''));
     fd.append('couleur_principale', S.couleurs.principale); fd.append('couleur_accent', S.couleurs.accent);
+    if (S.effets) fd.append('effets', JSON.stringify(S.effets));
     for (const [cle, f] of Object.entries(S.photos)) fd.append(cle, f, cle + (f.type && f.type.includes('png') ? '.png' : '.jpg'));
     const ctrl = new AbortController(); const minuteur = setTimeout(() => ctrl.abort(), 150000);
     const res = await fetch('/generate', { method: 'POST', body: fd, signal: ctrl.signal });

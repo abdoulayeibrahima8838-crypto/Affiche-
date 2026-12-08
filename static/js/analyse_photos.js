@@ -41,7 +41,7 @@
     doc.querySelectorAll('#affiche *').forEach(e => {
       const st = doc.defaultView.getComputedStyle(e);
       let fit = null;
-      if (e.tagName === 'IMG' && e.getAttribute('src') === url) fit = st.objectFit === 'contain' || st.objectFit === 'scale-down' ? 'contain' : (st.objectFit === 'cover' ? 'cover' : 'etire');
+      if (e.tagName === 'IMG' && (e.getAttribute('src') || '').startsWith(url)) fit = st.objectFit === 'contain' || st.objectFit === 'scale-down' ? 'contain' : (st.objectFit === 'cover' ? 'cover' : 'etire');
       else if (st.backgroundImage.includes(url)) fit = st.backgroundSize.includes('contain') ? 'contain' : 'cover';
       if (!fit || st.filter.includes('blur')) return;          // le fond flou n'est qu'un décor
       const r = e.getBoundingClientRect();

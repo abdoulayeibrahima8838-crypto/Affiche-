@@ -44,6 +44,8 @@ from flask import Flask, jsonify, render_template, request
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from PIL import Image, ImageOps
 
+from effets import AMBIANCES, ELEMENTS, appliquer_effets, lire_effets, marquer_photos
+
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 Mo par envoi
 
@@ -307,10 +309,19 @@ def verifier_textes(modele, textes, precisions):
                         "cle": {"type": "string", "description": "La zone concernée, si une seule"},
                     }, "required": ["type", "message"]},
                 },
+                "ambiance": {"type": "object", "description": "Ambiance visuelle (lumières, ombres, éléments décoratifs) adaptée au sujet.",
+                    "properties": {
+                        "conseil": {"type": "string", "enum": list(AMBIANCES)},
+                        "elements": {"type": "string", "enum": list(ELEMENTS), "description": "Éléments décoratifs conseillés"},
+                        "raison": {"type": "string", "description": "Une phrase courte pour le client"},
+                        "deconseillees": {"type": "array", "items": {"type": "string", "enum": list(AMBIANCES)}},
+                        "elements_deconseilles": {"type": "array", "items": {"type": "string", "enum": list(ELEMENTS)}},
+                        "pourquoi_deconseille": {"type": "string", "description": "Une phrase courte, si une ambiance ou un élément est déconseillé"},
+                    }, "required": ["conseil", "elements", "raison", "deconseillees", "elements_deconseilles"]},
                 "couleur_principale": {"type": "string", "description": "#RRGGBB"},
                 "couleur_accent": {"type": "string", "description": "#RRGGBB"},
             },
-            "required": ["corrections", "alertes", "couleur_principale", "couleur_accent"],
+            "required": ["corrections", "alertes", "ambiance", "couleur_principale", "couleur_accent"],
         },
     }
     consignes = (
@@ -326,6 +337,10 @@ def verifier_textes(modele, textes, precisions):
         "- Alerte « coherence » pour un prix promo plus cher que l'ancien, un horaire impossible, etc.\n"
         "- Alerte « modele » si le sujet du client ne correspond pas à l'usage du modèle "
         "(par exemple une vente de téléphones sur un modèle de formation) : dis en une phrase quel type d'affiche irait mieux.\n"
+        "- Ambiance : choisis l'ambiance qui sert le message. naturel = sobre ; lumineux = chaleureux, accueillant ; "
+        "contraste = fort, sérieux, sport, chantier ; festif = fête, promo, anniversaire ; premium = haut de gamme, formation payante, beauté. "
+        "Déconseille ce qui jure avec le sujet (confettis ou festif pour un deuil, une annonce officielle, la santé grave ; "
+        "étincelles pour un communiqué administratif), et explique pourquoi en une phrase.\n"
         "- Couleurs : garde celles par défaut, sauf si le client donne ses couleurs ou sa marque.\n"
         "- Écris les raisons et les alertes en phrases courtes et simples, en vouvoyant le client."
     )
@@ -350,7 +365,16 @@ def verifier_textes(modele, textes, precisions):
         v = str(r.get(cle, ""))
         if len(v) == 7 and v.startswith("#"):
             couleurs[nom] = v
-    return {"corrections": corrections, "alertes": alertes, "couleurs": couleurs}
+    a = r.get("ambiance") or {}
+    ambiance = {
+        "conseil": a.get("conseil") if a.get("conseil") in AMBIANCES else "naturel",
+        "elements": a.get("elements") if a.get("elements") in ELEMENTS else "aucun",
+        "raison": str(a.get("raison", ""))[:200],
+        "deconseillees": [x for x in a.get("deconseillees") or [] if x in AMBIANCES],
+        "elements_deconseilles": [x for x in a.get("elements_deconseilles") or [] if x in ELEMENTS],
+        "pourquoi": str(a.get("pourquoi_deconseille", ""))[:200],
+    }
+    return {"corrections": corrections, "alertes": alertes, "couleurs": couleurs, "ambiance": ambiance}
 
 
 def extraire_infos(modele, texte=None, image_b64=None):
@@ -549,6 +573,7 @@ def apercu():
     photos = {c: f"__PHOTO_{c}__" for c in d.get("photos") or [] if c in {p["cle"] for p in modele["photos"]}}
     couleurs = d.get("couleurs") or modele["couleurs"]
     html = html_affiche(modele, textes, photos, couleurs, apercu=True, polices_par_url=True)
+    html = appliquer_effets(html, lire_effets(d.get("effets")), modele["largeur"], modele["hauteur"])
     script = ("<script>document.fonts.ready.then(()=>{(" + SCRIPT_AJUSTEMENT.strip() + ")();"
               "parent.postMessage('apercu-pret','*')});</script>")
     return html.replace("</body>", script + "</body>")
@@ -815,7 +840,9 @@ def generer():
                 photos[ph["cle"]] = preparer_photo(f)
         journal(f"création : modèle {modele['id']}, {len(photos)} photo(s)")
         nom = f"{uuid.uuid4().hex}.jpg"
-        html = html_affiche(modele, textes, photos, couleurs)
+        effets = lire_effets(request.form.get("effets", ""))
+        html = html_affiche(modele, textes, marquer_photos(photos) if effets else photos, couleurs)
+        html = appliquer_effets(html, effets, modele["largeur"], modele["hauteur"])
         rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
         return jsonify({"ok": True, "url": f"/static/generated/{nom}"})
     except Exception as e:
