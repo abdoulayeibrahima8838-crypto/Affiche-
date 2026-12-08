@@ -46,6 +46,7 @@ from PIL import Image, ImageOps
 
 from effets import AMBIANCES, ELEMENTS, appliquer_effets, lire_effets, marquer_photos
 import creation
+from retouches import appliquer_retouches, lire_retouches
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 Mo par envoi
@@ -592,6 +593,7 @@ def apercu():
     couleurs = d.get("couleurs") or modele["couleurs"]
     html = html_affiche(modele, textes, photos, couleurs, apercu=True, polices_par_url=True)
     html = appliquer_effets(html, lire_effets(d.get("effets")), modele["largeur"], modele["hauteur"])
+    html = appliquer_retouches(html, lire_retouches(d.get("retouches")), toujours=True)
     script = ("<script>document.fonts.ready.then(()=>{(" + SCRIPT_AJUSTEMENT.strip() + ")();"
               "parent.postMessage('apercu-pret','*')});</script>")
     return html.replace("</body>", script + "</body>")
@@ -1066,6 +1068,7 @@ def generer():
         effets = lire_effets(request.form.get("effets", ""))
         html = html_affiche(modele, textes, marquer_photos(photos) if effets else photos, couleurs)
         html = appliquer_effets(html, effets, modele["largeur"], modele["hauteur"])
+        html = appliquer_retouches(html, lire_retouches(request.form.get("retouches", "")))
         rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
         return jsonify({"ok": True, "url": f"/static/generated/{nom}"})
     except Exception as e:

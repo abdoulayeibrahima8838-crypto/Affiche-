@@ -99,6 +99,29 @@ h1.grand { font-size: 30px; }
   .inspi-choix { grid-template-columns: 120px 1fr; }
   .inspi-choix img { width: 120px; }
 }
+#e-editeur { gap: 14px; }
+.edit-zone { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+#apercu-edit { width: 100%; border-radius: 12px; }
+#apercu-edit iframe { pointer-events: auto; touch-action: none; }
+.edit-panneau { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); }
+.edit-panneau h3 { margin: 0; font-size: 14px; font-family: Sora, sans-serif; }
+.edit-panneau .ligne-ed { display: grid; grid-template-columns: 86px 1fr; gap: 10px; align-items: center; font-size: 13px; color: var(--doux-2); }
+.edit-panneau .nuancier { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.edit-panneau .nuancier button, .edit-panneau .nuancier label { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ligne-2); padding: 0; position: relative; overflow: hidden; }
+.edit-panneau .nuancier button.on { box-shadow: 0 0 0 3px var(--or); }
+.edit-panneau .nuancier label { display: grid; place-items: center; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.edit-panneau .nuancier input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.edit-panneau .fleches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.edit-panneau .fleches button, .edit-panneau .outils button { height: 38px; border-radius: 10px; border: 1px solid var(--ligne-2); background: var(--surface-2); color: inherit; font: inherit; font-size: 13px; }
+.edit-panneau .outils { display: flex; flex-wrap: wrap; gap: 8px; }
+.edit-panneau .outils button { padding: 0 12px; }
+.edit-panneau input[type=range] { width: 100%; accent-color: var(--or); }
+.edit-panneau .cible { font-size: 13px; color: var(--doux-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 960px) {
+  #e-editeur { max-width: 1100px; width: 100%; margin: 0 auto; }
+  .edit-zone { flex-direction: row; align-items: flex-start; gap: 32px; }
+  .edit-panneau { width: 380px; flex: none; position: sticky; top: 24px; }
+}
 .vide { text-align: center; color: var(--doux); font-size: 14px; padding: 30px 0; }
 
 /* Cartes génériques */
@@ -359,6 +382,15 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <button class="btn" id="btn-inspi" onclick="analyserInspiration()" disabled>Ou choisir un de nos modèles proches</button></div>
 </section>
 
+<!-- 4b. ÉDITEUR DE MISE EN PAGE -->
+<section class="ecran" id="e-editeur" aria-label="Ajuster la mise en page">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Ajuster la mise en page</span><button class="btn or" style="height:40px;font-size:13px;padding:0 16px" onclick="terminerEditeur()">Terminer</button></div>
+  <div class="edit-zone">
+    <div class="apercu-cadre" id="apercu-edit"><iframe title="Affiche à ajuster"></iframe></div>
+    <div class="edit-panneau" id="edit-panneau"></div>
+  </div>
+</section>
+
 <!-- 4. VÉRIFICATION -->
 <section class="ecran" id="e-verif" aria-label="Vérification">
   <div class="barre"><button class="icone-btn" onclick="retourDepuisVerif()" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" id="verif-reste" style="font-size:12px"></span></div>
@@ -371,7 +403,8 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <div class="titre-bloc"><span class="surtitre" style="color:var(--vert)" id="res-temps"></span><h1>Votre affiche est prête</h1></div>
   <img class="affiche-finale" id="res-img" alt="Votre affiche">
   <button class="btn or plein" onclick="partager()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Partager sur WhatsApp</button>
-  <div class="deux"><a class="btn" id="res-dl" download="affiche.jpg">Télécharger</a><button class="btn" onclick="retoucher()">Retoucher</button></div>
+  <div class="deux"><a class="btn" id="res-dl" download="affiche.jpg">Télécharger</a><button class="btn" onclick="retoucher()">Modifier les textes</button></div>
+  <button class="btn" onclick="ouvrirEditeur('e-resultat')">Ajuster la mise en page et les couleurs</button>
   <p class="note" style="justify-content:center;text-align:center">Les retouches de texte sont gratuites. Téléchargez votre affiche pour la garder : elle n'est pas conservée sur le serveur.</p>
 </section>
 
@@ -416,7 +449,7 @@ const pile = ['e-galerie'];
 function nouvelEtat(m) {
   return { m, textes: {}, photos: {}, urls: {}, etape: 0, couleurs: { ...m.couleurs }, verifs: 0,
            verifie: false, diag: null, decisions: {}, alertesVues: {}, depuis: 'e-mode', precisions: '',
-           effets: null, effetsChoisis: false, persoOuvert: false };
+           effets: null, effetsChoisis: false, persoOuvert: false, retouches: {} };
 }
 
 /* ---------- utilitaires ---------- */
@@ -879,7 +912,7 @@ async function rafraichirApercu() {
   cadres.forEach(c => c.classList.add('charge'));
   try {
     const r = await fetch('/apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ modele: S.m.id, textes: S.textes, photos: Object.keys(S.photos), couleurs: S.couleurs, effets: S.effets }) });
+      body: JSON.stringify({ modele: S.m.id, textes: S.textes, photos: Object.keys(S.photos), couleurs: S.couleurs, effets: S.effets, retouches: S.retouches || {} }) });
     let html = await r.text();
     if (num !== apercuNum) return;
     for (const [cle, url] of Object.entries(S.urls)) html = html.split(`__PHOTO_${cle}__`).join(url + (marquee(cle) ? '#fx-d' : ''));
@@ -1127,6 +1160,11 @@ function afficherDiagnostic() {
   const alertesOuvertes = d.alertes.filter((_, i) => !S.alertesVues[i]).length
     + (S.photosDiag || []).filter(r => (r.proposition && !S.photosVues[r.cle]) || (r.tresPetite && !S.photosVues[r.cle + ':tp'])).length;
   c.append(carteAmbiance());
+  const nbR = Object.keys(S.retouches || {}).length;
+  c.append(el('button', { class: 'choix', type: 'button', onclick: () => ouvrirEditeur('e-verif') },
+    el('span', { class: 'ic', 'aria-hidden': 'true', html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9 2 12l3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>' }),
+    el('span', {}, el('strong', {}, 'Ajuster la mise en page'),
+      el('span', { class: 'p' }, nbR ? `${nbR} élément${nbR > 1 ? 's' : ''} modifié${nbR > 1 ? 's' : ''}. Touchez pour revoir.` : 'Agrandir, déplacer, changer la couleur ou masquer chaque élément.'))));
   const accord = el('input', { type: 'checkbox', id: 'accord' });
   const creerBtn = el('button', { class: 'btn or plein', id: 'btn-creer', onclick: creer, html: 'Créer mon affiche' + ICONES.suivant });
   const maj = () => { creerBtn.disabled = !accord.checked || d.manquants.length > 0 || restantes > 0 || alertesOuvertes > 0; };
@@ -1224,6 +1262,7 @@ async function creer() {
     S.m.champs.forEach(ch => fd.append(ch.cle, S.textes[ch.cle] || ''));
     fd.append('couleur_principale', S.couleurs.principale); fd.append('couleur_accent', S.couleurs.accent);
     if (S.effets) fd.append('effets', JSON.stringify(S.effets));
+    if (S.retouches && Object.keys(S.retouches).length) fd.append('retouches', JSON.stringify(S.retouches));
     for (const [cle, f] of Object.entries(S.photos)) fd.append(cle, f, cle + (f.type && f.type.includes('png') ? '.png' : '.jpg'));
     const ctrl = new AbortController(); const minuteur = setTimeout(() => ctrl.abort(), 150000);
     const res = await fetch('/generate', { method: 'POST', body: fd, signal: ctrl.signal });
@@ -1252,6 +1291,146 @@ async function partager() {
   } catch (e) { if (e.name === 'AbortError') return; }
   toast('Téléchargez l\'affiche, puis envoyez-la depuis WhatsApp.');
   $('res-dl').click();
+}
+/* ---------- éditeur : agrandir, déplacer, recolorer, masquer chaque élément ---------- */
+const ED = { sel: null, retour: 'e-verif', annuler: [], doc: null, glisse: null };
+function ouvrirEditeur(retour) {
+  S.retouches = S.retouches || {}; ED.retour = retour; ED.sel = null; ED.annuler = [];
+  aller('e-editeur'); chargerEditeur();
+}
+async function chargerEditeur(garderSel) {
+  const cadre = $('apercu-edit'), f = cadre.querySelector('iframe');
+  const hMax = window.innerWidth >= 960 ? window.innerHeight - 120 : window.innerHeight * 0.46;
+  cadre.style.width = Math.min(cadre.parentElement.clientWidth || 360, hMax * S.m.largeur / S.m.hauteur) + 'px';
+  ajusterCadre(cadre); cadre.classList.add('charge');
+  clearTimeout(minuteurApercu); await rafraichirApercu();
+  const index = garderSel && ED.sel ? ED.sel.getAttribute('data-ri') : null;
+  await new Promise(ok => { f.onload = ok; f.srcdoc = S.apercuHtml; setTimeout(ok, 8000); });
+  cadre.classList.remove('charge');
+  const doc = f.contentDocument; ED.doc = doc;
+  const st = doc.createElement('style');
+  st.textContent = '#sel-cadre{position:absolute;pointer-events:none;border:4px solid #F4B740;box-shadow:0 0 0 3px rgba(14,18,32,.55);border-radius:6px;z-index:99999;display:none}#affiche *{cursor:pointer}html,body{touch-action:none;user-select:none;-webkit-user-select:none}';
+  doc.head.append(st);
+  const sc = doc.createElement('div'); sc.id = 'sel-cadre'; doc.body.append(sc);
+  doc.addEventListener('pointerdown', edDebut); doc.addEventListener('pointermove', edBouge); doc.addEventListener('pointerup', edFin); doc.addEventListener('pointercancel', edFin);
+  ED.sel = index !== null ? doc.querySelector(`[data-ri="${index}"]`) : null;
+  majSelection(); panneauEditeur();
+}
+function edCible(t) {
+  while (t && t.nodeType === 1 && !t.hasAttribute('data-ri')) t = t.parentElement;
+  return t && t.id !== 'affiche' ? t : null;
+}
+function retouche(e, creer) {
+  const i = e.getAttribute('data-ri');
+  if (!S.retouches[i] && creer) S.retouches[i] = {};
+  return S.retouches[i] || {};
+}
+function memoriser() { ED.annuler.push(JSON.stringify(S.retouches)); if (ED.annuler.length > 50) ED.annuler.shift(); }
+function edAppliquer() {
+  for (const [k, v] of Object.entries(S.retouches)) if (!Object.keys(v).length) delete S.retouches[k];
+  const w = $('apercu-edit').querySelector('iframe').contentWindow;
+  if (w && w.__retouches) w.__retouches(S.retouches);
+  majSelection();
+}
+function majSelection() {
+  const sc = ED.doc && ED.doc.getElementById('sel-cadre'); if (!sc) return;
+  if (!ED.sel) { sc.style.display = 'none'; return; }
+  const r = ED.sel.getBoundingClientRect();
+  Object.assign(sc.style, { display: 'block', left: (r.left - 4) + 'px', top: (r.top - 4) + 'px', width: (r.width + 8) + 'px', height: (r.height + 8) + 'px' });
+}
+function edDebut(ev) {
+  const t = edCible(ev.target);
+  if (!t) { ED.sel = null; majSelection(); panneauEditeur(); return; }
+  ev.preventDefault();
+  if (ED.sel !== t) { ED.sel = t; majSelection(); panneauEditeur(); }
+  const r = retouche(t);
+  ED.glisse = { x: ev.clientX, y: ev.clientY, ox: r.x || 0, oy: r.y || 0, bouge: false };
+}
+function edBouge(ev) {
+  const g = ED.glisse; if (!g || !ED.sel) return;
+  const dx = ev.clientX - g.x, dy = ev.clientY - g.y;
+  if (!g.bouge && Math.hypot(dx, dy) < 6) return;
+  if (!g.bouge) { memoriser(); g.bouge = true; }
+  const r = retouche(ED.sel, true); r.x = Math.round(g.ox + dx); r.y = Math.round(g.oy + dy);
+  edAppliquer();
+}
+function edFin() { if (ED.glisse && ED.glisse.bouge) panneauEditeur(); ED.glisse = null; }
+function regler(k, v, sansMemoire) {
+  if (!ED.sel) return;
+  if (!sansMemoire) memoriser();
+  const r = retouche(ED.sel, true);
+  if (v === null || v === undefined || v === 0 && (k === 'x' || k === 'y')) delete r[k]; else r[k] = v;
+  if (k === 's' && v === 1) delete r.s;
+  edAppliquer(); panneauEditeur();
+}
+function nuancier(actuelle, choisir, avecAucun) {
+  const couleurs = [S.couleurs.principale, S.couleurs.accent, '#FFFFFF', '#111111', '#E53935', '#43A047'];
+  const n = el('div', { class: 'nuancier' });
+  if (avecAucun) n.append(el('button', { type: 'button', class: !actuelle ? 'on' : '', 'aria-label': 'Couleur d\'origine', title: 'Couleur d\'origine', onclick: () => choisir(null),
+    html: '<svg width="30" height="30" viewBox="0 0 30 30"><path d="M6 24 24 6" stroke="#FF7657" stroke-width="2.5"/></svg>' }));
+  couleurs.forEach(c => n.append(el('button', { type: 'button', class: actuelle && actuelle.toLowerCase() === c.toLowerCase() ? 'on' : '', style: `background:${c}`, 'aria-label': 'Couleur ' + c, onclick: () => choisir(c) })));
+  const inp = el('input', { type: 'color', value: actuelle || '#ffffff', 'aria-label': 'Autre couleur' });
+  inp.addEventListener('change', () => choisir(inp.value));
+  n.append(el('label', { title: 'Autre couleur' }, inp));
+  return n;
+}
+function decrireElement(e) {
+  const txt = (e.textContent || '').replace(/\s+/g, ' ').trim();
+  const st = e.ownerDocument.defaultView.getComputedStyle(e);
+  if (e.tagName === 'IMG' || st.backgroundImage.includes('url(')) return 'Image ou photo';
+  if (txt) return '« ' + (txt.length > 34 ? txt.slice(0, 34) + '…' : txt) + ' »';
+  if (e instanceof e.ownerDocument.defaultView.SVGElement) return 'Icône ou forme';
+  return 'Forme ou bloc de couleur';
+}
+function panneauEditeur() {
+  const p = $('edit-panneau'); p.innerHTML = '';
+  const nb = Object.keys(S.retouches).length;
+  const outilsGlobaux = el('div', { class: 'outils' },
+    el('button', { type: 'button', disabled: ED.annuler.length ? null : 'disabled', onclick: () => { S.retouches = JSON.parse(ED.annuler.pop()); edAppliquer(); panneauEditeur(); } }, '↶ Annuler'),
+    nb ? el('button', { type: 'button', onclick: () => { if (!confirm('Revenir à la mise en page d\'origine ?')) return; memoriser(); S.retouches = {}; edAppliquer(); panneauEditeur(); } }, 'Tout réinitialiser') : null);
+  if (!ED.sel) {
+    p.append(el('h3', {}, 'Touchez un élément de l\'affiche'),
+      el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Puis faites-le glisser pour le déplacer, ou réglez sa taille et ses couleurs ici.'),
+      el('h3', { style: 'margin-top:6px' }, 'Couleurs de toute l\'affiche'),
+      el('div', { class: 'ligne-ed' }, el('span', {}, 'Principale'), nuancier(S.couleurs.principale, c => { if (c) { S.couleurs.principale = c; chargerEditeur(); } })),
+      el('div', { class: 'ligne-ed' }, el('span', {}, 'Accent'), nuancier(S.couleurs.accent, c => { if (c) { S.couleurs.accent = c; chargerEditeur(); } })),
+      outilsGlobaux);
+    return;
+  }
+  const e = ED.sel, r = retouche(e), win = e.ownerDocument.defaultView, st = win.getComputedStyle(e);
+  const image = e.tagName === 'IMG' || st.backgroundImage.includes('url(');
+  const forme = e instanceof win.SVGElement && e.tagName !== 'svg';
+  const aTexte = !image && !!(e.textContent || '').trim();
+  const parent = e.parentElement && e.parentElement.hasAttribute('data-ri') ? e.parentElement : null;
+  p.append(el('div', { style: 'display:flex;align-items:center;gap:8px' }, el('div', { class: 'cible', style: 'flex:1' }, decrireElement(e)),
+    parent ? el('button', { class: 'btn-petit', type: 'button', onclick: () => { ED.sel = parent; majSelection(); panneauEditeur(); } }, 'Bloc entier') : null,
+    el('button', { class: 'btn-petit', type: 'button', onclick: () => { ED.sel = null; majSelection(); panneauEditeur(); } }, '✕')));
+  const pct = Math.round((r.s || 1) * 100);
+  const lib = el('span', {}, `Taille ${pct} %`);
+  const range = el('input', { type: 'range', min: '20', max: '250', step: '1', value: String(pct), 'aria-label': 'Taille' });
+  let premier = true;
+  range.addEventListener('input', () => { const v = +range.value / 100; lib.textContent = `Taille ${range.value} %`; regler('s', v, !premier); premier = false; });
+  p.append(el('div', { class: 'ligne-ed' }, lib, range));
+  const pas = 10;
+  p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Déplacer'), el('div', { class: 'fleches' },
+    el('button', { type: 'button', 'aria-label': 'Gauche', onclick: () => regler('x', (r.x || 0) - pas) }, '←'),
+    el('button', { type: 'button', 'aria-label': 'Haut', onclick: () => regler('y', (r.y || 0) - pas) }, '↑'),
+    el('button', { type: 'button', 'aria-label': 'Bas', onclick: () => regler('y', (r.y || 0) + pas) }, '↓'),
+    el('button', { type: 'button', 'aria-label': 'Droite', onclick: () => regler('x', (r.x || 0) + pas) }, '→'),
+    el('button', { type: 'button', 'aria-label': 'Remettre en place', title: 'Remettre en place', onclick: () => { memoriser(); const rr = retouche(e, true); delete rr.x; delete rr.y; edAppliquer(); panneauEditeur(); } }, '⟲'))));
+  if (aTexte || forme) p.append(el('div', { class: 'ligne-ed' }, el('span', {}, forme ? 'Couleur' : 'Texte'), nuancier(r.c, c => regler('c', c), true)));
+  if (!image && !forme) p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Fond'), nuancier(r.f, c => regler('f', c), true)));
+  p.append(el('div', { class: 'outils' },
+    el('button', { type: 'button', onclick: () => regler('h', r.h ? null : 1) }, r.h ? 'Afficher' : 'Masquer'),
+    Object.keys(r).length ? el('button', { type: 'button', onclick: () => { memoriser(); delete S.retouches[e.getAttribute('data-ri')]; edAppliquer(); panneauEditeur(); } }, 'Réinitialiser cet élément') : null),
+    outilsGlobaux);
+}
+function terminerEditeur() {
+  planifierApercu(0);
+  if (ED.retour === 'e-resultat' || S.diag) { aller('e-verif'); if (S.diag) afficherDiagnostic(); else ouvrirVerif(); }
+  else history.back();
+  const nb = Object.keys(S.retouches).length;
+  if (nb) toast(`${nb} élément${nb > 1 ? 's' : ''} ajusté${nb > 1 ? 's' : ''} : touchez « Créer » pour appliquer`);
 }
 function retoucher() { commencerEtapes(0); toast('Modifiez un texte puis touchez « Recréer » : c\'est gratuit.'); }
 function nouvelleAffiche() {
