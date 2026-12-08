@@ -45,6 +45,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from PIL import Image, ImageOps
 
 from effets import AMBIANCES, ELEMENTS, appliquer_effets, lire_effets, marquer_photos
+import creation
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 Mo par envoi
@@ -58,6 +59,10 @@ os.makedirs(DOSSIER_SORTIE, exist_ok=True)
 os.makedirs(DOSSIER_APERCUS, exist_ok=True)
 
 MODELE_CLAUDE = os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")
+# création de modèles à partir d'une affiche : un modèle plus fort en mise en page
+MODELE_CREATION = os.environ.get("CLAUDE_MODEL_CREATION", "claude-sonnet-5-5")
+CREATIONS_PAR_JOUR = int(os.environ.get("CREATIONS_PAR_JOUR", "3"))
+CREATION_REVUE = os.environ.get("CREATION_REVUE", "1") == "1"
 
 gabarits = Environment(
     loader=FileSystemLoader(DOSSIER_MODELES),
@@ -96,7 +101,15 @@ def charger_modeles():
     return modeles
 
 
-MODELES = charger_modeles()
+class Catalogue(dict):
+    """Les modèles fournis, plus les modèles créés par les clients (cherchés seulement par leur identifiant)."""
+    def get(self, cle, defaut=None):
+        return super().get(cle) or MODELES_PERSO.get(cle, defaut)
+
+
+MODELES_PERSO = {}
+MODELES = Catalogue(charger_modeles())
+gabarits_perso = creation.environnement(DOSSIER_MODELES)
 
 
 POLICES = {
@@ -259,12 +272,12 @@ def claude_disponible():
     return bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 
-def appeler_claude(consignes, contenu, outil, max_tokens=1500):
+def appeler_claude(consignes, contenu, outil, max_tokens=1500, modele=None, delai=45):
     import anthropic
 
-    client = anthropic.Anthropic(timeout=45, max_retries=1)
+    client = anthropic.Anthropic(timeout=delai, max_retries=1)
     reponse = client.messages.create(
-        model=MODELE_CLAUDE, max_tokens=max_tokens, system=consignes, tools=[outil],
+        model=modele or MODELE_CLAUDE, max_tokens=max_tokens, system=consignes, tools=[outil],
         tool_choice={"type": "tool", "name": outil["name"]},
         messages=[{"role": "user", "content": contenu}],
     )
@@ -428,7 +441,10 @@ def css_polices_url(familles):
 
 
 def html_affiche(modele, textes, photos, couleurs, apercu=False, polices_par_url=False):
-    gabarit = gabarits.get_template(f"{modele['id']}/gabarit.html")
+    if modele.get("perso"):
+        gabarit = gabarits_perso.from_string(modele["gabarit"])
+    else:
+        gabarit = gabarits.get_template(f"{modele['id']}/gabarit.html")
     familles = tuple(modele.get("polices", ["Anton", "Montserrat", "Poppins"]))
     return gabarit.render(
         t=textes, p=photos, c=couleurs,
@@ -479,6 +495,8 @@ class Rendeur:
                     nav = self._lancer(pw)
                 debut = time.time()
                 page = nav.new_page(viewport={"width": largeur, "height": hauteur}, device_scale_factor=echelle)
+                # l'affiche est autonome : aucun accès réseau pendant le rendu
+                page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("data:", "about:")) else r.abort())
                 try:
                     page.set_default_timeout(90000)
                     page.set_content(html, wait_until="load")
@@ -871,6 +889,131 @@ def inspirer():
     except Exception as e:
         app.logger.exception("Échec d'analyse d'inspiration")
         return jsonify({"ok": False, "error": f"Analyse impossible pour le moment : {e}"}), 500
+
+
+# ------------------------------------------------------------------ créer un modèle à partir d'une affiche jointe
+#
+# Travail long (1 à 3 minutes) : il tourne en arrière-plan, le téléphone suit l'avancement.
+
+CREATIONS = {}
+_quota_creation = {}
+EXEMPLE_REFERENCE = "travail_portrait"
+
+
+def _rendu_jpeg(modele, chemin, echelle=1, textes=None):
+    html = html_affiche(modele, textes or creation.exemples(modele), {}, modele["couleurs"], apercu=True)
+    rendre_png(html, modele["largeur"], modele["hauteur"], chemin, echelle)
+    with open(chemin, "rb") as f:
+        return base64.b64encode(f.read()).decode()
+
+
+def _travail_creation(cle, image_b64, besoin):
+    job = CREATIONS[cle]
+    try:
+        job["etape"] = "lecture"
+        ref = MODELES[EXEMPLE_REFERENCE]
+        with open(os.path.join(DOSSIER_MODELES, EXEMPLE_REFERENCE, "gabarit.html"), encoding="utf-8") as f:
+            ref_gabarit = f.read()
+        contexte = json.dumps({
+            "besoin_du_client": besoin, "polices_disponibles": list(POLICES),
+            "formats": {k: f"{l}×{h}" for k, (l, h) in creation.FORMATS.items()},
+            "exemple_de_modele_existant": {"fiche": {k: ref[k] for k in ("nom", "champs", "photos", "etapes", "largeur", "hauteur")},
+                                           "gabarit": ref_gabarit},
+        }, ensure_ascii=False)
+        contenu = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": image_b64}},
+                   {"type": "text", "text": contexte}]
+        brut = appeler_claude(creation.CONSIGNES_CREATION, contenu, creation.outil_creation(list(POLICES)),
+                              max_tokens=16000, modele=MODELE_CREATION, delai=300)
+        if not brut.get("lisible", True):
+            raise ValueError("Cette image ne ressemble pas à une affiche exploitable. Essayez une image plus nette.")
+        job["etape"] = "construction"
+        modele = creation.valider_fiche(brut, set(POLICES))
+        modele["gabarit"] = creation.nettoyer_gabarit(str(brut.get("gabarit") or ""))
+        chemin = os.path.join(DOSSIER_SORTIE, f"creation_{cle}.jpg")
+        job["etape"] = "rendu"
+        try:
+            rendu = _rendu_jpeg(modele, chemin)
+            probleme = None
+        except Exception as e:
+            rendu, probleme = None, str(e)[:300]
+        if CREATION_REVUE or probleme:
+            job["etape"] = "revue"
+            fiche = creation.json_court(modele)
+            contenu = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": image_b64}}]
+            if rendu:
+                contenu.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": rendu}})
+            contenu.append({"type": "text", "text": json.dumps({"fiche": json.loads(fiche), "gabarit": modele["gabarit"],
+                                                                "erreur_de_rendu": probleme}, ensure_ascii=False)})
+            try:
+                rev = appeler_claude(creation.CONSIGNES_REVUE + "\n\n" + creation.CONSIGNES_CREATION, contenu,
+                                     creation.OUTIL_REVUE, max_tokens=14000, modele=MODELE_CREATION, delai=300)
+                nouveau = {**modele, "gabarit": creation.nettoyer_gabarit(str(rev.get("gabarit") or ""))}
+                _rendu_jpeg(nouveau, chemin)
+                modele, job["revue"] = nouveau, str(rev.get("resume", ""))[:300]
+            except Exception as e:
+                journal(f"revue du modèle impossible : {e}")
+                if probleme:
+                    raise ValueError("Le modèle créé ne s'affiche pas correctement. Réessayez.")
+        job["etape"] = "vignette"
+        apercu = _rendu_jpeg(modele, chemin, echelle=0.4)
+        try:
+            os.remove(chemin)
+        except OSError:
+            pass
+        MODELES_PERSO[modele["id"]] = modele
+        job.update(etat="fini", modele={**infos_modele(modele), "perso": True, "gabarit": modele["gabarit"],
+                                          "polices": modele["polices"], "apercu": "data:image/jpeg;base64," + apercu})
+        journal(f"modèle créé : {modele['nom']} ({len(modele['champs'])} champs, {len(modele['photos'])} photos)")
+    except Exception as e:
+        journal(f"création de modèle impossible : {e}")
+        job.update(etat="erreur", erreur=str(e) if isinstance(e, ValueError) else "La création n'a pas abouti. Réessayez dans un moment.")
+
+
+@app.route("/creer_modele", methods=["POST"])
+def creer_modele():
+    if not claude_disponible():
+        return jsonify({"ok": False, "error": "La création de modèles n'est pas activée sur ce serveur."}), 503
+    fichier = request.files.get("affiche")
+    if not fichier or not fichier.filename:
+        return jsonify({"ok": False, "error": "Joignez l'affiche modèle."}), 400
+    appareil = (request.headers.get("X-Forwarded-For", request.remote_addr or "") or "").split(",")[0].strip()
+    cle_q = (appareil, time.strftime("%Y-%m-%d"))
+    if _quota_creation.get(cle_q, 0) >= CREATIONS_PAR_JOUR:
+        return jsonify({"ok": False, "error": f"Limite de {CREATIONS_PAR_JOUR} créations de modèle par jour atteinte. Réessayez demain."}), 429
+    _quota_creation[cle_q] = _quota_creation.get(cle_q, 0) + 1
+    image = ImageOps.exif_transpose(Image.open(fichier.stream)).convert("RGB")
+    image.thumbnail((1400, 1400))
+    tampon = io.BytesIO()
+    image.save(tampon, format="JPEG", quality=88)
+    cle = uuid.uuid4().hex[:12]
+    CREATIONS[cle] = {"etat": "en_cours", "etape": "attente", "debut": time.time()}
+    for k in [k for k, v in CREATIONS.items() if time.time() - v["debut"] > 3600]:
+        CREATIONS.pop(k, None)
+    threading.Thread(target=_travail_creation, daemon=True,
+                     args=(cle, base64.b64encode(tampon.getvalue()).decode(), request.form.get("besoin", "").strip()[:300])).start()
+    return jsonify({"ok": True, "travail": cle})
+
+
+@app.route("/creation/<cle>")
+def suivi_creation(cle):
+    job = CREATIONS.get(cle)
+    if not job:
+        return jsonify({"etat": "erreur", "erreur": "Création introuvable (le serveur a redémarré). Relancez-la."}), 404
+    return jsonify({k: v for k, v in job.items() if k != "debut"})
+
+
+@app.route("/modele_perso", methods=["POST"])
+def enregistrer_modele_perso():
+    """Le téléphone garde ses modèles créés ; il les redonne au serveur quand il en a besoin."""
+    try:
+        m = creation.valider_modele_client((request.get_json(silent=True) or {}).get("modele"), set(POLICES))
+        gabarits_perso.from_string(m["gabarit"])  # doit au moins se compiler
+    except Exception as e:
+        return jsonify({"ok": False, "error": f"Modèle refusé : {e}"}), 400
+    if len(MODELES_PERSO) > 500:
+        MODELES_PERSO.pop(next(iter(MODELES_PERSO)))
+    MODELES_PERSO[m["id"]] = m
+    return jsonify({"ok": True})
 
 
 @app.route("/verifier", methods=["POST"])

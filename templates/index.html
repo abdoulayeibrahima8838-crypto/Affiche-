@@ -208,6 +208,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 .etapes-attente { display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--doux); text-align: left; }
 .etapes-attente div { display: flex; gap: 10px; align-items: center; transition: color .3s; }
 .etapes-attente div.ok { color: var(--texte); }
+.etapes-attente div.ici { color: var(--or); font-weight: 600; }
 .etapes-attente div i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ligne-2); flex: none; transition: all .3s; }
 .etapes-attente div.ok i { background: var(--vert); border-color: var(--vert); box-shadow: 0 0 8px rgba(61,214,140,.5); }
 .erreur { padding: 12px 14px; border-radius: 12px; background: rgba(255,118,87,.12); border: 1px solid rgba(255,118,87,.4); color: var(--corail-clair); font-size: 13.5px; line-height: 1.45; }
@@ -291,6 +292,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 <!-- 2. MODE -->
 <section class="ecran" id="e-mode" aria-label="Choisir comment remplir">
   <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous">Modèle choisi</span><span style="width:44px"></span></div>
+  <button class="mini-lien" id="mode-oublier" style="display:none;align-self:flex-end;color:var(--corail-clair)" onclick="if (confirm('Supprimer ce modèle de votre téléphone ?')) { oublierModele(S.m.id); aller('e-galerie'); }">Supprimer ce modèle</button>
   <div class="carte resume"><img id="mode-img" alt=""><div style="min-width:0"><strong id="mode-nom" style="font-family:Sora,sans-serif;font-size:17px"></strong><div class="etiquettes" id="mode-etiquettes"></div></div></div>
   <div class="titre-bloc"><h1>Comment voulez-vous donner vos infos ?</h1><p class="sous">Les trois chemins mènent au même endroit : une vérification complète avant de créer l'affiche.</p></div>
   <div style="display:flex;flex-direction:column;gap:12px">
@@ -342,13 +344,14 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 <!-- 1b. AFFICHE MODÈLE (inspiration) -->
 <section class="ecran" id="e-inspi" aria-label="Reproduire une affiche modèle">
   <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Affiche modèle</span><span style="width:44px"></span></div>
-  <div class="titre-bloc"><h1>Reproduire une affiche qui vous plaît</h1><p class="sous">Claude choisit nos modèles les plus proches et reprend ses couleurs et son ambiance. Vos textes, vos photos et votre logo remplacent les siens.</p></div>
+  <div class="titre-bloc"><h1>Reproduire une affiche qui vous plaît</h1><p class="sous">Claude construit un nouveau modèle qui reprend sa mise en page, puis vous le remplissez avec vos textes, vos photos et votre logo. Il reste dans « Mes modèles ».</p></div>
   <button class="depot" id="inspi-depot" onclick="document.getElementById('inspi-fichier').click()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F4B740" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><strong>Choisir l'affiche modèle</strong><span class="sous" style="font-size:13px">Photo, capture ou image téléchargée · glissez-la ici sur ordinateur</span></button>
   <input type="file" id="inspi-fichier" accept="image/*" class="sr" onchange="inspiChoisie(this.files[0])">
   <div class="champ"><label for="inspi-besoin">Votre activité et ce que vous annoncez <span style="color:var(--doux);font-weight:400">(facultatif)</span></label><textarea id="inspi-besoin" rows="2" maxlength="300" placeholder="Ex. : boutique de mèches à Niamey, promotion de fin d'année"></textarea></div>
   <p class="note" style="font-size:12.5px">On reprend seulement la mise en page, les couleurs et l'ambiance : jamais les textes, logos, photos ou numéros de l'affiche modèle.</p>
   <div id="inspi-resultat" style="display:flex;flex-direction:column;gap:14px"></div>
-  <div class="actions" id="inspi-actions"><button class="btn or" id="btn-inspi" onclick="analyserInspiration()" disabled>Trouver les modèles proches</button></div>
+  <div class="actions" id="inspi-actions" style="flex-direction:column"><button class="btn or" id="btn-creer-modele" onclick="creerModele()" disabled>Créer mon modèle à partir de cette affiche</button>
+    <button class="btn" id="btn-inspi" onclick="analyserInspiration()" disabled>Ou choisir un de nos modèles proches</button></div>
 </section>
 
 <!-- 4. VÉRIFICATION -->
@@ -640,12 +643,43 @@ function champPhoto(cle, rafraichir) {
 }
 
 /* ---------- 1. galerie ---------- */
-async function chargerModeles() {
-  modeles = await (await fetch('/modeles')).json();
+const CLE_MES_MODELES = 'affiche-mes-modeles';
+function mesModeles() { try { return JSON.parse(localStorage.getItem(CLE_MES_MODELES) || '[]'); } catch (e) { return []; } }
+function garderModele(m) {
+  const liste = [m, ...mesModeles().filter(x => x.id !== m.id)].slice(0, 30);
+  try { localStorage.setItem(CLE_MES_MODELES, JSON.stringify(liste)); return true; } catch (e) { return false; }
+}
+function oublierModele(id) {
+  try { localStorage.setItem(CLE_MES_MODELES, JSON.stringify(mesModeles().filter(x => x.id !== id))); } catch (e) {}
+  modeles = modeles.filter(x => x.id !== id); remplirPuces(); afficherGalerie();
+}
+// le serveur ne garde pas les modèles perso : le téléphone les lui redonne au besoin
+const persoEnregistres = new Set();
+async function enregistrerPerso(m, forcer) {
+  if (!m || !m.perso || (!forcer && persoEnregistres.has(m.id))) return;
+  const r = await fetch('/modele_perso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modele: m }) });
+  if (r.ok) persoEnregistres.add(m.id);
+}
+const fetchOrigine = window.fetch.bind(window);
+window.fetch = async (url, opts) => {
+  const r = await fetchOrigine(url, opts);
+  if (r.status === 400 && typeof url === 'string' && url[0] === '/' && url !== '/modele_perso' && S && S.m && S.m.perso) {
+    await enregistrerPerso(S.m, true);
+    return fetchOrigine(url, opts);
+  }
+  return r;
+};
+function remplirPuces() {
+  const puces = $('puces'); puces.innerHTML = '';
   const domaines = ['Tout', ...new Set(modeles.map(m => m.domaine).filter(Boolean))];
-  const puces = $('puces');
-  domaines.forEach(d => puces.append(el('button', { class: 'puce' + (d === 'Tout' ? ' on' : ''), type: 'button',
+  if (!domaines.includes(domaine)) domaine = 'Tout';
+  domaines.forEach(d => puces.append(el('button', { class: 'puce' + (d === domaine ? ' on' : ''), type: 'button',
     onclick: e => { domaine = d; puces.querySelectorAll('.puce').forEach(p => p.classList.toggle('on', p === e.currentTarget)); afficherGalerie(); } }, d)));
+}
+async function chargerModeles() {
+  const mes = mesModeles().map(m => ({ ...m, domaine: 'Mes modèles' }));
+  modeles = [...mes, ...await (await fetch('/modeles')).json()];
+  remplirPuces();
   afficherGalerie();
 }
 function sansAccents(t) { return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
@@ -672,7 +706,7 @@ async function inspiChoisie(f) {
   inspiFichier = await reduirePhoto(f, 1400);
   const d = $('inspi-depot'); d.innerHTML = '';
   d.append(el('img', { src: URL.createObjectURL(inspiFichier), alt: 'Votre affiche modèle' }), el('span', { class: 'sous', style: 'font-size:13px' }, 'Touchez pour changer'));
-  $('btn-inspi').disabled = false; $('inspi-resultat').innerHTML = '';
+  $('btn-inspi').disabled = false; $('btn-creer-modele').disabled = false; $('inspi-resultat').innerHTML = '';
 }
 async function analyserInspiration() {
   if (!inspiFichier) return;
@@ -704,6 +738,47 @@ async function analyserInspiration() {
   } catch (e) { res.append(el('div', { class: 'erreur' }, e.message || 'Analyse impossible.')); b.textContent = 'Trouver les modèles proches'; }
   b.disabled = false;
 }
+const ETAPES_CREATION = [['lecture', 'Lecture de la mise en page'], ['construction', 'Construction du modèle et des étapes'], ['rendu', 'Premier rendu'], ['revue', 'Comparaison avec votre affiche et retouches'], ['vignette', 'Finitions']];
+async function creerModele() {
+  if (!inspiFichier) return;
+  const b = $('btn-creer-modele'), b2 = $('btn-inspi'); b.disabled = b2.disabled = true;
+  const res = $('inspi-resultat'); res.innerHTML = '';
+  const liste = el('div', { class: 'etapes-attente' }, ...ETAPES_CREATION.map(([k, t]) => el('div', { 'data-k': k }, el('i'), t)));
+  const chrono = el('span', { class: 'sous', style: 'font-size:12.5px' }, '');
+  setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  res.append(el('div', { class: 'inspi-analyse' }, el('b', {}, 'Création de votre modèle'), el('span', {}, 'Cela prend 1 à 3 minutes. Vous pouvez laisser cet écran ouvert.'), liste, chrono));
+  const debut = Date.now();
+  try {
+    const fd = new FormData(); fd.append('affiche', inspiFichier, 'modele.jpg'); fd.append('besoin', $('inspi-besoin').value);
+    const r = await (await fetch('/creer_modele', { method: 'POST', body: fd })).json();
+    if (!r.ok) throw new Error(r.error);
+    let j;
+    for (;;) {
+      await new Promise(ok => setTimeout(ok, 3000));
+      j = await (await fetch('/creation/' + r.travail)).json();
+      const ici = ETAPES_CREATION.findIndex(([k]) => k === j.etape);
+      liste.querySelectorAll('div').forEach((d, i) => { d.classList.toggle('ok', i < ici); d.classList.toggle('ici', i === ici); });
+      chrono.textContent = `${Math.round((Date.now() - debut) / 1000)} s`;
+      if (j.etat !== 'en_cours') break;
+    }
+    if (j.etat !== 'fini') throw new Error(j.erreur || 'La création n\'a pas abouti.');
+    const m = { ...j.modele, domaine: 'Mes modèles' };
+    const garde = garderModele(m);
+    persoEnregistres.add(m.id);
+    modeles = [m, ...modeles.filter(x => x.id !== m.id)]; remplirPuces(); afficherGalerie();
+    res.innerHTML = '';
+    res.append(el('div', { class: 'inspi-choix top' },
+      el('img', { src: m.apercu, alt: 'Votre nouveau modèle' }),
+      el('div', { class: 'd' }, el('strong', {}, m.nom),
+        el('span', {}, `${m.champs.filter(c => c.requis).length} infos obligatoires · ${m.champs.filter(c => !c.requis).length} facultatives · ${m.photos.length} photo${m.photos.length > 1 ? 's' : ''}`),
+        j.revue ? el('span', { style: 'color:var(--doux)' }, '✦ ' + j.revue) : null,
+        garde ? el('span', { style: 'color:var(--doux)' }, 'Gardé dans « Mes modèles » sur cet appareil.') : el('span', { class: 'attention' }, 'Mémoire du navigateur pleine : le modèle ne sera pas gardé après fermeture.'),
+        el('button', { class: 'btn or', onclick: () => { choisirModele(m); } }, 'Remplir mon affiche'))));
+    res.append(el('p', { class: 'note' }, 'L\'aperçu montre des textes d\'exemple : vous mettez les vôtres à l\'étape suivante. Le résultat ne vous plaît pas ? Relancez la création.'));
+    b.textContent = 'Recréer un modèle';
+  } catch (e) { res.innerHTML = ''; res.append(el('div', { class: 'erreur' }, e.message || 'Création impossible.')); }
+  b.disabled = b2.disabled = false;
+}
 function utiliserInspiration(m, r) {
   choisirModele(m);
   if (r.couleurs && r.couleurs.principale) S.couleurs = { ...S.couleurs, ...r.couleurs };
@@ -725,6 +800,8 @@ function utiliserInspiration(m, r) {
 /* ---------- 2. mode ---------- */
 function choisirModele(m) {
   S = nouvelEtat(m);
+  if (m.perso) enregistrerPerso(m);
+  $('mode-oublier').style.display = m.perso ? '' : 'none';
   $('mode-img').src = m.apercu; $('mode-nom').textContent = m.nom;
   const req = m.champs.filter(c => c.requis).length;
   const et = $('mode-etiquettes'); et.innerHTML = '';
