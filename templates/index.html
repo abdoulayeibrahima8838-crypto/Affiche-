@@ -320,6 +320,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 <input type="file" id="photo-fichier" accept="image/*" class="sr">
 
 <script src="/static/js/detourage.js"></script>
+<script src="/static/js/analyse_photos.js"></script>
 <script>
 const ICONES = {
   photo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
@@ -362,7 +363,7 @@ const champ = cle => S.m.champs.find(c => c.cle === cle);
 const photoDef = cle => S.m.photos.find(p => p.cle === cle);
 const etapeDe = cle => S.m.etapes.findIndex(e => e.champs.includes(cle) || e.photos.includes(cle));
 
-function reduirePhoto(fichier, maxCote = 1600) {
+function reduirePhoto(fichier, maxCote = 2400) {
   return new Promise(resolve => {
     const img = new Image();
     img.onload = () => {
@@ -594,6 +595,7 @@ async function rafraichirApercu() {
     let html = await r.text();
     if (num !== apercuNum) return;
     for (const [cle, url] of Object.entries(S.urls)) html = html.split(`__PHOTO_${cle}__`).join(url);
+    S.apercuHtml = html;
     cadres.forEach(c => { const f = c.querySelector('iframe'); f.srcdoc = html; ajusterCadre(c); });
   } catch (e) { /* l'aperçu est un confort : on n'interrompt rien */ }
   finally { setTimeout(() => cadres.forEach(c => c.classList.remove('charge')), 400); }
@@ -697,18 +699,47 @@ async function lireAffiche() {
 
 /* ---------- 4. vérification ---------- */
 function retourDepuisVerif() { history.back(); }
-function ouvrirVerif() {
+/* Taille et cadrage des photos : mesurés dans l'aperçu, corrigés dans le téléphone */
+async function analyserPhotos() {
+  S.photosDiag = []; S.photosVues = {};
+  if (!Object.keys(S.photos).length || !window.AnalysePhotos) return;
+  let f = null;
+  try {
+    clearTimeout(minuteurApercu); await rafraichirApercu();
+    if (!S.apercuHtml) return;
+    // iframe hors écran mais mise en page réelle : l'aperçu visible peut être caché à ce moment
+    f = el('iframe', { 'aria-hidden': 'true', tabindex: '-1', style: `position:fixed;left:-20000px;top:0;width:${S.m.largeur}px;height:${S.m.hauteur}px;border:0;visibility:hidden` });
+    document.body.append(f);
+    await new Promise(ok => { f.onload = ok; f.srcdoc = S.apercuHtml; setTimeout(ok, 8000); });
+    const doc = f.contentDocument;
+    if (!doc || !doc.getElementById('affiche')) return;
+    await new Promise(ok => setTimeout(ok, 200));
+    S.photosDiag = await AnalysePhotos.analyser({ doc, photos: S.photos, urls: S.urls, largeur: S.m.largeur, hauteur: S.m.hauteur, poser: poserPhoto });
+    if (S.photosDiag.some(r => r.auto)) planifierApercu(0);
+  } catch (e) { S.photosDiag = []; }
+  finally { if (f) f.remove(); }
+}
+async function corrigerCadrage(r) {
+  const png = r.transparente || /png/i.test(S.photos[r.cle].type);
+  const blob = await AnalysePhotos.ajusterAuCadre(S.photos[r.cle], r.place.w / r.place.h, r.proposition, png);
+  poserPhoto(r.cle, blob); planifierApercu(0);
+  S.photosVues[r.cle] = r.proposition === 'entier' ? 'Photo montrée en entier' : 'Photo recadrée'; afficherDiagnostic();
+}
+async function ouvrirVerif() {
   aller('e-verif');
   const reste = MAX_VERIF - S.verifs;
   const c = $('verif-contenu'); c.innerHTML = '';
   if (reste <= 0) {
+    c.append(el('div', { class: 'attente' }, el('div', { class: 'anneau' }), el('p', { class: 'sous' }, 'Analyse des photos…')));
+    await analyserPhotos();
     // Plus de relecture automatique : on vérifie seulement ce qui manque.
     S.diag = { manquants: S.m.champs.filter(x => x.requis && !(S.textes[x.cle] || '').trim()).map(x => x.cle), corrections: [], alertes: [], couleurs: S.couleurs, relu: false, limite: true };
     afficherDiagnostic(); return;
   }
   c.append(el('div', { class: 'attente' }, el('div', { class: 'anneau' }),
     el('div', {}, el('h1', { style: 'font-size:22px' }, 'On relit votre affiche'), el('p', { class: 'sous', style: 'margin-top:6px' }, 'Rien n\'est encore créé.')),
-    el('div', { class: 'etapes-attente', id: 'etapes-verif' }, ...['Informations obligatoires', 'Orthographe et accents', 'Longueur des textes', 'Dates, prix et numéros', 'Le modèle correspond au sujet'].map(t => el('div', {}, el('i'), t)))));
+    el('div', { class: 'etapes-attente', id: 'etapes-verif' }, ...['Informations obligatoires', 'Orthographe et accents', 'Longueur des textes', 'Dates, prix et numéros', 'Le modèle correspond au sujet', 'Taille et cadrage des photos'].map(t => el('div', {}, el('i'), t)))));
+  const photosPretes = analyserPhotos();
   const lignes = [...document.querySelectorAll('#etapes-verif div')];
   let k = 0; const anim = setInterval(() => { if (k < lignes.length - 1) lignes[k++].classList.add('ok'); }, 700);
   S.verifs++;
@@ -720,8 +751,9 @@ function ouvrirVerif() {
       if (r.couleurs) S.couleurs = r.couleurs;
       (S.remarques || []).forEach(t => r.alertes.push({ type: 'autre', message: t }));
       S.remarques = [];
-      setTimeout(afficherDiagnostic, 350);
-    }).catch(() => {
+      photosPretes.then(() => setTimeout(afficherDiagnostic, 350));
+    }).catch(async () => {
+      await photosPretes;
       clearInterval(anim);
       S.diag = { manquants: S.m.champs.filter(x => x.requis && !(S.textes[x.cle] || '').trim()).map(x => x.cle), corrections: [], couleurs: S.couleurs, relu: false,
         alertes: [{ type: 'autre', message: 'La relecture automatique n\'a pas répondu. Vérifiez vous-même l\'orthographe avant de créer.' }] };
@@ -732,7 +764,8 @@ function afficherDiagnostic() {
   const d = S.diag, c = $('verif-contenu'); c.innerHTML = '';
   const reste = Math.max(0, MAX_VERIF - S.verifs);
   $('verif-reste').textContent = `Relectures restantes : ${reste} sur ${MAX_VERIF}`;
-  const nbCorr = d.corrections.length, nbAl = d.alertes.length, nbMq = d.manquants.length;
+  const nbCorr = d.corrections.length, nbMq = d.manquants.length;
+  const nbAl = d.alertes.length + (S.photosDiag || []).filter(r => r.proposition || r.tresPetite).length;
   c.append(el('div', { class: 'titre-bloc' }, el('h1', {}, nbCorr + nbAl + nbMq ? 'Voici ce qu\'on a trouvé' : 'Tout est en ordre'),
     el('p', { class: 'sous' }, d.limite ? 'Vous avez utilisé vos relectures automatiques pour cette affiche. Vérifiez vous-même avant de créer.'
       : (d.relu === false && !nbAl) ? 'La relecture automatique n\'est pas disponible : vérifiez vos textes vous-même.'
@@ -758,6 +791,31 @@ function afficherDiagnostic() {
     c.append(el('div', { class: 'prop alerte' }, el('span', { class: 'type' }, titres[a.type] || 'À savoir'), el('p', {}, a.message), boutons));
   });
 
+  const nomPhoto = cle => (photoDef(cle) || {}).label || 'Photo';
+  (S.photosDiag || []).forEach(r => {
+    const nom = nomPhoto(r.cle);
+    if (r.auto === 'agrandie') c.append(ligneReglee(`${nom} : image petite pour sa place sur l'affiche, agrandie ×${r.facteur.toFixed(1)} et accentuée pour rester nette.`, 'Revoir', () => ouvrirRetouche(r.cle, afficherDiagnostic, false)));
+    if (r.auto === 'reduite') c.append(ligneReglee(`${nom} : image plus grande que nécessaire, allégée sans perte visible (création plus rapide).`, 'OK', () => {}));
+    const cleVue = r.cle + ':tp';
+    if (r.tresPetite) {
+      if (S.photosVues[cleVue]) c.append(ligneReglee(`${nom} : gardée malgré sa petite taille`, 'Annuler', () => { delete S.photosVues[cleVue]; afficherDiagnostic(); }, false));
+      else c.append(el('div', { class: 'prop alerte' }, el('span', { class: 'type' }, 'Photo · trop petite'),
+        el('p', {}, `${nom} : ${r.taille[0]}×${r.taille[1]} pixels, alors que sa place demande environ ${Math.round(r.taille[0] * r.mesure.etirement)} pixels de large. Même agrandie, elle restera un peu floue. Une photo plus grande donnera un meilleur résultat.`),
+        el('div', { class: 'boutons' }, el('button', { class: 'oui', onclick: () => choisirPhoto(r.cle, async () => { await analyserPhotos(); afficherDiagnostic(); }) }, 'Changer la photo'),
+          el('button', { onclick: () => { S.photosVues[cleVue] = true; afficherDiagnostic(); } }, 'Garder'))));
+    }
+    if (r.proposition) {
+      if (S.photosVues[r.cle]) { c.append(ligneReglee(`${nom} : ${typeof S.photosVues[r.cle] === 'string' ? S.photosVues[r.cle].toLowerCase() : 'cadrage du modèle gardé'}`, 'Annuler', () => { delete S.photosVues[r.cle]; afficherDiagnostic(); }, typeof S.photosVues[r.cle] === 'string')); return; }
+      const pct = Math.round((r.proposition === 'entier' ? r.mesure.coupe : r.mesure.vide) * 100);
+      c.append(el('div', { class: 'prop alerte' }, el('span', { class: 'type' }, 'Photo · cadrage'),
+        el('p', {}, r.proposition === 'entier'
+          ? `${nom} : son format ne correspond pas à sa place, environ ${pct} % de l'image serait coupé. On peut la montrer en entier, avec un fond flou assorti pour combler.`
+          : `${nom} : elle laisse environ ${pct} % de vide dans son cadre. On peut la recadrer pour qu'elle le remplisse.`),
+        el('div', { class: 'boutons' }, el('button', { class: 'oui', onclick: () => corrigerCadrage(r) }, r.proposition === 'entier' ? 'Montrer en entier' : 'Recadrer'),
+          el('button', { onclick: () => { S.photosVues[r.cle] = true; afficherDiagnostic(); } }, 'Garder ainsi'))));
+    }
+  });
+
   const enAttente = d.corrections.filter((_, i) => !(i in S.decisions));
   if (enAttente.length > 1) c.append(el('button', { class: 'btn', style: 'height:44px;font-size:13.5px', onclick: () => { d.corrections.forEach((_, i) => { if (!(i in S.decisions)) S.decisions[i] = true; }); afficherDiagnostic(); } }, `Tout accepter (${enAttente.length})`));
   const types = { orthographe: 'Orthographe', longueur: 'Trop long', format: 'Format', clarte: 'Clarté' };
@@ -775,7 +833,8 @@ function afficherDiagnostic() {
   });
 
   const restantes = d.corrections.filter((_, i) => !(i in S.decisions)).length;
-  const alertesOuvertes = d.alertes.filter((_, i) => !S.alertesVues[i]).length;
+  const alertesOuvertes = d.alertes.filter((_, i) => !S.alertesVues[i]).length
+    + (S.photosDiag || []).filter(r => (r.proposition && !S.photosVues[r.cle]) || (r.tresPetite && !S.photosVues[r.cle + ':tp'])).length;
   const accord = el('input', { type: 'checkbox', id: 'accord' });
   const creerBtn = el('button', { class: 'btn or plein', id: 'btn-creer', onclick: creer, html: 'Créer mon affiche' + ICONES.suivant });
   const maj = () => { creerBtn.disabled = !accord.checked || d.manquants.length > 0 || restantes > 0 || alertesOuvertes > 0; };

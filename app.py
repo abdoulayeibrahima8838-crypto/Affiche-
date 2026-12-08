@@ -147,10 +147,14 @@ def rogner_transparence(image):
 def preparer_photo(fichier, detourer=False):
     """Redresse et réduit la photo. Le détourage se fait avant, dans l'écran de retouche."""
     image = ImageOps.exif_transpose(Image.open(fichier.stream))
-    image.thumbnail((1600, 1600))
+    image.thumbnail((2400, 2400))
     image = image.convert("RGBA")
     image = rogner_transparence(image)
     tampon = io.BytesIO()
+    if image.getchannel("A").getextrema()[0] == 255:
+        # photo sans transparence : JPEG, bien plus léger pour le rendu
+        image.convert("RGB").save(tampon, format="JPEG", quality=90)
+        return "data:image/jpeg;base64," + base64.b64encode(tampon.getvalue()).decode()
     image.save(tampon, format="PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(tampon.getvalue()).decode()
 
