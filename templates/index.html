@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0D111C">
 <title>Affiche+ · Votre affiche pro en 2 minutes</title>
+<link rel="icon" href="/static/marque/icone.svg" type="image/svg+xml">
+<link rel="icon" href="/static/marque/icone-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/static/marque/icone-180.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#0E1220">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -268,7 +273,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 <!-- 1. GALERIE -->
 <section class="ecran actif" id="e-galerie" aria-label="Galerie des modèles">
   <div class="barre">
-    <div class="marque"><span class="m" aria-hidden="true">+</span><span>Affiche<b>+</b></span></div>
+    <div class="marque"><img src="/static/marque/logo.svg" alt="Affiche+" height="30" style="display:block;height:30px;width:auto"></div>
   </div>
   <div class="titre-bloc">
     <span class="surtitre">Studio d'affiches</span>
@@ -362,7 +367,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 
 <!-- 5. RÉSULTAT -->
 <section class="ecran" id="e-resultat" aria-label="Votre affiche">
-  <div class="barre"><div class="marque"><span class="m" aria-hidden="true">+</span><span>Affiche<b>+</b></span></div><button class="btn" style="height:40px;font-size:13px" onclick="nouvelleAffiche()">Nouvelle affiche</button></div>
+  <div class="barre"><div class="marque"><img src="/static/marque/logo.svg" alt="Affiche+" height="30" style="display:block;height:30px;width:auto"></div><button class="btn" style="height:40px;font-size:13px" onclick="nouvelleAffiche()">Nouvelle affiche</button></div>
   <div class="titre-bloc"><span class="surtitre" style="color:var(--vert)" id="res-temps"></span><h1>Votre affiche est prête</h1></div>
   <img class="affiche-finale" id="res-img" alt="Votre affiche">
   <button class="btn or plein" onclick="partager()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Partager sur WhatsApp</button>
