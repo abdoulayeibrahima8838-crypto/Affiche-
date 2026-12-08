@@ -56,6 +56,44 @@ h1.grand { font-size: 30px; }
 .carte-modele:hover img { transform: scale(1.04); }
 .carte-modele strong { font-family: Sora, sans-serif; font-size: 14px; font-weight: 600; padding: 0 4px; }
 .carte-modele span { font-size: 12px; color: var(--doux); padding: 0 4px; margin-top: -6px; }
+.bandeau-inspi { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(244,183,64,.35); background: linear-gradient(120deg, rgba(244,183,64,.14), rgba(244,183,64,.04)); color: inherit; text-align: left; font: inherit; }
+.bandeau-inspi:hover { border-color: var(--or); }
+.bandeau-inspi .ic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(244,183,64,.18); color: var(--or); }
+.bandeau-inspi .tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.bandeau-inspi strong { font-size: 14.5px; }
+.bandeau-inspi .tx span { font-size: 12.5px; color: var(--doux-2); line-height: 1.4; }
+.bandeau-inspi .fl { flex: none; color: var(--or); }
+.depot.survol { border-color: var(--or); background: rgba(244,183,64,.08); }
+.inspi-analyse { padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--ligne); display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.45; color: var(--doux-2); }
+.inspi-analyse b { color: var(--texte); }
+.pastilles { display: flex; gap: 8px; align-items: center; }
+.pastilles i { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--ligne-2); }
+.inspi-choix { display: grid; grid-template-columns: 92px 1fr; gap: 14px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--ligne); }
+.inspi-choix.top { border-color: var(--or); box-shadow: 0 0 0 3px rgba(244,183,64,.12); }
+.inspi-choix img { width: 92px; aspect-ratio: 4/5; object-fit: cover; border-radius: 10px; display: block; }
+.inspi-choix .d { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--doux-2); }
+.inspi-choix .d strong { font-size: 14.5px; color: var(--texte); }
+.inspi-choix .jauge { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.inspi-choix .jauge i { display: block; height: 100%; background: var(--or); border-radius: 999px; }
+.inspi-choix .btn { flex: none; height: 40px; font-size: 13px; margin-top: 4px; }
+
+/* ---------- ordinateur ---------- */
+@media (min-width: 960px) {
+  .app { max-width: 1200px; padding: 28px 40px 40px; }
+  .ecran { min-height: auto; }
+  #e-galerie .titre-bloc .grand { font-size: 44px; max-width: 760px; }
+  #e-galerie .bandeau-inspi, #e-galerie .recherche { max-width: 760px; }
+  .grille { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 18px !important; }
+  #e-mode, #e-message, #e-jointe, #e-inspi, #e-verif, #e-resultat { max-width: 760px; width: 100%; margin: 0 auto; }
+  #e-etapes.actif { display: grid; grid-template-columns: minmax(0, 1fr) 420px; column-gap: 48px; row-gap: 20px; align-items: start; }
+  #e-etapes > * { grid-column: 1; }
+  #e-etapes > .apercu-carte { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: 24px; flex-direction: column; align-items: stretch; }
+  #e-etapes > .apercu-carte .apercu-cadre { width: 100%; }
+  .feuille { align-items: center; }
+  .feuille .corps { max-width: 560px; border-radius: 24px; }
+  .inspi-choix { grid-template-columns: 120px 1fr; }
+  .inspi-choix img { width: 120px; }
+}
 .vide { text-align: center; color: var(--doux); font-size: 14px; padding: 30px 0; }
 
 /* Cartes génériques */
@@ -236,6 +274,11 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <h1 class="grand">Votre affiche pro, prête en 2 minutes.</h1>
     <p class="sous">Choisissez un modèle. Vous ajoutez vos infos, on vérifie tout avant de créer.</p>
   </div>
+  <button class="bandeau-inspi" type="button" onclick="ouvrirInspiration()">
+    <span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="16" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/><path d="m7 13 2.5-3 2 2.5L13 11"/></svg></span>
+    <span class="tx"><strong>Vous avez une affiche modèle ?</strong><span>Envoyez-la : on reprend sa mise en page et ses couleurs pour votre activité.</span></span>
+    <svg class="fl" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
   <label class="recherche">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <span class="sr">Rechercher un modèle</span>
@@ -294,6 +337,18 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <input type="file" id="jointe-fichier" accept="image/*" class="sr" onchange="afficheChoisie(this)">
   <div id="jointe-resultat" style="display:flex;flex-direction:column;gap:16px"></div>
   <div class="actions" id="jointe-actions"><button class="btn or" id="btn-lire" onclick="lireAffiche()" disabled>Lire l'affiche</button></div>
+</section>
+
+<!-- 1b. AFFICHE MODÈLE (inspiration) -->
+<section class="ecran" id="e-inspi" aria-label="Reproduire une affiche modèle">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Affiche modèle</span><span style="width:44px"></span></div>
+  <div class="titre-bloc"><h1>Reproduire une affiche qui vous plaît</h1><p class="sous">Claude choisit nos modèles les plus proches et reprend ses couleurs et son ambiance. Vos textes, vos photos et votre logo remplacent les siens.</p></div>
+  <button class="depot" id="inspi-depot" onclick="document.getElementById('inspi-fichier').click()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F4B740" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><strong>Choisir l'affiche modèle</strong><span class="sous" style="font-size:13px">Photo, capture ou image téléchargée · glissez-la ici sur ordinateur</span></button>
+  <input type="file" id="inspi-fichier" accept="image/*" class="sr" onchange="inspiChoisie(this.files[0])">
+  <div class="champ"><label for="inspi-besoin">Votre activité et ce que vous annoncez <span style="color:var(--doux);font-weight:400">(facultatif)</span></label><textarea id="inspi-besoin" rows="2" maxlength="300" placeholder="Ex. : boutique de mèches à Niamey, promotion de fin d'année"></textarea></div>
+  <p class="note" style="font-size:12.5px">On reprend seulement la mise en page, les couleurs et l'ambiance : jamais les textes, logos, photos ou numéros de l'affiche modèle.</p>
+  <div id="inspi-resultat" style="display:flex;flex-direction:column;gap:14px"></div>
+  <div class="actions" id="inspi-actions"><button class="btn or" id="btn-inspi" onclick="analyserInspiration()" disabled>Trouver les modèles proches</button></div>
 </section>
 
 <!-- 4. VÉRIFICATION -->
@@ -609,6 +664,64 @@ function afficherGalerie() {
 }
 $('recherche').addEventListener('input', afficherGalerie);
 
+/* ---------- 1b. affiche modèle : reproduire une mise en page ---------- */
+let inspiFichier = null;
+function ouvrirInspiration() { aller('e-inspi'); }
+async function inspiChoisie(f) {
+  if (!f || !/^image\//.test(f.type)) return;
+  inspiFichier = await reduirePhoto(f, 1400);
+  const d = $('inspi-depot'); d.innerHTML = '';
+  d.append(el('img', { src: URL.createObjectURL(inspiFichier), alt: 'Votre affiche modèle' }), el('span', { class: 'sous', style: 'font-size:13px' }, 'Touchez pour changer'));
+  $('btn-inspi').disabled = false; $('inspi-resultat').innerHTML = '';
+}
+async function analyserInspiration() {
+  if (!inspiFichier) return;
+  const b = $('btn-inspi'); b.disabled = true; b.textContent = 'Claude regarde votre affiche…';
+  const res = $('inspi-resultat'); res.innerHTML = '';
+  try {
+    const fd = new FormData(); fd.append('affiche', inspiFichier, 'modele.jpg'); fd.append('besoin', $('inspi-besoin').value);
+    const r = await (await fetch('/inspirer', { method: 'POST', body: fd })).json();
+    if (!r.ok) throw new Error(r.error);
+    if (!r.lisible || !r.choix.length) throw new Error('Cette image ne ressemble pas à une affiche lisible. Essayez une image plus nette.');
+    const c = r.couleurs || {};
+    res.append(el('div', { class: 'inspi-analyse' },
+      el('div', {}, el('b', {}, 'Mise en page : '), r.mise_en_page),
+      el('div', { class: 'pastilles' }, el('b', {}, 'Couleurs reprises'), ...[c.principale, c.accent].filter(Boolean).map(x => el('i', { style: `background:${x}`, title: x })),
+        el('span', {}, `· ambiance ${Effets.AMBIANCES[r.ambiance].nom.toLowerCase()}`)),
+      r.remarque ? el('div', {}, r.remarque) : null));
+    if (r.choix[0].ressemblance < 50) res.append(el('p', { class: 'note' }, 'Aucun de nos modèles n\'est très proche de cette affiche. Voici les plus ressemblants ; votre demande nous aide à créer de nouveaux modèles.'));
+    r.choix.forEach((x, i) => {
+      const m = modeles.find(mm => mm.id === x.id); if (!m) return;
+      res.append(el('div', { class: 'inspi-choix' + (i === 0 ? ' top' : '') },
+        el('img', { src: m.apercu, alt: 'Modèle ' + m.nom, loading: 'lazy' }),
+        el('div', { class: 'd' }, el('strong', {}, m.nom),
+          el('div', { class: 'jauge', 'aria-label': `Ressemblance ${x.ressemblance} %` }, el('i', { style: `width:${x.ressemblance}%` })),
+          el('span', {}, `${x.ressemblance} % · ${x.raison}`),
+          x.differences ? el('span', { style: 'color:var(--doux)' }, 'Différence : ' + x.differences) : null,
+          el('button', { class: 'btn' + (i === 0 ? ' or' : ''), onclick: () => utiliserInspiration(m, r) }, 'Utiliser ce modèle'))));
+    });
+    b.textContent = 'Relancer l\'analyse';
+  } catch (e) { res.append(el('div', { class: 'erreur' }, e.message || 'Analyse impossible.')); b.textContent = 'Trouver les modèles proches'; }
+  b.disabled = false;
+}
+function utiliserInspiration(m, r) {
+  choisirModele(m);
+  if (r.couleurs && r.couleurs.principale) S.couleurs = { ...S.couleurs, ...r.couleurs };
+  const a = Effets.AMBIANCES[r.ambiance] || Effets.AMBIANCES.naturel;
+  S.effets = { ambiance: r.ambiance, lumiere: a.lumiere, ombre: a.ombre, sombre: a.sombre, halo: a.halo, teinte: a.teinte,
+               elements: r.elements !== 'aucun' ? r.elements : a.elements, graine: Math.floor(Math.random() * 1e9) };
+  S.effetsChoisis = true;
+  S.precisions = $('inspi-besoin').value || '';
+  toast('Couleurs et ambiance de votre affiche modèle appliquées');
+}
+// ordinateur : glisser-déposer une image sur les zones de dépôt
+[['inspi-depot', f => inspiChoisie(f)], ['depot', f => afficheChoisie({ files: [f] })]].forEach(([id, fn]) => {
+  const z = $(id); if (!z) return;
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('survol'); });
+  z.addEventListener('dragleave', () => z.classList.remove('survol'));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('survol'); const f = e.dataTransfer.files[0]; if (f) fn(f); });
+});
+
 /* ---------- 2. mode ---------- */
 function choisirModele(m) {
   S = nouvelEtat(m);
@@ -702,7 +815,7 @@ function ajusterCadre(c) {
 }
 function agrandir() { $('voile').classList.add('ouvert'); ajusterCadre($('apercu-grand')); }
 function fermerApercu() { $('voile').classList.remove('ouvert'); }
-window.addEventListener('resize', () => { if (S) ajusterCadre($('apercu-grand')); });
+window.addEventListener('resize', () => { if (S) { ajusterCadre($('apercu-grand')); ajusterCadre($('apercu-mini')); } });
 
 /* ---------- 3b. message ---------- */
 function ouvrirMessage() {
@@ -796,22 +909,22 @@ function retourDepuisVerif() { history.back(); }
 /* Taille et cadrage des photos : mesurés dans l'aperçu, corrigés dans le téléphone */
 async function analyserPhotos() {
   S.photosDiag = []; S.photosVues = {};
-  if (!Object.keys(S.photos).length || !window.AnalysePhotos) return;
   let f = null;
-  try {
+  if (Object.keys(S.photos).length && window.AnalysePhotos) try {
     clearTimeout(minuteurApercu); await rafraichirApercu();
-    if (!S.apercuHtml) return;
+    if (!S.apercuHtml) throw new Error('pas d\'aperçu');
     // iframe hors écran mais mise en page réelle : l'aperçu visible peut être caché à ce moment
     f = el('iframe', { 'aria-hidden': 'true', tabindex: '-1', style: `position:fixed;left:-20000px;top:0;width:${S.m.largeur}px;height:${S.m.hauteur}px;border:0;visibility:hidden` });
     document.body.append(f);
     await new Promise(ok => { f.onload = ok; f.srcdoc = S.apercuHtml; setTimeout(ok, 8000); });
     const doc = f.contentDocument;
-    if (!doc || !doc.getElementById('affiche')) return;
+    if (!doc || !doc.getElementById('affiche')) throw new Error('aperçu vide');
     await new Promise(ok => setTimeout(ok, 200));
     S.photosDiag = await AnalysePhotos.analyser({ doc, photos: S.photos, urls: S.urls, largeur: S.m.largeur, hauteur: S.m.hauteur, poser: poserPhoto });
     if (S.photosDiag.some(r => r.auto)) planifierApercu(0);
   } catch (e) { S.photosDiag = []; }
-  finally { if (f) f.remove(); }
+  finally { if (f) { f.remove(); f = null; } }
+  if (S.effets && S.effets.elements !== 'aucun' && !(S.effets.placements || []).length) { try { await placerEffets(); planifierApercu(0); } catch (e) {} }
 }
 async function corrigerCadrage(r) {
   const png = r.transparente || /png/i.test(S.photos[r.cle].type);

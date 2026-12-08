@@ -793,6 +793,86 @@ def extraire():
         return jsonify({"ok": False, "error": f"Lecture impossible pour le moment : {e}"}), 500
 
 
+# ------------------------------------------------------------------ reproduire une affiche modèle (inspiration)
+
+def analyser_inspiration(image_b64, besoin):
+    """Claude regarde une affiche d'inspiration et choisit nos modèles les plus proches."""
+    catalogue = [{"id": m["id"], "nom": m["nom"], "domaine": m.get("domaine", ""), "usage": m["description"][:180],
+                  "photos": [p["label"] for p in m["photos"]]} for m in MODELES.values()]
+    outil = {
+        "name": "inspiration",
+        "description": "Analyse d'une affiche d'inspiration et choix des modèles les plus proches.",
+        "input_schema": {"type": "object", "properties": {
+            "lisible": {"type": "boolean", "description": "Faux si l'image n'est pas une affiche ou est illisible."},
+            "sujet": {"type": "string", "description": "Ce que l'affiche annonce, en quelques mots."},
+            "mise_en_page": {"type": "string", "description": "La structure visuelle en une phrase simple (où sont titre, photo, liste, contacts)."},
+            "couleur_principale": {"type": "string", "description": "#RRGGBB dominante"},
+            "couleur_accent": {"type": "string", "description": "#RRGGBB d'accent"},
+            "ambiance": {"type": "string", "enum": list(AMBIANCES)},
+            "elements": {"type": "string", "enum": list(ELEMENTS), "description": "Éléments décoratifs visibles"},
+            "choix": {"type": "array", "description": "Les 3 modèles du catalogue les plus proches, du meilleur au moins bon.",
+                      "items": {"type": "object", "properties": {
+                          "id": {"type": "string", "enum": list(MODELES)},
+                          "ressemblance": {"type": "integer", "description": "0 à 100 : proximité de mise en page"},
+                          "raison": {"type": "string", "description": "Pourquoi ce modèle, une phrase courte"},
+                          "differences": {"type": "string", "description": "Ce qui sera différent, une phrase courte"},
+                      }, "required": ["id", "ressemblance", "raison", "differences"]}},
+            "remarque": {"type": "string", "description": "Conseil court au client, ou vide."},
+        }, "required": ["lisible", "sujet", "mise_en_page", "couleur_principale", "couleur_accent", "ambiance", "elements", "choix", "remarque"]},
+    }
+    consignes = (
+        "Un client au Niger montre une affiche qui lui plaît et veut la même mise en page pour SON activité.\n"
+        "- Décris la structure visuelle (pas les textes) et choisis les 3 modèles du catalogue dont la MISE EN PAGE est la plus proche ; "
+        "tiens compte de son besoin s'il le donne (un modèle de formation ne va pas pour une boutique).\n"
+        "- Sois honnête sur la ressemblance : 80+ très proche, 50-80 même esprit, moins de 50 lointain.\n"
+        "- Relève les deux couleurs dominantes réelles de l'affiche, l'ambiance et les éléments décoratifs.\n"
+        "- On ne reprend jamais les textes, logos, noms, photos ni numéros de l'affiche d'inspiration : seulement sa mise en page, ses couleurs et son ambiance.\n"
+        "- Écris en phrases courtes et simples, en vouvoyant."
+    )
+    contenu = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": image_b64}},
+               {"type": "text", "text": json.dumps({"besoin_du_client": besoin, "catalogue": catalogue}, ensure_ascii=False)}]
+    r = appeler_claude(consignes, contenu, outil, max_tokens=1200)
+    choix, vus = [], set()
+    for c in r.get("choix") or []:
+        if c.get("id") in MODELES and c["id"] not in vus:
+            vus.add(c["id"])
+            choix.append({"id": c["id"], "ressemblance": max(0, min(100, int(c.get("ressemblance") or 0))),
+                          "raison": str(c.get("raison", ""))[:200], "differences": str(c.get("differences", ""))[:200]})
+    couleurs = {}
+    for cle, nom in (("couleur_principale", "principale"), ("couleur_accent", "accent")):
+        v = str(r.get(cle, ""))
+        if len(v) == 7 and v.startswith("#"):
+            couleurs[nom] = v
+    return {"lisible": bool(r.get("lisible", True)), "sujet": str(r.get("sujet", ""))[:120],
+            "mise_en_page": str(r.get("mise_en_page", ""))[:240], "couleurs": couleurs,
+            "ambiance": r.get("ambiance") if r.get("ambiance") in AMBIANCES else "naturel",
+            "elements": r.get("elements") if r.get("elements") in ELEMENTS else "aucun",
+            "choix": choix[:3], "remarque": str(r.get("remarque", ""))[:200]}
+
+
+@app.route("/inspirer", methods=["POST"])
+def inspirer():
+    try:
+        if not claude_disponible():
+            return jsonify({"ok": False, "error": "L'analyse automatique n'est pas activée sur ce serveur."}), 503
+        fichier = request.files.get("affiche")
+        if not fichier or not fichier.filename:
+            return jsonify({"ok": False, "error": "Joignez l'affiche modèle."}), 400
+        image = ImageOps.exif_transpose(Image.open(fichier.stream)).convert("RGB")
+        image.thumbnail((1200, 1200))
+        tampon = io.BytesIO()
+        image.save(tampon, format="JPEG", quality=85)
+        besoin = request.form.get("besoin", "").strip()[:300]
+        r = analyser_inspiration(base64.b64encode(tampon.getvalue()).decode(), besoin)
+        meilleur = r["choix"][0]["ressemblance"] if r["choix"] else 0
+        # trace sans image ni texte du client : sert à savoir quels modèles créer ensuite
+        journal(f"inspiration : sujet « {r['sujet']} », mise en page « {r['mise_en_page'][:120]} », meilleur {meilleur} %")
+        return jsonify({"ok": True, **r})
+    except Exception as e:
+        app.logger.exception("Échec d'analyse d'inspiration")
+        return jsonify({"ok": False, "error": f"Analyse impossible pour le moment : {e}"}), 500
+
+
 @app.route("/verifier", methods=["POST"])
 def verifier():
     try:
