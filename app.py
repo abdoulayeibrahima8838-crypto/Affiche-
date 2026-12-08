@@ -554,9 +554,151 @@ def apercu():
     return html.replace("</body>", script + "</body>")
 
 
+# ------------------------------------------------------------------ images par IA (Gemini), supervisées par Claude
+#
+# Gemini crée ou retouche une image ; Claude écrit la consigne (le « prompt ») en arrière-plan,
+# à partir du modèle d'affiche, de la place de la photo et des textes, et refuse ce qui n'est pas permis.
+# Activé seulement si GEMINI_API_KEY est présente. Coût : quelques centimes par image, d'où des limites.
+
+GEMINI_CLE = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODELE = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
+IA_IMAGES_PAR_JOUR = int(os.environ.get("IA_IMAGES_PAR_JOUR", "8"))   # par appareil
+_quota_ia = {}
+FORMATS_GEMINI = {"1:1": 1, "2:3": 2 / 3, "3:2": 1.5, "3:4": .75, "4:3": 4 / 3, "4:5": .8, "5:4": 1.25, "9:16": 9 / 16, "16:9": 16 / 9}
+
+ACTIONS_IA = {
+    "creer": "Créer l'image qui manque (personne d'illustration, produit générique, décor ou objet)",
+    "nettete": "Rendre nette une photo floue ou trop petite, sans rien changer à son contenu",
+    "angle": "Montrer le même sujet sous un autre angle ou une autre position",
+    "decor": "Remplacer ou nettoyer l'arrière-plan de la photo",
+}
+
+CONSIGNES_IA = """Tu supervises un générateur d'images (Gemini) pour un outil d'affiches au Niger.
+Tu écris en anglais la consigne envoyée au générateur, précise et visuelle, adaptée à la place de l'image sur l'affiche.
+Règles absolues :
+- Jamais de texte, de lettres, de chiffres, de logo ni de marque dans l'image (les textes sont posés par l'affiche).
+- Jamais le visage d'une personne réelle ou nommée, jamais une fausse photo présentée comme un vrai client, un vrai témoignage ou une vraie personne de l'entreprise. Une personne créée est une illustration anonyme.
+- Jamais d'enfant créé de toutes pièces ; pour une retouche d'une photo d'enfant fournie, seulement netteté ou lumière.
+- Rien de sexuel, violent, politique partisan, ni de faux document officiel.
+- Retouche d'une photo fournie (nettete, angle, decor) : garder le sujet fidèle (mêmes traits, mêmes couleurs, même forme et même design du produit) ; ne pas l'embellir de façon trompeuse.
+- Si l'image doit être détourée ensuite, demander un fond blanc uni, sujet entier, bien éclairé, sans ombre au sol.
+- Contexte local : personnes, tenues, lieux et produits plausibles au Niger et en Afrique de l'Ouest, sauf indication contraire.
+Si la demande enfreint une règle, mets refus avec une phrase courte en français expliquant pourquoi et ce qui est possible à la place."""
+
+
+def gemini_image(consigne, image=None, format_="1:1"):
+    """Appelle Gemini et renvoie une image PIL."""
+    import urllib.request
+
+    parts = [{"text": consigne}]
+    if image is not None:
+        tampon = io.BytesIO()
+        image.convert("RGB").save(tampon, format="JPEG", quality=92)
+        parts.append({"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(tampon.getvalue()).decode()}})
+    corps = {"contents": [{"parts": parts}],
+             "generationConfig": {"responseModalities": ["TEXT", "IMAGE"], "imageConfig": {"aspectRatio": format_}}}
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODELE}:generateContent",
+        data=json.dumps(corps).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_CLE})
+    with urllib.request.urlopen(req, timeout=110) as r:
+        rep = json.loads(r.read())
+    for cand in rep.get("candidates", []):
+        for part in (cand.get("content") or {}).get("parts", []):
+            donnees = part.get("inlineData") or part.get("inline_data")
+            if donnees and donnees.get("data"):
+                return Image.open(io.BytesIO(base64.b64decode(donnees["data"])))
+    raison = (rep.get("promptFeedback") or {}).get("blockReason") or (rep.get("candidates") or [{}])[0].get("finishReason")
+    raise ValueError(f"Le générateur n'a pas renvoyé d'image ({raison or 'raison inconnue'}).")
+
+
+def consigne_ia(modele, cle_photo, action, textes, precision, a_une_image, ratio):
+    ph = next(p for p in modele["photos"] if p["cle"] == cle_photo)
+    outil = {
+        "name": "consigne_image",
+        "description": "Consigne pour le générateur d'images, ou refus.",
+        "input_schema": {"type": "object", "properties": {
+            "refus": {"type": "string", "description": "Vide si la demande est acceptable ; sinon, raison courte en français."},
+            "consigne": {"type": "string", "description": "Consigne en anglais pour le générateur (vide en cas de refus)."},
+            "resume": {"type": "string", "description": "Ce qui va être fait, en une phrase française simple pour le client."},
+        }, "required": ["refus", "consigne", "resume"]},
+    }
+    contenu = json.dumps({
+        "modele": {"nom": modele["nom"], "domaine": modele.get("domaine"), "description": modele.get("description")},
+        "place_de_l_image": {"role": ph["label"], "sera_detouree": bool(ph.get("detourer")), "format_largeur_sur_hauteur": round(ratio, 2)},
+        "action": ACTIONS_IA[action], "photo_fournie": a_une_image,
+        "textes_de_l_affiche": {k: v for k, v in textes.items() if v},
+        "precision_du_client": precision,
+    }, ensure_ascii=False)
+    return appeler_claude(CONSIGNES_IA, contenu, outil, max_tokens=700)
+
+
+@app.route("/ia_image", methods=["POST"])
+def ia_image():
+    """Crée ou retouche une image avec Gemini ; Claude écrit la consigne et filtre la demande."""
+    from flask import send_file
+
+    if not GEMINI_CLE:
+        return jsonify({"error": "L'amélioration par IA n'est pas activée sur ce serveur."}), 503
+    modele = MODELES.get(request.form.get("modele", ""))
+    cle_photo = request.form.get("photo", "")
+    action = request.form.get("action", "")
+    if not modele or action not in ACTIONS_IA or cle_photo not in {p["cle"] for p in modele["photos"]}:
+        return jsonify({"error": "Demande incomplète."}), 400
+    appareil = (request.headers.get("X-Forwarded-For", request.remote_addr or "") or "").split(",")[0].strip()
+    jour = time.strftime("%Y-%m-%d")
+    cle_q = (appareil, jour)
+    if _quota_ia.get(cle_q, 0) >= IA_IMAGES_PAR_JOUR:
+        return jsonify({"error": f"Limite de {IA_IMAGES_PAR_JOUR} images IA par jour atteinte. Réessayez demain."}), 429
+    image = None
+    f = request.files.get("image")
+    if f:
+        image = ImageOps.exif_transpose(Image.open(f.stream))
+        image.thumbnail((1536, 1536))
+        if image.mode in ("RGBA", "LA"):
+            fond = Image.new("RGB", image.size, "white"); fond.paste(image, mask=image.getchannel("A")); image = fond
+    if action != "creer" and image is None:
+        return jsonify({"error": "Ajoutez d'abord la photo à améliorer."}), 400
+    try:
+        ratio = max(0.3, min(3.5, float(request.form.get("ratio", "1"))))
+    except ValueError:
+        ratio = 1
+    format_ = min(FORMATS_GEMINI, key=lambda k: abs(FORMATS_GEMINI[k] - ratio))
+    try:
+        textes = json.loads(request.form.get("textes", "{}"))
+        if not isinstance(textes, dict):
+            textes = {}
+    except ValueError:
+        textes = {}
+    textes = {k: str(v)[:200] for k, v in list(textes.items())[:30]}
+    precision = request.form.get("precision", "").strip()[:400]
+    try:
+        c = consigne_ia(modele, cle_photo, action, textes, precision, image is not None, ratio)
+    except Exception as e:
+        journal(f"consigne IA impossible : {e}")
+        return jsonify({"error": "La préparation de l'image n'a pas abouti. Réessayez."}), 502
+    if (c.get("refus") or "").strip() or not (c.get("consigne") or "").strip():
+        return jsonify({"error": c.get("refus") or "Demande non acceptée.", "refus": True}), 422
+    _quota_ia[cle_q] = _quota_ia.get(cle_q, 0) + 1
+    try:
+        debut = time.time()
+        sortie = gemini_image(c["consigne"], image, format_)
+        journal(f"Gemini ({action}) : image {sortie.size} en {time.time() - debut:.1f} s")
+    except Exception as e:
+        _quota_ia[cle_q] -= 1
+        journal(f"Gemini impossible : {e}")
+        return jsonify({"error": "Le générateur d'images n'a pas répondu. Réessayez dans un instant."}), 502
+    tampon = io.BytesIO()
+    sortie.convert("RGB").save(tampon, format="JPEG", quality=92)
+    tampon.seek(0)
+    rep = send_file(tampon, mimetype="image/jpeg")
+    rep.headers["X-Resume"] = base64.b64encode(c.get("resume", "").encode()).decode()
+    rep.headers["X-Reste"] = str(IA_IMAGES_PAR_JOUR - _quota_ia[cle_q])
+    return rep
+
+
 @app.route("/capacites")
 def capacites():
-    return jsonify({"detourage_ia": DETOURAGE_IA})
+    return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": bool(GEMINI_CLE), "ia_par_jour": IA_IMAGES_PAR_JOUR})
 
 
 @app.route("/retoucher", methods=["POST"])

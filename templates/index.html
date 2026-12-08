@@ -311,8 +311,12 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <div><h2 class="section" style="margin-bottom:10px">Retouches</h2><div class="options" id="ret-options"></div></div>
     <div id="ret-qualite-bloc" style="display:none"><h2 class="section" style="margin-bottom:10px">Qualité du détourage</h2><div class="segment" id="ret-qualite" style="grid-template-columns:1fr 1fr"><button class="on" data-q="rapide">Rapide · 5 Mo</button><button data-q="precis">Précis · 46 Mo</button></div><p class="sous" style="font-size:12px;margin-top:8px">Fait dans votre téléphone, sans frais. Le modèle se télécharge une seule fois.</p></div>
     <div id="ret-couleur-bloc"><h2 class="section" style="margin-bottom:10px">Couleur du logo</h2><div class="segment" id="ret-couleur"><button class="on" data-c="">Original</button><button data-c="blanc">Blanc</button><button data-c="noir">Noir</button></div></div>
+    <div id="ret-ia-bloc" style="display:none"><h2 class="section" style="margin-bottom:10px">Avec l'IA</h2>
+      <div class="options" id="ret-ia"></div>
+      <textarea id="ret-ia-precision" rows="2" maxlength="300" placeholder="Précisez si besoin (facultatif) : « vue de face », « femme en tenue de pharmacienne », « fond de boutique »…" style="width:100%;margin-top:10px;border-radius:14px;border:1px solid var(--ligne-2);background:var(--surface-2);color:inherit;padding:10px 12px;font:inherit;font-size:13.5px;resize:none"></textarea>
+      <p class="sous" id="ret-ia-note" style="font-size:12px;margin-top:6px"></p></div>
     <div id="ret-erreur"></div>
-    <div class="deux"><button class="btn" onclick="retoucheOriginal()">Photo d'origine</button><button class="btn" id="ret-appliquer" onclick="appliquerRetouche()">Appliquer</button></div>
+    <div class="deux" id="ret-boutons"><button class="btn" onclick="retoucheOriginal()">Photo d'origine</button><button class="btn" id="ret-appliquer" onclick="appliquerRetouche()">Appliquer</button></div>
     <button class="btn or plein" onclick="validerRetouche()">Utiliser cette image</button>
   </div>
 </div>
@@ -431,7 +435,8 @@ function ouvrirRetouche(cle, apres, nouveau) {
   $('ret-conseil').textContent = logo ? 'Un logo sur fond blanc ? Retirez le fond pour qu\'il se pose proprement sur l\'affiche. Sur un fond sombre, choisissez la version blanche.'
     : def.detourer ? 'Ce modèle pose la personne ou le produit directement sur l\'affiche : retirez l\'arrière-plan, puis touchez « Appliquer ».'
     : 'Cette photo est utilisée telle quelle : vous pouvez améliorer ses couleurs.';
-  majQualite();
+  majQualite(); preparerIA(cle, true);
+  $('ret-options').parentElement.style.display = ''; $('ret-boutons').style.display = '';
   $('feuille').classList.add('ouverte');
   if (nouveau && R.actions.size) {
     // Détourage dans le téléphone : on lance tout seul seulement si le modèle est déjà téléchargé.
@@ -467,8 +472,74 @@ async function appliquerRetouche() {
   } catch (e) { $('ret-erreur').append(el('div', { class: 'erreur' }, e.message || 'Retouche impossible.')); }
   finally { d.classList.remove('travail'); btn.disabled = false; dire(''); }
 }
+/* ---------- images par IA : Gemini crée ou retouche, Claude prépare la demande ---------- */
+const ACTIONS_IA = { avec: [['nettete', 'Rendre nette'], ['angle', 'Autre angle ou position'], ['decor', 'Nouveau fond']], sans: [['creer', 'Créer l\'image avec l\'IA']] };
+function preparerIA(cle, aUneImage) {
+  const bloc = $('ret-ia-bloc');
+  if (!CAPA.ia_image || estLogo(cle)) { bloc.style.display = 'none'; return; }
+  bloc.style.display = ''; $('ret-ia-precision').value = '';
+  const zone = $('ret-ia'); zone.innerHTML = '';
+  ACTIONS_IA[aUneImage ? 'avec' : 'sans'].forEach(([a, lib]) => zone.append(el('button', { class: 'option', type: 'button', onclick: () => lancerIA(a) }, '✦ ' + lib)));
+  $('ret-ia-note').textContent = (aUneImage ? 'Vérifiez ensuite que le sujet reste fidèle. ' : 'L\'image créée est une illustration, pas une vraie photo. ')
+    + `Claude prépare la demande · ${CAPA.ia_par_jour} images IA par jour.`;
+}
+async function ratioPlace(cle) {
+  const r = (S.photosDiag || []).find(x => x.cle === cle);
+  if (r) return r.place.w / r.place.h;
+  let f = null;
+  try {
+    const rep = await fetch('/apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modele: S.m.id, textes: S.textes, photos: [...new Set([...Object.keys(S.photos), cle])], couleurs: S.couleurs }) });
+    let html = await rep.text();
+    for (const [k, u] of Object.entries(S.urls)) if (k !== cle) html = html.split(`__PHOTO_${k}__`).join(u);
+    f = el('iframe', { 'aria-hidden': 'true', tabindex: '-1', style: `position:fixed;left:-20000px;top:0;width:${S.m.largeur}px;height:${S.m.hauteur}px;border:0;visibility:hidden` });
+    document.body.append(f);
+    await new Promise(ok => { f.onload = ok; f.srcdoc = html; setTimeout(ok, 8000); });
+    const p = AnalysePhotos.emplacement(f.contentDocument, `__PHOTO_${cle}__`);
+    return p ? p.w / p.h : 1;
+  } catch (e) { return 1; } finally { if (f) f.remove(); }
+}
+function ouvrirCreationIA(cle, apres) {
+  R.cle = cle; R.apres = apres; R.resultat = null; R.actions = new Set();
+  $('ret-titre').textContent = 'Créer l\'image avec l\'IA';
+  $('ret-erreur').innerHTML = ''; $('ret-img').src = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E';
+  $('ret-conseil').textContent = `Pas de photo pour « ${photoDef(cle).label} » ? L'IA peut en créer une adaptée à votre affiche. Décrivez-la si vous voulez, puis touchez le bouton.`;
+  ['ret-qualite-bloc', 'ret-couleur-bloc', 'ret-boutons'].forEach(i => $(i).style.display = 'none');
+  $('ret-options').parentElement.style.display = 'none';
+  preparerIA(cle, false);
+  $('feuille').classList.add('ouverte');
+}
+async function lancerIA(action) {
+  const cle = R.cle, d = $('ret-damier'); let reussi = false;
+  const etat = $('ret-etat'); const dire = t => { etat.style.display = t ? '' : 'none'; etat.textContent = t; };
+  $('ret-erreur').innerHTML = ''; d.classList.add('travail');
+  document.querySelectorAll('#ret-ia button').forEach(b => b.disabled = true);
+  try {
+    dire('Claude prépare la demande…');
+    const fd = new FormData();
+    fd.append('modele', S.m.id); fd.append('photo', cle); fd.append('action', action);
+    fd.append('ratio', String(await ratioPlace(cle)));
+    fd.append('textes', JSON.stringify(S.textes)); fd.append('precision', $('ret-ia-precision').value);
+    const source = action === 'creer' ? null : ((S.originaux && S.originaux[cle]) || S.photos[cle]);
+    if (source) fd.append('image', source, 'image.png');
+    setTimeout(() => { if (d.classList.contains('travail')) dire('L\'IA crée l\'image… (20 à 40 secondes)'); }, 2500);
+    const r = await fetch('/ia_image', { method: 'POST', body: fd });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'L\'IA n\'a pas pu créer l\'image.'); }
+    const blob = await r.blob();
+    let resume = ''; try { resume = new TextDecoder().decode(Uint8Array.from(atob(r.headers.get('X-Resume') || ''), c => c.charCodeAt(0))); } catch (e) {}
+    S.originaux = S.originaux || {}; S.originaux[cle] = blob; poserPhoto(cle, blob);
+    S.ia = S.ia || {}; S.ia[cle] = action;
+    d.classList.remove('travail'); dire(''); reussi = true;
+    // on reprend la retouche normale (détourage, couleurs…) sur l'image obtenue
+    ouvrirRetouche(cle, R.apres, true);
+    if (resume) $('ret-conseil').textContent = '✦ ' + resume + (action === 'creer' ? ' (illustration créée par IA)' : '');
+    planifierApercu();
+  } catch (e) { $('ret-erreur').append(el('div', { class: 'erreur' }, e.message)); }
+  finally { if (!reussi) { d.classList.remove('travail'); dire(''); } document.querySelectorAll('#ret-ia button').forEach(b => b.disabled = false); }
+}
 function retoucheOriginal() { R.resultat = null; $('ret-img').src = URL.createObjectURL((S.originaux && S.originaux[R.cle]) || S.photos[R.cle]); }
 function validerRetouche() {
+  if (!S.photos[R.cle] && !R.resultat) { $('feuille').classList.remove('ouverte'); return; }
   if (R.resultat) poserPhoto(R.cle, R.resultat);
   else if (S.originaux && S.originaux[R.cle]) poserPhoto(R.cle, S.originaux[R.cle]);
   $('feuille').classList.remove('ouverte');
@@ -484,7 +555,12 @@ function champPhoto(cle, rafraichir) {
   const b = el('button', { class: 'photo-champ' + (ok ? ' ok' : ''), type: 'button', onclick: () => choisirPhoto(cle, rafraichir) },
     vig, el('span', { style: 'flex:1;min-width:0' }, el('strong', {}, def.label),
       el('small', {}, ok ? 'Ajoutée · ✦ pour retoucher' : (def.detourer ? 'Une photo nette, sujet bien visible' : 'Facultatif'))));
-  if (!ok) return b;
+  if (!ok) {
+    if (!CAPA.ia_image || estLogo(cle)) return b;
+    return el('div', { style: 'display:flex;gap:8px;align-items:center' }, b,
+      el('button', { class: 'icone-btn', type: 'button', 'aria-label': 'Créer avec l\'IA', title: 'Créer avec l\'IA', onclick: () => ouvrirCreationIA(cle, rafraichir),
+        html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4B740" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>' }));
+  }
   const wrap = el('div', { style: 'display:flex;gap:8px;align-items:center' }, b,
     el('button', { class: 'icone-btn', type: 'button', 'aria-label': 'Retoucher', onclick: () => ouvrirRetouche(cle, rafraichir, false),
       html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4B740" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>' }),
@@ -802,6 +878,7 @@ function afficherDiagnostic() {
       else c.append(el('div', { class: 'prop alerte' }, el('span', { class: 'type' }, 'Photo · trop petite'),
         el('p', {}, `${nom} : ${r.taille[0]}×${r.taille[1]} pixels, alors que sa place demande environ ${Math.round(r.taille[0] * r.mesure.etirement)} pixels de large. Même agrandie, elle restera un peu floue. Une photo plus grande donnera un meilleur résultat.`),
         el('div', { class: 'boutons' }, el('button', { class: 'oui', onclick: () => choisirPhoto(r.cle, async () => { await analyserPhotos(); afficherDiagnostic(); }) }, 'Changer la photo'),
+          CAPA.ia_image && !estLogo(r.cle) ? el('button', { class: 'oui', onclick: () => { ouvrirRetouche(r.cle, async () => { await analyserPhotos(); afficherDiagnostic(); }, false); setTimeout(() => lancerIA('nettete'), 50); } }, '✦ Rendre nette (IA)') : null,
           el('button', { onclick: () => { S.photosVues[cleVue] = true; afficherDiagnostic(); } }, 'Garder'))));
     }
     if (r.proposition) {

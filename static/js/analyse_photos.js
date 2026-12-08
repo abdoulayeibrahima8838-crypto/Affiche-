@@ -152,5 +152,5 @@
     return res;
   }
 
-  window.AnalysePhotos = { analyser, ajusterAuCadre };
+  window.AnalysePhotos = { analyser, ajusterAuCadre, emplacement };
 })();
