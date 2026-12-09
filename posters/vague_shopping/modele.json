@@ -19,82 +19,95 @@
       "cle": "titre",
       "label": "Grand mot",
       "exemple": "Shopping",
-      "max": 10,
-      "requis": true
+      "max": 15,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Shopping ». Conseillé : 2 mots environ."
     },
     {
       "cle": "chez",
       "label": "Petit mot avant le nom",
       "exemple": "Chez",
-      "max": 8
+      "max": 12,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « Chez ». Conseillé : 2 mots environ."
     },
     {
       "cle": "boutique",
       "label": "Nom de la boutique",
       "exemple": "Californie",
-      "max": 18,
-      "requis": true
+      "max": 27,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître. Exemple : « Californie ». Conseillé : 4 mots environ."
     },
     {
       "cle": "liste_titre",
       "label": "Titre de la liste",
       "exemple": "Produits",
-      "max": 14
+      "max": 21,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Produits ». Conseillé : 3 mots environ."
     },
     {
       "cle": "produit_1",
       "label": "Produit 1",
       "exemple": "Robes et pagnes",
-      "max": 24,
-      "requis": true
+      "max": 36,
+      "requis": true,
+      "aide": "Un produit ou une catégorie de produits que vous vendez. Exemple : « Robes et pagnes ». Conseillé : 6 mots environ."
     },
     {
       "cle": "produit_2",
       "label": "Produit 2",
       "exemple": "Sacs à main",
-      "max": 24
+      "max": 36,
+      "aide": "Un produit ou une catégorie de produits que vous vendez. Exemple : « Sacs à main ». Conseillé : 6 mots environ."
     },
     {
       "cle": "produit_3",
       "label": "Produit 3",
       "exemple": "Chaussures",
-      "max": 24
+      "max": 36,
+      "aide": "Un produit ou une catégorie de produits que vous vendez. Exemple : « Chaussures ». Conseillé : 6 mots environ."
     },
     {
       "cle": "produit_4",
       "label": "Produit 4",
       "exemple": "Bijoux",
-      "max": 24
+      "max": 36,
+      "aide": "Un produit ou une catégorie de produits que vous vendez. Exemple : « Bijoux ». Conseillé : 6 mots environ."
     },
     {
       "cle": "produit_5",
       "label": "Produit 5",
       "exemple": "Parfums",
-      "max": 24
+      "max": 36,
+      "aide": "Un produit ou une catégorie de produits que vous vendez. Exemple : « Parfums ». Conseillé : 6 mots environ."
     },
     {
       "cle": "reseau",
       "label": "Réseau social",
       "exemple": "@boutiquecalifornie",
-      "max": 28
+      "max": 42,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @boutiquecalifornie ». Conseillé : 6 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Téléphone",
       "exemple": "+227 90 00 00 00",
-      "max": 20
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "personne_photo",
       "label": "Personne avec vos articles",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     },
     {
       "cle": "logo",
       "label": "Logo (PNG)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
     }
   ],
   "etapes": [

@@ -21,49 +21,56 @@
       "cle": "vertical",
       "label": "Mot vertical (bannière)",
       "exemple": "Joyeux",
-      "max": 7,
-      "requis": true
+      "max": 10,
+      "requis": true,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « Joyeux ». Conseillé : 2 mots environ."
     },
     {
       "cle": "grand_mot",
       "label": "Grand mot en bas",
       "exemple": "Anniv",
-      "max": 8,
-      "requis": true
+      "max": 12,
+      "requis": true,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « Anniv ». Conseillé : 2 mots environ."
     },
     {
       "cle": "prenom",
       "label": "Prénom et nom (écriture)",
       "exemple": "Samira Oumarou",
-      "max": 26,
-      "requis": true
+      "max": 39,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître. Exemple : « Samira Oumarou ». Conseillé : 6 mots environ."
     },
     {
       "cle": "jour",
       "label": "Jour",
       "exemple": "03",
       "max": 2,
-      "requis": true
+      "requis": true,
+      "aide": "Le jour de la semaine, par exemple Samedi. Exemple : « 03 ». Conseillé : 1 mot."
     },
     {
       "cle": "mois",
       "label": "Mois (abrégé)",
       "exemple": "Oct.",
-      "max": 6,
-      "requis": true
+      "max": 9,
+      "requis": true,
+      "aide": "Le mois en toutes lettres. Exemple : « Oct. ». Conseillé : 1 mot."
     },
     {
       "cle": "message",
       "label": "Petit message",
       "exemple": "",
-      "max": 50
+      "max": 75,
+      "aide": "Votre message en une ou deux phrases simples. Conseillé : 12 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "personne_photo",
       "label": "Portrait de la personne",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     }
   ],
   "etapes": [

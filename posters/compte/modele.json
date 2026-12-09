@@ -20,83 +20,96 @@
       "cle": "titre_1",
       "label": "Titre, mot 1",
       "exemple": "La rentrée",
-      "max": 12,
-      "requis": true
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « La rentrée ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre_2",
       "label": "Titre, mot 2",
       "exemple": "arrive",
-      "max": 12
+      "max": 18,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « arrive ». Conseillé : 3 mots environ."
     },
     {
       "cle": "question",
       "label": "Question d'accroche",
       "exemple": "Êtes-vous prêts",
-      "max": 24
+      "max": 36,
+      "aide": "Question d'accroche. Exemple : « Êtes-vous prêts ». Conseillé : 6 mots environ."
     },
     {
       "cle": "jours",
       "label": "Nombre de jours (J-…)",
       "exemple": "5",
       "max": 3,
-      "requis": true
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître. Exemple : « 5 ». Conseillé : 1 mot."
     },
     {
       "cle": "message",
       "label": "Message du bandeau",
       "exemple": "Dernières places disponibles en maternelle et au primaire. Inscrivez vos enfants dès maintenant !",
-      "max": 130
+      "max": 195,
+      "aide": "Votre message en une ou deux phrases simples. Exemple : « Dernières places disponibles en maternelle et au primaire. Inscrivez vos enfants dès maintenant ! ». Conseillé : 30 mots environ."
     },
     {
       "cle": "nom",
       "label": "Nom de l'école",
       "exemple": "Groupe scolaire Votre École",
-      "max": 36,
-      "requis": true
+      "max": 54,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître sur l'affiche. Exemple : « Groupe scolaire Votre École ». Conseillé : 8 mots environ."
     },
     {
       "cle": "reseau",
       "label": "Réseau social",
       "exemple": "@votreecole",
-      "max": 28
+      "max": 42,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @votreecole ». Conseillé : 6 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Téléphone / WhatsApp",
       "exemple": "+227 90 00 00 00",
-      "max": 20,
-      "requis": true
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "telephone_2",
       "label": "Deuxième numéro",
       "exemple": "+227 96 00 00 00",
-      "max": 20
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 96 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "adresse",
       "label": "Adresse",
       "exemple": "Quartier, Niamey",
-      "max": 44,
-      "requis": true
+      "max": 66,
+      "requis": true,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 10 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "enfant_photo",
       "label": "Un enfant joyeux en uniforme (accord des parents)",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     },
     {
       "cle": "batiment_photo",
       "label": "Photo du bâtiment de l'école",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "logo",
       "label": "Écusson de l'école (PNG)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
     }
   ],
   "etapes": [

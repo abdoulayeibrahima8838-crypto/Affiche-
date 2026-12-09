@@ -10,7 +10,7 @@ import json
 import re
 
 COULEUR = re.compile(r"^#[0-9a-fA-F]{6}$")
-CLE = re.compile(r"^[a-z0-9._:/-]{1,400}$")
+CLE = re.compile(r"^(@fond|[a-z0-9._:/-]{1,400})$")
 
 SCRIPT = """<script>(function(){
 function elements(){return Array.prototype.filter.call(document.querySelectorAll('#affiche *, #calques > img'),function(e){
@@ -38,7 +38,17 @@ function appliquer(R){R=R||{};elements().forEach(function(e){
   if(r.f){poser(e,'background-color',r.f);poser(e,'background-image','none');}
   if(r.h)poser(e,'visibility','hidden');
 });}
-window.__retouches=appliquer;appliquer(%s);})();</script>"""
+/* Arrière-plan : couleur du fond de l'affiche et des grands calques de fond (sans photo ni texte) */
+function fond(R){var a=document.getElementById('affiche');if(!a)return;var c=(R['@fond']||{}).f;
+  var cibles=[a].concat(Array.prototype.filter.call(a.querySelectorAll('*'),function(e){
+    if(e.closest('[id^="fx-"]'))return false;var r=e.getBoundingClientRect(),s=getComputedStyle(e);
+    return r.width*r.height>0.8*a.clientWidth*a.clientHeight&&s.backgroundImage.indexOf('url(')<0&&!(e.textContent||'').trim();}));
+  cibles.forEach(function(e){remettreFond(e);if(c){poser(e,'background-color',c);poser(e,'background-image','none');}});}
+function remettreFond(e){var o=JSON.parse(e.getAttribute('data-rof')||'null');if(o){['background-color','background-image'].forEach(function(p,i){
+  if(o[i])e.style.setProperty(p,o[i]);else e.style.removeProperty(p);});e.removeAttribute('data-rof');}
+  e.setAttribute('data-rof',JSON.stringify([e.style.getPropertyValue('background-color'),e.style.getPropertyValue('background-image')]));}
+function tout(R){R=R||{};appliquer(R);fond(R);}
+window.__retouches=tout;tout(%s);})();</script>"""
 
 
 def lire_retouches(brut):

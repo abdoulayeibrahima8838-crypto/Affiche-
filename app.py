@@ -30,6 +30,7 @@ LANCEMENT LOCAL :
 """
 
 import base64
+from types import SimpleNamespace
 import re
 import io
 import json
@@ -190,7 +191,8 @@ def rogner_transparence(image):
 def preparer_photo(fichier, detourer=False):
     """Redresse et réduit la photo. Le détourage se fait avant, dans l'écran de retouche."""
     image = ImageOps.exif_transpose(Image.open(fichier.stream))
-    image.thumbnail((2400, 2400))
+    # 1600 px suffit pour l'affiche en ×2 et garde le rendu rapide sur un petit serveur
+    image.thumbnail((1600, 1600))
     image = image.convert("RGBA")
     image = rogner_transparence(image)
     tampon = io.BytesIO()
@@ -397,14 +399,16 @@ def verifier_textes(modele, textes, precisions):
         "Tu ne réécris pas tout : tu proposes seulement les corrections utiles, zone par zone.\n"
         "- Ne change aucun fait : noms, dates, prix, numéros, lieux restent ceux du client.\n"
         "- Corrige l'orthographe, les accents, la ponctuation et les majuscules.\n"
-        "- Si un texte dépasse la longueur maximale de sa zone, propose une version plus courte qui garde le sens.\n"
+        "- Le texte rapetisse tout seul pour tenir dans sa zone : ne propose une version plus courte que si le texte "
+        "dépasse NETTEMENT la longueur conseillée (plus de 1,5 fois), et garde tout le sens.\n"
         + REGLES_FORMAT +
         "- Ne propose rien pour une zone vide.\n"
         "- Alerte « date » si le jour de la semaine ne correspond pas à la date, ou si la date est passée "
         f"(nous sommes le {time.strftime('%d/%m/%Y')}).\n"
         "- Alerte « coherence » pour un prix promo plus cher que l'ancien, un horaire impossible, etc.\n"
-        "- Alerte « modele » si le sujet du client ne correspond pas à l'usage du modèle "
-        "(par exemple une vente de téléphones sur un modèle de formation) : dis en une phrase quel type d'affiche irait mieux.\n"
+        "- Un modèle sert à TOUS les secteurs : le client l'utilise de façon créative (un modèle « formation » pour une boutique, "
+        "un modèle « beauté » pour une agence…). Ne propose JAMAIS un autre modèle et ne fais aucune alerte sur le choix du modèle. "
+        "Le seul cas : un sujet grave (deuil, décès, maladie) sur un modèle festif, alerte « modele » en une phrase, sans insister.\n"
         "- Ambiance : choisis l'ambiance qui sert le message. naturel = sobre ; lumineux = chaleureux, accueillant ; "
         "contraste = fort, sérieux, sport, chantier ; festif = fête, promo, anniversaire ; premium = haut de gamme, formation payante, beauté. "
         "Déconseille ce qui jure avec le sujet (confettis ou festif pour un deuil, une annonce officielle, la santé grave ; "
@@ -672,7 +676,7 @@ def etendre(modele, source=None, tout=False):
 
 
 def lire_textes(modele, source):
-    return {ch["cle"]: str(source.get(ch["cle"], "") or "").strip()[:200] for ch in modele["champs"]}
+    return {ch["cle"]: str(source.get(ch["cle"], "") or "").strip()[:400] for ch in modele["champs"]}
 
 
 @app.route("/apercu", methods=["POST"])
@@ -1164,9 +1168,35 @@ def verifier():
                                      "Vérifiez vous-même l'orthographe avant de créer."}]})
 
 
+RENDUS = {}
+
+
+def _rendu_affiche(cle, modele, textes, couleurs, fichiers, effets, calques, retouches):
+    job = RENDUS[cle]
+    try:
+        photos = {}
+        for ph in modele["photos"]:
+            if ph["cle"] in fichiers:
+                photos[ph["cle"]] = preparer_photo(fichiers[ph["cle"]])
+        journal(f"création : modèle {modele['id']}, {len(photos)} photo(s)")
+        nom = f"{uuid.uuid4().hex}.jpg"
+        html = html_affiche(modele, textes, marquer_photos(photos, modele) if effets else photos, couleurs)
+        html = appliquer_effets(html, effets, modele["largeur"], modele["hauteur"])
+        sources = {f"calque_{c['n']}": preparer_photo(fichiers[f"calque_{c['n']}"])
+                   for c in calques if f"calque_{c['n']}" in fichiers}
+        html = appliquer_calques(html, calques, sources, modele["largeur"], modele["hauteur"])
+        html = appliquer_retouches(html, retouches)
+        rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
+        job.update(etat="fini", url=f"/static/generated/{nom}")
+    except Exception as e:
+        app.logger.exception("Échec de génération")
+        job.update(etat="erreur", erreur=f"La création n'a pas abouti ({e}). Réessayez.")
+
+
 @app.route("/generate", methods=["POST"])
 def generer():
-    """Crée l'image à partir des textes validés. N'appelle pas Claude."""
+    """Reçoit tout, répond tout de suite, et crée l'image en arrière-plan (pas de délai d'attente dépassé).
+    N'appelle pas Claude."""
     try:
         modele = etendre(MODELES.get(request.form.get("modele", "")), request.form)
         if not modele:
@@ -1180,29 +1210,32 @@ def generer():
             v = request.form.get("couleur_" + nom, "")
             if len(v) == 7 and v.startswith("#"):
                 couleurs[nom] = v
-        photos = {}
-        for ph in modele["photos"]:
-            f = request.files.get(ph["cle"])
-            if f and f.filename:
-                photos[ph["cle"]] = preparer_photo(f)
-        journal(f"création : modèle {modele['id']}, {len(photos)} photo(s)")
-        nom = f"{uuid.uuid4().hex}.jpg"
-        effets = lire_effets(request.form.get("effets", ""))
-        html = html_affiche(modele, textes, marquer_photos(photos, modele) if effets else photos, couleurs)
-        html = appliquer_effets(html, effets, modele["largeur"], modele["hauteur"])
         calques = lire_calques(request.form.get("calques", ""))
-        sources = {}
-        for c in calques:
-            f = request.files.get(f"calque_{c['n']}")
+        cles = [ph["cle"] for ph in modele["photos"]] + [f"calque_{c['n']}" for c in calques]
+        fichiers = {}
+        for k in cles:
+            f = request.files.get(k)
             if f and f.filename:
-                sources[f"calque_{c['n']}"] = preparer_photo(f)
-        html = appliquer_calques(html, calques, sources, modele["largeur"], modele["hauteur"])
-        html = appliquer_retouches(html, lire_retouches(request.form.get("retouches", "")))
-        rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
-        return jsonify({"ok": True, "url": f"/static/generated/{nom}"})
+                fichiers[k] = SimpleNamespace(stream=io.BytesIO(f.read()), filename=f.filename)
+        cle = uuid.uuid4().hex[:12]
+        RENDUS[cle] = {"etat": "en_cours", "debut": time.time()}
+        for k in [k for k, v in RENDUS.items() if time.time() - v["debut"] > 3600]:
+            RENDUS.pop(k, None)
+        threading.Thread(target=_rendu_affiche, daemon=True, args=(
+            cle, modele, textes, couleurs, fichiers, lire_effets(request.form.get("effets", "")), calques,
+            lire_retouches(request.form.get("retouches", "")))).start()
+        return jsonify({"ok": True, "travail": cle})
     except Exception as e:
         app.logger.exception("Échec de génération")
         return jsonify({"ok": False, "error": f"Erreur inattendue : {e}"}), 500
+
+
+@app.route("/rendu/<cle>")
+def suivi_rendu(cle):
+    job = RENDUS.get(cle)
+    if not job:
+        return jsonify({"etat": "erreur", "erreur": "Le serveur a redémarré pendant la création. Relancez-la."}), 404
+    return jsonify({k: v for k, v in job.items() if k != "debut"})
 
 
 @app.route("/sante")

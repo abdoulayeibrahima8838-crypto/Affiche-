@@ -20,82 +20,95 @@
       "cle": "devise",
       "label": "Devise (en haut)",
       "exemple": "Travail · Discipline · Réussite",
-      "max": 60
+      "max": 90,
+      "aide": "Votre devise ou votre promesse, en quelques mots. Exemple : « Travail · Discipline · Réussite ». Conseillé : 14 mots environ."
     },
     {
       "cle": "mot_valeur",
       "label": "Mot-valeur (calligraphie)",
       "exemple": "Excellence",
-      "max": 14,
-      "requis": true
+      "max": 21,
+      "requis": true,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « Excellence ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre_1",
       "label": "Titre, ligne 1",
       "exemple": "Bon mois",
-      "max": 12,
-      "requis": true
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Bon mois ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre_2",
       "label": "Titre, ligne 2",
       "exemple": "de travail",
-      "max": 14
+      "max": 21,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « de travail ». Conseillé : 3 mots environ."
     },
     {
       "cle": "message",
       "label": "Message (2 lignes)",
       "exemple": "À tous nos élèves et à leurs parents, nous souhaitons un excellent mois de",
-      "max": 90
+      "max": 135,
+      "aide": "Votre message en une ou deux phrases simples. Exemple : « À tous nos élèves et à leurs parents, nous souhaitons un excellent mois de ». Conseillé : 21 mots environ."
     },
     {
       "cle": "mois",
       "label": "Mois (pastille)",
       "exemple": "Janvier",
-      "max": 12,
-      "requis": true
+      "max": 18,
+      "requis": true,
+      "aide": "Le mois en toutes lettres. Exemple : « Janvier ». Conseillé : 3 mots environ."
     },
     {
       "cle": "adresse",
       "label": "Adresse",
       "exemple": "Quartier, BP 000, Niamey",
-      "max": 50,
-      "requis": true
+      "max": 75,
+      "requis": true,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, BP 000, Niamey ». Conseillé : 12 mots environ."
     },
     {
       "cle": "whatsapp",
       "label": "WhatsApp",
       "exemple": "+227 90 00 00 00",
-      "max": 20
+      "max": 30,
+      "aide": "Numéro WhatsApp, avec l'indicatif +227. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Téléphone",
       "exemple": "+227 20 00 00 00",
-      "max": 20
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 20 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "telephone_2",
       "label": "Deuxième téléphone",
       "exemple": "",
-      "max": 20
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Conseillé : 5 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "personne_photo",
       "label": "Une personne souriante avec un objet du thème (accord des parents si enfant)",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     },
     {
       "cle": "salle_photo",
       "label": "Photo d'une salle pour le fond",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "logo",
       "label": "Logo de l'établissement (PNG)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
     }
   ],
   "etapes": [

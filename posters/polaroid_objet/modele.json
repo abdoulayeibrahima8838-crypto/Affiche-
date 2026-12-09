@@ -19,68 +19,79 @@
       "cle": "mot_1",
       "label": "Titre, ligne 1 (fine)",
       "exemple": "Journée",
-      "max": 14,
-      "requis": true
+      "max": 21,
+      "requis": true,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Journée ». Conseillé : 3 mots environ."
     },
     {
       "cle": "mot_2",
       "label": "Titre, ligne 2 (grasse)",
       "exemple": "de la",
-      "max": 10
+      "max": 15,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « de la ». Conseillé : 2 mots environ."
     },
     {
       "cle": "mot_3",
       "label": "Titre, ligne 3 (grasse)",
       "exemple": "photo",
-      "max": 10,
-      "requis": true
+      "max": 15,
+      "requis": true,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « photo ». Conseillé : 2 mots environ."
     },
     {
       "cle": "date",
       "label": "Date",
       "exemple": "19.08.2026",
-      "max": 14
+      "max": 21,
+      "aide": "La date telle qu'elle doit apparaître, par exemple « Samedi 12 avril ». Exemple : « 19.08.2026 ». Conseillé : 3 mots environ."
     },
     {
       "cle": "badge_valeur",
       "label": "Badge : valeur",
       "exemple": "-25 %",
-      "max": 7
+      "max": 10,
+      "aide": "Badge : valeur. Exemple : « -25 % ». Conseillé : 2 mots environ."
     },
     {
       "cle": "badge_texte",
       "label": "Badge : texte",
       "exemple": "sur la 1re séance",
-      "max": 20
+      "max": 30,
+      "aide": "Badge : texte. Exemple : « sur la 1re séance ». Conseillé : 5 mots environ."
     },
     {
       "cle": "texte",
       "label": "Texte",
       "exemple": "Venez découvrir notre studio et profitez d'une remise exceptionnelle pendant toute la journée.",
-      "max": 130
+      "max": 195,
+      "aide": "Une ou deux phrases qui présentent votre offre. Exemple : « Venez découvrir notre studio et profitez d'une remise exceptionnelle pendant toute la journée. ». Conseillé : 30 mots environ."
     },
     {
       "cle": "site",
       "label": "Site ou réseau",
       "exemple": "@votrestudio",
-      "max": 30
+      "max": 45,
+      "aide": "Site web ou compte de réseau social (@nom). Exemple : « @votrestudio ». Conseillé : 7 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "objet_photo",
       "label": "Votre produit ou objet (fond uni)",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     },
     {
       "cle": "photo",
       "label": "Photo souvenir",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "logo",
       "label": "Logo (PNG)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
     }
   ],
   "etapes": [

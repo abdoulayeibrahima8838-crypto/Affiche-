@@ -20,111 +20,129 @@
       "cle": "titre_script",
       "label": "Titre en écriture",
       "exemple": "Salon de beauté",
-      "max": 22,
-      "requis": true
+      "max": 33,
+      "requis": true,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Salon de beauté ». Conseillé : 5 mots environ."
     },
     {
       "cle": "titre_caps",
       "label": "Titre en capitales",
       "exemple": "Chez Aïcha",
-      "max": 16,
-      "requis": true
+      "max": 24,
+      "requis": true,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Chez Aïcha ». Conseillé : 4 mots environ."
     },
     {
       "cle": "titre_gauche",
       "label": "Titre colonne gauche",
       "exemple": "Nos services",
-      "max": 16
+      "max": 24,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Nos services ». Conseillé : 4 mots environ."
     },
     {
       "cle": "service_1",
       "label": "Service 1",
       "exemple": "Tresses",
-      "max": 22,
-      "requis": true
+      "max": 33,
+      "requis": true,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Tresses ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_2",
       "label": "Service 2",
       "exemple": "Maquillage",
-      "max": 22
+      "max": 33,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Maquillage ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_3",
       "label": "Service 3",
       "exemple": "Coloration",
-      "max": 22
+      "max": 33,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Coloration ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_4",
       "label": "Service 4",
       "exemple": "Soins du visage",
-      "max": 22
+      "max": 33,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Soins du visage ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_5",
       "label": "Service 5",
       "exemple": "",
-      "max": 22
+      "max": 33,
+      "aide": "Un service que vous proposez, en quelques mots. Conseillé : 5 mots environ."
     },
     {
       "cle": "titre_droite",
       "label": "Titre colonne droite",
       "exemple": "Notre histoire",
-      "max": 16
+      "max": 24,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Notre histoire ». Conseillé : 4 mots environ."
     },
     {
       "cle": "presentation",
       "label": "Présentation",
       "exemple": "Depuis 2015, nous sublimons la beauté naturelle de chaque cliente avec des produits de qualité.",
-      "max": 150
+      "max": 225,
+      "aide": "Présentez votre activité en deux phrases. Exemple : « Depuis 2015, nous sublimons la beauté naturelle de chaque cliente avec des produits de qualité. ». Conseillé : 35 mots environ."
     },
     {
       "cle": "appel",
       "label": "Phrase d'appel",
       "exemple": "Prenez rendez-vous :",
-      "max": 24
+      "max": 36,
+      "aide": "Phrase d'appel. Exemple : « Prenez rendez-vous : ». Conseillé : 6 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Téléphone / WhatsApp",
       "exemple": "+227 90 00 00 00",
-      "max": 20,
-      "requis": true
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "reseau",
       "label": "Réseau social",
       "exemple": "@votremarque",
-      "max": 28
+      "max": 42,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @votremarque ». Conseillé : 6 mots environ."
     },
     {
       "cle": "adresse",
       "label": "Adresse",
       "exemple": "Quartier, Niamey",
-      "max": 44
+      "max": 66,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 10 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "photo_1",
       "label": "Portrait 1",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "photo_2",
       "label": "Portrait 2",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "photo_3",
       "label": "Photo de l'activité (colonne du milieu)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "logo",
       "label": "Logo (PNG)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
     }
   ],
   "etapes": [

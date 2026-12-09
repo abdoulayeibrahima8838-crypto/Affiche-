@@ -126,6 +126,7 @@ h1.grand { font-size: 30px; }
 .outils-etape button { height: 40px; border-radius: 12px; border: 1px solid var(--ligne-2); background: var(--surface); color: inherit; font: inherit; font-size: 12.5px; font-weight: 600; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .outils-etape button:hover { border-color: var(--or); }
 @media (min-width: 960px) { #e-etapes > .outils-etape { grid-column: 2; } }
+.champ .aide { margin: -2px 0 2px; font-size: 12.5px; line-height: 1.45; color: var(--doux-2); }
 .corriger { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); }
 .grille-corr { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .grille-corr .btn { height: 44px; font-size: 13.5px; }
@@ -358,7 +359,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     </div>
   </div>
   <div class="outils-etape" role="toolbar" aria-label="Ajuster l'affiche">
-    <button type="button" onclick="ouvrirEditeur('e-etapes')">Mise en page</button>
+    <button type="button" onclick="ouvrirEditeur('e-etapes')">Disposition</button>
     <button type="button" onclick="ouvrirEditeur('e-etapes', true)">Couleurs</button>
     <button type="button" onclick="ouvrirAmbiance()">Ambiance</button>
     <button type="button" onclick="ajouterImage(() => afficherEtape())">+ Image</button>
@@ -566,7 +567,7 @@ function supprimerCalque(n) {
 }
 const etapeDe = cle => S.m.etapes.findIndex(e => e.champs.includes(cle) || e.photos.includes(cle));
 
-function reduirePhoto(fichier, maxCote = 2400) {
+function reduirePhoto(fichier, maxCote = 1800) {
   return new Promise(resolve => {
     const img = new Image();
     img.onload = () => {
@@ -763,7 +764,7 @@ function champPhoto(cle, rafraichir) {
   if (ok) vig.append(el('img', { src: S.urls[cle], alt: '' }));
   const b = el('button', { class: 'photo-champ' + (ok ? ' ok' : ''), type: 'button', onclick: () => choisirPhoto(cle, rafraichir) },
     vig, el('span', { style: 'flex:1;min-width:0' }, el('strong', {}, def.label),
-      el('small', {}, ok ? 'Ajoutée · ✦ pour retoucher' : (def.detourer ? 'Une photo nette, sujet bien visible' : 'Facultatif'))));
+      el('small', {}, ok ? 'Ajoutée · touchez pour retoucher ou changer' : (def.aide || (def.detourer ? 'Une photo nette, sujet bien visible' : 'Facultatif')))));
   if (!ok) {
     if (!CAPA.ia_image || estLogo(cle)) return b;
     return el('div', { style: 'display:flex;gap:8px;align-items:center' }, b,
@@ -984,13 +985,14 @@ function blocChamps(cles, titre, requis) {
   cles.forEach(cle => {
     const c = champ(cle), long = c.max > 50, id = 'f-' + cle;
     const signale = S.diag && S.diag.manquants && S.diag.manquants.includes(cle);
-    const input = el(long ? 'textarea' : 'input', { id, placeholder: c.exemple ? 'Ex : ' + c.exemple : '', maxlength: 200, autocomplete: 'off', rows: long ? 3 : null });
+    const input = el(long ? 'textarea' : 'input', { id, placeholder: c.exemple ? 'Ex : ' + c.exemple : '', maxlength: 400, autocomplete: 'off', rows: long ? 3 : null, 'aria-describedby': c.aide ? id + '-aide' : null });
     input.value = S.textes[cle] || '';
     const cpt = el('span', { class: 'compteur' });
-    const maj = () => { const l = input.value.length; cpt.textContent = l > c.max ? `${l} / ${c.max} · sera raccourci` : `${l} / ${c.max}`; cpt.classList.toggle('trop', l > c.max); };
+    const maj = () => { const l = input.value.length; cpt.textContent = l > c.max * 2 ? `${l} caractères · très long, le texte sera petit` : l > c.max ? `${l} / ${c.max} conseillés · le texte sera un peu plus petit` : `${l} / ${c.max} conseillés`; cpt.classList.toggle('trop', l > c.max * 2); };
     input.addEventListener('input', () => { S.textes[cle] = input.value; maj(); planifierApercu(); });
     maj();
-    fs.append(el('div', { class: 'champ' + (signale ? ' signale' : '') }, el('label', { for: id }, c.label + (c.requis ? ' *' : '')), input, cpt));
+    fs.append(el('div', { class: 'champ' + (signale ? ' signale' : '') }, el('label', { for: id }, c.label + (c.requis ? ' *' : '')),
+      c.aide ? el('p', { class: 'aide', id: id + '-aide' }, c.aide) : null, input, cpt));
   });
   return fs;
 }
@@ -1172,7 +1174,7 @@ async function ouvrirVerif() {
   }
   c.append(el('div', { class: 'attente' }, el('div', { class: 'anneau' }),
     el('div', {}, el('h1', { style: 'font-size:22px' }, 'On relit votre affiche'), el('p', { class: 'sous', style: 'margin-top:6px' }, 'Rien n\'est encore créé.')),
-    el('div', { class: 'etapes-attente', id: 'etapes-verif' }, ...['Informations obligatoires', 'Orthographe et accents', 'Longueur des textes', 'Dates, prix et numéros', 'Le modèle correspond au sujet', 'Taille et cadrage des photos'].map(t => el('div', {}, el('i'), t)))));
+    el('div', { class: 'etapes-attente', id: 'etapes-verif' }, ...['Informations obligatoires', 'Orthographe et accents', 'Longueur des textes', 'Dates, prix et numéros', 'Ambiance et couleurs', 'Taille et cadrage des photos'].map(t => el('div', {}, el('i'), t)))));
   const photosPretes = analyserPhotos();
   const lignes = [...document.querySelectorAll('#etapes-verif div')];
   let k = 0; const anim = setInterval(() => { if (k < lignes.length - 1) lignes[k++].classList.add('ok'); }, 700);
@@ -1390,11 +1392,21 @@ async function creer() {
     if (S.retouches && Object.keys(S.retouches).length) fd.append('retouches', JSON.stringify(S.retouches));
     if (calquesActifs().length) fd.append('calques', JSON.stringify(calquesActifs()));
     for (const [cle, f] of Object.entries(S.photos)) fd.append(cle, f, cle + (f.type && f.type.includes('png') ? '.png' : '.jpg'));
-    const ctrl = new AbortController(); const minuteur = setTimeout(() => ctrl.abort(), 150000);
+    // envoi, puis suivi de la création en arrière-plan : aucune limite de temps côté serveur
+    const ctrl = new AbortController(); const minuteur = setTimeout(() => ctrl.abort(), 180000);
     const res = await fetch('/generate', { method: 'POST', body: fd, signal: ctrl.signal });
     clearTimeout(minuteur);
-    const r = await res.json().catch(() => ({ ok: false, error: 'Le serveur a mis trop de temps. Réessayez dans une minute.' }));
-    if (!r.ok) throw new Error(r.error);
+    const envoi = await res.json().catch(() => ({ ok: false, error: 'Le serveur ne répond pas. Il se réveille peut-être : réessayez dans une minute.' }));
+    if (!envoi.ok) throw new Error(envoi.error);
+    let r = { ok: false };
+    for (let essai = 0; essai < 150; essai++) {
+      await new Promise(ok => setTimeout(ok, 2000));
+      let j;
+      try { j = await (await fetch('/rendu/' + envoi.travail)).json(); } catch (e) { continue; }
+      if (j.etat === 'fini') { r = { ok: true, url: j.url }; break; }
+      if (j.etat === 'erreur') throw new Error(j.erreur);
+    }
+    if (!r.ok) throw new Error('La création prend trop de temps. Réessayez dans un moment.');
     clearInterval(anim);
     S.verifie = true; S.resultat = r.url; sauverBrouillon();
     $('res-img').src = r.url; $('res-dl').href = r.url;
@@ -1521,6 +1533,7 @@ function panneauEditeur() {
       el('h3', { style: 'margin-top:6px' }, 'Couleurs de toute l\'affiche'),
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Principale'), nuancier(S.couleurs.principale, c => { if (c) { S.couleurs.principale = c; chargerEditeur(); } })),
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Accent'), nuancier(S.couleurs.accent, c => { if (c) { S.couleurs.accent = c; chargerEditeur(); } })),
+      el('div', { class: 'ligne-ed' }, el('span', {}, 'Arrière-plan'), nuancier((S.retouches['@fond'] || {}).f, c => { memoriser(); if (c) S.retouches['@fond'] = { f: c }; else delete S.retouches['@fond']; edAppliquer(); panneauEditeur(); }, true)),
       el('h3', { style: 'margin-top:6px' }, 'Une image en plus'),
       el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Logo partenaire, produit, photo… Elle se place au centre : faites-la glisser et réglez sa taille.'),
       el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: () => ajouterImage(() => chargerEditeur()) }, '+ Ajouter une image'),

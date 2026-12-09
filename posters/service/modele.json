@@ -20,96 +20,111 @@
       "cle": "titre_1",
       "label": "Titre, ligne 1",
       "exemple": "Votre linge",
-      "max": 14,
-      "requis": true
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Votre linge ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre_2",
       "label": "Titre, ligne 2 (avec !)",
       "exemple": "impeccable !",
-      "max": 14,
-      "requis": true
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « impeccable ! ». Conseillé : 3 mots environ."
     },
     {
       "cle": "sous_titre",
       "label": "Sous-titre",
       "exemple": "Lavé, repassé et livré chez vous en 48 heures.",
-      "max": 70
+      "max": 105,
+      "aide": "Une phrase qui complète le titre. Exemple : « Lavé, repassé et livré chez vous en 48 heures. ». Conseillé : 16 mots environ."
     },
     {
       "cle": "service_1_titre",
       "label": "Service 1 : titre",
       "exemple": "Lavage",
-      "max": 20,
-      "requis": true
+      "max": 30,
+      "requis": true,
+      "aide": "Le nom du service, en 2 ou 3 mots. Exemple : « Lavage ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_1_detail",
       "label": "Service 1 : détail",
       "exemple": "Linge de maison et vêtements",
-      "max": 44
+      "max": 66,
+      "aide": "Une précision sur ce service : ce qu'il comprend, à qui il s'adresse. Exemple : « Linge de maison et vêtements ». Conseillé : 10 mots environ."
     },
     {
       "cle": "service_2_titre",
       "label": "Service 2 : titre",
       "exemple": "Repassage",
-      "max": 20,
-      "requis": true
+      "max": 30,
+      "requis": true,
+      "aide": "Le nom du service, en 2 ou 3 mots. Exemple : « Repassage ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_2_detail",
       "label": "Service 2 : détail",
       "exemple": "Bazin, costumes, chemises",
-      "max": 44
+      "max": 66,
+      "aide": "Une précision sur ce service : ce qu'il comprend, à qui il s'adresse. Exemple : « Bazin, costumes, chemises ». Conseillé : 10 mots environ."
     },
     {
       "cle": "service_3_titre",
       "label": "Service 3 : titre",
       "exemple": "Teinture",
-      "max": 20
+      "max": 30,
+      "aide": "Le nom du service, en 2 ou 3 mots. Exemple : « Teinture ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_3_detail",
       "label": "Service 3 : détail",
       "exemple": "Couleurs ravivées",
-      "max": 44
+      "max": 66,
+      "aide": "Une précision sur ce service : ce qu'il comprend, à qui il s'adresse. Exemple : « Couleurs ravivées ». Conseillé : 10 mots environ."
     },
     {
       "cle": "service_4_titre",
       "label": "Service 4 : titre",
       "exemple": "Livraison",
-      "max": 20
+      "max": 30,
+      "aide": "Le nom du service, en 2 ou 3 mots. Exemple : « Livraison ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_4_detail",
       "label": "Service 4 : détail",
       "exemple": "Récupéré et rapporté chez vous",
-      "max": 44
+      "max": 66,
+      "aide": "Une précision sur ce service : ce qu'il comprend, à qui il s'adresse. Exemple : « Récupéré et rapporté chez vous ». Conseillé : 10 mots environ."
     },
     {
       "cle": "devise",
       "label": "Devise",
       "exemple": "Propre, rapide, soigné",
-      "max": 34
+      "max": 51,
+      "aide": "Votre devise ou votre promesse, en quelques mots. Exemple : « Propre, rapide, soigné ». Conseillé : 8 mots environ."
     },
     {
       "cle": "reseau",
       "label": "Réseau ou téléphone",
       "exemple": "+227 90 00 00 00",
-      "max": 26,
-      "requis": true
+      "max": 39,
+      "requis": true,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « +227 90 00 00 00 ». Conseillé : 6 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "scene_photo",
       "label": "Photo : vous avec un client",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     },
     {
       "cle": "logo",
       "label": "Logo (PNG)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
     }
   ],
   "etapes": [

@@ -19,101 +19,117 @@
       "cle": "etablissement",
       "label": "Nom de l'établissement",
       "exemple": "Votre établissement",
-      "max": 40,
-      "requis": true
+      "max": 60,
+      "requis": true,
+      "aide": "Le nom de votre établissement. Exemple : « Votre établissement ». Conseillé : 9 mots environ."
     },
     {
       "cle": "reseau",
       "label": "Réseau social",
       "exemple": "@votreetablissement",
-      "max": 26
+      "max": 39,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @votreetablissement ». Conseillé : 6 mots environ."
     },
     {
       "cle": "titre_mot",
       "label": "Titre : mot mis en valeur",
       "exemple": "Payez",
-      "max": 10,
-      "requis": true
+      "max": 15,
+      "requis": true,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Payez ». Conseillé : 2 mots environ."
     },
     {
       "cle": "titre_2",
       "label": "Titre, ligne 2",
       "exemple": "vos frais",
-      "max": 14,
-      "requis": true
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « vos frais ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre_3",
       "label": "Titre, ligne 3",
       "exemple": "en 2 minutes",
-      "max": 14
+      "max": 21,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « en 2 minutes ». Conseillé : 3 mots environ."
     },
     {
       "cle": "option_1_titre",
       "label": "Option 1 : titre",
       "exemple": "En ligne",
-      "max": 16,
-      "requis": true
+      "max": 24,
+      "requis": true,
+      "aide": "Le nom de l'option, en 1 à 3 mots. Exemple : « En ligne ». Conseillé : 4 mots environ."
     },
     {
       "cle": "option_1_detail",
       "label": "Option 1 : détail",
       "exemple": "Depuis votre téléphone, 24 h/24",
-      "max": 44
+      "max": 66,
+      "aide": "Comment fonctionne cette option. Exemple : « Depuis votre téléphone, 24 h/24 ». Conseillé : 10 mots environ."
     },
     {
       "cle": "option_2_titre",
       "label": "Option 2 : titre",
       "exemple": "Sur place",
-      "max": 16
+      "max": 24,
+      "aide": "Le nom de l'option, en 1 à 3 mots. Exemple : « Sur place ». Conseillé : 4 mots environ."
     },
     {
       "cle": "option_2_detail",
       "label": "Option 2 : détail",
       "exemple": "À l'accueil, du lundi au vendredi",
-      "max": 44
+      "max": 66,
+      "aide": "Comment fonctionne cette option. Exemple : « À l'accueil, du lundi au vendredi ». Conseillé : 10 mots environ."
     },
     {
       "cle": "adresse",
       "label": "Adresse",
       "exemple": "Quartier, Niamey",
-      "max": 34,
-      "requis": true
+      "max": 51,
+      "requis": true,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 8 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Téléphone / WhatsApp",
       "exemple": "+227 90 00 00 00",
-      "max": 20,
-      "requis": true
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "telephone_2",
       "label": "Deuxième numéro",
       "exemple": "",
-      "max": 20
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Conseillé : 5 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "capture",
       "label": "Capture d'écran du service (sans données personnelles)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "personne_photo",
       "label": "Personne qui montre l'écran",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     },
     {
       "cle": "lieu_photo",
       "label": "Photo du lieu (option sur place)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "logo",
       "label": "Logo (PNG)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
     }
   ],
   "etapes": [

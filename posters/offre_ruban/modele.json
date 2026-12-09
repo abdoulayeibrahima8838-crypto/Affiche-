@@ -21,96 +21,111 @@
       "cle": "titre_script",
       "label": "Titre en écriture",
       "exemple": "Beauté",
-      "max": 14
+      "max": 21,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Beauté ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre",
       "label": "Grand titre",
       "exemple": "Salon",
-      "max": 10,
-      "requis": true
+      "max": 15,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Salon ». Conseillé : 2 mots environ."
     },
     {
       "cle": "offre",
       "label": "Texte du ruban",
       "exemple": "Offre limitée",
-      "max": 22,
-      "requis": true
+      "max": 33,
+      "requis": true,
+      "aide": "Texte du ruban. Exemple : « Offre limitée ». Conseillé : 5 mots environ."
     },
     {
       "cle": "texte",
       "label": "Texte",
       "exemple": "Profitez de -20 % sur tous nos soins jusqu'au 31 décembre. Places limitées, réservez vite.",
-      "max": 130
+      "max": 195,
+      "aide": "Une ou deux phrases qui présentent votre offre. Exemple : « Profitez de -20 % sur tous nos soins jusqu'au 31 décembre. Places limitées, réservez vite. ». Conseillé : 30 mots environ."
     },
     {
       "cle": "services_titre",
       "label": "Titre de la carte",
       "exemple": "Services",
-      "max": 16
+      "max": 24,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Services ». Conseillé : 4 mots environ."
     },
     {
       "cle": "service_1",
       "label": "Service 1",
       "exemple": "Soins du visage",
-      "max": 24,
-      "requis": true
+      "max": 36,
+      "requis": true,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Soins du visage ». Conseillé : 6 mots environ."
     },
     {
       "cle": "service_2",
       "label": "Service 2",
       "exemple": "Manucure",
-      "max": 24
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Manucure ». Conseillé : 6 mots environ."
     },
     {
       "cle": "service_3",
       "label": "Service 3",
       "exemple": "Pédicure",
-      "max": 24
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Pédicure ». Conseillé : 6 mots environ."
     },
     {
       "cle": "service_4",
       "label": "Service 4",
       "exemple": "Maquillage",
-      "max": 24
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Maquillage ». Conseillé : 6 mots environ."
     },
     {
       "cle": "service_5",
       "label": "Service 5",
       "exemple": "Épilation",
-      "max": 24
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Épilation ». Conseillé : 6 mots environ."
     },
     {
       "cle": "service_6",
       "label": "Service 6",
       "exemple": "Et plus encore",
-      "max": 24
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Et plus encore ». Conseillé : 6 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Téléphone",
       "exemple": "+227 90 00 00 00",
-      "max": 20,
-      "requis": true
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "email",
       "label": "E-mail",
       "exemple": "contact@votresalon.com",
-      "max": 34
+      "max": 51,
+      "aide": "Adresse e-mail ou site web. Exemple : « contact@votresalon.com ». Conseillé : 8 mots environ."
     },
     {
       "cle": "adresse",
       "label": "Adresse",
       "exemple": "Quartier, Niamey",
-      "max": 36
+      "max": 54,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 8 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "portrait_photo",
       "label": "Portrait souriant",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     }
   ],
   "etapes": [

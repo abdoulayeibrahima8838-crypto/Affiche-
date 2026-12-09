@@ -20,109 +20,126 @@
       "cle": "organisateur",
       "label": "Organisateur (écriture)",
       "exemple": "Atelier Zara",
-      "max": 24
+      "max": 36,
+      "aide": "Qui organise : nom de la structure ou de la personne. Exemple : « Atelier Zara ». Conseillé : 6 mots environ."
     },
     {
       "cle": "titre_1",
       "label": "Titre, ligne 1",
       "exemple": "Grande",
-      "max": 12,
-      "requis": true
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Grande ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre_2",
       "label": "Titre, ligne 2",
       "exemple": "formation",
-      "max": 12,
-      "requis": true
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « formation ». Conseillé : 3 mots environ."
     },
     {
       "cle": "sous_titre",
       "label": "Sous-titre (bandeau)",
       "exemple": "Foulards et éventails",
-      "max": 30,
-      "requis": true
+      "max": 45,
+      "requis": true,
+      "aide": "Une phrase qui complète le titre. Exemple : « Foulards et éventails ». Conseillé : 7 mots environ."
     },
     {
       "cle": "dates",
       "label": "Dates",
       "exemple": "25 – 26",
-      "max": 9,
-      "requis": true
+      "max": 14,
+      "requis": true,
+      "aide": "Les jours concernés, par exemple « 25 – 26 ». Exemple : « 25 – 26 ». Conseillé : 2 mots environ."
     },
     {
       "cle": "mois",
       "label": "Mois et année",
       "exemple": "Août 2026",
-      "max": 14,
-      "requis": true
+      "max": 21,
+      "requis": true,
+      "aide": "Le mois en toutes lettres. Exemple : « Août 2026 ». Conseillé : 3 mots environ."
     },
     {
       "cle": "limite",
       "label": "Date limite d'inscription",
       "exemple": "Inscription avant le 20 août",
-      "max": 32
+      "max": 48,
+      "aide": "Date limite d'inscription. Exemple : « Inscription avant le 20 août ». Conseillé : 7 mots environ."
     },
     {
       "cle": "inscription",
       "label": "Prix d'inscription",
       "exemple": "5 000 F",
-      "max": 12
+      "max": 18,
+      "aide": "Le montant de l'inscription, avec la devise. Exemple : « 5 000 F ». Conseillé : 3 mots environ."
     },
     {
       "cle": "participation",
       "label": "Prix de participation",
       "exemple": "40 000 F",
-      "max": 12,
-      "requis": true
+      "max": 18,
+      "requis": true,
+      "aide": "Le montant de la participation, avec la devise. Exemple : « 40 000 F ». Conseillé : 3 mots environ."
     },
     {
       "cle": "lieu",
       "label": "Lieu",
       "exemple": "Quartier, près du stade",
-      "max": 36,
-      "requis": true
+      "max": 54,
+      "requis": true,
+      "aide": "L'endroit : quartier, salle ou repère connu. Exemple : « Quartier, près du stade ». Conseillé : 8 mots environ."
     },
     {
       "cle": "nb",
       "label": "Note",
       "exemple": "Matériel offert : vous repartez avec vos créations",
-      "max": 80
+      "max": 120,
+      "aide": "Note. Exemple : « Matériel offert : vous repartez avec vos créations ». Conseillé : 18 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Téléphone",
       "exemple": "+227 90 00 00 00",
-      "max": 30,
-      "requis": true
+      "max": 45,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 7 mots environ."
     },
     {
       "cle": "places",
       "label": "Mention",
       "exemple": "Places limitées",
-      "max": 22
+      "max": 33,
+      "aide": "Le nombre de places, par exemple « 30 places seulement ». Exemple : « Places limitées ». Conseillé : 5 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "portrait_photo",
       "label": "Portrait (en haut à droite)",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     },
     {
       "cle": "photo_1",
       "label": "Réalisation 1",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "photo_2",
       "label": "Réalisation 2",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "photo_3",
       "label": "Réalisation 3",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     }
   ],
   "etapes": [

@@ -21,121 +21,141 @@
       "cle": "surtitre",
       "label": "Petit titre",
       "exemple": "Photographie professionnelle",
-      "max": 34
+      "max": 51,
+      "aide": "Le petit texte au-dessus du titre : le type d'événement ou d'annonce. Exemple : « Photographie professionnelle ». Conseillé : 8 mots environ."
     },
     {
       "cle": "titre",
       "label": "Grand titre",
       "exemple": "Studio",
-      "max": 9,
-      "requis": true
+      "max": 14,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Studio ». Conseillé : 2 mots environ."
     },
     {
       "cle": "titre_script",
       "label": "Titre en écriture",
       "exemple": "Offre spéciale",
-      "max": 18
+      "max": 27,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Offre spéciale ». Conseillé : 4 mots environ."
     },
     {
       "cle": "services_titre",
       "label": "Titre de la liste",
       "exemple": "Nos services",
-      "max": 16
+      "max": 24,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Nos services ». Conseillé : 4 mots environ."
     },
     {
       "cle": "service_1",
       "label": "Service 1",
       "exemple": "Mariages",
-      "max": 20,
-      "requis": true
+      "max": 30,
+      "requis": true,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Mariages ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_2",
       "label": "Service 2",
       "exemple": "Baptêmes",
-      "max": 20
+      "max": 30,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Baptêmes ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_3",
       "label": "Service 3",
       "exemple": "Mode",
-      "max": 20
+      "max": 30,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Mode ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_4",
       "label": "Service 4",
       "exemple": "Entreprises",
-      "max": 20
+      "max": 30,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Entreprises ». Conseillé : 5 mots environ."
     },
     {
       "cle": "service_5",
       "label": "Service 5",
       "exemple": "Portraits",
-      "max": 20
+      "max": 30,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Portraits ». Conseillé : 5 mots environ."
     },
     {
       "cle": "appel",
       "label": "Phrase d'appel",
       "exemple": "On vous attend !",
-      "max": 24
+      "max": 36,
+      "aide": "Phrase d'appel. Exemple : « On vous attend ! ». Conseillé : 6 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Téléphone",
       "exemple": "+227 90 00 00 00",
-      "max": 20,
-      "requis": true
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "reseau",
       "label": "Réseau ou site",
       "exemple": "@studiophoto",
-      "max": 28
+      "max": 42,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @studiophoto ». Conseillé : 6 mots environ."
     },
     {
       "cle": "prix",
       "label": "Prix (badge)",
       "exemple": "15 000 F",
-      "max": 9
+      "max": 14,
+      "aide": "Le montant avec la devise, par exemple 5 000 F ou 25 000 FCFA. Exemple : « 15 000 F ». Conseillé : 2 mots environ."
     },
     {
       "cle": "prix_texte",
       "label": "Texte du badge",
       "exemple": "la séance photo",
-      "max": 24
+      "max": 36,
+      "aide": "Texte du badge. Exemple : « la séance photo ». Conseillé : 6 mots environ."
     },
     {
       "cle": "remise",
       "label": "Remise (coin)",
       "exemple": "-50 %",
-      "max": 6
+      "max": 9,
+      "aide": "La réduction, par exemple -20 %. Exemple : « -50 % ». Conseillé : 1 mot."
     }
   ],
   "photos": [
     {
       "cle": "photo_1",
       "label": "Photo 1",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "photo_2",
       "label": "Photo 2",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "photo_3",
       "label": "Photo 3",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "photo_4",
       "label": "Photo 4",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "photo_5",
       "label": "Photo 5",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     }
   ],
   "etapes": [

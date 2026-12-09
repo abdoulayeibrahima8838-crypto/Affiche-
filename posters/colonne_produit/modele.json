@@ -20,58 +20,67 @@
       "cle": "titre_1",
       "label": "Titre, ligne 1",
       "exemple": "Promo",
-      "max": 10,
-      "requis": true
+      "max": 15,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Promo ». Conseillé : 2 mots environ."
     },
     {
       "cle": "titre_2",
       "label": "Titre, ligne 2",
       "exemple": "Hamburger",
-      "max": 12,
-      "requis": true
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Hamburger ». Conseillé : 3 mots environ."
     },
     {
       "cle": "texte",
       "label": "Texte",
       "exemple": "Commandez dès maintenant votre burger préféré à un prix imbattable.",
-      "max": 90
+      "max": 135,
+      "aide": "Une ou deux phrases qui présentent votre offre. Exemple : « Commandez dès maintenant votre burger préféré à un prix imbattable. ». Conseillé : 21 mots environ."
     },
     {
       "cle": "nouveau_prix",
       "label": "Nouveau prix",
       "exemple": "800 F",
-      "max": 9,
-      "requis": true
+      "max": 14,
+      "requis": true,
+      "aide": "Le prix en promotion, avec la devise. Exemple : « 800 F ». Conseillé : 2 mots environ."
     },
     {
       "cle": "ancien_prix",
       "label": "Ancien prix",
       "exemple": "1 000 F",
-      "max": 9
+      "max": 14,
+      "aide": "L'ancien prix, plus élevé que le nouveau. Exemple : « 1 000 F ». Conseillé : 2 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Téléphone",
       "exemple": "+227 90 00 00 00",
-      "max": 20
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "adresse",
       "label": "Adresse",
       "exemple": "Quartier, Niamey",
-      "max": 34
+      "max": 51,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 8 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "produit_photo",
       "label": "Le produit (fond uni)",
-      "detourer": true
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
     },
     {
       "cle": "logo",
       "label": "Logo (PNG)",
-      "detourer": false
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
     }
   ],
   "etapes": [

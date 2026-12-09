@@ -20,203 +20,235 @@
       "cle": "surtitre",
       "label": "Intitulé (surtitre)",
       "exemple": "Journée de formation",
-      "max": 30,
-      "requis": true
+      "max": 45,
+      "requis": true,
+      "aide": "Le petit texte au-dessus du titre : le type d'événement ou d'annonce. Exemple : « Journée de formation ». Conseillé : 7 mots environ."
     },
     {
       "cle": "titre_1",
       "label": "Titre, segment 1 (gras blanc)",
       "exemple": "Maîtrisez",
-      "max": 12,
-      "requis": true
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Maîtrisez ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre_2",
       "label": "Titre, segment 2 (gras couleur)",
       "exemple": "Excel",
-      "max": 12,
-      "requis": true
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Excel ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre_3",
       "label": "Titre, segment 3 (italique fin)",
       "exemple": "pour piloter",
-      "max": 16
+      "max": 24,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « pour piloter ». Conseillé : 4 mots environ."
     },
     {
       "cle": "titre_4",
       "label": "Titre, segment 4 (gras blanc)",
       "exemple": "votre activité",
-      "max": 14
+      "max": 21,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « votre activité ». Conseillé : 3 mots environ."
     },
     {
       "cle": "titre_5",
       "label": "Titre, segment 5 (italique doré)",
       "exemple": "en une journée",
-      "max": 16
+      "max": 24,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « en une journée ». Conseillé : 4 mots environ."
     },
     {
       "cle": "places",
       "label": "Nombre de places",
       "exemple": "30 places seulement",
-      "max": 22
+      "max": 33,
+      "aide": "Le nombre de places, par exemple « 30 places seulement ». Exemple : « 30 places seulement ». Conseillé : 5 mots environ."
     },
     {
       "cle": "jour",
       "label": "Jour de la semaine",
       "exemple": "Samedi",
-      "max": 10,
-      "requis": true
+      "max": 15,
+      "requis": true,
+      "aide": "Le jour de la semaine, par exemple Samedi. Exemple : « Samedi ». Conseillé : 2 mots environ."
     },
     {
       "cle": "date_num",
       "label": "Jour du mois (chiffre)",
       "exemple": "19",
       "max": 2,
-      "requis": true
+      "requis": true,
+      "aide": "Jour du mois (chiffre). Exemple : « 19 ». Conseillé : 1 mot."
     },
     {
       "cle": "mois",
       "label": "Mois",
       "exemple": "Décembre",
-      "max": 10,
-      "requis": true
+      "max": 15,
+      "requis": true,
+      "aide": "Le mois en toutes lettres. Exemple : « Décembre ». Conseillé : 2 mots environ."
     },
     {
       "cle": "annee",
       "label": "Année",
       "exemple": "2026",
       "max": 4,
-      "requis": true
+      "requis": true,
+      "aide": "L'année, en chiffres. Exemple : « 2026 ». Conseillé : 1 mot."
     },
     {
       "cle": "heure",
       "label": "Heure de début",
       "exemple": "8 h 30",
-      "max": 10
+      "max": 15,
+      "aide": "L'heure de début, par exemple 8 h 30. Exemple : « 8 h 30 ». Conseillé : 2 mots environ."
     },
     {
       "cle": "photo_1_legende",
       "label": "Légende photo 1",
       "exemple": "Le lieu",
-      "max": 26
+      "max": 39,
+      "aide": "Légende photo 1. Exemple : « Le lieu ». Conseillé : 6 mots environ."
     },
     {
       "cle": "photo_2_legende",
       "label": "Légende photo 2",
       "exemple": "La salle",
-      "max": 26
+      "max": 39,
+      "aide": "Légende photo 2. Exemple : « La salle ». Conseillé : 6 mots environ."
     },
     {
       "cle": "prog_1_titre",
       "label": "Programme 1 : titre",
       "exemple": "Les bases",
-      "max": 22,
-      "requis": true
+      "max": 33,
+      "requis": true,
+      "aide": "Le nom de la séance ou du module. Exemple : « Les bases ». Conseillé : 5 mots environ."
     },
     {
       "cle": "prog_1_detail",
       "label": "Programme 1 : détail",
       "exemple": "Formules et mise en forme",
-      "max": 36
+      "max": 54,
+      "aide": "Ce qu'on y apprend ou fait. Exemple : « Formules et mise en forme ». Conseillé : 8 mots environ."
     },
     {
       "cle": "prog_2_titre",
       "label": "Programme 2 : titre",
       "exemple": "Tableaux croisés",
-      "max": 22
+      "max": 33,
+      "aide": "Le nom de la séance ou du module. Exemple : « Tableaux croisés ». Conseillé : 5 mots environ."
     },
     {
       "cle": "prog_2_detail",
       "label": "Programme 2 : détail",
       "exemple": "Analyser vos ventes",
-      "max": 36
+      "max": 54,
+      "aide": "Ce qu'on y apprend ou fait. Exemple : « Analyser vos ventes ». Conseillé : 8 mots environ."
     },
     {
       "cle": "prog_3_titre",
       "label": "Programme 3 : titre",
       "exemple": "Graphiques",
-      "max": 22
+      "max": 33,
+      "aide": "Le nom de la séance ou du module. Exemple : « Graphiques ». Conseillé : 5 mots environ."
     },
     {
       "cle": "prog_3_detail",
       "label": "Programme 3 : détail",
       "exemple": "Présenter vos chiffres",
-      "max": 36
+      "max": 54,
+      "aide": "Ce qu'on y apprend ou fait. Exemple : « Présenter vos chiffres ». Conseillé : 8 mots environ."
     },
     {
       "cle": "prog_4_titre",
       "label": "Programme 4 : titre",
       "exemple": "Cas pratique",
-      "max": 22
+      "max": 33,
+      "aide": "Le nom de la séance ou du module. Exemple : « Cas pratique ». Conseillé : 5 mots environ."
     },
     {
       "cle": "prog_4_detail",
       "label": "Programme 4 : détail",
       "exemple": "Votre propre tableau de bord",
-      "max": 36
+      "max": 54,
+      "aide": "Ce qu'on y apprend ou fait. Exemple : « Votre propre tableau de bord ». Conseillé : 8 mots environ."
     },
     {
       "cle": "mots_cles",
       "label": "Mots sur le livre (2 à 3)",
       "exemple": "Excel · Données · Gestion",
-      "max": 34
+      "max": 51,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « Excel · Données · Gestion ». Conseillé : 8 mots environ."
     },
     {
       "cle": "prix",
       "label": "Prix",
       "exemple": "25 000 FCFA",
-      "max": 14,
-      "requis": true
+      "max": 21,
+      "requis": true,
+      "aide": "Le montant avec la devise, par exemple 5 000 F ou 25 000 FCFA. Exemple : « 25 000 FCFA ». Conseillé : 3 mots environ."
     },
     {
       "cle": "inclus",
       "label": "Ce que le prix inclut",
       "exemple": "Pause-café, déjeuner, attestation",
-      "max": 40
+      "max": 60,
+      "aide": "Ce que le prix inclut. Exemple : « Pause-café, déjeuner, attestation ». Conseillé : 9 mots environ."
     },
     {
       "cle": "materiel",
       "label": "Matériel à apporter",
       "exemple": "Ordinateur portable",
-      "max": 30
+      "max": 45,
+      "aide": "Matériel à apporter. Exemple : « Ordinateur portable ». Conseillé : 7 mots environ."
     },
     {
       "cle": "telephone",
       "label": "Numéro d'inscription",
       "exemple": "+227 90 00 00 00",
-      "max": 20,
-      "requis": true
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "telephone_2",
       "label": "Deuxième numéro",
       "exemple": "",
-      "max": 20
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Conseillé : 5 mots environ."
     },
     {
       "cle": "mention",
       "label": "Mention en bas",
       "exemple": "Inscriptions ouvertes",
-      "max": 30
+      "max": 45,
+      "aide": "Mention en bas. Exemple : « Inscriptions ouvertes ». Conseillé : 7 mots environ."
     },
     {
       "cle": "organisateur",
       "label": "Organisateur",
       "exemple": "Votre structure",
-      "max": 28
+      "max": 42,
+      "aide": "Qui organise : nom de la structure ou de la personne. Exemple : « Votre structure ». Conseillé : 6 mots environ."
     }
   ],
   "photos": [
     {
       "cle": "lieu_photo",
       "label": "Façade du lieu",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     },
     {
       "cle": "salle_photo",
       "label": "Photo de la salle",
-      "detourer": false
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
     }
   ],
   "etapes": [
