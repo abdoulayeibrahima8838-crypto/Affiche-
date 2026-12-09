@@ -550,7 +550,16 @@ function reduirePhoto(fichier, maxCote = 2400) {
       cv.toBlob(b => resolve(b || fichier), png ? 'image/png' : 'image/jpeg', 0.86);
       URL.revokeObjectURL(img.src);
     };
-    img.onerror = () => resolve(fichier);
+    // format que le navigateur ne sait pas lire (HEIC/HEIF des iPhone et de certains Samsung) : le serveur le convertit
+    img.onerror = async () => {
+      URL.revokeObjectURL(img.src);
+      try {
+        const fd = new FormData(); fd.append('image', fichier, fichier.name || 'photo');
+        const r = await fetch('/convertir', { method: 'POST', body: fd });
+        if (!r.ok) throw new Error();
+        resolve(await reduirePhoto(new File([await r.blob()], 'photo.jpg', { type: 'image/jpeg' }), maxCote));
+      } catch (e) { toast('Ce format de photo n\'est pas lisible. Envoyez-la en JPG ou PNG.'); resolve(null); }
+    };
     img.src = URL.createObjectURL(fichier);
   });
 }
@@ -560,6 +569,7 @@ function choisirPhoto(cle, apres) {
   input.onchange = async () => {
     const f = input.files[0]; if (!f) return;
     const petit = await reduirePhoto(f);
+    if (!petit) return;
     S.originaux = S.originaux || {};
     S.originaux[cle] = petit;
     poserPhoto(cle, petit);
@@ -801,8 +811,9 @@ $('recherche').addEventListener('input', afficherGalerie);
 let inspiFichier = null;
 function ouvrirInspiration() { aller('e-inspi'); }
 async function inspiChoisie(f) {
-  if (!f || !/^image\//.test(f.type)) return;
+  if (!f) return;
   inspiFichier = await reduirePhoto(f, 1400);
+  if (!inspiFichier) return;
   const d = $('inspi-depot'); d.innerHTML = '';
   d.append(el('img', { src: URL.createObjectURL(inspiFichier), alt: 'Votre affiche modèle' }), el('span', { class: 'sous', style: 'font-size:13px' }, 'Touchez pour changer'));
   $('btn-inspi').disabled = false; $('btn-creer-modele').disabled = false; $('inspi-resultat').innerHTML = '';
@@ -967,7 +978,7 @@ function etapePrecedente() { if (S.etape > 0) { S.etape--; afficherEtape(); } el
 
 let minuteurApercu = null, apercuNum = 0;
 // photo détourée (PNG, hors logo) : reçoit halo et ombre de l'ambiance
-const marquee = cle => S.effets && !estLogo(cle) && S.photos[cle] && /png/i.test(S.photos[cle].type);
+const marquee = cle => S.effets && !estLogo(cle) && S.photos[cle] && /png/i.test(S.photos[cle].type) && !!(photoDef(cle) || {}).detourer;
 function planifierApercu(delai = 650) {
   sauverBrouillon();
   clearTimeout(minuteurApercu);
@@ -1058,6 +1069,7 @@ function ouvrirJointe() {
 async function afficheChoisie(input) {
   const f = input.files[0]; if (!f) return;
   afficheFichier = await reduirePhoto(f, 1568);
+  if (!afficheFichier) return;
   $('depot').innerHTML = ''; $('depot').append(el('img', { src: URL.createObjectURL(afficheFichier), alt: 'Votre ancienne affiche' }), el('span', { class: 'sous', style: 'font-size:13px' }, 'Touchez pour changer'));
   $('btn-lire').disabled = false;
 }

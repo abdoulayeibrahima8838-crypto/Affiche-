@@ -13,7 +13,6 @@ COULEUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 CLE = re.compile(r"^[a-z0-9._:/-]{1,400}$")
 
 SCRIPT = """<script>(function(){
-var PROPS=['translate','scale','color','background','visibility','fill'];
 function elements(){return Array.prototype.filter.call(document.querySelectorAll('#affiche *'),function(e){
   return !e.closest('[id^="fx-"]')&&!e.closest('#sel-cadre');});}
 /* Clé stable : chemin de « balise.classes » avec le rang parmi les frères du même genre.
@@ -22,16 +21,22 @@ function genre(e){return e.tagName.toLowerCase()+'.'+Array.prototype.filter.call
 function cle(e){var morceaux=[];for(var x=e;x&&x.id!=='affiche';x=x.parentElement){var g=genre(x),n=0;
   for(var s=x.previousElementSibling;s;s=s.previousElementSibling){if(genre(s)===g&&!(s.id||'').startsWith('fx-'))n++;}
   morceaux.unshift(g+':'+n);}return morceaux.join('/');}
+/* On ne touche qu'aux propriétés qu'on modifie, et on remet exactement leur valeur d'origine :
+   le reste du style (photos en fond, tailles ajustées) reste intact. */
+function poser(e,p,v){var o=JSON.parse(e.getAttribute('data-ro')||'{}');
+  if(!(p in o))o[p]=[e.style.getPropertyValue(p),e.style.getPropertyPriority(p)];
+  e.setAttribute('data-ro',JSON.stringify(o));e.style.setProperty(p,v,'important');}
+function remettre(e){var o=JSON.parse(e.getAttribute('data-ro')||'{}');
+  Object.keys(o).forEach(function(p){if(o[p][0])e.style.setProperty(p,o[p][0],o[p][1]);else e.style.removeProperty(p);});
+  e.removeAttribute('data-ro');}
 function appliquer(R){R=R||{};elements().forEach(function(e){
-  var i=cle(e);e.setAttribute('data-ri',i);
-  if(!e.hasAttribute('data-ro')){var o={};PROPS.forEach(function(p){o[p]=e.style.getPropertyValue(p);});e.setAttribute('data-ro',JSON.stringify(o));}
-  var o=JSON.parse(e.getAttribute('data-ro'));PROPS.forEach(function(p){if(o[p])e.style.setProperty(p,o[p]);else e.style.removeProperty(p);});
+  var i=cle(e);e.setAttribute('data-ri',i);remettre(e);
   var r=R[i];if(!r)return;
-  if(r.x||r.y)e.style.setProperty('translate',(r.x||0)+'px '+(r.y||0)+'px','important');
-  if(r.s&&r.s!==1){e.style.setProperty('scale',String(r.s),'important');e.style.transformOrigin=e.style.transformOrigin||'center';}
-  if(r.c){if(e instanceof SVGElement&&e.tagName!=='svg')e.style.setProperty('fill',r.c,'important');else e.style.setProperty('color',r.c,'important');}
-  if(r.f)e.style.setProperty('background',r.f,'important');
-  if(r.h)e.style.setProperty('visibility','hidden','important');
+  if(r.x||r.y)poser(e,'translate',(r.x||0)+'px '+(r.y||0)+'px');
+  if(r.s&&r.s!==1)poser(e,'scale',String(r.s));
+  if(r.c){if(e instanceof SVGElement&&e.tagName!=='svg')poser(e,'fill',r.c);else poser(e,'color',r.c);}
+  if(r.f){poser(e,'background-color',r.f);poser(e,'background-image','none');}
+  if(r.h)poser(e,'visibility','hidden');
 });}
 window.__retouches=appliquer;appliquer(%s);})();</script>"""
 

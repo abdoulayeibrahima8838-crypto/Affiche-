@@ -45,6 +45,12 @@ from flask import Flask, jsonify, render_template, request
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from PIL import Image, ImageOps
 
+try:  # photos HEIC/HEIF (iPhone, certains Samsung)
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:
+    pass
+
 from effets import AMBIANCES, ELEMENTS, appliquer_effets, lire_effets, marquer_photos
 import creation
 from retouches import appliquer_retouches, lire_retouches
@@ -224,7 +230,11 @@ def retirer_fond_uni(image, tolerance=38):
 
     image = image.convert("RGBA")
     l, h = image.size
-    masque = Image.new("L", (l + 2, h + 2), 0)
+    # déjà transparent sur les bords (PNG propre) : rien à retirer. Sans cette garde, les pixels
+    # transparents (souvent noirs) se propageaient au texte noir du logo, qui disparaissait.
+    coins = [image.getpixel(p)[3] for p in ((0, 0), (l - 1, 0), (0, h - 1), (l - 1, h - 1))]
+    if min(coins) < 200:
+        return image
     rgb = image.convert("RGB")
     cadre = Image.new("RGB", (l + 2, h + 2), rgb.getpixel((0, 0)))
     cadre.paste(rgb, (1, 1))
@@ -234,6 +244,9 @@ def retirer_fond_uni(image, tolerance=38):
     a = np.array(cadre)
     fond = (a[:, :, 0] == 255) & (a[:, :, 1] == 0) & (a[:, :, 2] == 255)
     fond = fond[1:-1, 1:-1]
+    if fond.mean() > 0.92:
+        # presque tout serait effacé (logo d'une seule couleur, ou fond qui touche le dessin) : on garde l'original
+        return image
     alpha = np.array(image.split()[3])
     alpha[fond] = 0
     image.putalpha(Image.fromarray(alpha))
@@ -805,6 +818,24 @@ def ia_image():
     return rep
 
 
+@app.route("/convertir", methods=["POST"])
+def convertir():
+    """Convertit une photo que le navigateur ne sait pas lire (HEIC, HEIF…) en JPEG."""
+    f = request.files.get("image")
+    if not f:
+        return jsonify({"error": "Aucune image."}), 400
+    try:
+        image = ImageOps.exif_transpose(Image.open(f.stream)).convert("RGB")
+    except Exception:
+        return jsonify({"error": "Format de photo non reconnu."}), 415
+    image.thumbnail((2400, 2400))
+    tampon = io.BytesIO()
+    image.save(tampon, format="JPEG", quality=90)
+    tampon.seek(0)
+    from flask import send_file
+    return send_file(tampon, mimetype="image/jpeg")
+
+
 @app.route("/capacites")
 def capacites():
     return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": bool(GEMINI_CLE), "ia_par_jour": IA_IMAGES_PAR_JOUR})
@@ -1130,7 +1161,7 @@ def generer():
         journal(f"création : modèle {modele['id']}, {len(photos)} photo(s)")
         nom = f"{uuid.uuid4().hex}.jpg"
         effets = lire_effets(request.form.get("effets", ""))
-        html = html_affiche(modele, textes, marquer_photos(photos) if effets else photos, couleurs)
+        html = html_affiche(modele, textes, marquer_photos(photos, modele) if effets else photos, couleurs)
         html = appliquer_effets(html, effets, modele["largeur"], modele["hauteur"])
         html = appliquer_retouches(html, lire_retouches(request.form.get("retouches", "")))
         rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))

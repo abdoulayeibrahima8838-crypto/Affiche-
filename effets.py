@@ -63,9 +63,11 @@ def lire_effets(brut):
     return e
 
 
-def marquer_photos(photos):
-    """Marque les photos détourées (PNG transparent, hors logos) pour le halo et l'ombre."""
-    return {cle: (v + "#fx-d" if v.startswith("data:image/png") and not cle.startswith(LOGOS) else v)
+def marquer_photos(photos, modele=None):
+    """Marque les photos détourées (PNG transparent, place prévue pour un détourage, hors logos) pour le halo et l'ombre."""
+    detourees = {p["cle"] for p in (modele or {}).get("photos", []) if p.get("detourer")} if modele else None
+    return {cle: (v + "#fx-d" if v.startswith("data:image/png") and not cle.startswith(LOGOS)
+                  and (detourees is None or cle in detourees) else v)
             for cle, v in photos.items()}
 
 
