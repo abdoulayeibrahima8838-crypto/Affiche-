@@ -13,12 +13,12 @@ COULEUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 CLE = re.compile(r"^[a-z0-9._:/-]{1,400}$")
 
 SCRIPT = """<script>(function(){
-function elements(){return Array.prototype.filter.call(document.querySelectorAll('#affiche *'),function(e){
+function elements(){return Array.prototype.filter.call(document.querySelectorAll('#affiche *, #calques > img'),function(e){
   return !e.closest('[id^="fx-"]')&&!e.closest('#sel-cadre');});}
 /* Clé stable : chemin de « balise.classes » avec le rang parmi les frères du même genre.
    Ajouter ou enlever un texte facultatif ailleurs ne décale donc pas les retouches. */
 function genre(e){return e.tagName.toLowerCase()+'.'+Array.prototype.filter.call(e.classList,function(c){return c!=='fit';}).sort().join('.');}
-function cle(e){var morceaux=[];for(var x=e;x&&x.id!=='affiche';x=x.parentElement){var g=genre(x),n=0;
+function cle(e){if(e.hasAttribute('data-calque'))return 'calque:'+e.getAttribute('data-calque');var morceaux=[];for(var x=e;x&&x.id!=='affiche';x=x.parentElement){var g=genre(x),n=0;
   for(var s=x.previousElementSibling;s;s=s.previousElementSibling){if(genre(s)===g&&!(s.id||'').startsWith('fx-'))n++;}
   morceaux.unshift(g+':'+n);}return morceaux.join('/');}
 /* On ne touche qu'aux propriétés qu'on modifie, et on remet exactement leur valeur d'origine :
@@ -81,3 +81,46 @@ def appliquer_retouches(html, retouches, toujours=False):
     if not retouches and not toujours:
         return html
     return html.replace("</body>", SCRIPT % json.dumps(retouches) + "</body>", 1)
+
+
+# ------------------------------------------------------------------ images ajoutées librement (« calques »)
+#
+# Pour les affiches qui montrent des images sans emplacement prévu : le client ajoute une image
+# (photo, logo partenaire, objet détouré…), puis la place et la redimensionne dans l'éditeur.
+
+MAX_CALQUES = 8
+
+
+def lire_calques(brut):
+    if isinstance(brut, str):
+        try:
+            brut = json.loads(brut or "[]")
+        except ValueError:
+            return []
+    sortie = []
+    for c in (brut if isinstance(brut, list) else [])[:MAX_CALQUES]:
+        try:
+            n = int(c.get("n"))
+            l = max(0.05, min(1.0, float(c.get("l", 0.35))))
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if 1 <= n <= 20 and n not in [x["n"] for x in sortie]:
+            sortie.append({"n": n, "l": l})
+    return sortie
+
+
+def appliquer_calques(html, calques, sources, largeur, hauteur):
+    """Pose les images ajoutées au-dessus du modèle, centrées au départ ; l'éditeur les déplace ensuite."""
+    imgs = []
+    for c in calques:
+        src = sources.get(f"calque_{c['n']}")
+        if not src:
+            continue
+        w = round(largeur * c["l"])
+        imgs.append(f'<img data-calque="{c["n"]}" src="{src}" alt="" style="position:absolute;left:{(largeur - w) // 2}px;'
+                    f'top:{hauteur // 2}px;width:{w}px;height:auto;transform:translateY(-50%);pointer-events:auto">')
+    if not imgs:
+        return html
+    couche = (f'<div id="calques" style="position:absolute;left:0;top:0;width:{largeur}px;height:{hauteur}px;'
+              f'overflow:hidden;z-index:45;pointer-events:none">{"".join(imgs)}</div>')
+    return html.replace("</body>", couche + "</body>", 1)

@@ -122,6 +122,10 @@ h1.grand { font-size: 30px; }
   .edit-zone { flex-direction: row; align-items: flex-start; gap: 32px; }
   .edit-panneau { width: 380px; flex: none; position: sticky; top: 24px; }
 }
+.outils-etape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.outils-etape button { height: 40px; border-radius: 12px; border: 1px solid var(--ligne-2); background: var(--surface); color: inherit; font: inherit; font-size: 12.5px; font-weight: 600; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.outils-etape button:hover { border-color: var(--or); }
+@media (min-width: 960px) { #e-etapes > .outils-etape { grid-column: 2; } }
 .corriger { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); }
 .grille-corr { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .grille-corr .btn { height: 44px; font-size: 13.5px; }
@@ -353,6 +357,12 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
       <button class="btn-petit" onclick="agrandir()">Agrandir</button>
     </div>
   </div>
+  <div class="outils-etape" role="toolbar" aria-label="Ajuster l'affiche">
+    <button type="button" onclick="ouvrirEditeur('e-etapes')">Mise en page</button>
+    <button type="button" onclick="ouvrirEditeur('e-etapes', true)">Couleurs</button>
+    <button type="button" onclick="ouvrirAmbiance()">Ambiance</button>
+    <button type="button" onclick="ajouterImage(() => afficherEtape())">+ Image</button>
+  </div>
   <div class="titre-bloc"><h1 id="etape-titre"></h1><p class="sous" id="etape-sous"></p></div>
   <div id="etape-champs" style="display:flex;flex-direction:column;gap:14px"></div>
   <div class="actions"><button class="btn" id="btn-prec" onclick="etapePrecedente()">Précédent</button><button class="btn or" id="btn-suiv" onclick="etapeSuivante()"></button></div>
@@ -428,6 +438,10 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 </main>
 
 <div class="voile" id="voile" onclick="fermerApercu()"><div class="apercu-cadre" id="apercu-grand"><iframe title="Aperçu agrandi" tabindex="-1"></iframe></div></div>
+<div class="feuille" id="feuille-amb" role="dialog" aria-modal="true" aria-label="Ambiance de l'affiche">
+  <div class="corps"><div class="poignee"></div><div id="amb-zone"></div>
+    <button class="btn or" style="flex:none" onclick="$('feuille-amb').classList.remove('ouverte'); planifierApercu(0)">Terminé</button></div>
+</div>
 <div class="feuille" id="feuille" role="dialog" aria-modal="true" aria-labelledby="ret-titre">
   <div class="corps">
     <span class="poignee" aria-hidden="true"></span>
@@ -466,7 +480,7 @@ const pile = ['e-galerie'];
 function nouvelEtat(m) {
   return { m, textes: {}, photos: {}, urls: {}, etape: 0, couleurs: { ...m.couleurs }, verifs: 0,
            verifie: false, diag: null, decisions: {}, alertesVues: {}, depuis: 'e-mode', precisions: '',
-           effets: null, effetsChoisis: false, persoOuvert: false, retouches: {} };
+           effets: null, effetsChoisis: false, persoOuvert: false, retouches: {}, calques: [] };
 }
 
 /* ---------- utilitaires ---------- */
@@ -535,7 +549,21 @@ function boutonsLignes(et) {
   }
   return zone.children.length ? zone : null;
 }
-const photoDef = cle => S.m.photos.find(p => p.cle === cle);
+const photoDef = cle => S.m.photos.find(p => p.cle === cle) || (/^calque_\d+$/.test(cle) ? { cle, label: 'Image ajoutée', detourer: false } : undefined);
+const calquesActifs = () => (S.calques || []).filter(c => S.photos['calque_' + c.n]);
+/* image ajoutée librement : pour les affiches qui montrent plus d'images que le modèle n'en prévoit */
+function ajouterImage(apres) {
+  S.calques = S.calques || [];
+  if (calquesActifs().length >= 8) { toast('8 images ajoutées au maximum.'); return; }
+  S.calques = calquesActifs();
+  let n = 1; while (S.calques.some(c => c.n === n)) n++;
+  S.calques.push({ n, l: 0.35 });
+  choisirPhoto('calque_' + n, () => { planifierApercu(); apres && apres(); });
+}
+function supprimerCalque(n) {
+  S.calques = (S.calques || []).filter(c => c.n !== n);
+  retirerPhoto('calque_' + n); delete S.retouches['calque:' + n];
+}
 const etapeDe = cle => S.m.etapes.findIndex(e => e.champs.includes(cle) || e.photos.includes(cle));
 
 function reduirePhoto(fichier, maxCote = 2400) {
@@ -991,12 +1019,12 @@ async function rafraichirApercu() {
   cadres.forEach(c => c.classList.add('charge'));
   try {
     const r = await fetch('/apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ modele: S.m.id, textes: S.textes, photos: Object.keys(S.photos), couleurs: S.couleurs, effets: S.effets, retouches: S.retouches || {} }) });
+      body: JSON.stringify({ modele: S.m.id, textes: S.textes, photos: Object.keys(S.photos), couleurs: S.couleurs, effets: S.effets, retouches: S.retouches || {}, calques: calquesActifs() }) });
     let html = await r.text();
     if (num !== apercuNum) return;
     for (const [cle, url] of Object.entries(S.urls)) html = html.split(`__PHOTO_${cle}__`).join(url + (marquee(cle) ? '#fx-d' : ''));
     S.apercuHtml = html;
-    if ($('apercu-verif')) cadres.push($('apercu-verif'));
+    ['apercu-verif', 'apercu-amb'].forEach(i => { if ($(i)) cadres.push($(i)); });
     cadres.forEach(c => { const f = c.querySelector('iframe'); f.srcdoc = html; ajusterCadre(c); });
   } catch (e) { /* l'aperçu est un confort : on n'interrompt rien */ }
   finally { setTimeout(() => cadres.forEach(c => c.classList.remove('charge')), 400); }
@@ -1048,7 +1076,7 @@ async function analyserMessage() {
     const fd = new FormData(); fd.append('modele', S.m.id); fd.append('texte', texte);
     const r = await (await fetch('/extraire', { method: 'POST', body: fd })).json();
     if (!r.ok) throw new Error(r.error);
-    Object.assign(S.textes, r.valeurs);
+    garderSaisie(r.valeurs);
     S.remarques = r.remarques || [];
     ouvrirVerif();
   } catch (e) {
@@ -1081,7 +1109,7 @@ async function lireAffiche() {
     const fd = new FormData(); fd.append('modele', S.m.id); fd.append('affiche', afficheFichier, 'affiche.jpg');
     const r = await (await fetch('/extraire', { method: 'POST', body: fd })).json();
     if (!r.ok) throw new Error(r.error);
-    Object.assign(S.textes, r.valeurs);
+    garderSaisie(r.valeurs);
     S.remarques = r.remarques || [];
     const trouves = Object.keys(r.valeurs), manque = r.manquants || [];
     if (manque.length) {
@@ -1291,15 +1319,20 @@ async function reglerEffet(k, v) {
   S.effets = { ...(S.effets || { ...Effets.AMBIANCES.naturel, graine: Math.floor(Math.random() * 1e9) }), [k]: v, ambiance: 'perso' };
   S.effetsChoisis = true; await majEffets();
 }
+function ouvrirAmbiance() {
+  const z = $('amb-zone'); z.innerHTML = ''; z.append(carteAmbiance('apercu-amb'));
+  $('feuille-amb').classList.add('ouverte');
+}
 async function majEffets() {
-  if (S.diag && $('verif-contenu').querySelector('.ambiance')) afficherDiagnostic();
+  if ($('feuille-amb').classList.contains('ouverte')) { const z = $('amb-zone'); z.innerHTML = ''; z.append(carteAmbiance('apercu-amb')); }
+  else if (S.diag && $('verif-contenu').querySelector('.ambiance')) afficherDiagnostic();
   try { await rafraichirApercu(); await placerEffets(); } catch (e) {}
   planifierApercu(0);
 }
-function carteAmbiance() {
+function carteAmbiance(idCadre = 'apercu-verif') {
   const a = (S.diag && S.diag.ambiance) || null, e = S.effets || { ambiance: 'naturel', ...Effets.AMBIANCES.naturel };
   const carte = el('div', { class: 'ambiance' });
-  const cadre = el('div', { class: 'apercu-cadre', id: 'apercu-verif' }, el('iframe', { title: 'Aperçu avec l\'ambiance', tabindex: '-1' }));
+  const cadre = el('div', { class: 'apercu-cadre', id: idCadre }, el('iframe', { title: 'Aperçu avec l\'ambiance', tabindex: '-1' }));
   carte.append(el('div', { class: 'haut' }, cadre,
     el('div', { style: 'display:flex;flex-direction:column;gap:6px;min-width:0' },
       el('span', { class: 'type', style: 'font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--or)' }, 'Ambiance de l\'affiche'),
@@ -1324,7 +1357,7 @@ function carteAmbiance() {
     seg('Éléments', 'elements', Object.entries(Effets.ELEMENTS).slice(0, 3)),
     seg('', 'elements', Object.entries(Effets.ELEMENTS).slice(3)),
     e.elements !== 'aucun' ? el('button', { class: 'btn', style: 'height:40px;font-size:13px', onclick: () => { S.effets.graine = Math.floor(Math.random() * 1e9); S.effetsChoisis = true; majEffets(); } }, 'Autre disposition des éléments') : null);
-  carte.append(el('button', { class: 'mini-lien', style: 'align-self:flex-start', onclick: () => { S.persoOuvert = !S.persoOuvert; afficherDiagnostic(); } }, S.persoOuvert ? 'Masquer les réglages' : 'Personnaliser'), perso);
+  carte.append(el('button', { class: 'mini-lien', style: 'align-self:flex-start', onclick: () => { S.persoOuvert = !S.persoOuvert; majEffets(); } }, S.persoOuvert ? 'Masquer les réglages' : 'Personnaliser'), perso);
   setTimeout(() => { const f = cadre.querySelector('iframe'); if (S.apercuHtml) f.srcdoc = S.apercuHtml; ajusterCadre(cadre); }, 0);
   return carte;
 }
@@ -1355,6 +1388,7 @@ async function creer() {
     fd.append('couleur_principale', S.couleurs.principale); fd.append('couleur_accent', S.couleurs.accent);
     if (S.effets) fd.append('effets', JSON.stringify(S.effets));
     if (S.retouches && Object.keys(S.retouches).length) fd.append('retouches', JSON.stringify(S.retouches));
+    if (calquesActifs().length) fd.append('calques', JSON.stringify(calquesActifs()));
     for (const [cle, f] of Object.entries(S.photos)) fd.append(cle, f, cle + (f.type && f.type.includes('png') ? '.png' : '.jpg'));
     const ctrl = new AbortController(); const minuteur = setTimeout(() => ctrl.abort(), 150000);
     const res = await fetch('/generate', { method: 'POST', body: fd, signal: ctrl.signal });
@@ -1386,8 +1420,8 @@ async function partager() {
 }
 /* ---------- éditeur : agrandir, déplacer, recolorer, masquer chaque élément ---------- */
 const ED = { sel: null, retour: 'e-verif', annuler: [], doc: null, glisse: null };
-function ouvrirEditeur(retour) {
-  S.retouches = S.retouches || {}; ED.retour = retour; ED.sel = null; ED.annuler = [];
+function ouvrirEditeur(retour, couleurs) {
+  S.retouches = S.retouches || {}; ED.retour = retour; ED.sel = null; ED.annuler = []; ED.couleurs = !!couleurs;
   aller('e-editeur'); chargerEditeur();
 }
 async function chargerEditeur(garderSel) {
@@ -1469,6 +1503,7 @@ function nuancier(actuelle, choisir, avecAucun) {
 function decrireElement(e) {
   const txt = (e.textContent || '').replace(/\s+/g, ' ').trim();
   const st = e.ownerDocument.defaultView.getComputedStyle(e);
+  if (e.hasAttribute('data-calque')) return 'Image ajoutée';
   if (e.tagName === 'IMG' || st.backgroundImage.includes('url(')) return 'Image ou photo';
   if (txt) return '« ' + (txt.length > 34 ? txt.slice(0, 34) + '…' : txt) + ' »';
   if (e instanceof e.ownerDocument.defaultView.SVGElement) return 'Icône ou forme';
@@ -1486,6 +1521,9 @@ function panneauEditeur() {
       el('h3', { style: 'margin-top:6px' }, 'Couleurs de toute l\'affiche'),
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Principale'), nuancier(S.couleurs.principale, c => { if (c) { S.couleurs.principale = c; chargerEditeur(); } })),
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Accent'), nuancier(S.couleurs.accent, c => { if (c) { S.couleurs.accent = c; chargerEditeur(); } })),
+      el('h3', { style: 'margin-top:6px' }, 'Une image en plus'),
+      el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Logo partenaire, produit, photo… Elle se place au centre : faites-la glisser et réglez sa taille.'),
+      el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: () => ajouterImage(() => chargerEditeur()) }, '+ Ajouter une image'),
       outilsGlobaux);
     return;
   }
@@ -1503,6 +1541,12 @@ function panneauEditeur() {
   let premier = true;
   range.addEventListener('input', () => { const v = +range.value / 100; lib.textContent = `Taille ${range.value} %`; regler('s', v, !premier); premier = false; });
   p.append(el('div', { class: 'ligne-ed' }, lib, range));
+  if (e.hasAttribute('data-calque')) {
+    const n = +e.getAttribute('data-calque');
+    p.append(el('div', { class: 'outils' },
+      el('button', { type: 'button', onclick: () => ouvrirRetouche('calque_' + n, () => chargerEditeur(true), false) }, 'Retoucher l\'image'),
+      el('button', { type: 'button', onclick: () => { if (!confirm('Supprimer cette image ?')) return; supprimerCalque(n); ED.sel = null; chargerEditeur(); } }, 'Supprimer l\'image')));
+  }
   const pas = 10;
   p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Déplacer'), el('div', { class: 'fleches' },
     el('button', { type: 'button', 'aria-label': 'Gauche', onclick: () => regler('x', (r.x || 0) - pas) }, '←'),
@@ -1518,11 +1562,22 @@ function panneauEditeur() {
     outilsGlobaux);
 }
 function terminerEditeur() {
-  planifierApercu(0);
-  if (ED.retour === 'e-resultat' || S.diag) { aller('e-verif'); if (S.diag) afficherDiagnostic(); else ouvrirVerif(); }
+  planifierApercu(0); sauverBrouillon();
+  // retour exactement là où on était : étape en cours, vérification ou résultat (rien n'est perdu)
+  if (ED.retour === 'e-etapes') { aller('e-etapes'); afficherEtape(); }
+  else if (S.diag) { aller('e-verif'); afficherDiagnostic(); }
   else history.back();
   const nb = Object.keys(S.retouches).length;
-  if (nb) toast(`${nb} élément${nb > 1 ? 's' : ''} ajusté${nb > 1 ? 's' : ''} : touchez « Créer » pour appliquer`);
+  if (nb && ED.retour !== 'e-etapes') toast(`${nb} élément${nb > 1 ? 's' : ''} ajusté${nb > 1 ? 's' : ''} : touchez « Créer » pour appliquer`);
+}
+// une saisie déjà faite par le client n'est jamais écrasée par une lecture automatique
+function garderSaisie(valeurs) {
+  let gardes = 0;
+  for (const [k, v] of Object.entries(valeurs || {})) {
+    if (String(S.textes[k] || '').trim() && S.textes[k] !== v) { gardes++; continue; }
+    S.textes[k] = v;
+  }
+  if (gardes) toast(`${gardes} information${gardes > 1 ? 's' : ''} déjà saisie${gardes > 1 ? 's' : ''} gardée${gardes > 1 ? 's' : ''} telle${gardes > 1 ? 's' : ''} quelle${gardes > 1 ? 's' : ''}`);
 }
 function retoucher(i = 0) { commencerEtapes(i); toast('Tout est gardé : modifiez puis revenez à la vérification.'); }
 function retoucherPhotos() { const i = S.m.etapes.findIndex(e => e.photos.length); retoucher(Math.max(0, i)); }
@@ -1569,7 +1624,7 @@ function sauverBrouillon() {
     if (!S || !aDesDonnees()) return;
     const ecran = (document.querySelector('.ecran.actif') || {}).id;
     const b = { quand: Date.now(), m: S.m.perso ? S.m : { id: S.m.id }, textes: S.textes, photos: S.photos, originaux: S.originaux || {}, couleurs: S.couleurs,
-      effets: S.effets, effetsChoisis: S.effetsChoisis, retouches: S.retouches, lignes: S.lignes || {}, etape: S.etape, precisions: S.precisions,
+      effets: S.effets, effetsChoisis: S.effetsChoisis, retouches: S.retouches, calques: S.calques || [], lignes: S.lignes || {}, etape: S.etape, precisions: S.precisions,
       diag: S.diag, decisions: S.decisions, alertesVues: S.alertesVues, verifs: S.verifs, textesRelus: S.textesRelus, ecran };
     try { await baseFaire('readwrite', st => st.put(b, 'courant')); } catch (e) {}
   }, 800);
@@ -1592,7 +1647,7 @@ async function afficherReprise() {
 function reprendreBrouillon(b, m) {
   S = nouvelEtat(m);
   if (m.perso) enregistrerPerso(m);
-  Object.assign(S, { textes: b.textes || {}, couleurs: b.couleurs || S.couleurs, effets: b.effets, effetsChoisis: b.effetsChoisis, retouches: b.retouches || {},
+  Object.assign(S, { textes: b.textes || {}, couleurs: b.couleurs || S.couleurs, effets: b.effets, effetsChoisis: b.effetsChoisis, retouches: b.retouches || {}, calques: b.calques || [],
     lignes: b.lignes || {}, etape: Math.min(b.etape || 0, m.etapes.length - 1), precisions: b.precisions || '', diag: b.diag, decisions: b.decisions || {},
     alertesVues: b.alertesVues || {}, verifs: b.verifs || 0, textesRelus: b.textesRelus, originaux: b.originaux || {} });
   for (const [k, blob] of Object.entries(b.photos || {})) poserPhoto(k, blob);

@@ -30,7 +30,8 @@ Fiche du modèle :
 - champs : clé en snake_case ASCII, libellé clair en français, exemple générique, « max » = nombre de caractères qui
   tient VRAIMENT dans la zone à la taille prévue, « requis » vrai pour l'essentiel (titre, contact principal…).
   Un titre sur plusieurs lignes = un champ par ligne. Une liste = un champ par élément (les derniers facultatifs).
-- photos : clé en snake_case (« logo » pour le logo), libellé qui dit quoi photographier, « detourer » vrai pour une
+- photos : TOUTE zone d'image de l'affiche (personne, produit, lieu, bâtiment, objet, mosaïque, capture, logo de partenaire)
+  devient un emplacement de photo, sans exception ; clé en snake_case (« logo » pour le logo), libellé qui dit quoi photographier, « detourer » vrai pour une
   personne ou un objet posé sans fond, faux pour une photo de fond, de lieu ou une capture.
 - etapes : 2 à 5 étapes courtes et logiques ; chaque champ et chaque photo dans exactement une étape.
 - polices : uniquement parmi la liste fournie, 1 à 3, choisies pour ressembler aux polices de l'affiche.
