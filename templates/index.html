@@ -125,6 +125,8 @@ h1.grand { font-size: 30px; }
 .outils-etape { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .outils-etape button { height: 40px; border-radius: 12px; border: 1px solid var(--ligne-2); background: var(--surface); color: inherit; font: inherit; font-size: 12.5px; font-weight: 600; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .outils-etape button:hover { border-color: var(--or); }
+.telecharger-direct { height: 44px; font-size: 14px; gap: 8px; border-color: rgba(244,183,64,.45); }
+@media (min-width: 960px) { #e-etapes > .telecharger-direct { grid-column: 2; } }
 @media (min-width: 960px) { #e-etapes > .outils-etape { grid-column: 2; } }
 .champ .aide { margin: -2px 0 2px; font-size: 12.5px; line-height: 1.45; color: var(--doux-2); }
 .corriger { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); }
@@ -364,6 +366,9 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <button type="button" onclick="ouvrirAmbiance()">Ambiance</button>
     <button type="button" onclick="ajouterImage(() => afficherEtape())">+ Image</button>
   </div>
+  <button class="btn telecharger-direct" type="button" onclick="telechargerDirect()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
+    Télécharger maintenant</button>
   <div class="titre-bloc"><h1 id="etape-titre"></h1><p class="sous" id="etape-sous"></p></div>
   <div id="etape-champs" style="display:flex;flex-direction:column;gap:14px"></div>
   <div class="actions"><button class="btn" id="btn-prec" onclick="etapePrecedente()">Précédent</button><button class="btn or" id="btn-suiv" onclick="etapeSuivante()"></button></div>
@@ -1368,6 +1373,19 @@ function ligneReglee(texte, action, fn, positif = true) {
 }
 
 /* ---------- création ---------- */
+/* Télécharger tout de suite, à n'importe quelle étape : sans la relecture de Claude */
+function telechargerDirect() {
+  const vides = S.m.champs.filter(c => c.requis && !(S.textes[c.cle] || '').trim());
+  if (vides.length) {
+    const i = S.m.etapes.findIndex(et => et.champs.includes(vides[0].cle));
+    toast('Il manque : ' + vides.map(c => c.label).join(', '));
+    if (i >= 0 && i !== S.etape) { S.etape = i; afficherEtape(); }
+    setTimeout(() => { const f = $('f-' + vides[0].cle); f && f.focus(); }, 60);
+    return;
+  }
+  S.telechargerApres = true;
+  creer();
+}
 async function creer() {
   if (S.diag && S.diag.corrections) S.diag.corrections.forEach((k, i) => { if (S.decisions[i]) S.textes[k.cle] = k.proposition; });
   if (S.diag) S.diag.corrections = S.diag.corrections.filter((_, i) => !(i in S.decisions));
@@ -1412,6 +1430,7 @@ async function creer() {
     $('res-img').src = r.url; $('res-dl').href = r.url;
     $('res-temps').textContent = (n => `Créée en ${n} seconde${n > 1 ? 's' : ''}`)(Math.max(1, Math.round((Date.now() - debut) / 1000)));
     aller('e-resultat');
+    if (S.telechargerApres) { S.telechargerApres = false; setTimeout(() => $('res-dl').click(), 400); }
   } catch (e) {
     clearInterval(anim);
     c.innerHTML = '';
