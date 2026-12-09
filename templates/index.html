@@ -122,6 +122,14 @@ h1.grand { font-size: 30px; }
   .edit-zone { flex-direction: row; align-items: flex-start; gap: 32px; }
   .edit-panneau { width: 380px; flex: none; position: sticky; top: 24px; }
 }
+.corriger { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); }
+.grille-corr { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.grille-corr .btn { height: 44px; font-size: 13.5px; }
+.reprise { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--ligne-2); }
+.reprise img { width: 44px; aspect-ratio: 4/5; object-fit: cover; border-radius: 8px; flex: none; }
+.reprise .tx { flex: 1; min-width: 0; font-size: 13px; color: var(--doux-2); }
+.reprise .tx strong { display: block; color: var(--texte); font-size: 14px; }
+.reprise .btn { height: 40px; font-size: 13px; padding: 0 14px; }
 .vide { text-align: center; color: var(--doux); font-size: 14px; padding: 30px 0; }
 
 /* Cartes génériques */
@@ -143,9 +151,10 @@ h1.grand { font-size: 30px; }
 
 /* Étapes */
 .progression { display: grid; gap: 6px; }
-.progression div { height: 4px; border-radius: 4px; background: var(--ligne); transition: background .3s, box-shadow .3s; }
-.progression div.fait { background: var(--or); }
-.progression div.ici { background: var(--or); box-shadow: 0 0 10px rgba(244,183,64,.75); }
+.progression button { position: relative; height: 4px; border: 0; padding: 0; border-radius: 4px; background: var(--ligne); transition: background .3s, box-shadow .3s; cursor: pointer; }
+.progression button::after { content: ''; position: absolute; inset: -14px 0; }
+.progression button.fait { background: var(--or); }
+.progression button.ici { background: var(--or); box-shadow: 0 0 10px rgba(244,183,64,.75); }
 .apercu-carte { display: flex; gap: 14px; align-items: center; }
 .apercu-cadre { position: relative; flex: none; width: 128px; border-radius: 10px; overflow: hidden; background: var(--surface-2); box-shadow: 0 0 0 1px var(--ligne-2); }
 .apercu-cadre iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
@@ -303,6 +312,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <h1 class="grand">Votre affiche pro, prête en 2 minutes.</h1>
     <p class="sous">Choisissez un modèle. Vous ajoutez vos infos, on vérifie tout avant de créer.</p>
   </div>
+  <div id="reprise"></div>
   <button class="bandeau-inspi" type="button" onclick="ouvrirInspiration()">
     <span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="16" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/><path d="m7 13 2.5-3 2 2.5L13 11"/></svg></span>
     <span class="tx"><strong>Vous avez une affiche modèle ?</strong><span>Envoyez-la : on reprend sa mise en page et ses couleurs pour votre activité.</span></span>
@@ -403,8 +413,15 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <div class="titre-bloc"><span class="surtitre" style="color:var(--vert)" id="res-temps"></span><h1>Votre affiche est prête</h1></div>
   <img class="affiche-finale" id="res-img" alt="Votre affiche">
   <button class="btn or plein" onclick="partager()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Partager sur WhatsApp</button>
-  <div class="deux"><a class="btn" id="res-dl" download="affiche.jpg">Télécharger</a><button class="btn" onclick="retoucher()">Modifier les textes</button></div>
-  <button class="btn" onclick="ouvrirEditeur('e-resultat')">Ajuster la mise en page et les couleurs</button>
+  <a class="btn" id="res-dl" download="affiche.jpg">Télécharger</a>
+  <div class="corriger"><span class="surtitre">Corriger sans rien perdre</span>
+    <div class="grille-corr">
+      <button class="btn" onclick="retoucher(0)">Textes</button>
+      <button class="btn" onclick="retoucherPhotos()">Photos</button>
+      <button class="btn" onclick="aller('e-verif'); afficherDiagnostic(); setTimeout(() => { const a = document.querySelector('.ambiance'); a && a.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80)">Ambiance</button>
+      <button class="btn" onclick="ouvrirEditeur('e-resultat')">Mise en page</button>
+      <button class="btn" onclick="changerDeModele()">Autre modèle</button>
+    </div></div>
   <p class="note" style="justify-content:center;text-align:center">Les retouches de texte sont gratuites. Téléchargez votre affiche pour la garder : elle n'est pas conservée sur le serveur.</p>
 </section>
 
@@ -762,6 +779,7 @@ async function chargerModeles() {
   modeles = [...mes, ...await (await fetch('/modeles')).json()];
   remplirPuces();
   afficherGalerie();
+  afficherReprise();
 }
 function sansAccents(t) { return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 function afficherGalerie() {
@@ -880,7 +898,9 @@ function utiliserInspiration(m, r) {
 
 /* ---------- 2. mode ---------- */
 function choisirModele(m) {
-  S = nouvelEtat(m);
+  if (S && S.m.id === m.id && aDesDonnees()) { S.garderPour = false; aller('e-mode'); return; }
+  if (S && aDesDonnees() && (S.garderPour || confirm('Garder vos textes et photos pour ce nouveau modèle ?'))) reprendreDans(m, S);
+  else S = nouvelEtat(m);
   if (m.perso) enregistrerPerso(m);
   $('mode-oublier').style.display = m.perso ? '' : 'none';
   $('mode-img').src = m.apercu; $('mode-nom').textContent = m.nom;
@@ -898,7 +918,8 @@ function afficherEtape() {
   const et = S.m.etapes[S.etape], n = S.m.etapes.length;
   $('etape-num').textContent = `Étape ${S.etape + 1} sur ${n}`;
   const pr = $('progression'); pr.style.gridTemplateColumns = `repeat(${n}, minmax(0,1fr))`; pr.innerHTML = '';
-  for (let i = 0; i < n; i++) pr.append(el('div', { class: i < S.etape ? 'fait' : i === S.etape ? 'ici' : '' }));
+  for (let i = 0; i < n; i++) pr.append(el('button', { type: 'button', class: i < S.etape ? 'fait' : i === S.etape ? 'ici' : '', 'aria-label': `Aller à l'étape ${i + 1} : ${S.m.etapes[i].titre}`, title: S.m.etapes[i].titre,
+    onclick: () => { S.etape = i; afficherEtape(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }));
   $('etape-titre').textContent = et.titre;
   const req = et.champs.filter(c => champ(c).requis).length;
   $('etape-sous').textContent = req ? `${req} information${req > 1 ? 's' : ''} obligatoire${req > 1 ? 's' : ''} sur cette étape.` : 'Tout est facultatif ici : complétez si vous le souhaitez.';
@@ -916,7 +937,8 @@ function afficherEtape() {
   const lignes = boutonsLignes(et); if (lignes) zone.append(lignes);
   $('btn-prec').style.display = S.etape ? '' : 'none';
   const dernier = S.etape === n - 1;
-  $('btn-suiv').innerHTML = (dernier ? (S.verifie ? 'Recréer l\'affiche (gratuit)' : 'Vérifier mes infos') : 'Continuer') + ICONES.suivant;
+  sauverBrouillon();
+  $('btn-suiv').innerHTML = (dernier ? (S.diag ? 'Revenir à la vérification' : 'Vérifier mes infos') : 'Continuer') + ICONES.suivant;
 }
 function blocChamps(cles, titre, requis) {
   const fs = el('fieldset', { class: requis ? '' : 'facultatif' }, el('legend', { html: `${requis ? 'À remplir' : 'Pour aller plus loin'} <span class="${requis ? 'req' : ''}">· ${titre.toLowerCase()}</span>` }));
@@ -938,7 +960,7 @@ function etapeSuivante() {
   const vides = et.champs.filter(c => champ(c).requis && !(S.textes[c] || '').trim());
   if (vides.length) { toast('À remplir : ' + vides.map(c => champ(c).label).join(', ')); const f = $('f-' + vides[0]); f && f.focus(); return; }
   if (S.etape < S.m.etapes.length - 1) { S.etape++; afficherEtape(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  else if (S.verifie) creer();
+  else if (S.diag) { aller('e-verif'); afficherDiagnostic(); planifierApercu(0); }
   else ouvrirVerif();
 }
 function etapePrecedente() { if (S.etape > 0) { S.etape--; afficherEtape(); } else history.back(); }
@@ -947,6 +969,7 @@ let minuteurApercu = null, apercuNum = 0;
 // photo détourée (PNG, hors logo) : reçoit halo et ombre de l'ambiance
 const marquee = cle => S.effets && !estLogo(cle) && S.photos[cle] && /png/i.test(S.photos[cle].type);
 function planifierApercu(delai = 650) {
+  sauverBrouillon();
   clearTimeout(minuteurApercu);
   minuteurApercu = setTimeout(rafraichirApercu, delai);
 }
@@ -1118,7 +1141,7 @@ async function ouvrirVerif() {
     body: JSON.stringify({ modele: S.m.id, textes: S.textes, precisions: S.precisions }) })
     .then(r => r.json()).then(r => {
       clearInterval(anim); lignes.forEach(l => l.classList.add('ok'));
-      S.diag = r; S.decisions = {}; S.alertesVues = {};
+      S.diag = r; S.decisions = {}; S.alertesVues = {}; S.textesRelus = JSON.stringify(S.textes);
       if (r.couleurs) S.couleurs = r.couleurs;
       if (r.ambiance && !S.effetsChoisis) choisirAmbiance(r.ambiance.conseil, { elements: r.ambiance.elements }, false);
       (S.remarques || []).forEach(t => r.alertes.push({ type: 'autre', message: t }));
@@ -1135,6 +1158,12 @@ async function ouvrirVerif() {
 function afficherDiagnostic() {
   const d = S.diag, c = $('verif-contenu'); c.innerHTML = '';
   const reste = Math.max(0, MAX_VERIF - S.verifs);
+  d.manquants = S.m.champs.filter(x => x.requis && !(S.textes[x.cle] || '').trim()).map(x => x.cle);
+  if (S.textesRelus && S.textesRelus !== JSON.stringify(S.textes))
+    c.append(el('div', { class: 'prop alerte' }, el('span', { class: 'type' }, 'Modifié depuis la relecture'),
+      el('p', {}, 'Vous avez changé des textes après la relecture de Claude. Tout le reste est gardé : photos, ambiance, mise en page.'),
+      el('div', { class: 'boutons' }, reste > 0 ? el('button', { class: 'oui', onclick: () => ouvrirVerif() }, `Relire à nouveau (${reste} restante${reste > 1 ? 's' : ''})`) : null,
+        el('button', { onclick: () => { S.textesRelus = JSON.stringify(S.textes); afficherDiagnostic(); } }, 'Pas besoin'))));
   $('verif-reste').textContent = `Relectures restantes : ${reste} sur ${MAX_VERIF}`;
   const nbCorr = d.corrections.length, nbMq = d.manquants.length;
   const nbAl = d.alertes.length + (S.photosDiag || []).filter(r => r.proposition || r.tresPetite).length;
@@ -1154,7 +1183,7 @@ function afficherDiagnostic() {
     if (S.alertesVues[i]) { c.append(ligneReglee(a.message, 'Noté', () => { delete S.alertesVues[i]; afficherDiagnostic(); })); return; }
     const titres = { date: 'Alerte · date', modele: 'Alerte · modèle', coherence: 'Alerte · cohérence', autre: 'À savoir' };
     const boutons = el('div', { class: 'boutons' });
-    if (a.type === 'modele') boutons.append(el('button', { class: 'oui', onclick: () => { nouvelleAffiche(); toast('Choisissez un modèle plus adapté.'); } }, 'Changer de modèle'),
+    if (a.type === 'modele') boutons.append(el('button', { class: 'oui', onclick: () => changerDeModele() }, 'Changer de modèle'),
       el('button', { onclick: () => { S.alertesVues[i] = true; afficherDiagnostic(); } }, 'Garder celui-ci'));
     else {
       if (a.cle && champ(a.cle)) boutons.append(el('button', { class: 'oui', onclick: () => commencerEtapes(etapeDe(a.cle)) }, 'Modifier'));
@@ -1321,7 +1350,7 @@ async function creer() {
     const r = await res.json().catch(() => ({ ok: false, error: 'Le serveur a mis trop de temps. Réessayez dans une minute.' }));
     if (!r.ok) throw new Error(r.error);
     clearInterval(anim);
-    S.verifie = true; S.resultat = r.url;
+    S.verifie = true; S.resultat = r.url; sauverBrouillon();
     $('res-img').src = r.url; $('res-dl').href = r.url;
     $('res-temps').textContent = (n => `Créée en ${n} seconde${n > 1 ? 's' : ''}`)(Math.max(1, Math.round((Date.now() - debut) / 1000)));
     aller('e-resultat');
@@ -1364,7 +1393,7 @@ async function chargerEditeur(garderSel) {
   doc.head.append(st);
   const sc = doc.createElement('div'); sc.id = 'sel-cadre'; doc.body.append(sc);
   doc.addEventListener('pointerdown', edDebut); doc.addEventListener('pointermove', edBouge); doc.addEventListener('pointerup', edFin); doc.addEventListener('pointercancel', edFin);
-  ED.sel = index !== null ? doc.querySelector(`[data-ri="${index}"]`) : null;
+  ED.sel = index !== null ? [...doc.querySelectorAll('[data-ri]')].find(x => x.getAttribute('data-ri') === index) || null : null;
   majSelection(); panneauEditeur();
 }
 function edCible(t) {
@@ -1483,10 +1512,82 @@ function terminerEditeur() {
   const nb = Object.keys(S.retouches).length;
   if (nb) toast(`${nb} élément${nb > 1 ? 's' : ''} ajusté${nb > 1 ? 's' : ''} : touchez « Créer » pour appliquer`);
 }
-function retoucher() { commencerEtapes(0); toast('Modifiez un texte puis touchez « Recréer » : c\'est gratuit.'); }
+function retoucher(i = 0) { commencerEtapes(i); toast('Tout est gardé : modifiez puis revenez à la vérification.'); }
+function retoucherPhotos() { const i = S.m.etapes.findIndex(e => e.photos.length); retoucher(Math.max(0, i)); }
+function aDesDonnees() { return S && (Object.values(S.textes).some(v => String(v || '').trim()) || Object.keys(S.photos).length); }
 function nouvelleAffiche() {
+  if (aDesDonnees() && !S.resultat && !confirm('Commencer une nouvelle affiche ? Celle en cours sera effacée.')) return;
   if (S) Object.values(S.urls).forEach(u => URL.revokeObjectURL(u));
-  S = null; pile.length = 1; aller('e-galerie', true);
+  S = null; effacerBrouillon(); pile.length = 1; aller('e-galerie', true); afficherReprise();
+}
+
+/* ---------- changer de modèle en gardant ses infos ---------- */
+const SYNONYMES = [['telephone', 'tel', 'numero', 'contact', 'whatsapp', 'telephone_1'], ['adresse', 'lieu', 'quartier', 'ville'], ['reseau', 'reseaux', 'facebook', 'instagram', 'site', 'compte'],
+  ['logo', 'ecusson'], ['marque', 'nom', 'etablissement', 'boutique', 'entreprise', 'nom_marque'], ['date', 'jour'], ['prix', 'tarif', 'participation']];
+function changerDeModele() { S.garderPour = true; aller('e-galerie'); toast('Choisissez un modèle : vos textes et photos seront repris.'); }
+function reprendreDans(m, ancien) {
+  S = nouvelEtat(m);
+  const cles = new Set(m.champs.map(c => c.cle)), photos = new Set(m.photos.map(p => p.cle));
+  const trouver = (cle, ens) => {
+    if (ens.has(cle)) return cle;
+    const g = SYNONYMES.find(l => l.some(x => cle === x || cle.startsWith(x + '_')));
+    return g ? [...ens].find(k => g.some(x => k === x || k.startsWith(x + '_')) && !(k in S.textes) && !(k in S.photos)) : null;
+  };
+  let repris = 0;
+  for (const [k, v] of Object.entries(ancien.textes)) { if (!String(v || '').trim()) continue; const c = trouver(k, cles) || (champ(k) ? k : null); if (c && !S.textes[c]) { S.textes[c] = v; repris++; } }
+  for (const [k, b] of Object.entries(ancien.photos)) { const c = trouver(k, photos); if (c && !S.photos[c]) { poserPhoto(c, b); repris++; } }
+  S.effets = ancien.effets; S.effetsChoisis = ancien.effetsChoisis; S.precisions = ancien.precisions;
+  toast(repris ? `${repris} information${repris > 1 ? 's' : ''} reprise${repris > 1 ? 's' : ''} de votre affiche précédente` : 'Aucune information ne correspond à ce modèle');
+  sauverBrouillon();
+}
+
+/* ---------- brouillon : rien n'est perdu si la page se ferme ---------- */
+const BASE_BROUILLON = 'affiche-brouillon';
+function ouvrirBase() {
+  return new Promise((ok, ko) => { const r = indexedDB.open(BASE_BROUILLON, 1); r.onupgradeneeded = () => r.result.createObjectStore('b'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+}
+async function baseFaire(mode, fn) {
+  const db = await ouvrirBase();
+  return new Promise((ok, ko) => { const t = db.transaction('b', mode); const res = fn(t.objectStore('b')); t.oncomplete = () => ok(res && res.result); t.onerror = () => ko(t.error); });
+}
+let minuteurBrouillon = null;
+function sauverBrouillon() {
+  clearTimeout(minuteurBrouillon);
+  minuteurBrouillon = setTimeout(async () => {
+    if (!S || !aDesDonnees()) return;
+    const ecran = (document.querySelector('.ecran.actif') || {}).id;
+    const b = { quand: Date.now(), m: S.m.perso ? S.m : { id: S.m.id }, textes: S.textes, photos: S.photos, originaux: S.originaux || {}, couleurs: S.couleurs,
+      effets: S.effets, effetsChoisis: S.effetsChoisis, retouches: S.retouches, lignes: S.lignes || {}, etape: S.etape, precisions: S.precisions,
+      diag: S.diag, decisions: S.decisions, alertesVues: S.alertesVues, verifs: S.verifs, textesRelus: S.textesRelus, ecran };
+    try { await baseFaire('readwrite', st => st.put(b, 'courant')); } catch (e) {}
+  }, 800);
+}
+async function effacerBrouillon() { try { await baseFaire('readwrite', st => st.delete('courant')); } catch (e) {} }
+async function lireBrouillon() { try { return await baseFaire('readonly', st => st.get('courant')); } catch (e) { return null; } }
+async function afficherReprise() {
+  const z = $('reprise'); if (!z) return; z.innerHTML = '';
+  if (S) return;
+  const b = await lireBrouillon();
+  if (!b || Date.now() - b.quand > 14 * 864e5) return;
+  const m = b.m.perso ? b.m : modeles.find(x => x.id === b.m.id); if (!m) return;
+  const titre = Object.values(b.textes).find(v => String(v || '').trim()) || m.nom;
+  z.append(el('div', { class: 'reprise' }, el('img', { src: m.apercu, alt: '' }),
+    el('div', { class: 'tx' }, el('strong', {}, 'Affiche en cours'), `${m.nom} · « ${String(titre).slice(0, 32)} »`),
+    el('button', { class: 'btn or', onclick: () => reprendreBrouillon(b, m) }, 'Reprendre'),
+    el('button', { class: 'icone-btn', 'aria-label': 'Effacer l\'affiche en cours', onclick: async () => { if (confirm('Effacer l\'affiche en cours ?')) { await effacerBrouillon(); afficherReprise(); } },
+      html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' })));
+}
+function reprendreBrouillon(b, m) {
+  S = nouvelEtat(m);
+  if (m.perso) enregistrerPerso(m);
+  Object.assign(S, { textes: b.textes || {}, couleurs: b.couleurs || S.couleurs, effets: b.effets, effetsChoisis: b.effetsChoisis, retouches: b.retouches || {},
+    lignes: b.lignes || {}, etape: Math.min(b.etape || 0, m.etapes.length - 1), precisions: b.precisions || '', diag: b.diag, decisions: b.decisions || {},
+    alertesVues: b.alertesVues || {}, verifs: b.verifs || 0, textesRelus: b.textesRelus, originaux: b.originaux || {} });
+  for (const [k, blob] of Object.entries(b.photos || {})) poserPhoto(k, blob);
+  $('reprise').innerHTML = '';
+  if (S.diag && (b.ecran === 'e-verif' || b.ecran === 'e-resultat' || b.ecran === 'e-editeur')) { aller('e-verif'); afficherDiagnostic(); planifierApercu(0); }
+  else commencerEtapes(S.etape);
+  toast('Votre affiche en cours est revenue, rien n\'a été perdu.');
 }
 
 window.addEventListener('message', e => { if (e.data === 'apercu-pret') document.querySelectorAll('.apercu-cadre').forEach(c => c.classList.remove('charge')); });

@@ -10,13 +10,20 @@ import json
 import re
 
 COULEUR = re.compile(r"^#[0-9a-fA-F]{6}$")
+CLE = re.compile(r"^[a-z0-9._:/-]{1,400}$")
 
 SCRIPT = """<script>(function(){
 var PROPS=['translate','scale','color','background','visibility','fill'];
 function elements(){return Array.prototype.filter.call(document.querySelectorAll('#affiche *'),function(e){
   return !e.closest('[id^="fx-"]')&&!e.closest('#sel-cadre');});}
-function appliquer(R){R=R||{};elements().forEach(function(e,i){
-  e.setAttribute('data-ri',i);
+/* Clé stable : chemin de « balise.classes » avec le rang parmi les frères du même genre.
+   Ajouter ou enlever un texte facultatif ailleurs ne décale donc pas les retouches. */
+function genre(e){return e.tagName.toLowerCase()+'.'+Array.prototype.filter.call(e.classList,function(c){return c!=='fit';}).sort().join('.');}
+function cle(e){var morceaux=[];for(var x=e;x&&x.id!=='affiche';x=x.parentElement){var g=genre(x),n=0;
+  for(var s=x.previousElementSibling;s;s=s.previousElementSibling){if(genre(s)===g&&!(s.id||'').startsWith('fx-'))n++;}
+  morceaux.unshift(g+':'+n);}return morceaux.join('/');}
+function appliquer(R){R=R||{};elements().forEach(function(e){
+  var i=cle(e);e.setAttribute('data-ri',i);
   if(!e.hasAttribute('data-ro')){var o={};PROPS.forEach(function(p){o[p]=e.style.getPropertyValue(p);});e.setAttribute('data-ro',JSON.stringify(o));}
   var o=JSON.parse(e.getAttribute('data-ro'));PROPS.forEach(function(p){if(o[p])e.style.setProperty(p,o[p]);else e.style.removeProperty(p);});
   var r=R[i];if(!r)return;
@@ -39,11 +46,8 @@ def lire_retouches(brut):
         return {}
     sortie = {}
     for cle, r in list(brut.items())[:200]:
-        try:
-            i = int(cle)
-        except (TypeError, ValueError):
-            continue
-        if not isinstance(r, dict) or not 0 <= i < 5000:
+        cle = str(cle)
+        if not CLE.match(cle) or not isinstance(r, dict):
             continue
         v = {}
         try:
@@ -63,7 +67,7 @@ def lire_retouches(brut):
         if r.get("h"):
             v["h"] = 1
         if v:
-            sortie[str(i)] = v
+            sortie[cle] = v
     return sortie
 
 
