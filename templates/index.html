@@ -444,6 +444,12 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 </main>
 
 <div class="voile" id="voile" onclick="fermerApercu()"><div class="apercu-cadre" id="apercu-grand"><iframe title="Aperçu agrandi" tabindex="-1"></iframe></div></div>
+<div class="feuille" id="feuille-dl" role="dialog" aria-modal="true" aria-labelledby="dl-titre">
+  <div class="corps"><div class="poignee"></div>
+    <h2 id="dl-titre" style="margin:0;font-size:19px">Télécharger votre affiche</h2>
+    <div id="dl-choix" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="btn" style="flex:none" onclick="$('feuille-dl').classList.remove('ouverte')">Annuler</button></div>
+</div>
 <div class="feuille" id="feuille-amb" role="dialog" aria-modal="true" aria-label="Ambiance de l'affiche">
   <div class="corps"><div class="poignee"></div><div id="amb-zone"></div>
     <button class="btn or" style="flex:none" onclick="$('feuille-amb').classList.remove('ouverte'); planifierApercu(0)">Terminé</button></div>
@@ -1383,8 +1389,19 @@ function telechargerDirect() {
     setTimeout(() => { const f = $('f-' + vides[0].cle); f && f.focus(); }, 60);
     return;
   }
-  S.telechargerApres = true;
-  creer();
+  // deux cas : tel quel (rapide, sans Claude) ou relu par Claude d'abord
+  const reste = Math.max(0, MAX_VERIF - S.verifs);
+  const dejaRelue = S.diag && S.textesRelus === JSON.stringify(S.textes);
+  const z = $('dl-choix'); z.innerHTML = '';
+  const choix = (titre, texte, action, desactive) => el('button', { class: 'choix', type: 'button', disabled: desactive ? 'disabled' : null, style: desactive ? 'opacity:.5' : '',
+    onclick: () => { $('feuille-dl').classList.remove('ouverte'); action(); } }, el('span', {}, el('strong', {}, titre), el('span', { class: 'p' }, texte)));
+  z.append(
+    choix('Télécharger tel quel', 'Tout de suite, sans relecture. Vérifiez vous-même l\'orthographe, les dates et les prix.', () => { S.telechargerApres = true; creer(); }),
+    dejaRelue
+      ? choix('Revoir la relecture puis télécharger', 'Claude a déjà relu ces textes : retrouvez ses propositions, puis créez.', () => { S.telechargerApres = true; aller('e-verif'); afficherDiagnostic(); })
+      : choix('Faire relire par Claude d\'abord', reste ? `Orthographe, dates, prix, ambiance conseillée. Puis téléchargement. (${reste} relecture${reste > 1 ? 's' : ''} restante${reste > 1 ? 's' : ''})` : 'Plus de relecture disponible pour cette affiche.',
+          () => { S.telechargerApres = true; ouvrirVerif(); }, !reste));
+  $('feuille-dl').classList.add('ouverte');
 }
 async function creer() {
   if (S.diag && S.diag.corrections) S.diag.corrections.forEach((k, i) => { if (S.decisions[i]) S.textes[k.cle] = k.proposition; });
