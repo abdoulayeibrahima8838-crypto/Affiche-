@@ -311,13 +311,33 @@ def appeler_claude(consignes, contenu, outil, max_tokens=1500, modele=None, dela
     import anthropic
 
     client = anthropic.Anthropic(timeout=delai, max_retries=1)
-    reponse = client.messages.create(
-        model=modele or MODELE_CLAUDE, max_tokens=max_tokens, system=consignes, tools=[outil],
-        tool_choice={"type": "tool", "name": outil["name"]},
-        messages=[{"role": "user", "content": contenu}],
-    )
-    journal(f"Claude ({outil['name']}) : {reponse.usage.input_tokens} jetons lus, {reponse.usage.output_tokens} écrits")
-    return next(b.input for b in reponse.content if b.type == "tool_use")
+    nom = modele or MODELE_CLAUDE
+    messages = [{"role": "user", "content": contenu}]
+    # Certains modèles (ex. Sonnet récents) refusent l'outil imposé : on leur demande alors de l'appeler
+    # eux-mêmes (« auto »), avec une consigne explicite, et on relance une fois s'ils répondent en texte.
+    for essai in range(3):
+        auto = nom in _MODELES_OUTIL_AUTO
+        try:
+            reponse = client.messages.create(
+                model=nom, max_tokens=max_tokens, tools=[outil], messages=messages,
+                system=consignes + (f"\n\nRéponds uniquement en appelant l'outil « {outil['name']} », sans texte autour." if auto else ""),
+                tool_choice={"type": "auto"} if auto else {"type": "tool", "name": outil["name"]},
+            )
+        except anthropic.BadRequestError as e:
+            if not auto and "tool_choice" in str(e):
+                _MODELES_OUTIL_AUTO.add(nom)
+                continue
+            raise
+        journal(f"Claude ({outil['name']}, {nom}) : {reponse.usage.input_tokens} jetons lus, {reponse.usage.output_tokens} écrits")
+        bloc = next((b for b in reponse.content if b.type == "tool_use"), None)
+        if bloc:
+            return bloc.input
+        messages = messages + [{"role": "assistant", "content": reponse.content},
+                               {"role": "user", "content": f"Appelle maintenant l'outil « {outil['name']} » avec le résultat complet."}]
+    raise ValueError("Claude n'a pas renvoyé de résultat exploitable.")
+
+
+_MODELES_OUTIL_AUTO = set()
 
 
 def zones(modele):
@@ -1064,6 +1084,10 @@ def _travail_creation(cle, image_b64, besoin):
     except Exception as e:
         journal(f"création de modèle impossible : {e}")
         job.update(etat="erreur", erreur=str(e) if isinstance(e, ValueError) else "La création n'a pas abouti. Réessayez dans un moment.")
+        # un échec ne compte pas dans la limite du jour
+        q = job.get("quota")
+        if q and _quota_creation.get(q, 0) > 0:
+            _quota_creation[q] -= 1
 
 
 @app.route("/creer_modele", methods=["POST"])
@@ -1083,7 +1107,7 @@ def creer_modele():
     tampon = io.BytesIO()
     image.save(tampon, format="JPEG", quality=88)
     cle = uuid.uuid4().hex[:12]
-    CREATIONS[cle] = {"etat": "en_cours", "etape": "attente", "debut": time.time()}
+    CREATIONS[cle] = {"etat": "en_cours", "etape": "attente", "debut": time.time(), "quota": cle_q}
     for k in [k for k, v in CREATIONS.items() if time.time() - v["debut"] > 3600]:
         CREATIONS.pop(k, None)
     threading.Thread(target=_travail_creation, daemon=True,
@@ -1096,7 +1120,7 @@ def suivi_creation(cle):
     job = CREATIONS.get(cle)
     if not job:
         return jsonify({"etat": "erreur", "erreur": "Création introuvable (le serveur a redémarré). Relancez-la."}), 404
-    return jsonify({k: v for k, v in job.items() if k != "debut"})
+    return jsonify({k: v for k, v in job.items() if k not in ("debut", "quota")})
 
 
 @app.route("/modele_perso", methods=["POST"])
