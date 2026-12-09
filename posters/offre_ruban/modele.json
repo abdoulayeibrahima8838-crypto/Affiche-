@@ -148,5 +148,15 @@
       ],
       "photos": []
     }
+  ],
+  "listes": [
+    {
+      "prefixe": "service_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 10
+    }
   ]
 }

@@ -124,5 +124,15 @@
       ],
       "photos": []
     }
+  ],
+  "listes": [
+    {
+      "prefixe": "etape_",
+      "suffixes": [
+        ""
+      ],
+      "base": 5,
+      "max": 8
+    }
   ]
 }

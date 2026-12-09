@@ -47,8 +47,8 @@ body { width: 1080px; height: 1440px; }
   {% if p.scene_photo or apercu %}<div class="scene" style="background-image:url('{{ p.scene_photo or silhouette }}'){% if not p.scene_photo %};opacity:.6{% endif %}"></div>{% endif %}
 
   <div class="panneau">
-    {% for i in range(1, 5) %}{% if t['service_' ~ i ~ '_titre'] %}
-    <div class="carte"><div class="num">0{{ i }}</div><div class="txt"><strong class="fit">{{ t['service_' ~ i ~ '_titre'] }}</strong><span class="fit">{{ t['service_' ~ i ~ '_detail'] }}</span></div></div>
+    {% for i in liste('service_', 4, '_titre') %}{% if t['service_' ~ i ~ '_titre'] %}
+    <div class="carte"><div class="num">{{ "%02d" % i }}</div><div class="txt"><strong class="fit">{{ t['service_' ~ i ~ '_titre'] }}</strong><span class="fit">{{ t['service_' ~ i ~ '_detail'] }}</span></div></div>
     {% endif %}{% endfor %}
   </div>
 

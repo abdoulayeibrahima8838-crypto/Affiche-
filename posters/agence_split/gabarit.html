@@ -41,7 +41,7 @@ body { width: 1080px; height: 1350px; }
 <div class="tl fit" style="top:408px;height:100px;font-weight:900;font-size:92px;color:var(--a)">{{ t.titre_3 }}</div>
 {% if t.titre_4 %}<div class="tl fit" style="top:508px;height:70px;font-weight:300;font-size:58px">{{ t.titre_4 }}</div>{% endif %}
 <div class="carte"><div class="entete"><small class="fit">{{ t.services_surtitre }}</small><b class="fit">{{ t.services_titre or "Nos services" }}</b></div>
-<div class="corps">{% for i in range(1,6) %}{% if t['service_' ~ i] %}<div><i></i><span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div></div>
+<div class="corps">{% for i in liste('service_', 5, '') %}{% if t['service_' ~ i] %}<div><i></i><span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div></div>
 <div class="wa">{{ ic.wa('#fff') }}<span style="min-width:0"><small>Écrivez-nous sur WhatsApp</small><b class="fit">{{ t.telephone }}</b></span></div>
 {% if t.slogan %}<div class="slogan fit">{{ t.slogan }}</div>{% endif %}
 {% if t.reseau %}<div class="social"><small>Suivez-nous</small><div>{{ ic.insta() }}<span class="fit">{{ t.reseau }}</span></div></div>{% endif %}

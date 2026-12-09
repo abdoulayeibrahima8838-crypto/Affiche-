@@ -157,5 +157,15 @@
       ],
       "photos": []
     }
+  ],
+  "listes": [
+    {
+      "prefixe": "offre_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 10
+    }
   ]
 }

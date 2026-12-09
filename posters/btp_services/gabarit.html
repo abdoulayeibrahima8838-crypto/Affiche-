@@ -50,11 +50,11 @@ body { width: 1080px; height: 1620px; }
 <div class="chantier" {% if p.chantier_photo %}style="background-image:url('{{ p.chantier_photo }}')"{% endif %}></div>
 {{ ic.photo(p.ouvrier_photo,'ouvrier contain','',apercu,silhouette) }}
 <div class="st fit">{{ t.services_titre or "Nos services :" }}</div>
-<div class="liste">{% for i in range(1,7) %}{% if t['service_' ~ i] %}<div><i></i><span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+<div class="liste">{% for i in liste('service_', 6, '') %}{% if t['service_' ~ i] %}<div><i></i><span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
 <div class="grille">
   <div>{% for i in [1,2] %}{% if t['realisation_' ~ i] or p['photo_' ~ i] %}<div class="real"><span class="fit">{{ t['realisation_' ~ i] }}</span><div {% if p['photo_' ~ i] %}style="background-image:url('{{ p['photo_' ~ i] }}')"{% endif %}></div></div>{% endif %}{% endfor %}
   {% if t.specialite %}<div class="spe fit">{{ t.specialite }}</div>{% endif %}</div>
-  <div><div class="atouts">{% for i in range(1,4) %}{% if t['atout_' ~ i] %}<div><i></i><span class="fit">{{ t['atout_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+  <div><div class="atouts">{% for i in liste('atout_', 3, '') %}{% if t['atout_' ~ i] %}<div><i></i><span class="fit">{{ t['atout_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
   {% if t.remise %}<div class="remise"><b>{{ t.remise }}</b><span class="fit">{{ t.remise_texte }}</span></div>{% endif %}</div>
 </div>
 <div class="pied"><div><span class="ic">{{ ic.tel('#fff') }}</span><span style="min-width:0"><small>Contactez-nous</small><b class="fit">{{ t.telephone }}</b></span></div>

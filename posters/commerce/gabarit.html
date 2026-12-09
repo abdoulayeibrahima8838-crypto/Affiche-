@@ -63,7 +63,7 @@ body { width: 1080px; height: 1440px; }
   <div class="bas"></div>
   <div class="carte">
     <div class="ptitre"><span class="fit">{{ t.liste_titre or "Nos produits" }}</span></div>
-    {% for i in range(1, 9) %}{% set v = t['produit_' ~ i] %}{% if v %}
+    {% for i in liste('produit_', 8, '') %}{% set v = t['produit_' ~ i] %}{% if v %}
     <div class="ligne"><span class="coche"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><span class="fit">{{ v }}</span></div>
     {% endif %}{% endfor %}
   </div>

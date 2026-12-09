@@ -474,7 +474,50 @@ function retour() {
 }
 window.addEventListener('popstate', () => retour());
 document.querySelectorAll('[data-retour]').forEach(b => b.addEventListener('click', () => history.back()));
-const champ = cle => S.m.champs.find(c => c.cle === cle);
+/* listes : lignes en plus (« Ajouter une ligne ») au-delà de celles prévues par le modèle */
+const listesDe = () => S.m.listes || [];
+const reListe = li => new RegExp('^' + li.prefixe.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\d{1,2})(' + li.suffixes.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')$');
+function nbLignes(li) {
+  S.lignes = S.lignes || {};
+  let n = Math.max(li.base, S.lignes[li.prefixe] || 0);
+  for (const [k, v] of Object.entries(S.textes)) { const m = k.match(reListe(li)); if (m && String(v || '').trim()) n = Math.max(n, +m[1]); }
+  return Math.min(li.max, n);
+}
+function champ(cle) {
+  const c = S.m.champs.find(x => x.cle === cle); if (c) return c;
+  for (const li of listesDe()) {
+    const m = cle.match(reListe(li)); if (!m) continue;
+    const ref = S.m.champs.find(x => x.cle === li.prefixe + li.base + m[2]); if (!ref) continue;
+    return { ...ref, cle, requis: false, exemple: '', label: ref.label.replace(new RegExp('\\b' + li.base + '\\b'), m[1]) };
+  }
+}
+function champsEtape(et) {
+  const out = [];
+  for (const cle of et.champs) {
+    out.push(cle);
+    for (const li of listesDe()) {
+      if (cle !== li.prefixe + li.base + li.suffixes[li.suffixes.length - 1]) continue;
+      for (let i = li.base + 1; i <= nbLignes(li); i++) li.suffixes.forEach(sf => out.push(li.prefixe + i + sf));
+    }
+  }
+  return out;
+}
+function boutonsLignes(et) {
+  const zone = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' });
+  for (const li of listesDe()) {
+    if (!et.champs.includes(li.prefixe + li.base + li.suffixes[0])) continue;
+    const n = nbLignes(li), nom = (champ(li.prefixe + '1' + li.suffixes[0]) || {}).label || 'ligne';
+    const type = nom.replace(/\s*\d+.*$/, '').trim().toLowerCase() || 'ligne';
+    if (n < li.max) zone.append(el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px',
+      onclick: () => { S.lignes[li.prefixe] = n + 1; afficherEtape(); setTimeout(() => { const f = $('f-' + li.prefixe + (n + 1) + li.suffixes[0]); if (f) { f.focus(); f.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 50); } },
+      `+ Ajouter une ligne (${type} ${n + 1})`));
+    if (n > li.base) zone.append(el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px',
+      onclick: () => { li.suffixes.forEach(sf => delete S.textes[li.prefixe + n + sf]); S.lignes[li.prefixe] = n - 1; afficherEtape(); planifierApercu(); } },
+      `Retirer la ligne ${n}`));
+    if (n >= li.max) zone.append(el('span', { class: 'sous', style: 'font-size:12.5px;align-self:center' }, `Maximum atteint (${li.max} lignes) pour que l'affiche reste lisible.`));
+  }
+  return zone.children.length ? zone : null;
+}
 const photoDef = cle => S.m.photos.find(p => p.cle === cle);
 const etapeDe = cle => S.m.etapes.findIndex(e => e.champs.includes(cle) || e.photos.includes(cle));
 
@@ -866,9 +909,11 @@ function afficherEtape() {
     et.photos.forEach(c => fs.append(champPhoto(c, rafraichir)));
     zone.append(fs);
   }
-  const obligatoires = et.champs.filter(c => champ(c).requis), facultatifs = et.champs.filter(c => !champ(c).requis);
+  const tous = champsEtape(et);
+  const obligatoires = tous.filter(c => champ(c).requis), facultatifs = tous.filter(c => !champ(c).requis);
   if (obligatoires.length) zone.append(blocChamps(obligatoires, 'Obligatoire', true));
   if (facultatifs.length) zone.append(blocChamps(facultatifs, 'Facultatif', false));
+  const lignes = boutonsLignes(et); if (lignes) zone.append(lignes);
   $('btn-prec').style.display = S.etape ? '' : 'none';
   const dernier = S.etape === n - 1;
   $('btn-suiv').innerHTML = (dernier ? (S.verifie ? 'Recréer l\'affiche (gratuit)' : 'Vérifier mes infos') : 'Continuer') + ICONES.suivant;
@@ -942,6 +987,10 @@ function ouvrirMessage() {
     ligne.append(c.label + (c.requis ? '' : ' (facultatif)') + ' : ');
     ligne.append(el('em', {}, '[' + (c.exemple || '…') + ']'));
     pre.append(ligne);
+  });
+  listesDe().forEach(li => {
+    const nom = (champ(li.prefixe + (li.base + 1) + li.suffixes[0]) || {}).label || '';
+    pre.append(el('div', { class: 'fac' }, `… et si besoin ${nom}, jusqu'à ${li.max} lignes en tout (facultatif)`));
   });
   afficherPhotosMessage();
   $('msg-erreur').innerHTML = '';
@@ -1260,6 +1309,8 @@ async function creer() {
   try {
     const fd = new FormData(); fd.append('modele', S.m.id);
     S.m.champs.forEach(ch => fd.append(ch.cle, S.textes[ch.cle] || ''));
+    // lignes ajoutées aux listes
+    listesDe().forEach(li => { for (let i = li.base + 1; i <= nbLignes(li); i++) li.suffixes.forEach(sf => { const k = li.prefixe + i + sf; fd.append(k, S.textes[k] || ''); }); });
     fd.append('couleur_principale', S.couleurs.principale); fd.append('couleur_accent', S.couleurs.accent);
     if (S.effets) fd.append('effets', JSON.stringify(S.effets));
     if (S.retouches && Object.keys(S.retouches).length) fd.append('retouches', JSON.stringify(S.retouches));

@@ -30,6 +30,7 @@ LANCEMENT LOCAL :
 """
 
 import base64
+import re
 import io
 import json
 import os
@@ -79,6 +80,26 @@ SILHOUETTE = "data:image/svg+xml;base64," + base64.b64encode(
 # Réduit la taille du texte jusqu'à ce qu'il tienne dans sa zone : aucun texte coupé.
 SCRIPT_AJUSTEMENT = """
 () => {
+  // Listes allongées (« Ajouter une ligne ») : les lignes se resserrent pour tenir dans la place prévue
+  for (const li of (window.__listes || [])) {
+    const groupes = [];
+    document.querySelectorAll('#affiche *').forEach(p => {
+      const par = {};
+      for (const e of p.children) { const k = e.tagName + '.' + e.className; (par[k] = par[k] || []).push(e); }
+      for (const g of Object.values(par)) if (g.length > li.base && g.length <= li.n) groupes.push(g);
+    });
+    for (const g of groupes) {
+      const haut = () => g[g.length - 1].getBoundingClientRect().bottom - g[0].getBoundingClientRect().top;
+      g.slice(li.base).forEach(e => e.style.display = 'none');
+      const prevu = g[li.base - 1].getBoundingClientRect().bottom - g[0].getBoundingClientRect().top;
+      g.slice(li.base).forEach(e => e.style.display = '');
+      let z = 1;
+      for (let k = 0; k < 4 && haut() > prevu + 2; k++) {
+        z = Math.max(0.5, z * prevu / haut());
+        g.forEach(e => e.style.zoom = z);
+      }
+    }
+  }
   for (const el of document.querySelectorAll('.fit')) {
     let taille = parseFloat(getComputedStyle(el).fontSize);
     while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && taille > 10) {
@@ -447,11 +468,24 @@ def html_affiche(modele, textes, photos, couleurs, apercu=False, polices_par_url
     else:
         gabarit = gabarits.get_template(f"{modele['id']}/gabarit.html")
     familles = tuple(modele.get("polices", ["Anton", "Montserrat", "Poppins"]))
-    return gabarit.render(
-        t=textes, p=photos, c=couleurs,
+    listes = []
+    for li in modele.get("listes") or []:
+        n = min(li["max"], _numero_max(textes, li["prefixe"], li["suffixes"]))
+        if n > li["base"]:
+            listes.append({"n": n, "base": li["base"]})
+
+    def liste(prefixe, n, suffixe=""):
+        """Numéros à afficher pour une liste : ceux du modèle, plus les lignes ajoutées."""
+        return range(1, max(n, _numero_max(textes, prefixe, [suffixe])) + 1)
+
+    html = gabarit.render(
+        t=textes, p=photos, c=couleurs, liste=liste,
         polices=css_polices_url(familles) if polices_par_url else css_polices(familles),
         silhouette=SILHOUETTE, apercu=apercu,
     )
+    if listes:
+        html = html.replace("</body>", f"<script>window.__listes={json.dumps(listes)}</script></body>", 1)
+    return html
 
 
 def journal(message):
@@ -561,6 +595,7 @@ def infos_modele(m):
                                        "champs": [c["cle"] for c in m["champs"]],
                                        "photos": [p["cle"] for p in m["photos"]]}],
         "couleurs": m["couleurs"], "largeur": m["largeur"], "hauteur": m["hauteur"],
+        "listes": m.get("listes", []),
         "apercu": f"/static/modeles/{m['id']}.png",
     }
 
@@ -574,6 +609,35 @@ def liste_modeles():
     return jsonify([infos_modele(m) for m in ordre])
 
 
+def _numero_max(source, prefixe, suffixes):
+    """Plus grand numéro rempli d'une liste dans les textes reçus (ex. service_6_titre → 6)."""
+    mx = 0
+    for cle, v in (source or {}).items():
+        for suf in suffixes:
+            m = re.fullmatch(re.escape(prefixe) + r"(\d{1,2})" + re.escape(suf), str(cle))
+            if m and str(v or "").strip():
+                mx = max(mx, int(m.group(1)))
+    return mx
+
+
+def etendre(modele, source=None, tout=False):
+    """Ajoute à la fiche les lignes de liste en plus (« Ajouter une ligne »), jusqu'au maximum du modèle."""
+    if not modele or not modele.get("listes"):
+        return modele
+    champs = list(modele["champs"])
+    for li in modele["listes"]:
+        base, maxi = li["base"], li["max"]
+        n = maxi if tout else min(maxi, _numero_max(source, li["prefixe"], li["suffixes"]))
+        for i in range(base + 1, n + 1):
+            for suf in li["suffixes"]:
+                ref = next((c for c in modele["champs"] if c["cle"] == f"{li['prefixe']}{base}{suf}"), None)
+                if not ref:
+                    continue
+                champs.append({**{k: v for k, v in ref.items() if k != "requis"}, "cle": f"{li['prefixe']}{i}{suf}",
+                               "label": re.sub(rf"\b{base}\b", str(i), ref["label"], count=1), "exemple": ""})
+    return {**modele, "champs": champs}
+
+
 def lire_textes(modele, source):
     return {ch["cle"]: str(source.get(ch["cle"], "") or "").strip()[:200] for ch in modele["champs"]}
 
@@ -582,7 +646,7 @@ def lire_textes(modele, source):
 def apercu():
     """Aperçu en direct : le gabarit rempli, en HTML, sans Claude ni image."""
     d = request.get_json(silent=True) or {}
-    modele = MODELES.get(d.get("modele", ""))
+    modele = etendre(MODELES.get(d.get("modele", "")), d.get("textes"))
     if not modele:
         return "Modèle inconnu", 400
     textes = lire_textes(modele, d.get("textes") or {})
@@ -789,7 +853,7 @@ def retoucher():
 @app.route("/extraire", methods=["POST"])
 def extraire():
     try:
-        modele = MODELES.get(request.form.get("modele", ""))
+        modele = etendre(MODELES.get(request.form.get("modele", "")), tout=True)
         if not modele:
             return jsonify({"ok": False, "error": "Modèle inconnu."}), 400
         if not claude_disponible():
@@ -1022,7 +1086,7 @@ def enregistrer_modele_perso():
 def verifier():
     try:
         d = request.get_json(silent=True) or {}
-        modele = MODELES.get(d.get("modele", ""))
+        modele = etendre(MODELES.get(d.get("modele", "")), d.get("textes"))
         if not modele:
             return jsonify({"ok": False, "error": "Modèle inconnu."}), 400
         textes = lire_textes(modele, d.get("textes") or {})
@@ -1046,7 +1110,7 @@ def verifier():
 def generer():
     """Crée l'image à partir des textes validés. N'appelle pas Claude."""
     try:
-        modele = MODELES.get(request.form.get("modele", ""))
+        modele = etendre(MODELES.get(request.form.get("modele", "")), request.form)
         if not modele:
             return jsonify({"ok": False, "error": "Modèle inconnu."}), 400
         textes = lire_textes(modele, request.form)

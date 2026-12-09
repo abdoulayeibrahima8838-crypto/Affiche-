@@ -179,5 +179,15 @@
       ],
       "photos": []
     }
+  ],
+  "listes": [
+    {
+      "prefixe": "atout_",
+      "suffixes": [
+        ""
+      ],
+      "base": 4,
+      "max": 7
+    }
   ]
 }

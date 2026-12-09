@@ -225,5 +225,23 @@
       ],
       "photos": []
     }
+  ],
+  "listes": [
+    {
+      "prefixe": "service_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 10
+    },
+    {
+      "prefixe": "atout_",
+      "suffixes": [
+        ""
+      ],
+      "base": 3,
+      "max": 6
+    }
   ]
 }

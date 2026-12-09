@@ -38,7 +38,7 @@ body { width: 1080px; height: 1350px; }
 <div class="s2 fit">{{ t.titre }}</div>
 <svg class="trait" viewBox="0 0 360 30"><path d="M6 22 Q 180 0 354 22"/><path d="M40 28 Q 180 12 320 28" stroke-width="4"/></svg>
 <div class="pil"><span class="fit">{{ t.liste_titre or "Nous offrons :" }}</span></div>
-<div class="liste">{% for i in range(1,7) %}{% if t['offre_' ~ i] %}<div><i></i><span class="fit">{{ t['offre_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+<div class="liste">{% for i in liste('offre_', 6, '') %}{% if t['offre_' ~ i] %}<div><i></i><span class="fit">{{ t['offre_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
 {% if p.photo_2 %}<div class="p2 contain" style="background-image:url('{{ p.photo_2 }}')"></div>{% endif %}
 {% if p.produits_photo %}<div class="produits contain" style="background-image:url('{{ p.produits_photo }}')"></div>{% endif %}
 {% if t.bouton %}<div class="btn"><span class="fit">{{ t.bouton }}</span></div>{% endif %}

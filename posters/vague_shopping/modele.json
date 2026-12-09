@@ -130,5 +130,15 @@
       ],
       "photos": []
     }
+  ],
+  "listes": [
+    {
+      "prefixe": "produit_",
+      "suffixes": [
+        ""
+      ],
+      "base": 5,
+      "max": 8
+    }
   ]
 }

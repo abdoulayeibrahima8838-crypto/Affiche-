@@ -186,5 +186,15 @@
       ],
       "photos": []
     }
+  ],
+  "listes": [
+    {
+      "prefixe": "service_",
+      "suffixes": [
+        ""
+      ],
+      "base": 5,
+      "max": 9
+    }
   ]
 }

@@ -35,7 +35,7 @@ body { width: 1080px; height: 1350px; }
 <div class="tt fit">{{ t.titre }}</div>
 <div class="ruban"><span class="fit">{{ t.offre }}</span></div>
 {% if t.texte %}<div class="texte fit">{{ t.texte }}</div>{% endif %}
-<div class="carte"><h3 class="fit">{{ t.services_titre or "Services" }}</h3>{% for i in range(1,7) %}{% if t['service_' ~ i] %}<div>{{ ic.check(c.accent) }}<span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+<div class="carte"><h3 class="fit">{{ t.services_titre or "Services" }}</h3>{% for i in liste('service_', 6, '') %}{% if t['service_' ~ i] %}<div>{{ ic.check(c.accent) }}<span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
 <div class="contact"><div><span class="ic">{{ ic.tel(c.principale) }}</span><span class="fit">{{ t.telephone }}</span></div>{% if t.email %}<div><span class="ic">{{ ic.mail(c.principale) }}</span><span class="fit" style="font-size:22px">{{ t.email }}</span></div>{% endif %}</div>
 {% if t.adresse %}<div class="adr"><span class="ic">{{ ic.pin(c.principale) }}</span><span class="fit">{{ t.adresse }}</span></div>{% endif %}
 </div></body></html>

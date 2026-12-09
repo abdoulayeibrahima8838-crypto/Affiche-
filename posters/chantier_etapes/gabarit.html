@@ -32,6 +32,6 @@ body { width: 1080px; height: 1350px; }
 {{ ic.photo(p.portrait_photo,'perso contain','',apercu,silhouette) }}
 <div class="tt fit" style="top:250px">{{ t.titre_1 }}</div>
 {% if t.titre_2 %}<div class="tt fit" style="top:334px">{{ t.titre_2 }}</div>{% endif %}
-<div class="cadre"><h3><i></i><span class="fit">{{ t.etapes_titre or "Étapes" }}</span></h3>{% for i in range(1,6) %}{% if t['etape_' ~ i] %}<div><b>{{ loop.index }}.</b><span class="fit">{{ t['etape_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+<div class="cadre"><h3><i></i><span class="fit">{{ t.etapes_titre or "Étapes" }}</span></h3>{% for i in liste('etape_', 5, '') %}{% if t['etape_' ~ i] %}<div><b>{{ loop.index }}.</b><span class="fit">{{ t['etape_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
 <div class="contact"><span class="btn">{{ t.bouton or "Contactez-nous" }}</span><span class="fit">{{ t.telephone }}</span></div>
 </div></body></html>

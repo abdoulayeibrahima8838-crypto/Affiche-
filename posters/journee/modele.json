@@ -283,5 +283,16 @@
       ],
       "photos": []
     }
+  ],
+  "listes": [
+    {
+      "prefixe": "prog_",
+      "suffixes": [
+        "_titre",
+        "_detail"
+      ],
+      "base": 4,
+      "max": 6
+    }
   ]
 }
