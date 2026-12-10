@@ -48,6 +48,8 @@ function appliquer(R){R=R||{};elements().forEach(function(e){
   if(r.to)poser(e,'text-shadow',r.to==1?'0 4px 10px rgba(0,0,0,.45)':'0 6px 0 rgba(0,0,0,.45), 0 12px 26px rgba(0,0,0,.55)');
   if(r.td){poser(e,'background-image','linear-gradient(180deg,'+r.td[0]+','+r.td[1]+')');poser(e,'-webkit-background-clip','text');
     poser(e,'background-clip','text');poser(e,'-webkit-text-fill-color','transparent');}
+  if(r.fd){var D={b:'to bottom',h:'to top',g:'to left',d:'to right'},m=r.fd==='c'?'radial-gradient(ellipse at center,#000 45%%,transparent 75%%)':'linear-gradient('+D[r.fd]+',#000 '+(100-(r.fl2||45))+'%%,transparent)';
+    poser(e,'-webkit-mask-image',m);poser(e,'mask-image',m);}
 });}
 /* Arrière-plan : couleur du fond de l'affiche et des grands calques de fond (sans photo ni texte) */
 function fond(R){var a=document.getElementById('affiche');if(!a)return;var c=(R['@fond']||{}).f;
@@ -109,6 +111,10 @@ def lire_retouches(brut):
             if COULEUR.match(str(r.get("tc", ""))):
                 v["tc"] = r["tc"]
                 v["tw"] = max(1, min(12, round(float(r.get("tw") or 3))))
+            if r.get("fd") in ("b", "h", "g", "d", "c"):
+                v["fd"] = r["fd"]
+                if r.get("fl2"):
+                    v["fl2"] = max(10, min(90, round(float(r["fl2"]))))
             if r.get("to") in (1, 2):
                 v["to"] = r["to"]
             td = r.get("td")

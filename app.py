@@ -44,7 +44,8 @@ from functools import lru_cache
 
 from flask import Flask, jsonify, render_template, request
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+import numpy as np
 
 try:  # photos HEIC/HEIF (iPhone, certains Samsung)
     from pillow_heif import register_heif_opener
@@ -1236,6 +1237,146 @@ def suivi_rendu(cle):
     if not job:
         return jsonify({"etat": "erreur", "erreur": "Le serveur a redémarré pendant la création. Relancez-la."}), 404
     return jsonify({k: v for k, v in job.items() if k != "debut"})
+
+
+# ---------- Déclinaisons, export imprimeur, effacement d'objet ----------
+FORMATS_DECLINES = {"carre": (1080, 1080), "story": (1080, 1920), "paysage": (1920, 1080), "a4": (2480, 3508)}
+PAPIERS_MM = {"A5": (148, 210), "A4": (210, 297), "A3": (297, 420), "A2": (420, 594)}
+
+
+def poser_sur_fond(affiche, largeur, hauteur, marge=0.0):
+    """Place l'affiche entière dans un autre format : le vide est rempli par l'affiche floutée."""
+    affiche = affiche.convert("RGB")
+    fond = ImageOps.fit(affiche, (largeur, hauteur), Image.LANCZOS)
+    fond = fond.resize((max(1, largeur // 12), max(1, hauteur // 12)), Image.BILINEAR).filter(ImageFilter.GaussianBlur(2))
+    fond = fond.resize((largeur, hauteur), Image.BILINEAR)
+    fond = Image.blend(fond, Image.new("RGB", fond.size, (0, 0, 0)), 0.18)
+    w, h = int(largeur * (1 - 2 * marge)), int(hauteur * (1 - 2 * marge))
+    r = min(w / affiche.width, h / affiche.height)
+    petite = affiche.resize((max(1, round(affiche.width * r)), max(1, round(affiche.height * r))), Image.LANCZOS)
+    x, y = (largeur - petite.width) // 2, (hauteur - petite.height) // 2
+    if marge:
+        ombre = Image.new("L", fond.size, 0)
+        ImageDraw.Draw(ombre).rectangle([x + 8, y + 16, x + petite.width + 8, y + petite.height + 16], fill=150)
+        fond.paste((0, 0, 0), (0, 0), ombre.filter(ImageFilter.GaussianBlur(22)))
+    fond.paste(petite, (x, y))
+    return fond
+
+
+def lire_image_envoyee():
+    f = request.files.get("image")
+    if not f:
+        raise ValueError("Aucune image reçue.")
+    im = ImageOps.exif_transpose(Image.open(f.stream))
+    if im.width * im.height > 40_000_000:
+        raise ValueError("Image trop grande.")
+    return im
+
+
+@app.route("/decliner", methods=["POST"])
+def decliner():
+    """Même affiche dans un autre format (carré, statut, bannière), sans rien couper."""
+    from flask import send_file
+    try:
+        fmt = request.form.get("format", "carre")
+        if fmt not in FORMATS_DECLINES:
+            return jsonify({"ok": False, "error": "Format inconnu."}), 400
+        affiche = lire_image_envoyee()
+        l, h = FORMATS_DECLINES[fmt]
+        ratio_a, ratio_f = affiche.width / affiche.height, l / h
+        marge = 0.0 if abs(ratio_a - ratio_f) < 0.02 else 0.04
+        image = poser_sur_fond(affiche, l, h, marge)
+        tampon = io.BytesIO(); image.save(tampon, format="JPEG", quality=92, optimize=True); tampon.seek(0)
+        return send_file(tampon, mimetype="image/jpeg", download_name=f"affiche-{fmt}.jpg")
+    except Exception as e:
+        app.logger.exception("Échec de déclinaison")
+        return jsonify({"ok": False, "error": f"Déclinaison impossible : {e}"}), 500
+
+
+@app.route("/imprimeur", methods=["POST"])
+def imprimeur():
+    """PDF prêt pour l'imprimeur : 300 dpi, fonds perdus 3 mm, traits de coupe."""
+    from flask import send_file
+    try:
+        papier = request.form.get("papier", "A4")
+        if papier not in PAPIERS_MM:
+            return jsonify({"ok": False, "error": "Format de papier inconnu."}), 400
+        affiche = lire_image_envoyee().convert("RGB")
+        mm = lambda v: round(v / 25.4 * 300)
+        lw, lh = PAPIERS_MM[papier]
+        if affiche.width > affiche.height:
+            lw, lh = lh, lw
+        perdu, talon = mm(3), mm(8)
+        tw, th = mm(lw), mm(lh)
+        # zone imprimée = format fini + 3 mm de chaque côté ; l'affiche est posée entière dans le format fini
+        r = min(tw / affiche.width, th / affiche.height)
+        if abs(affiche.width / affiche.height - tw / th) < 0.03:
+            zone = ImageOps.fit(affiche, (tw + 2 * perdu, th + 2 * perdu), Image.LANCZOS)
+        else:
+            # proportions différentes : on prolonge les bords de l'affiche (bandes unies), sans rien couper
+            petite = np.array(affiche.resize((round(affiche.width * r), round(affiche.height * r)), Image.LANCZOS))
+            W, H = tw + 2 * perdu, th + 2 * perdu
+            dy, dx = H - petite.shape[0], W - petite.shape[1]
+            zone = Image.fromarray(np.pad(petite, ((dy // 2, dy - dy // 2), (dx // 2, dx - dx // 2), (0, 0)), mode="edge"))
+        page = Image.new("RGB", (zone.width + 2 * talon, zone.height + 2 * talon), "white")
+        page.paste(zone, (talon, talon))
+        d = ImageDraw.Draw(page)
+        x0, y0, x1, y1 = talon + perdu, talon + perdu, talon + perdu + tw, talon + perdu + th
+        long_, ep = talon - mm(1.5), 3
+        for x in (x0, x1):
+            d.line([(x, 0), (x, long_)], fill="black", width=ep); d.line([(x, page.height - long_), (x, page.height)], fill="black", width=ep)
+        for y in (y0, y1):
+            d.line([(0, y), (long_, y)], fill="black", width=ep); d.line([(page.width - long_, y), (page.width, y)], fill="black", width=ep)
+        d.text((x0, page.height - talon + mm(2)), f"Affiche+  ·  {papier} {lw}x{lh} mm  ·  fonds perdus 3 mm  ·  300 dpi", fill="black",
+               font=ImageFont.load_default(size=28) if hasattr(ImageFont, "load_default") else None)
+        tampon = io.BytesIO()
+        page.save(tampon, format="PDF", resolution=300.0, quality=95)
+        tampon.seek(0)
+        dpi = round(300 * affiche.width / (affiche.width * r)) if r > 0 else 300
+        journal(f"export imprimeur {papier}, définition source ≈ {dpi} dpi")
+        return send_file(tampon, mimetype="application/pdf", download_name=f"affiche-{papier}-imprimeur.pdf")
+    except Exception as e:
+        app.logger.exception("Échec export imprimeur")
+        return jsonify({"ok": False, "error": f"Export impossible : {e}"}), 500
+
+
+@app.route("/effacer", methods=["POST"])
+def effacer():
+    """Efface l'objet peint par l'utilisateur et reconstruit le fond à sa place."""
+    from flask import send_file
+    import cv2
+    try:
+        image = lire_image_envoyee()
+        image.thumbnail((1600, 1600))
+        f = request.files.get("masque")
+        if not f:
+            return jsonify({"ok": False, "error": "Peignez d'abord l'objet à effacer."}), 400
+        masque = Image.open(f.stream).convert("L").resize(image.size, Image.NEAREST)
+        m = (np.array(masque) > 40).astype("uint8") * 255
+        if m.sum() == 0:
+            return jsonify({"ok": False, "error": "Peignez d'abord l'objet à effacer."}), 400
+        m = cv2.dilate(m, np.ones((13, 13), np.uint8))
+        rgba = np.array(image.convert("RGBA"))
+        bgr = cv2.cvtColor(rgba[:, :, :3], cv2.COLOR_RGB2BGR)
+        rayon = max(3, int(min(image.size) * 0.01))
+        res = cv2.inpaint(bgr, m, rayon, cv2.INPAINT_TELEA)
+        # deuxième passe à petite échelle pour les grandes zones (moins de traînées)
+        if m.mean() / 255 > 0.02:
+            petit = cv2.resize(bgr, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
+            mp = cv2.resize(m, (petit.shape[1], petit.shape[0]), interpolation=cv2.INTER_NEAREST)
+            rp = cv2.resize(cv2.inpaint(petit, mp, 5, cv2.INPAINT_NS), (bgr.shape[1], bgr.shape[0]), interpolation=cv2.INTER_CUBIC)
+            fin = cv2.GaussianBlur(m, (0, 0), 3).astype("float32")[..., None] / 255
+            res = (rp * 0.55 + res * 0.45) * fin + res * (1 - fin)
+            res = np.clip(res, 0, 255).astype("uint8")
+            bruit = np.random.normal(0, 3, res.shape).astype("float32") * fin
+            res = np.clip(res.astype("float32") + bruit, 0, 255).astype("uint8")
+        rgba[:, :, :3] = cv2.cvtColor(res, cv2.COLOR_BGR2RGB)
+        sortie = Image.fromarray(rgba, "RGBA")
+        tampon = io.BytesIO(); sortie.save(tampon, format="PNG", optimize=True); tampon.seek(0)
+        return send_file(tampon, mimetype="image/png")
+    except Exception as e:
+        app.logger.exception("Échec d'effacement")
+        return jsonify({"ok": False, "error": f"Effacement impossible : {e}"}), 500
 
 
 @app.route("/sante")

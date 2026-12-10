@@ -8,3 +8,4 @@ numpy>=1.26
 # Détourage par IA (activé seulement si DETOURAGE=1 ; demande l'offre Render Standard)
 rembg[cpu]>=2.0.59
 pillow-heif>=0.18
+opencv-python-headless>=4.9

@@ -140,6 +140,12 @@ h1.grand { font-size: 30px; }
 .compte-couleurs label { display: inline-flex; align-items: center; gap: 8px; }
 .compte-couleurs input[type=color] { width: 40px; height: 34px; border: 0; background: none; padding: 0; }
 .rempli-compte { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: rgba(244,183,64,.16); color: var(--or); vertical-align: middle; }
+.gomme { position: fixed; inset: 0; z-index: 90; background: var(--fond); display: none; flex-direction: column; gap: 12px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); max-width: 760px; margin: 0 auto; }
+.gomme.ouverte { display: flex; }
+.gomme-zone { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.gomme-zone canvas { position: absolute; max-width: 100%; max-height: 100%; border-radius: 12px; touch-action: none; }
+#gomme-masque { opacity: .55; cursor: crosshair; }
+.gomme .ligne-ed { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 10px; font-size: 13px; }
 .corriger { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); }
 .grille-corr { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .grille-corr .btn { height: 44px; font-size: 13.5px; }
@@ -462,6 +468,20 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
       <button class="btn" onclick="ouvrirEditeur('e-resultat')">Mise en page</button>
       <button class="btn" onclick="changerDeModele()">Autre modèle</button>
     </div></div>
+  <div class="corriger"><span class="surtitre">Autres formats · même affiche</span>
+    <div class="grille-corr">
+      <button class="btn" onclick="decliner('carre')">Carré · Facebook</button>
+      <button class="btn" onclick="decliner('story')">Statut WhatsApp</button>
+      <button class="btn" onclick="decliner('paysage')">Bannière</button>
+    </div>
+    <span class="surtitre" style="margin-top:6px">Pour l'imprimeur · PDF</span>
+    <div class="grille-corr">
+      <button class="btn" onclick="imprimeur('A5')">A5 · flyer</button>
+      <button class="btn" onclick="imprimeur('A4')">A4</button>
+      <button class="btn" onclick="imprimeur('A3')">A3</button>
+      <button class="btn" onclick="imprimeur('A2')">A2</button>
+    </div>
+    <p class="sous" id="res-print-note" style="font-size:12px;margin:0">PDF 300 dpi avec 3 mm de fonds perdus et traits de coupe : c'est ce que demandent les imprimeurs.</p></div>
   <p class="note" style="justify-content:center;text-align:center">Les retouches de texte sont gratuites. Téléchargez votre affiche pour la garder : elle n'est pas conservée sur le serveur.</p>
 </section>
 
@@ -491,10 +511,18 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
       <div class="options" id="ret-ia"></div>
       <textarea id="ret-ia-precision" rows="2" maxlength="300" placeholder="Précisez si besoin (facultatif) : « vue de face », « femme en tenue de pharmacienne », « fond de boutique »…" style="width:100%;margin-top:10px;border-radius:14px;border:1px solid var(--ligne-2);background:var(--surface-2);color:inherit;padding:10px 12px;font:inherit;font-size:13.5px;resize:none"></textarea>
       <p class="sous" id="ret-ia-note" style="font-size:12px;margin-top:6px"></p></div>
+    <button class="btn" id="ret-effacer" type="button" onclick="ouvrirGomme()" style="flex:none;height:46px;font-size:14px">Effacer un objet de la photo</button>
     <div id="ret-erreur"></div>
     <div class="deux" id="ret-boutons"><button class="btn" onclick="retoucheOriginal()">Photo d'origine</button><button class="btn" id="ret-appliquer" onclick="appliquerRetouche()">Appliquer</button></div>
     <button class="btn or plein" onclick="validerRetouche()">Utiliser cette image</button>
   </div>
+</div>
+<div class="gomme" id="gomme" role="dialog" aria-modal="true" aria-label="Effacer un objet">
+  <div class="barre" style="min-height:auto"><h2 style="margin:0;font-size:18px">Effacer un objet</h2><button class="mini-lien" onclick="fermerGomme()">Annuler</button></div>
+  <p class="sous" style="font-size:13px;margin:0">Passez le doigt sur l'objet à faire disparaître (fil, tache, personne en trop, texte…). Le fond est reconstruit à sa place.</p>
+  <div class="gomme-zone"><canvas id="gomme-img"></canvas><canvas id="gomme-masque"></canvas></div>
+  <div class="ligne-ed"><span>Pinceau</span><input type="range" id="gomme-taille" min="8" max="90" value="34" aria-label="Taille du pinceau"></div>
+  <div class="deux"><button class="btn" onclick="gommeRecommencer()">Recommencer</button><button class="btn or" id="gomme-ok" onclick="gommeEffacer()">Effacer</button></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="photo-fichier" accept="image/*" class="sr">
@@ -657,12 +685,13 @@ function majQualite() { $('ret-qualite-bloc').style.display = (R.actions.has('fo
 document.querySelectorAll('#ret-qualite button').forEach(b => b.onclick = () => { R.qualite = b.dataset.q; document.querySelectorAll('#ret-qualite button').forEach(x => x.classList.toggle('on', x === b)); });
 const estLogo = cle => cle.startsWith('logo');
 function ouvrirRetouche(cle, apres, nouveau) {
-  R.cle = cle; R.apres = apres; R.resultat = null; R.couleur = '';
+  R.cle = cle; R.apres = apres; R.resultat = null; R.couleur = ''; R.base = null;
   const def = photoDef(cle), logo = estLogo(cle);
   $('ret-titre').textContent = logo ? 'Retoucher le logo' : 'Retoucher la photo';
   $('ret-erreur').innerHTML = '';
   $('ret-img').src = S.urls[cle];
   $('ret-couleur-bloc').style.display = logo ? '' : 'none';
+  $('ret-effacer').style.display = logo ? 'none' : '';
   document.querySelectorAll('#ret-couleur button').forEach(b => { b.classList.toggle('on', b.dataset.c === ''); b.onclick = () => { R.couleur = b.dataset.c; document.querySelectorAll('#ret-couleur button').forEach(x => x.classList.toggle('on', x === b)); }; });
   // options proposées et cochées d'office selon le type d'image
   const opts = logo
@@ -691,7 +720,7 @@ function ouvrirRetouche(cle, apres, nouveau) {
   }
 }
 async function appliquerRetouche() {
-  const source = (S.originaux && S.originaux[R.cle]) || S.photos[R.cle];
+  const source = R.base || (S.originaux && S.originaux[R.cle]) || S.photos[R.cle];
   const actions = [...R.actions]; if (R.couleur) actions.push(R.couleur);
   const d = $('ret-damier'), btn = $('ret-appliquer');
   d.classList.add('travail'); btn.disabled = true; $('ret-erreur').innerHTML = '';
@@ -749,7 +778,7 @@ function ouvrirCreationIA(cle, apres) {
   $('ret-titre').textContent = 'Créer l\'image avec l\'IA';
   $('ret-erreur').innerHTML = ''; $('ret-img').src = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E';
   $('ret-conseil').textContent = `Pas de photo pour « ${photoDef(cle).label} » ? L'IA peut en créer une adaptée à votre affiche. Décrivez-la si vous voulez, puis touchez le bouton.`;
-  ['ret-qualite-bloc', 'ret-couleur-bloc', 'ret-boutons'].forEach(i => $(i).style.display = 'none');
+  ['ret-qualite-bloc', 'ret-couleur-bloc', 'ret-boutons', 'ret-effacer'].forEach(i => $(i).style.display = 'none');
   $('ret-options').parentElement.style.display = 'none';
   preparerIA(cle, false);
   $('feuille').classList.add('ouverte');
@@ -782,7 +811,7 @@ async function lancerIA(action) {
   } catch (e) { $('ret-erreur').append(el('div', { class: 'erreur' }, e.message)); }
   finally { if (!reussi) { d.classList.remove('travail'); dire(''); } document.querySelectorAll('#ret-ia button').forEach(b => b.disabled = false); }
 }
-function retoucheOriginal() { R.resultat = null; $('ret-img').src = URL.createObjectURL((S.originaux && S.originaux[R.cle]) || S.photos[R.cle]); }
+function retoucheOriginal() { R.resultat = null; R.base = null; $('ret-img').src = URL.createObjectURL((S.originaux && S.originaux[R.cle]) || S.photos[R.cle]); }
 function validerRetouche() {
   if (!S.photos[R.cle] && !R.resultat) { $('feuille').classList.remove('ouverte'); return; }
   if (R.resultat) poserPhoto(R.cle, R.resultat);
@@ -1496,11 +1525,125 @@ async function partager() {
   toast('Téléchargez l\'affiche, puis envoyez-la depuis WhatsApp.');
   $('res-dl').click();
 }
+async function telechargerDepuis(route, champs, nom, attente) {
+  toast(attente);
+  try {
+    const fd = new FormData(); fd.append('image', await (await fetch(S.resultat)).blob(), 'affiche.jpg');
+    for (const [k, v] of Object.entries(champs)) fd.append(k, v);
+    const r = await fetch(route, { method: 'POST', body: fd });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Opération impossible.'); }
+    const url = URL.createObjectURL(await r.blob());
+    const a = el('a', { href: url, download: nom }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { toast(e.message || 'Opération impossible. Recréez l\'affiche puis réessayez.'); }
+}
+function decliner(f) {
+  const noms = { carre: 'carré', story: 'statut WhatsApp', paysage: 'bannière' };
+  telechargerDepuis('/decliner', { format: f }, `affiche-${f}.jpg`, `Préparation du format ${noms[f]}…`);
+}
+function imprimeur(p) {
+  const img = $('res-img'), mm = { A5: 210, A4: 297, A3: 420, A2: 594 }[p];
+  const dpi = Math.round(Math.max(img.naturalWidth, img.naturalHeight) / (mm / 25.4));
+  if (dpi < 150) toast(`En ${p}, l'image sera un peu douce de près (${dpi} dpi) : parfait vu à 1 mètre et plus.`);
+  setTimeout(() => telechargerDepuis('/imprimeur', { papier: p }, `affiche-${p}-imprimeur.pdf`, `Préparation du PDF ${p}…`), dpi < 150 ? 1800 : 0);
+}
+
+/* ---------- gomme : effacer un objet d'une photo ---------- */
+const G = { source: null, trace: false, dernier: null, peint: false };
+async function ouvrirGomme() {
+  G.source = R.resultat || R.base || (S.originaux && S.originaux[R.cle]) || S.photos[R.cle];
+  if (!G.source) { toast('Ajoutez d\'abord une photo.'); return; }
+  const bmp = await createImageBitmap(G.source), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const ci = $('gomme-img'), cm = $('gomme-masque');
+  for (const c of [ci, cm]) { c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); }
+  ci.getContext('2d').drawImage(bmp, 0, 0, ci.width, ci.height);
+  gommeRecommencer();
+  $('gomme').classList.add('ouverte');
+  requestAnimationFrame(() => { const z = ci.getBoundingClientRect(); cm.style.width = z.width + 'px'; cm.style.height = z.height + 'px'; });
+}
+function fermerGomme() { $('gomme').classList.remove('ouverte'); }
+function gommeRecommencer() { const cm = $('gomme-masque'); cm.getContext('2d').clearRect(0, 0, cm.width, cm.height); G.peint = false; }
+function gommePoint(ev) { const cm = $('gomme-masque'), z = cm.getBoundingClientRect(); return [(ev.clientX - z.left) * cm.width / z.width, (ev.clientY - z.top) * cm.height / z.height, cm.width / z.width]; }
+(() => {
+  const cm = $('gomme-masque');
+  cm.addEventListener('pointerdown', ev => { cm.setPointerCapture(ev.pointerId); G.trace = true; G.dernier = null; gommeTrace(ev); });
+  cm.addEventListener('pointermove', ev => { if (G.trace) gommeTrace(ev); });
+  ['pointerup', 'pointercancel'].forEach(t => cm.addEventListener(t, () => { G.trace = false; }));
+})();
+function gommeTrace(ev) {
+  const [x, y, k] = gommePoint(ev), ctx = $('gomme-masque').getContext('2d');
+  ctx.strokeStyle = ctx.fillStyle = '#FF2D55'; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = +$('gomme-taille').value * k;
+  ctx.beginPath(); if (G.dernier) { ctx.moveTo(...G.dernier); ctx.lineTo(x, y); ctx.stroke(); } else { ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+  G.dernier = [x, y]; G.peint = true;
+}
+async function gommeEffacer() {
+  if (!G.peint) { toast('Passez d\'abord le doigt sur l\'objet à effacer.'); return; }
+  const btn = $('gomme-ok'); btn.disabled = true; btn.textContent = 'Effacement…';
+  try {
+    const cm = $('gomme-masque'), m = document.createElement('canvas'); m.width = cm.width; m.height = cm.height;
+    const mc = m.getContext('2d'); mc.fillStyle = '#000'; mc.fillRect(0, 0, m.width, m.height); mc.drawImage(cm, 0, 0);
+    const masque = await new Promise(ok => m.toBlob(ok, 'image/png'));
+    const fd = new FormData(); fd.append('image', G.source, 'image.png'); fd.append('masque', masque, 'masque.png');
+    const r = await fetch('/effacer', { method: 'POST', body: fd });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Effacement impossible.'); }
+    const blob = await r.blob();
+    R.base = blob; R.resultat = blob; $('ret-img').src = URL.createObjectURL(blob);
+    G.source = blob;
+    gommeRecommencer(); fermerGomme(); toast('Objet effacé. Recommencez si un reste est visible.');
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Effacer'; }
+}
+
+/* ---------- couleurs relevées dans le logo ---------- */
+async function couleursImage(blob, n = 4) {
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement('canvas'), k = Math.min(1, 120 / Math.max(bmp.width, bmp.height));
+  c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+  const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  const d = ctx.getImageData(0, 0, c.width, c.height).data, seaux = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 200) continue;
+    const [r, g, b] = [d[i], d[i + 1], d[i + 2]], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx - mn < 28 && (mx > 225 || mx < 40)) continue;           // fonds blancs, noirs et gris neutres ignorés
+    const cle = (r >> 4) << 8 | (g >> 4) << 4 | (b >> 4);
+    const s = seaux.get(cle) || { n: 0, r: 0, g: 0, b: 0, sat: 0 };
+    s.n++; s.r += r; s.g += g; s.b += b; s.sat += (mx - mn); seaux.set(cle, s);
+  }
+  const hex = v => '#' + v.map(x => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase();
+  const res = [];
+  [...seaux.values()].sort((a, b) => b.n * (1 + b.sat / b.n / 128) - a.n * (1 + a.sat / a.n / 128)).forEach(s => {
+    const c = [s.r / s.n, s.g / s.n, s.b / s.n];
+    if (res.length < n && s.n > 3 && res.every(o => Math.hypot(o.c[0] - c[0], o.c[1] - c[1], o.c[2] - c[2]) > 60)) res.push({ c, hex: hex(c) });
+  });
+  return res.map(x => x.hex);
+}
+function logoActuel() {
+  const k = Object.keys(S.photos || {}).find(c => estLogo(c));
+  return (k && ((S.originaux && S.originaux[k]) || S.photos[k])) || (COMPTE && COMPTE.logo) || null;
+}
+async function relireCouleursLogo() {
+  const logo = logoActuel();
+  if (!logo) { S.couleursLogo = []; return []; }
+  if (S.couleursLogoDe === logo) return S.couleursLogo;
+  try { S.couleursLogo = await couleursImage(logo); S.couleursLogoDe = logo; } catch (e) { S.couleursLogo = []; }
+  return S.couleursLogo;
+}
+function clarte(hex) { const v = parseInt(hex.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255; }
+function appliquerCouleursLogo() {
+  const c = S.couleursLogo || [];
+  if (!c.length) { toast('Ajoutez votre logo (ou enregistrez-le dans Mon compte) pour reprendre ses couleurs.'); return; }
+  // principale : la plus présente ; accent : celle qui contraste le plus avec elle
+  const principale = c[0], accent = c.slice(1).sort((a, b) => Math.abs(clarte(b) - clarte(principale)) - Math.abs(clarte(a) - clarte(principale)))[0] || (clarte(principale) > .5 ? '#111111' : '#FFFFFF');
+  S.couleurs.principale = principale; S.couleurs.accent = accent; sauverBrouillon && sauverBrouillon();
+  toast('Couleurs de votre logo appliquées'); chargerEditeur();
+}
+
 /* ---------- éditeur : agrandir, déplacer, recolorer, masquer chaque élément ---------- */
 const ED = { sel: null, retour: 'e-verif', annuler: [], doc: null, glisse: null };
 function ouvrirEditeur(retour, couleurs) {
   S.retouches = S.retouches || {}; ED.retour = retour; ED.sel = null; ED.annuler = []; ED.couleurs = !!couleurs;
   aller('e-editeur'); chargerEditeur();
+  relireCouleursLogo().then(c => { if (c.length && !ED.sel) panneauEditeur(); });
 }
 async function chargerEditeur(garderSel) {
   const cadre = $('apercu-edit'), f = cadre.querySelector('iframe');
@@ -1602,7 +1745,7 @@ function regler(k, v, sansMemoire) {
   edAppliquer(); panneauEditeur();
 }
 function nuancier(actuelle, choisir, avecAucun) {
-  const couleurs = [S.couleurs.principale, S.couleurs.accent, '#FFFFFF', '#111111', '#E53935', '#43A047'];
+  const couleurs = [...new Set([S.couleurs.principale, S.couleurs.accent, ...(S.couleursLogo || []), '#FFFFFF', '#111111', '#E53935', '#43A047'].map(c => c.toUpperCase()))].slice(0, 9);
   const n = el('div', { class: 'nuancier' });
   if (avecAucun) n.append(el('button', { type: 'button', class: !actuelle ? 'on' : '', 'aria-label': 'Couleur d\'origine', title: 'Couleur d\'origine', onclick: () => choisir(null),
     html: '<svg width="30" height="30" viewBox="0 0 30 30"><path d="M6 24 24 6" stroke="#FF7657" stroke-width="2.5"/></svg>' }));
@@ -1631,6 +1774,9 @@ function panneauEditeur() {
     p.append(el('h3', {}, 'Touchez un élément de l\'affiche'),
       el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Puis faites-le glisser pour le déplacer, ou réglez sa taille et ses couleurs ici.'),
       el('h3', { style: 'margin-top:6px' }, 'Couleurs de toute l\'affiche'),
+      (S.couleursLogo && S.couleursLogo.length) ? el('div', { class: 'ligne-ed' }, el('span', {}, 'Votre logo'), el('div', { class: 'outils' },
+        el('span', { style: 'display:flex;gap:4px;align-items:center' }, ...S.couleursLogo.map(c => el('i', { style: `width:22px;height:22px;border-radius:50%;background:${c};border:2px solid rgba(255,255,255,.25)`, title: c }))),
+        el('button', { type: 'button', onclick: appliquerCouleursLogo }, 'Reprendre ces couleurs'))) : null,
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Principale'), nuancier(S.couleurs.principale, c => { if (c) { S.couleurs.principale = c; chargerEditeur(); } })),
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Accent'), nuancier(S.couleurs.accent, c => { if (c) { S.couleurs.accent = c; chargerEditeur(); } })),
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Arrière-plan'), nuancier((S.retouches['@fond'] || {}).f, c => { memoriser(); if (c) S.retouches['@fond'] = { f: c }; else delete S.retouches['@fond']; edAppliquer(); panneauEditeur(); }, true)),
@@ -1691,6 +1837,10 @@ function panneauEditeur() {
     p.append(curseur('Contraste', 40, 180, 1, Math.round((fl.c ?? 1) * 100), v => `Contraste ${v} %`, (rr, v) => majFl('c', v / 100, 1)(rr)));
     p.append(curseur('Saturation', 0, 250, 1, Math.round((fl.s ?? 1) * 100), v => `Couleurs ${v} %`, (rr, v) => majFl('s', v / 100, 1)(rr)));
     p.append(curseur('Flou', 0, 12, 0.5, fl.b || 0, v => `Flou ${v} px`, (rr, v) => majFl('b', v, 0)(rr)));
+    p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Fondu'), el('div', { class: 'outils' },
+      ...[[null, 'Aucun'], ['b', 'Vers le bas'], ['h', 'Vers le haut'], ['g', 'À gauche'], ['d', 'À droite'], ['c', 'Bords']].map(([v, t]) =>
+        el('button', { type: 'button', class: (r.fd || null) === v ? 'on' : '', onclick: () => { memoriser(); const rr = retouche(e, true); if (v) rr.fd = v; else { delete rr.fd; delete rr.fl2; } edAppliquer(); panneauEditeur(); } }, t)))));
+    if (r.fd && r.fd !== 'c') p.append(curseur('Longueur du fondu', 10, 90, 1, r.fl2 || 45, v => `Fondu ${v} %`, (rr, v) => { rr.fl2 = v; }));
   }
   // styles de texte : contour, ombre, dégradé
   if (aTexte) {
