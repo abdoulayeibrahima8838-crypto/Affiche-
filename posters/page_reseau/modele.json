@@ -17,39 +17,39 @@
     {
       "cle": "intro",
       "label": "Phrase d'introduction",
-      "exemple": "Reconnaissez plus facilement la page officielle de",
+      "exemple": "Suivez notre page officielle pour ne rien manquer :",
       "max": 64,
-      "aide": "Ce que vous annoncez. Exemple : « Reconnaissez plus facilement la page officielle de ». Conseillé : 10 mots environ.",
+      "aide": "Ce que vous annoncez. Exemple : « Suivez notre page officielle pour ne rien manquer : ». Conseillé : 10 mots environ.",
       "requis": true
     },
     {
       "cle": "nom",
       "label": "Nom de la page",
-      "exemple": "VOTRE MARQUE SERVICES",
+      "exemple": "VOTRE MARQUE",
       "max": 40,
-      "aide": "Le nom tel qu'il apparaît sur le réseau. Il s'affiche sur 1 à 3 lignes. Exemple : « VOTRE MARQUE SERVICES ». Conseillé : 6 mots environ.",
+      "aide": "Le nom tel qu'il apparaît sur le réseau. Il s'affiche sur 1 à 3 lignes. Exemple : « VOTRE MARQUE ». Conseillé : 6 mots environ.",
       "requis": true
     },
     {
       "cle": "badge",
       "label": "Badge",
-      "exemple": "PAGE CERTIFIÉE",
+      "exemple": "COMPTE OFFICIEL",
       "max": 18,
-      "aide": "Page certifiée, compte officiel… Exemple : « PAGE CERTIFIÉE ». Conseillé : 3 mots environ."
+      "aide": "Page certifiée, compte officiel… Exemple : « COMPTE OFFICIEL ». Conseillé : 3 mots environ."
     },
     {
       "cle": "appel",
       "label": "Appel à l'action",
-      "exemple": "Abonnez-vous dès aujourd'hui…",
+      "exemple": "Abonnez-vous et partagez !",
       "max": 40,
-      "aide": "Ce que vous demandez. Exemple : « Abonnez-vous dès aujourd'hui… ». Conseillé : 6 mots environ."
+      "aide": "Ce que vous demandez. Exemple : « Abonnez-vous et partagez ! ». Conseillé : 6 mots environ."
     },
     {
       "cle": "etiquette_contact",
       "label": "Étiquette des contacts",
-      "exemple": "Informations de contacts",
+      "exemple": "Nous contacter",
       "max": 28,
-      "aide": "Le petit titre de la bande des contacts. Exemple : « Informations de contacts ». Conseillé : 4 mots environ."
+      "aide": "Le petit titre de la bande des contacts. Exemple : « Nous contacter ». Conseillé : 4 mots environ."
     },
     {
       "cle": "adresse",

@@ -18,53 +18,53 @@
     {
       "cle": "titre",
       "label": "Titre de la bulle",
-      "exemple": "BONNE RÉPONSE",
+      "exemple": "À VOUS DE JOUER",
       "max": 18,
-      "aide": "BONNE RÉPONSE, À VOUS DE JOUER… Exemple : « BONNE RÉPONSE ». Conseillé : 3 mots environ.",
+      "aide": "À VOUS DE JOUER, BONNE RÉPONSE… Exemple : « À VOUS DE JOUER ». Conseillé : 3 mots environ.",
       "requis": true
     },
     {
       "cle": "sous_titre",
       "label": "Sous-titre",
-      "exemple": "Découvrez les résultats du jeu",
+      "exemple": "Trouvez la valeur de chaque produit",
       "max": 60,
-      "aide": "Une phrase courte. Exemple : « Découvrez les résultats du jeu ». Conseillé : 9 mots environ."
+      "aide": "Une phrase courte. Exemple : « Trouvez la valeur de chaque produit ». Conseillé : 9 mots environ."
     },
     {
       "cle": "ligne_1",
       "label": "Ligne 1 du jeu",
-      "exemple": "A + A + A = 45",
+      "exemple": "A + A + A = 30",
       "max": 30,
-      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « A + A + A = 45 ». Conseillé : 5 mots environ.",
+      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « A + A + A = 30 ». Conseillé : 5 mots environ.",
       "requis": true
     },
     {
       "cle": "ligne_2",
       "label": "Ligne 2 du jeu",
-      "exemple": "B + B + A = 23",
+      "exemple": "A + B + B = 20",
       "max": 30,
-      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « B + B + A = 23 ». Conseillé : 5 mots environ."
+      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « A + B + B = 20 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "ligne_3",
       "label": "Ligne 3 du jeu",
-      "exemple": "B + C + C = 10",
+      "exemple": "B + C + C = 14",
       "max": 30,
-      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « B + C + C = 10 ». Conseillé : 5 mots environ."
+      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « B + C + C = 14 ». Conseillé : 5 mots environ."
     },
     {
       "cle": "ligne_4",
       "label": "Ligne 4 du jeu",
-      "exemple": "C + B + B + A = 26",
+      "exemple": "C + B + A = ?",
       "max": 30,
-      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « C + B + B + A = 26 ». Conseillé : 5 mots environ."
+      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « C + B + A = ? ». Conseillé : 5 mots environ."
     },
     {
       "cle": "etiquette_contact",
       "label": "Étiquette des contacts",
-      "exemple": "Informations de contacts",
+      "exemple": "Nous contacter",
       "max": 28,
-      "aide": "Le petit titre de la bande des contacts. Exemple : « Informations de contacts ». Conseillé : 4 mots environ."
+      "aide": "Le petit titre de la bande des contacts. Exemple : « Nous contacter ». Conseillé : 4 mots environ."
     },
     {
       "cle": "adresse",

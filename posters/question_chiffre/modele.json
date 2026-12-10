@@ -2,7 +2,7 @@
   "id": "question_chiffre",
   "nom": "Question – chiffre géant",
   "categorie": "service",
-  "description": "Interpeller avec un chiffre (« Combien de temps avec 2 000 F ? ») : question sur 3 lignes, chiffre géant en relief, deux mains de part et d'autre et véhicule ou produit au centre.",
+  "description": "Interpeller avec un chiffre (« Que faire avec 5 000 F ? ») : question sur 3 lignes, chiffre géant en relief, deux mains de part et d'autre et véhicule ou produit au centre.",
   "largeur": 1080,
   "hauteur": 1080,
   "polices": [
@@ -18,39 +18,39 @@
     {
       "cle": "ligne_1",
       "label": "Question, ligne 1",
-      "exemple": "Combien de temps",
+      "exemple": "Que pouvez-vous",
       "max": 30,
-      "aide": "Exemple : « Combien de temps ». Conseillé : 5 mots environ.",
+      "aide": "Exemple : « Que pouvez-vous ». Conseillé : 5 mots environ.",
       "requis": true
     },
     {
       "cle": "ligne_2",
       "label": "Question, ligne 2",
-      "exemple": "pouvez-vous tenir avec",
+      "exemple": "faire avec",
       "max": 30,
-      "aide": "Exemple : « pouvez-vous tenir avec ». Conseillé : 5 mots environ."
+      "aide": "Exemple : « faire avec ». Conseillé : 5 mots environ."
     },
     {
       "cle": "chiffre",
       "label": "Chiffre géant",
-      "exemple": "2000F",
+      "exemple": "5000F",
       "max": 8,
-      "aide": "Un montant, une durée, un nombre. Exemple : « 2000F ». Conseillé : 1 mot environ.",
+      "aide": "Un montant, une durée, un nombre. Exemple : « 5000F ». Conseillé : 1 mot environ.",
       "requis": true
     },
     {
       "cle": "ligne_3",
       "label": "Question, ligne 3",
-      "exemple": "de carburant ?",
+      "exemple": "chez nous ?",
       "max": 30,
-      "aide": "Exemple : « de carburant ? ». Conseillé : 5 mots environ."
+      "aide": "Exemple : « chez nous ? ». Conseillé : 5 mots environ."
     },
     {
       "cle": "etiquette_contact",
       "label": "Étiquette des contacts",
-      "exemple": "Informations de contacts",
+      "exemple": "Nous contacter",
       "max": 28,
-      "aide": "Le petit titre de la bande des contacts. Exemple : « Informations de contacts ». Conseillé : 4 mots environ."
+      "aide": "Le petit titre de la bande des contacts. Exemple : « Nous contacter ». Conseillé : 4 mots environ."
     },
     {
       "cle": "adresse",

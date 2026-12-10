@@ -17,61 +17,61 @@
     {
       "cle": "titre_1",
       "label": "Titre, ligne 1",
-      "exemple": "BONS",
+      "exemple": "CARTES",
       "max": 10,
-      "aide": "Un mot géant. Exemple : « BONS ». Conseillé : 2 mots environ.",
+      "aide": "Un mot géant. Exemple : « CARTES ». Conseillé : 2 mots environ.",
       "requis": true
     },
     {
       "cle": "titre_2",
       "label": "Titre, ligne 2",
-      "exemple": "VALEURS",
+      "exemple": "CADEAUX",
       "max": 10,
-      "aide": "Un mot géant. Exemple : « VALEURS ». Conseillé : 2 mots environ."
+      "aide": "Un mot géant. Exemple : « CADEAUX ». Conseillé : 2 mots environ."
     },
     {
       "cle": "sous_titre",
       "label": "Sous-titre",
-      "exemple": "La solution simple et rapide pour vos paiements.",
+      "exemple": "Offrez le choix, payez en un instant.",
       "max": 70,
-      "aide": "À quoi ça sert. Exemple : « La solution simple et rapide pour vos paiements. ». Conseillé : 11 mots environ.",
+      "aide": "À quoi ça sert. Exemple : « Offrez le choix, payez en un instant. ». Conseillé : 11 mots environ.",
       "requis": true
     },
     {
       "cle": "avantage_1",
       "label": "Avantage 1",
-      "exemple": "Simple et pratique pour partager",
+      "exemple": "Facile à offrir",
       "max": 40,
-      "aide": "Un avantage concret, sur 1 ou 2 lignes. Exemple : « Simple et pratique pour partager ». Conseillé : 6 mots environ.",
+      "aide": "Un avantage concret, sur 1 ou 2 lignes. Exemple : « Facile à offrir ». Conseillé : 6 mots environ.",
       "requis": true
     },
     {
       "cle": "avantage_2",
       "label": "Avantage 2",
-      "exemple": "Paiement rapide en station",
+      "exemple": "Utilisable dans tous nos points",
       "max": 40,
-      "aide": "Un avantage concret, sur 1 ou 2 lignes. Exemple : « Paiement rapide en station ». Conseillé : 6 mots environ."
+      "aide": "Un avantage concret, sur 1 ou 2 lignes. Exemple : « Utilisable dans tous nos points ». Conseillé : 6 mots environ."
     },
     {
       "cle": "avantage_3",
       "label": "Avantage 3",
-      "exemple": "Suivi de toutes les opérations",
+      "exemple": "Solde visible à tout moment",
       "max": 40,
-      "aide": "Un avantage concret, sur 1 ou 2 lignes. Exemple : « Suivi de toutes les opérations ». Conseillé : 6 mots environ."
+      "aide": "Un avantage concret, sur 1 ou 2 lignes. Exemple : « Solde visible à tout moment ». Conseillé : 6 mots environ."
     },
     {
       "cle": "etiquette_1",
       "label": "Étiquette de l'objet",
-      "exemple": "Version physique",
+      "exemple": "Carte",
       "max": 20,
-      "aide": "Exemple : « Version physique ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Carte ». Conseillé : 3 mots environ."
     },
     {
       "cle": "etiquette_2",
       "label": "Étiquette du téléphone",
-      "exemple": "Version électronique",
+      "exemple": "Sur téléphone",
       "max": 22,
-      "aide": "Exemple : « Version électronique ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Sur téléphone ». Conseillé : 3 mots environ."
     },
     {
       "cle": "telephone",
@@ -92,9 +92,9 @@
     {
       "cle": "partenaire_texte",
       "label": "Badge partenaire",
-      "exemple": "Distributeur *officiel* de la marque",
+      "exemple": "Partenaire *agréé* de la marque",
       "max": 60,
-      "aide": "Une courte mention de partenariat. Les *mots entre astérisques* sont mis en couleur. Laissez vide pour ne pas afficher de badge. Exemple : « Distributeur *officiel* de la marque ». Conseillé : 9 mots environ."
+      "aide": "Une courte mention de partenariat. Les *mots entre astérisques* sont mis en couleur. Laissez vide pour ne pas afficher de badge. Exemple : « Partenaire *agréé* de la marque ». Conseillé : 9 mots environ."
     }
   ],
   "photos": [

@@ -17,17 +17,17 @@
     {
       "cle": "titre",
       "label": "Titre",
-      "exemple": "Nous sommes partout où vous êtes",
+      "exemple": "Près de chez vous, partout au pays",
       "max": 44,
-      "aide": "Il s'affiche sur 2 ou 3 lignes. Exemple : « Nous sommes partout où vous êtes ». Conseillé : 7 mots environ.",
+      "aide": "Il s'affiche sur 2 ou 3 lignes. Exemple : « Près de chez vous, partout au pays ». Conseillé : 7 mots environ.",
       "requis": true
     },
     {
       "cle": "sous_titre",
       "label": "Sous-titre",
-      "exemple": "Un réseau de points de vente présent sur *tout le territoire*.",
+      "exemple": "Des points de vente dans *toutes les régions*.",
       "max": 90,
-      "aide": "Une phrase. Les *mots entre astérisques* sont en gras. Exemple : « Un réseau de points de vente présent sur *tout le territoire*. ». Conseillé : 14 mots environ."
+      "aide": "Une phrase. Les *mots entre astérisques* sont en gras. Exemple : « Des points de vente dans *toutes les régions*. ». Conseillé : 14 mots environ."
     },
     {
       "cle": "ville_1",
@@ -159,9 +159,9 @@
     {
       "cle": "offre_2",
       "label": "Offre 2",
-      "exemple": "Services",
+      "exemple": "Boutique",
       "max": 14,
-      "aide": "Un mot : le pictogramme est choisi d'après ce mot (carburant, lavage, vidange, livraison, boutique, paiement…). Exemple : « Services ». Conseillé : 2 mots environ."
+      "aide": "Un mot : le pictogramme est choisi d'après ce mot (carburant, lavage, vidange, livraison, boutique, paiement…). Exemple : « Boutique ». Conseillé : 2 mots environ."
     },
     {
       "cle": "offre_3",
@@ -173,16 +173,16 @@
     {
       "cle": "offre_4",
       "label": "Offre 4",
-      "exemple": "Vidange",
+      "exemple": "Livraison",
       "max": 14,
-      "aide": "Un mot : le pictogramme est choisi d'après ce mot (carburant, lavage, vidange, livraison, boutique, paiement…). Exemple : « Vidange ». Conseillé : 2 mots environ."
+      "aide": "Un mot : le pictogramme est choisi d'après ce mot (carburant, lavage, vidange, livraison, boutique, paiement…). Exemple : « Livraison ». Conseillé : 2 mots environ."
     },
     {
       "cle": "slogan",
       "label": "Slogan",
-      "exemple": "Comptez sur nous pour vous servir !",
+      "exemple": "Toujours à votre service",
       "max": 44,
-      "aide": "Exemple : « Comptez sur nous pour vous servir ! ». Conseillé : 7 mots environ."
+      "aide": "Exemple : « Toujours à votre service ». Conseillé : 7 mots environ."
     },
     {
       "cle": "telephone",

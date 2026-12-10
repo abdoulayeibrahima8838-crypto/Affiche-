@@ -34,12 +34,12 @@ PART_LOGO = ph("partenaire_logo", "Logo du partenaire (si vous êtes autorisé �
                "Le logo de la marque que vous distribuez, seulement si vous avez son accord. Laissez vide sinon.")
 TEL = ch("telephone", "Téléphone / WhatsApp", "+227 90 00 00 00", 30, True, "Numéro joignable, avec l'indicatif +227 de préférence.")
 ADR = ch("adresse", "Adresse", "Niamey, Quartier", 40, True, "Quartier et ville, ou un repère connu.")
-PART = ch("partenaire_texte", "Badge partenaire", "Distributeur *officiel* de la marque", 60, False,
+PART = ch("partenaire_texte", "Badge partenaire", "Partenaire *agréé* de la marque", 60, False,
           "Une courte mention de partenariat. Les *mots entre astérisques* sont mis en couleur. Laissez vide pour ne pas afficher de badge.")
-ETQ = ch("etiquette_contact", "Étiquette des contacts", "Informations de contacts", 28, False, "Le petit titre de la bande des contacts.")
+ETQ = ch("etiquette_contact", "Étiquette des contacts", "Nous contacter", 28, False, "Le petit titre de la bande des contacts.")
 
 
-def valeurs(ex=("Excellence", "Performance", "Protection", "Économie")):
+def valeurs(ex=("Qualité", "Garantie", "Prix justes", "Conseil")):
     return [ch(f"valeur_{i}", f"Point fort {i}", e, 14, i == 1, "Un mot fort qui résume un avantage.") for i, e in enumerate(ex, 1)]
 
 
@@ -61,8 +61,8 @@ MODELES.append({
     "description": "Présenter une gamme de produits (lubrifiants, pièces, boissons, cosmétiques…) : titre dans un ruban incliné, visuel principal à droite, jusqu'à 8 produits alignés, 4 points forts et contacts.",
     "largeur": 1080, "hauteur": 1080, "polices": ["Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
-        ch("titre_1", "Titre, ligne 1 (fine)", "Lubrifiants", 20, True, "Le type de produits."),
-        ch("titre_2", "Titre, ligne 2 (grasse)", "VÉHICULES LÉGERS", 24, True, "Pour qui ou pour quoi : la ligne la plus visible."),
+        ch("titre_1", "Titre, ligne 1 (fine)", "Pièces auto", 20, True, "Le type de produits."),
+        ch("titre_2", "Titre, ligne 2 (grasse)", "TOUTES MARQUES", 24, True, "Pour qui ou pour quoi : la ligne la plus visible."),
         *valeurs(), ADR, TEL, PART,
     ],
     "photos": [LOGO, ph("visuel", "Visuel principal (véhicules, machine, client…)"),
@@ -81,9 +81,9 @@ MODELES.append({
     "description": "Poser une question à vos clients (conseil, sécurité, astuce) : grande bulle avec la question, pictogramme, objet à droite et bouton de contact.",
     "largeur": 1080, "hauteur": 1080, "polices": ["Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
-        ch("question", "La question", "Pourquoi on dit de ne pas *téléphoner* à la station ?", 80, True,
+        ch("question", "La question", "Savez-vous *quand* changer vos pneus ?", 80, True,
            "Une vraie question que se posent vos clients. Les *mots entre astérisques* sont mis en gras."),
-        ADR, TEL, ch("bouton", "Bouton", "CONTACTEZ-NOUS", 16, False, "L'action à faire."),
+        ADR, TEL, ch("bouton", "Bouton", "ÉCRIVEZ-NOUS", 16, False, "L'action à faire."),
     ],
     "photos": [LOGO, ph("objet", "Objet ou personne à droite"), ph("pictogramme", "Pictogramme sur la bulle (facultatif)")],
     "etapes": [
@@ -98,10 +98,10 @@ MODELES.append({
     "description": "Annoncer un statut ou une nouveauté (distributeur officiel, nouvelle gamme, ouverture) : grand titre centré sur 3 lignes, produits en groupe, 4 points forts et contacts encadrés.",
     "largeur": 1080, "hauteur": 1080, "polices": ["Montserrat", "Poppins"], "couleurs": dict(ROUGE),
     "champs": [
-        ch("titre_1", "Titre, ligne 1", "Distributeur officiel", 24, True, "Le début du titre."),
-        ch("titre_2", "Titre, ligne 2", "des *produits phares*", 26, True, "Les *mots entre astérisques* sont en couleur."),
-        ch("titre_3", "Titre, ligne 3", "au Niger.", 24, False, "La fin du titre."),
-        *valeurs(), ADR, ch("slogan", "Slogan", "Comptez sur nous pour vous servir !", 44, False, "Votre phrase de marque."), TEL,
+        ch("titre_1", "Titre, ligne 1", "Revendeur agréé", 24, True, "Le début du titre."),
+        ch("titre_2", "Titre, ligne 2", "des *meilleures marques*", 26, True, "Les *mots entre astérisques* sont en couleur."),
+        ch("titre_3", "Titre, ligne 3", "à Niamey.", 24, False, "La fin du titre."),
+        *valeurs(), ADR, ch("slogan", "Slogan", "Votre satisfaction, notre priorité", 44, False, "Votre phrase de marque."), TEL,
     ],
     "photos": [LOGO, ph("produits", "Vos produits (en groupe)"), ph("vedette", "Produit vedette à droite (facultatif)")],
     "etapes": [
@@ -118,9 +118,9 @@ MODELES.append({
     "largeur": 1080, "hauteur": 1080, "polices": ["Lilita One", "Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
         ch("mot_titre", "Titre en relief", "QUIZ ?", 10, True, "QUIZ ?, DEVINETTE, LE SAVIEZ-VOUS ?…"),
-        ch("question", "La question", "Quel est le *rôle du lubrifiant* dans le moteur ?", 90, True,
+        ch("question", "La question", "À quoi sert le *filtre à air* de votre voiture ?", 90, True,
            "Une question simple. Les *mots entre astérisques* sont mis en couleur."),
-        ch("appel", "Invitation", "Donnez vos réponses en commentaire !", 44, False, "Ce que les abonnés doivent faire."),
+        ch("appel", "Invitation", "Répondez en commentaire !", 44, False, "Ce que les abonnés doivent faire."),
         ETQ, ADR, TEL,
     ],
     "photos": [LOGO, ph("image", "Image de la question (produit, moteur, objet…)")],
@@ -136,11 +136,11 @@ MODELES.append({
     "description": "Jeu ou résultat d'énigme avec vos produits : jusqu'à 3 objets en photo (A, B, C) et des lignes du type « A + A + A = 45 ».",
     "largeur": 1080, "hauteur": 1080, "polices": ["Archivo Black", "Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
-        ch("titre", "Titre de la bulle", "BONNE RÉPONSE", 18, True, "BONNE RÉPONSE, À VOUS DE JOUER…"),
-        ch("sous_titre", "Sous-titre", "Découvrez les résultats du jeu", 60, False, "Une phrase courte."),
+        ch("titre", "Titre de la bulle", "À VOUS DE JOUER", 18, True, "À VOUS DE JOUER, BONNE RÉPONSE…"),
+        ch("sous_titre", "Sous-titre", "Trouvez la valeur de chaque produit", 60, False, "Une phrase courte."),
         *[ch(f"ligne_{i}", f"Ligne {i} du jeu", e, 30, i == 1,
              "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26.")
-          for i, e in enumerate(["A + A + A = 45", "B + B + A = 23", "B + C + C = 10", "C + B + B + A = 26"], 1)],
+          for i, e in enumerate(["A + A + A = 30", "A + B + B = 20", "B + C + C = 14", "C + B + A = ?"], 1)],
         ETQ, ADR, TEL,
     ],
     "photos": [LOGO, ph("objet_a", "Objet A"), ph("objet_b", "Objet B"), ph("objet_c", "Objet C")],
@@ -158,10 +158,10 @@ MODELES.append({
     "description": "Faire connaître votre page officielle (Facebook, TikTok, WhatsApp) : grand nom, badge « page certifiée », capture de la page dans un téléphone, appel à s'abonner.",
     "largeur": 1080, "hauteur": 1080, "polices": ["Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
-        ch("intro", "Phrase d'introduction", "Reconnaissez plus facilement la page officielle de", 64, True, "Ce que vous annoncez."),
-        ch("nom", "Nom de la page", "VOTRE MARQUE SERVICES", 40, True, "Le nom tel qu'il apparaît sur le réseau. Il s'affiche sur 1 à 3 lignes."),
-        ch("badge", "Badge", "PAGE CERTIFIÉE", 18, False, "Page certifiée, compte officiel…"),
-        ch("appel", "Appel à l'action", "Abonnez-vous dès aujourd'hui…", 40, False, "Ce que vous demandez."),
+        ch("intro", "Phrase d'introduction", "Suivez notre page officielle pour ne rien manquer :", 64, True, "Ce que vous annoncez."),
+        ch("nom", "Nom de la page", "VOTRE MARQUE", 40, True, "Le nom tel qu'il apparaît sur le réseau. Il s'affiche sur 1 à 3 lignes."),
+        ch("badge", "Badge", "COMPTE OFFICIEL", 18, False, "Page certifiée, compte officiel…"),
+        ch("appel", "Appel à l'action", "Abonnez-vous et partagez !", 40, False, "Ce que vous demandez."),
         ETQ, ADR, TEL,
     ],
     "photos": [LOGO, ph("capture", "Capture de votre page (sans infos personnelles)", False)],
@@ -177,16 +177,16 @@ MODELES.append({
     "description": "Montrer où vous êtes présent : titre, liste des villes en 2 colonnes, 4 offres avec pictogrammes, grand repère et photo d'un point de vente.",
     "largeur": 1080, "hauteur": 1080, "polices": ["Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
-        ch("titre", "Titre", "Nous sommes partout où vous êtes", 44, True, "Il s'affiche sur 2 ou 3 lignes."),
-        ch("sous_titre", "Sous-titre", "Un réseau de points de vente présent sur *tout le territoire*.", 90, False,
+        ch("titre", "Titre", "Près de chez vous, partout au pays", 44, True, "Il s'affiche sur 2 ou 3 lignes."),
+        ch("sous_titre", "Sous-titre", "Des points de vente dans *toutes les régions*.", 90, False,
            "Une phrase. Les *mots entre astérisques* sont en gras."),
         *[ch(f"ville_{i}", f"Ville {i}", e, 14, i == 1, "Une ville ou un quartier.")
           for i, e in enumerate(["Niamey", "Agadez", "Arlit", "Dosso", "Diffa", "Maradi", "Tahoua", "Zinder",
                                  "Tillabéri", "Konni", "Madaoua", "Tessaoua", "Gaya", "Gouré", "Filingué", "Téra"], 1)],
         ch("offres_titre", "Titre des offres", "Nos offres", 16, False, ""),
         *[ch(f"offre_{i}", f"Offre {i}", e, 14, False, "Un mot : le pictogramme est choisi d'après ce mot (carburant, lavage, vidange, livraison, boutique, paiement…).")
-          for i, e in enumerate(["Carburant", "Services", "Lavage", "Vidange"], 1)],
-        ch("slogan", "Slogan", "Comptez sur nous pour vous servir !", 44, False, ""), TEL,
+          for i, e in enumerate(["Carburant", "Boutique", "Lavage", "Livraison"], 1)],
+        ch("slogan", "Slogan", "Toujours à votre service", 44, False, ""), TEL,
     ],
     "photos": [LOGO, ph("lieu", "Photo d'un point de vente", False), ph("fond", "Photo de fond : ville, paysage (facultatif)", False),
                ph("repere", "Image dans le repère : drapeau, logo… (facultatif)", False)],
@@ -205,13 +205,13 @@ MODELES.append({
     "description": "Présenter une solution (bons d'achat, carte, application, abonnement) : titre géant, 3 avantages cochés, objet dans un cercle et téléphone tenu en main.",
     "largeur": 1080, "hauteur": 1080, "polices": ["Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
-        ch("titre_1", "Titre, ligne 1", "BONS", 10, True, "Un mot géant."),
-        ch("titre_2", "Titre, ligne 2", "VALEURS", 10, False, "Un mot géant."),
-        ch("sous_titre", "Sous-titre", "La solution simple et rapide pour vos paiements.", 70, True, "À quoi ça sert."),
+        ch("titre_1", "Titre, ligne 1", "CARTES", 10, True, "Un mot géant."),
+        ch("titre_2", "Titre, ligne 2", "CADEAUX", 10, False, "Un mot géant."),
+        ch("sous_titre", "Sous-titre", "Offrez le choix, payez en un instant.", 70, True, "À quoi ça sert."),
         *[ch(f"avantage_{i}", f"Avantage {i}", e, 40, i == 1, "Un avantage concret, sur 1 ou 2 lignes.")
-          for i, e in enumerate(["Simple et pratique pour partager", "Paiement rapide en station", "Suivi de toutes les opérations"], 1)],
-        ch("etiquette_1", "Étiquette de l'objet", "Version physique", 20, False, ""),
-        ch("etiquette_2", "Étiquette du téléphone", "Version électronique", 22, False, ""),
+          for i, e in enumerate(["Facile à offrir", "Utilisable dans tous nos points", "Solde visible à tout moment"], 1)],
+        ch("etiquette_1", "Étiquette de l'objet", "Carte", 20, False, ""),
+        ch("etiquette_2", "Étiquette du téléphone", "Sur téléphone", 22, False, ""),
         TEL, ADR, PART,
     ],
     "photos": [LOGO, ph("objet", "Objet (cartes, produit…)"), ph("main", "Main qui tient un téléphone ou l'objet"), PART_LOGO],
@@ -229,11 +229,11 @@ MODELES.append({
     "largeur": 1080, "hauteur": 1080, "polices": ["Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
         ch("titre_1", "Titre, ligne 1", "CARTE", 14, True, ""),
-        ch("titre_2", "Titre, ligne 2", "CARBURANT", 14, False, ""),
-        ch("titre_3", "Titre, ligne 3", "PRO", 14, False, ""),
-        ch("sous_titre", "Sous-titre", "La solution simple pour gérer votre consommation en toute sécurité.", 80, True, ""),
+        ch("titre_2", "Titre, ligne 2", "FIDÉLITÉ", 14, False, ""),
+        ch("titre_3", "Titre, ligne 3", "", 14, False, ""),
+        ch("sous_titre", "Sous-titre", "Cumulez des points à chaque achat et profitez de remises.", 80, True, ""),
         *[ch(f"avantage_{i}", f"Avantage {i}", e, 44, i == 1, "Un avantage. Une précision entre parenthèses s'écrit en petit.")
-          for i, e in enumerate(["Paiement rapide", "Suivi clair des consommations", "Adaptée à tous (particuliers et entreprises)"], 1)],
+          for i, e in enumerate(["Points à chaque achat", "Remises réservées", "Pour tous (particuliers et entreprises)"], 1)],
         TEL, ADR, PART,
     ],
     "photos": [LOGO, ph("main", "Main qui tient le produit"), ph("fond", "Photo du lieu en fond (sera floutée)", False), PART_LOGO],
@@ -251,9 +251,9 @@ MODELES.append({
     "largeur": 1080, "hauteur": 1080, "polices": ["Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
         ch("titre_1", "Titre, ligne 1", "SERVICE", 12, True, ""),
-        ch("titre_2", "Titre, ligne 2", "VIDANGE", 12, True, ""),
-        ch("sous_titre", "Sous-titre", "Protégez votre moteur avec une vidange professionnelle et une huile de qualité.", 100, True, ""),
-        *valeurs(), ADR, TEL, PART,
+        ch("titre_2", "Titre, ligne 2", "ENTRETIEN", 12, True, ""),
+        ch("sous_titre", "Sous-titre", "Confiez votre véhicule à des techniciens formés, avec des pièces de qualité.", 100, True, ""),
+        *valeurs(("Rapidité", "Sécurité", "Garantie", "Bon prix")), ADR, TEL, PART,
     ],
     "photos": [LOGO, ph("technicien", "Photo du technicien au travail", False), ph("produits", "Vos produits (en groupe)"),
                ph("vehicules", "Véhicules concernés (voiture, moto…)"), PART_LOGO],
@@ -267,13 +267,13 @@ MODELES.append({
 # 11. Question avec chiffre géant
 MODELES.append({
     "id": "question_chiffre", "nom": "Question – chiffre géant", "categorie": "service",
-    "description": "Interpeller avec un chiffre (« Combien de temps avec 2 000 F ? ») : question sur 3 lignes, chiffre géant en relief, deux mains de part et d'autre et véhicule ou produit au centre.",
+    "description": "Interpeller avec un chiffre (« Que faire avec 5 000 F ? ») : question sur 3 lignes, chiffre géant en relief, deux mains de part et d'autre et véhicule ou produit au centre.",
     "largeur": 1080, "hauteur": 1080, "polices": ["Archivo Black", "Poppins", "Montserrat"], "couleurs": {"principale": "#E3141F", "accent": "#1BA0C4"},
     "champs": [
-        ch("ligne_1", "Question, ligne 1", "Combien de temps", 30, True, ""),
-        ch("ligne_2", "Question, ligne 2", "pouvez-vous tenir avec", 30, False, ""),
-        ch("chiffre", "Chiffre géant", "2000F", 8, True, "Un montant, une durée, un nombre."),
-        ch("ligne_3", "Question, ligne 3", "de carburant ?", 30, False, ""),
+        ch("ligne_1", "Question, ligne 1", "Que pouvez-vous", 30, True, ""),
+        ch("ligne_2", "Question, ligne 2", "faire avec", 30, False, ""),
+        ch("chiffre", "Chiffre géant", "5000F", 8, True, "Un montant, une durée, un nombre."),
+        ch("ligne_3", "Question, ligne 3", "chez nous ?", 30, False, ""),
         ETQ, ADR, TEL,
     ],
     "photos": [LOGO, ph("gauche", "Image à gauche (main, outil…)"), ph("droite", "Image à droite (main avec billet…)"),
@@ -290,9 +290,9 @@ MODELES.append({
     "description": "Bannière large (couverture Facebook, écran) : phrase de marque à gauche, grande photo de votre lieu ou équipe qui se fond à droite, guillemets et 3 services.",
     "largeur": 1920, "hauteur": 1080, "polices": ["Poppins", "Montserrat"], "couleurs": dict(ROUGE),
     "champs": [
-        ch("citation", "Phrase de marque", "Plus que des stations, un réseau de confiance et de qualité.", 80, True, "Votre promesse, en une phrase."),
+        ch("citation", "Phrase de marque", "Votre route, notre engagement : qualité et confiance chaque jour.", 80, True, "Votre promesse, en une phrase."),
         *[ch(f"service_{i}", f"Service {i}", e, 16, False, "Un mot : le pictogramme est choisi d'après ce mot.")
-          for i, e in enumerate(["Carburant", "Lubrifiants", "Services"], 1)],
+          for i, e in enumerate(["Carburant", "Boutique", "Services"], 1)],
     ],
     "photos": [LOGO, ph("photo", "Photo de votre lieu, équipe ou clients", False)],
     "etapes": [

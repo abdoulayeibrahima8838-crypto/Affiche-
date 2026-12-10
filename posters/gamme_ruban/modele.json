@@ -17,47 +17,47 @@
     {
       "cle": "titre_1",
       "label": "Titre, ligne 1 (fine)",
-      "exemple": "Lubrifiants",
+      "exemple": "Pièces auto",
       "max": 20,
-      "aide": "Le type de produits. Exemple : « Lubrifiants ». Conseillé : 3 mots environ.",
+      "aide": "Le type de produits. Exemple : « Pièces auto ». Conseillé : 3 mots environ.",
       "requis": true
     },
     {
       "cle": "titre_2",
       "label": "Titre, ligne 2 (grasse)",
-      "exemple": "VÉHICULES LÉGERS",
+      "exemple": "TOUTES MARQUES",
       "max": 24,
-      "aide": "Pour qui ou pour quoi : la ligne la plus visible. Exemple : « VÉHICULES LÉGERS ». Conseillé : 4 mots environ.",
+      "aide": "Pour qui ou pour quoi : la ligne la plus visible. Exemple : « TOUTES MARQUES ». Conseillé : 4 mots environ.",
       "requis": true
     },
     {
       "cle": "valeur_1",
       "label": "Point fort 1",
-      "exemple": "Excellence",
+      "exemple": "Qualité",
       "max": 14,
-      "aide": "Un mot fort qui résume un avantage. Exemple : « Excellence ». Conseillé : 2 mots environ.",
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Qualité ». Conseillé : 2 mots environ.",
       "requis": true
     },
     {
       "cle": "valeur_2",
       "label": "Point fort 2",
-      "exemple": "Performance",
+      "exemple": "Garantie",
       "max": 14,
-      "aide": "Un mot fort qui résume un avantage. Exemple : « Performance ». Conseillé : 2 mots environ."
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Garantie ». Conseillé : 2 mots environ."
     },
     {
       "cle": "valeur_3",
       "label": "Point fort 3",
-      "exemple": "Protection",
+      "exemple": "Prix justes",
       "max": 14,
-      "aide": "Un mot fort qui résume un avantage. Exemple : « Protection ». Conseillé : 2 mots environ."
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Prix justes ». Conseillé : 2 mots environ."
     },
     {
       "cle": "valeur_4",
       "label": "Point fort 4",
-      "exemple": "Économie",
+      "exemple": "Conseil",
       "max": 14,
-      "aide": "Un mot fort qui résume un avantage. Exemple : « Économie ». Conseillé : 2 mots environ."
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Conseil ». Conseillé : 2 mots environ."
     },
     {
       "cle": "adresse",
@@ -78,9 +78,9 @@
     {
       "cle": "partenaire_texte",
       "label": "Badge partenaire",
-      "exemple": "Distributeur *officiel* de la marque",
+      "exemple": "Partenaire *agréé* de la marque",
       "max": 60,
-      "aide": "Une courte mention de partenariat. Les *mots entre astérisques* sont mis en couleur. Laissez vide pour ne pas afficher de badge. Exemple : « Distributeur *officiel* de la marque ». Conseillé : 9 mots environ."
+      "aide": "Une courte mention de partenariat. Les *mots entre astérisques* sont mis en couleur. Laissez vide pour ne pas afficher de badge. Exemple : « Partenaire *agréé* de la marque ». Conseillé : 9 mots environ."
     }
   ],
   "photos": [
