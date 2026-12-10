@@ -129,6 +129,16 @@ h1.grand { font-size: 30px; }
 @media (min-width: 960px) { #e-etapes > .telecharger-direct { grid-column: 2; } }
 @media (min-width: 960px) { #e-etapes > .outils-etape { grid-column: 2; } }
 .champ .aide { margin: -2px 0 2px; font-size: 12.5px; line-height: 1.45; color: var(--doux-2); }
+.btn-compte { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ligne-2); background: var(--surface); color: inherit; font: inherit; font-size: 13px; font-weight: 600; max-width: 55%; }
+.btn-compte span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn-compte img { width: 24px; height: 24px; border-radius: 50%; object-fit: contain; background: #fff; }
+.compte-visuels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.compte-visuels button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px; border-radius: 16px; border: 1px dashed var(--ligne-2); background: var(--surface-2); color: inherit; font: inherit; font-size: 13px; }
+.compte-visuels img { width: 84px; height: 84px; object-fit: contain; border-radius: 12px; background: repeating-conic-gradient(#2a3142 0 25%, #222838 0 50%) 0 0 / 14px 14px; }
+.compte-couleurs { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--doux-2); }
+.compte-couleurs label { display: inline-flex; align-items: center; gap: 8px; }
+.compte-couleurs input[type=color] { width: 40px; height: 34px; border: 0; background: none; padding: 0; }
+.rempli-compte { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: rgba(244,183,64,.16); color: var(--or); vertical-align: middle; }
 .corriger { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); }
 .grille-corr { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .grille-corr .btn { height: 44px; font-size: 13.5px; }
@@ -179,6 +189,7 @@ legend span { color: var(--doux); } legend span.req { color: var(--corail-clair)
 .champ label { font-size: 13px; font-weight: 600; }
 .champ input, .champ textarea { width: 100%; border-radius: 12px; border: 1px solid var(--ligne-2); background: var(--fond); padding: 0 14px; font-size: 15px; outline: none; transition: border-color .2s, box-shadow .2s; }
 .champ input { height: 50px; }
+.champ select { width: 100%; height: 50px; border-radius: 12px; border: 1px solid var(--ligne-2); background: var(--fond); color: inherit; padding: 0 12px; font: inherit; font-size: 15px; }
 .champ textarea { padding: 12px 14px; line-height: 1.5; resize: none; min-height: 84px; }
 .champ input:focus, .champ textarea:focus { border-color: var(--or); box-shadow: var(--halo); }
 .champ input::placeholder, .champ textarea::placeholder { color: #626B80; }
@@ -313,7 +324,9 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 <section class="ecran actif" id="e-galerie" aria-label="Galerie des modèles">
   <div class="barre">
     <div class="marque"><img src="/static/marque/logo.svg" alt="Affiche+" height="30" style="display:block;height:30px;width:auto"></div>
+    <button class="btn-compte" id="btn-compte" type="button" onclick="ouvrirCompte()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="btn-compte-nom">Mon compte</span></button>
   </div>
+  <div id="invite-compte"></div>
   <div class="titre-bloc">
     <span class="surtitre">Studio d'affiches</span>
     <h1 class="grand">Votre affiche pro, prête en 2 minutes.</h1>
@@ -361,7 +374,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     </div>
   </div>
   <div class="outils-etape" role="toolbar" aria-label="Ajuster l'affiche">
-    <button type="button" onclick="ouvrirEditeur('e-etapes')">Disposition</button>
+    <button type="button" onclick="ouvrirEditeur('e-etapes')">Ajuster</button>
     <button type="button" onclick="ouvrirEditeur('e-etapes', true)">Couleurs</button>
     <button type="button" onclick="ouvrirAmbiance()">Ambiance</button>
     <button type="button" onclick="ajouterImage(() => afficherEtape())">+ Image</button>
@@ -393,6 +406,16 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <input type="file" id="jointe-fichier" accept="image/*" class="sr" onchange="afficheChoisie(this)">
   <div id="jointe-resultat" style="display:flex;flex-direction:column;gap:16px"></div>
   <div class="actions" id="jointe-actions"><button class="btn or" id="btn-lire" onclick="lireAffiche()" disabled>Lire l'affiche</button></div>
+</section>
+
+<!-- 0. MON COMPTE -->
+<section class="ecran" id="e-compte" aria-label="Mon compte">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Mon compte</span><span style="width:44px"></span></div>
+  <div class="titre-bloc"><h1>Vos informations, saisies une fois</h1><p class="sous">Elles remplissent chaque nouvelle affiche automatiquement. Vous pourrez toujours les modifier sur une affiche précise.</p></div>
+  <div id="compte-form" style="display:flex;flex-direction:column;gap:16px"></div>
+  <p class="note" style="font-size:12.5px">Vos informations restent sur cet appareil. Elles ne sont envoyées que pour fabriquer vos affiches.</p>
+  <div class="actions" style="flex-direction:column"><button class="btn or" onclick="enregistrerCompte()">Enregistrer mon compte</button>
+    <button class="btn" id="btn-compte-effacer" style="display:none" onclick="effacerCompte()">Supprimer mon compte de cet appareil</button></div>
 </section>
 
 <!-- 1b. AFFICHE MODÈLE (inspiration) -->
@@ -830,6 +853,7 @@ async function chargerModeles() {
   remplirPuces();
   afficherGalerie();
   afficherReprise();
+  chargerCompte();
 }
 function sansAccents(t) { return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 function afficherGalerie() {
@@ -951,7 +975,11 @@ function utiliserInspiration(m, r) {
 function choisirModele(m) {
   if (S && S.m.id === m.id && aDesDonnees()) { S.garderPour = false; aller('e-mode'); return; }
   if (S && aDesDonnees() && (S.garderPour || confirm('Garder vos textes et photos pour ce nouveau modèle ?'))) reprendreDans(m, S);
-  else S = nouvelEtat(m);
+  else {
+    S = nouvelEtat(m);
+    const n = remplirDepuisCompte();
+    if (n) setTimeout(() => toast(`${n} information${n > 1 ? 's' : ''} de votre compte déjà remplie${n > 1 ? 's' : ''} : modifiez-les si besoin.`), 300);
+  }
   if (m.perso) enregistrerPerso(m);
   $('mode-oublier').style.display = m.perso ? '' : 'none';
   $('mode-img').src = m.apercu; $('mode-nom').textContent = m.nom;
@@ -1002,7 +1030,8 @@ function blocChamps(cles, titre, requis) {
     const maj = () => { const l = input.value.length; cpt.textContent = l > c.max * 2 ? `${l} caractères · très long, le texte sera petit` : l > c.max ? `${l} / ${c.max} conseillés · le texte sera un peu plus petit` : `${l} / ${c.max} conseillés`; cpt.classList.toggle('trop', l > c.max * 2); };
     input.addEventListener('input', () => { S.textes[cle] = input.value; maj(); planifierApercu(); });
     maj();
-    fs.append(el('div', { class: 'champ' + (signale ? ' signale' : '') }, el('label', { for: id }, c.label + (c.requis ? ' *' : '')),
+    const duCompte = S.depuisCompte && S.depuisCompte[cle] && S.textes[cle];
+    fs.append(el('div', { class: 'champ' + (signale ? ' signale' : '') }, el('label', { for: id }, c.label + (c.requis ? ' *' : ''), duCompte ? el('span', { class: 'rempli-compte' }, 'MON COMPTE') : null),
       c.aide ? el('p', { class: 'aide', id: id + '-aide' }, c.aide) : null, input, cpt));
   });
   return fs;
@@ -1635,6 +1664,118 @@ function nouvelleAffiche() {
   if (aDesDonnees() && !S.resultat && !confirm('Commencer une nouvelle affiche ? Celle en cours sera effacée.')) return;
   if (S) Object.values(S.urls).forEach(u => URL.revokeObjectURL(u));
   S = null; effacerBrouillon(); pile.length = 1; aller('e-galerie', true); afficherReprise();
+}
+
+/* ---------- mon compte : infos saisies une fois, reprises dans chaque affiche ---------- */
+const SECTIONS_COMPTE = [["Qui êtes-vous", [["type", "Vous êtes", "choix:Une entreprise ou un commerce|Une personne (indépendant, artiste, candidat…)|Un établissement (école, association, institution)"], ["marque", "Nom de l'entreprise, de la marque ou de l'établissement", "Ex : Boutique Al Barka"], ["responsable", "Votre prénom et nom", "Ex : Aïcha Moussa"], ["fonction", "Votre fonction", "Ex : Gérante, Directeur, Formateur"], ["activite", "Votre activité", "Ex : Salon de coiffure, vente de pagnes, cabinet comptable"], ["slogan", "Slogan ou devise", "Ex : La qualité au meilleur prix"]]], ["Vos contacts", [["telephone", "Téléphone principal", "Ex : +227 90 00 00 00"], ["telephone_2", "Deuxième téléphone", "Facultatif"], ["whatsapp", "WhatsApp", "Si différent du téléphone"], ["email", "E-mail", "Ex : contact@votremarque.com"], ["site", "Site web", "Ex : www.votremarque.com"], ["reseau", "Réseau social principal", "Ex : @votremarque ou nom de la page Facebook"], ["adresse", "Adresse ou repère", "Ex : Quartier Plateau, près de la pharmacie"], ["ville", "Ville", "Ex : Niamey"]]]];
+let COMPTE = null;  // { infos: {…}, logo: Blob, photo: Blob, couleurs: {principale, accent}, utiliserCouleurs }
+async function chargerCompte() {
+  try { COMPTE = await baseFaire('readonly', st => st.get('compte')) || null; } catch (e) { COMPTE = null; }
+  majBoutonCompte();
+}
+function majBoutonCompte() {
+  const b = $('btn-compte-nom'), inv = $('invite-compte'); if (!b) return;
+  const nom = COMPTE && (COMPTE.infos.marque || COMPTE.infos.responsable);
+  b.textContent = nom || 'Créer mon compte';
+  const btn = $('btn-compte'); btn.querySelector('img') && btn.querySelector('img').remove();
+  if (COMPTE && COMPTE.logo) btn.prepend(el('img', { src: URL.createObjectURL(COMPTE.logo), alt: '' }));
+  inv.innerHTML = '';
+  if (!COMPTE) inv.append(el('button', { class: 'bandeau-inspi', type: 'button', onclick: ouvrirCompte, style: 'margin-bottom:4px' },
+    el('span', { class: 'ic', 'aria-hidden': 'true', html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>' }),
+    el('span', { class: 'tx' }, el('strong', {}, 'Créez votre compte en 1 minute'), el('span', {}, 'Nom, contacts, logo, couleurs : saisis une fois, remplis automatiquement sur chaque affiche.'))));
+}
+let compteBrouillon = null;
+function ouvrirCompte() {
+  compteBrouillon = { infos: { ...((COMPTE && COMPTE.infos) || {}) }, logo: COMPTE && COMPTE.logo, photo: COMPTE && COMPTE.photo,
+    couleurs: { ...((COMPTE && COMPTE.couleurs) || { principale: '#1F5FD0', accent: '#F4B740' }) }, utiliserCouleurs: COMPTE ? !!COMPTE.utiliserCouleurs : false };
+  dessinerCompte(); $('btn-compte-effacer').style.display = COMPTE ? '' : 'none'; aller('e-compte');
+}
+function dessinerCompte() {
+  const z = $('compte-form'); z.innerHTML = ''; const c = compteBrouillon;
+  for (const [titre, champs] of SECTIONS_COMPTE) {
+    const fs = el('fieldset', {}, el('legend', { html: titre }));
+    for (const [cle, lib, aide] of champs) {
+      const id = 'c-' + cle;
+      if (aide.startsWith('choix:')) {
+        const sel = el('select', { id }, el('option', { value: '' }, '— choisir —'), ...aide.slice(6).split('|').map(o => el('option', { value: o }, o)));
+        sel.value = c.infos[cle] || ''; sel.addEventListener('change', () => c.infos[cle] = sel.value);
+        fs.append(el('div', { class: 'champ' }, el('label', { for: id }, lib), sel));
+      } else {
+        const inp = el('input', { id, placeholder: aide, maxlength: 120, autocomplete: 'off', inputmode: /telephone|whatsapp/.test(cle) ? 'tel' : (cle === 'email' ? 'email' : null) });
+        inp.value = c.infos[cle] || ''; inp.addEventListener('input', () => c.infos[cle] = inp.value);
+        fs.append(el('div', { class: 'champ' }, el('label', { for: id }, lib), inp));
+      }
+    }
+    z.append(fs);
+  }
+  const vis = (cle, lib, aide) => {
+    const inp = el('input', { type: 'file', accept: 'image/*', class: 'sr' });
+    inp.addEventListener('change', async () => {
+      const f = inp.files[0]; if (!f) return;
+      let img = await reduirePhoto(f, 1200); if (!img) return;
+      if (cle === 'logo') try {  // fond du logo retiré une fois pour toutes
+        const fd = new FormData(); fd.append('image', img, 'logo.png'); fd.append('actions', 'fond_uni,rogner');
+        const r = await fetch('/retoucher', { method: 'POST', body: fd }); if (r.ok) img = await r.blob();
+      } catch (e) {}
+      c[cle] = img; dessinerCompte();
+    });
+    return el('button', { type: 'button', onclick: () => inp.click() }, inp,
+      c[cle] ? el('img', { src: URL.createObjectURL(c[cle]), alt: lib }) : el('span', { html: ICONES.photo }),
+      el('strong', {}, lib), el('span', { class: 'sous', style: 'font-size:11.5px;text-align:center' }, c[cle] ? 'Touchez pour changer' : aide));
+  };
+  z.append(el('fieldset', {}, el('legend', { html: 'Vos visuels' }),
+    el('div', { class: 'compte-visuels' }, vis('logo', 'Logo', 'PNG de préférence ; fond retiré'), vis('photo', 'Votre photo', 'De face, nette : pour les affiches avec une personne')),
+    el('div', { class: 'compte-couleurs' },
+      el('label', {}, (() => { const i = el('input', { type: 'color', value: c.couleurs.principale }); i.addEventListener('input', () => { c.couleurs.principale = i.value; c.utiliserCouleurs = true; dessinerCompte(); }); return i; })(), 'Couleur principale'),
+      el('label', {}, (() => { const i = el('input', { type: 'color', value: c.couleurs.accent }); i.addEventListener('input', () => { c.couleurs.accent = i.value; c.utiliserCouleurs = true; dessinerCompte(); }); return i; })(), 'Couleur d\'accent')),
+    el('label', { class: 'accord' }, (() => { const i = el('input', { type: 'checkbox' }); i.checked = c.utiliserCouleurs; i.addEventListener('change', () => c.utiliserCouleurs = i.checked); return i; })(),
+      el('span', {}, 'Utiliser mes couleurs sur chaque nouvelle affiche'))));
+}
+async function enregistrerCompte() {
+  const c = compteBrouillon;
+  if (!(c.infos.marque || c.infos.responsable || '').trim()) { toast('Indiquez au moins un nom (entreprise ou personne).'); $('c-marque').focus(); return; }
+  for (const k of Object.keys(c.infos)) c.infos[k] = String(c.infos[k] || '').trim();
+  COMPTE = { ...c, quand: Date.now() };
+  try { await baseFaire('readwrite', st => st.put(COMPTE, 'compte')); } catch (e) { toast('Enregistrement impossible sur cet appareil.'); return; }
+  majBoutonCompte(); toast('Compte enregistré : vos infos rempliront vos prochaines affiches.');
+  if (S && confirm('Remplir aussi l\'affiche en cours avec ces informations (sans écraser ce que vous avez déjà saisi) ?')) { remplirDepuisCompte(); planifierApercu(0); }
+  history.back();
+}
+async function effacerCompte() {
+  if (!confirm('Supprimer votre compte de cet appareil ? Vos affiches déjà créées ne changent pas.')) return;
+  try { await baseFaire('readwrite', st => st.delete('compte')); } catch (e) {}
+  COMPTE = null; majBoutonCompte(); history.back();
+}
+/* Correspondance compte → cases du modèle choisi (seulement les cases vides) */
+const CORRESPONDANCES = [
+  [/^(telephone|tel|numero|telephone_1|contact)$/, i => i.telephone],
+  [/^telephone_2$/, i => i.telephone_2 || ''],
+  [/^whatsapp$/, i => i.whatsapp || i.telephone],
+  [/^(email|e_mail|mail)$/, i => i.email || i.site],
+  [/^site$/, i => i.site || i.reseau],
+  [/^(reseau|reseaux|compte|facebook|instagram)$/, i => i.reseau || i.site],
+  [/^(adresse|quartier)$/, i => [i.adresse, i.ville].filter(Boolean).join(', ')],
+  [/^ville$/, i => i.ville],
+  [/^(marque|nom_marque|etablissement|boutique|restaurant|entreprise|organisateur|organisateurs|organisation|signature|organisme)$/, i => i.marque || i.responsable],
+  [/^(slogan|devise)$/, i => i.slogan],
+  [/^activite$/, i => i.activite],
+  [/^(responsable|nom_responsable)$/, i => i.responsable],
+];
+function remplirDepuisCompte() {
+  if (!COMPTE || !S) return 0;
+  const i = COMPTE.infos; let n = 0; S.depuisCompte = S.depuisCompte || {};
+  for (const c of S.m.champs) {
+    if (String(S.textes[c.cle] || '').trim()) continue;
+    const r = CORRESPONDANCES.find(([re]) => re.test(c.cle)); if (!r) continue;
+    const v = String(r[1](i) || '').trim(); if (!v) continue;
+    S.textes[c.cle] = v; S.depuisCompte[c.cle] = true; n++;
+  }
+  for (const ph of S.m.photos) {
+    if (S.photos[ph.cle]) continue;
+    if (estLogo(ph.cle) && COMPTE.logo) { poserPhoto(ph.cle, COMPTE.logo); S.depuisCompte[ph.cle] = true; n++; }
+  }
+  if (COMPTE.utiliserCouleurs && COMPTE.couleurs) S.couleurs = { ...S.couleurs, ...COMPTE.couleurs };
+  return n;
 }
 
 /* ---------- changer de modèle en gardant ses infos ---------- */
