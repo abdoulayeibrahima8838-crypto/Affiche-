@@ -105,7 +105,7 @@ h1.grand { font-size: 30px; }
 #apercu-edit iframe { pointer-events: auto; touch-action: none; }
 .edit-panneau { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); }
 .edit-panneau h3 { margin: 0; font-size: 14px; font-family: Sora, sans-serif; }
-.edit-panneau .ligne-ed { display: grid; grid-template-columns: 86px 1fr; gap: 10px; align-items: center; font-size: 13px; color: var(--doux-2); }
+.edit-panneau .ligne-ed { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: center; font-size: 13px; color: var(--doux-2); }
 .edit-panneau .nuancier { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .edit-panneau .nuancier button, .edit-panneau .nuancier label { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ligne-2); padding: 0; position: relative; overflow: hidden; }
 .edit-panneau .nuancier button.on { box-shadow: 0 0 0 3px var(--or); }
@@ -115,6 +115,7 @@ h1.grand { font-size: 30px; }
 .edit-panneau .fleches button, .edit-panneau .outils button { height: 38px; border-radius: 10px; border: 1px solid var(--ligne-2); background: var(--surface-2); color: inherit; font: inherit; font-size: 13px; }
 .edit-panneau .outils { display: flex; flex-wrap: wrap; gap: 8px; }
 .edit-panneau .outils button { padding: 0 12px; }
+.edit-panneau .outils button.on { border-color: var(--or); box-shadow: 0 0 0 2px rgba(244,183,64,.25); }
 .edit-panneau input[type=range] { width: 100%; accent-color: var(--or); }
 .edit-panneau .cible { font-size: 13px; color: var(--doux-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 960px) {
@@ -1549,15 +1550,49 @@ function edDebut(ev) {
   const r = retouche(t);
   ED.glisse = { x: ev.clientX, y: ev.clientY, ox: r.x || 0, oy: r.y || 0, bouge: false };
 }
+/* Repères magnétiques : l'élément s'aligne tout seul sur le centre, les marges et les autres éléments */
+function lignesReperes(sel) {
+  const W = S.m.largeur, H = S.m.hauteur, m = Math.round(W * 0.05);
+  const vx = [[0, 'bord'], [m, 'marge'], [W / 2, 'centre'], [W - m, 'marge'], [W, 'bord']], vy = [[0, 'bord'], [m, 'marge'], [H / 2, 'centre'], [H - m, 'marge'], [H, 'bord']];
+  ED.doc.querySelectorAll('[data-ri]').forEach(o => {
+    if (o === sel || sel.contains(o) || o.contains(sel)) return;
+    const b = o.getBoundingClientRect(); if (b.width * b.height < 2500 || b.width > W * 0.9) return;
+    vx.push([b.left, 'el'], [b.left + b.width / 2, 'el'], [b.right, 'el']); vy.push([b.top, 'el'], [b.top + b.height / 2, 'el'], [b.bottom, 'el']);
+  });
+  return { vx, vy };
+}
+function aimanter(rect, lignes, seuil = 12) {
+  let meilleurX = null, meilleurY = null;
+  for (const [pos] of lignes.vx) for (const bord of [rect.left, rect.left + rect.width / 2, rect.right]) {
+    const d = pos - bord; if (Math.abs(d) <= seuil && (!meilleurX || Math.abs(d) < Math.abs(meilleurX.d))) meilleurX = { d, pos };
+  }
+  for (const [pos] of lignes.vy) for (const bord of [rect.top, rect.top + rect.height / 2, rect.bottom]) {
+    const d = pos - bord; if (Math.abs(d) <= seuil && (!meilleurY || Math.abs(d) < Math.abs(meilleurY.d))) meilleurY = { d, pos };
+  }
+  return { meilleurX, meilleurY };
+}
+function montrerReperes(x, y) {
+  for (const [id, v, vert] of [['rep-x', x, true], ['rep-y', y, false]]) {
+    let l = ED.doc.getElementById(id);
+    if (v === null) { if (l) l.remove(); continue; }
+    if (!l) { l = ED.doc.createElement('div'); l.id = id; ED.doc.body.append(l); }
+    Object.assign(l.style, { position: 'absolute', zIndex: 99998, pointerEvents: 'none', background: '#FF3DB8',
+      left: vert ? (v - 1) + 'px' : '0', top: vert ? '0' : (v - 1) + 'px', width: vert ? '2px' : S.m.largeur + 'px', height: vert ? S.m.hauteur + 'px' : '2px' });
+  }
+}
 function edBouge(ev) {
   const g = ED.glisse; if (!g || !ED.sel) return;
-  const dx = ev.clientX - g.x, dy = ev.clientY - g.y;
+  let dx = ev.clientX - g.x, dy = ev.clientY - g.y;
   if (!g.bouge && Math.hypot(dx, dy) < 6) return;
-  if (!g.bouge) { memoriser(); g.bouge = true; }
+  if (!g.bouge) { memoriser(); g.bouge = true; g.rect = ED.sel.getBoundingClientRect(); g.lignes = lignesReperes(ED.sel); }
+  const rect = { left: g.rect.left + dx, top: g.rect.top + dy, width: g.rect.width, height: g.rect.height, right: g.rect.right + dx, bottom: g.rect.bottom + dy };
+  const { meilleurX, meilleurY } = aimanter(rect, g.lignes);
+  if (meilleurX) dx += meilleurX.d; if (meilleurY) dy += meilleurY.d;
+  montrerReperes(meilleurX ? meilleurX.pos : null, meilleurY ? meilleurY.pos : null);
   const r = retouche(ED.sel, true); r.x = Math.round(g.ox + dx); r.y = Math.round(g.oy + dy);
   edAppliquer();
 }
-function edFin() { if (ED.glisse && ED.glisse.bouge) panneauEditeur(); ED.glisse = null; }
+function edFin() { if (ED.glisse && ED.glisse.bouge) { montrerReperes(null, null); panneauEditeur(); } ED.glisse = null; }
 function regler(k, v, sansMemoire) {
   if (!ED.sel) return;
   if (!sansMemoire) memoriser();
@@ -1613,12 +1648,21 @@ function panneauEditeur() {
   p.append(el('div', { style: 'display:flex;align-items:center;gap:8px' }, el('div', { class: 'cible', style: 'flex:1' }, decrireElement(e)),
     parent ? el('button', { class: 'btn-petit', type: 'button', onclick: () => { ED.sel = parent; majSelection(); panneauEditeur(); } }, 'Bloc entier') : null,
     el('button', { class: 'btn-petit', type: 'button', onclick: () => { ED.sel = null; majSelection(); panneauEditeur(); } }, '✕')));
-  const pct = Math.round((r.s || 1) * 100);
-  const lib = el('span', {}, `Taille ${pct} %`);
-  const range = el('input', { type: 'range', min: '20', max: '250', step: '1', value: String(pct), 'aria-label': 'Taille' });
-  let premier = true;
-  range.addEventListener('input', () => { const v = +range.value / 100; lib.textContent = `Taille ${range.value} %`; regler('s', v, !premier); premier = false; });
-  p.append(el('div', { class: 'ligne-ed' }, lib, range));
+  // curseur : met à jour l'affiche en glissant, sans reconstruire le panneau (le geste n'est pas coupé)
+  const curseur = (nom, min, max, pas, val, fmt, ecrire) => {
+    const lib = el('span', {}, fmt(val));
+    const range = el('input', { type: 'range', min: String(min), max: String(max), step: String(pas), value: String(val), 'aria-label': nom });
+    let premier = true;
+    range.addEventListener('input', () => { if (premier) { memoriser(); premier = false; } const v = +range.value; lib.textContent = fmt(v); ecrire(retouche(e, true), v); edAppliquer(); });
+    range.addEventListener('change', () => panneauEditeur());
+    return el('div', { class: 'ligne-ed' }, lib, range);
+  };
+  p.append(curseur('Taille', 20, 250, 1, Math.round((r.s || 1) * 100), v => `Taille ${v} %`, (rr, v) => { if (v === 100) delete rr.s; else rr.s = v / 100; }));
+  p.append(curseur('Rotation', -180, 180, 1, r.r || 0, v => `Rotation ${v}°`, (rr, v) => { if (!v) delete rr.r; else rr.r = v; }));
+  p.append(curseur('Opacité', 5, 100, 1, Math.round((r.o ?? 1) * 100), v => `Opacité ${v} %`, (rr, v) => { if (v >= 100) delete rr.o; else rr.o = v / 100; }));
+  p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Plan'), el('div', { class: 'outils' },
+    el('button', { type: 'button', class: r.z === 1 ? 'on' : '', onclick: () => regler('z', r.z === 1 ? null : 1) }, 'Au premier plan'),
+    el('button', { type: 'button', class: r.z === -1 ? 'on' : '', onclick: () => regler('z', r.z === -1 ? null : -1) }, 'À l\'arrière'))));
   if (e.hasAttribute('data-calque')) {
     const n = +e.getAttribute('data-calque');
     p.append(el('div', { class: 'outils' },
@@ -1634,6 +1678,32 @@ function panneauEditeur() {
     el('button', { type: 'button', 'aria-label': 'Remettre en place', title: 'Remettre en place', onclick: () => { memoriser(); const rr = retouche(e, true); delete rr.x; delete rr.y; edAppliquer(); panneauEditeur(); } }, '⟲'))));
   if (aTexte || forme) p.append(el('div', { class: 'ligne-ed' }, el('span', {}, forme ? 'Couleur' : 'Texte'), nuancier(r.c, c => regler('c', c), true)));
   if (!image && !forme) p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Fond'), nuancier(r.f, c => regler('f', c), true)));
+  // réglages et filtres de photo (comme les réglages de Photoshop)
+  if (image) {
+    const fl = r.fl || {};
+    const majFl = (k, v, neutre) => rr => { rr.fl = { ...(rr.fl || {}) }; if (v === neutre) delete rr.fl[k]; else rr.fl[k] = v; if (!Object.keys(rr.fl).length) delete rr.fl; };
+    p.append(el('h3', { style: 'margin-top:4px' }, 'Réglages de la photo'));
+    const FILTRES = [['Aucun', null], ['Noir et blanc', { s: 0, c: 1.1 }], ['Chaud', { se: 0.25, s: 1.2, l: 1.03 }], ['Froid', { h: -12, s: 0.9, l: 1.05 }],
+      ['Contrasté', { c: 1.3, s: 1.15 }], ['Ancien', { se: 0.5, c: 0.9, l: 1.05 }], ['Éclatant', { s: 1.45, c: 1.08, l: 1.04 }]];
+    p.append(el('div', { class: 'outils' }, ...FILTRES.map(([nom, f]) => el('button', { type: 'button',
+      class: JSON.stringify(f || {}) === JSON.stringify(fl) ? 'on' : '', onclick: () => { memoriser(); const rr = retouche(e, true); if (f) rr.fl = { ...f }; else delete rr.fl; edAppliquer(); panneauEditeur(); } }, nom))));
+    p.append(curseur('Luminosité', 40, 180, 1, Math.round((fl.l ?? 1) * 100), v => `Lumière ${v} %`, (rr, v) => majFl('l', v / 100, 1)(rr)));
+    p.append(curseur('Contraste', 40, 180, 1, Math.round((fl.c ?? 1) * 100), v => `Contraste ${v} %`, (rr, v) => majFl('c', v / 100, 1)(rr)));
+    p.append(curseur('Saturation', 0, 250, 1, Math.round((fl.s ?? 1) * 100), v => `Couleurs ${v} %`, (rr, v) => majFl('s', v / 100, 1)(rr)));
+    p.append(curseur('Flou', 0, 12, 0.5, fl.b || 0, v => `Flou ${v} px`, (rr, v) => majFl('b', v, 0)(rr)));
+  }
+  // styles de texte : contour, ombre, dégradé
+  if (aTexte) {
+    p.append(el('h3', { style: 'margin-top:4px' }, 'Style du texte'));
+    p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Contour'), nuancier(r.tc, c => { memoriser(); const rr = retouche(e, true); if (c) { rr.tc = c; rr.tw = rr.tw || 3; } else { delete rr.tc; delete rr.tw; } edAppliquer(); panneauEditeur(); }, true)));
+    if (r.tc) p.append(curseur('Épaisseur', 1, 12, 1, r.tw || 3, v => `Épaisseur ${v} px`, (rr, v) => { rr.tw = v; }));
+    p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Ombre'), el('div', { class: 'outils' },
+      ...[[null, 'Aucune'], [1, 'Douce'], [2, 'Relief']].map(([v, t]) => el('button', { type: 'button', class: (r.to || null) === v ? 'on' : '', onclick: () => regler('to', v) }, t)))));
+    const DEGRADES = [['Aucun', null], ['Or', ['#FFE27A', '#F28C00']], ['Marque', [S.couleurs.accent, S.couleurs.principale]], ['Feu', ['#FFB347', '#E5383B']], ['Océan', ['#7FE3F0', '#1F5FD0']], ['Argent', ['#FFFFFF', '#9AA3B5']]];
+    p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Dégradé'), el('div', { class: 'outils' },
+      ...DEGRADES.map(([t, d]) => el('button', { type: 'button', class: JSON.stringify(r.td || null) === JSON.stringify(d) ? 'on' : '',
+        style: d ? `background:linear-gradient(180deg,${d[0]},${d[1]});color:#111;font-weight:700` : '', onclick: () => regler('td', d) }, t)))));
+  }
   p.append(el('div', { class: 'outils' },
     el('button', { type: 'button', onclick: () => regler('h', r.h ? null : 1) }, r.h ? 'Afficher' : 'Masquer'),
     Object.keys(r).length ? el('button', { type: 'button', onclick: () => { memoriser(); delete S.retouches[e.getAttribute('data-ri')]; edAppliquer(); panneauEditeur(); } }, 'Réinitialiser cet élément') : null),

@@ -37,6 +37,17 @@ function appliquer(R){R=R||{};elements().forEach(function(e){
   if(r.c){if(e instanceof SVGElement&&e.tagName!=='svg')poser(e,'fill',r.c);else poser(e,'color',r.c);}
   if(r.f){poser(e,'background-color',r.f);poser(e,'background-image','none');}
   if(r.h)poser(e,'visibility','hidden');
+  if(r.r)poser(e,'rotate',r.r+'deg');
+  if(r.o!==undefined&&r.o<1)poser(e,'opacity',String(r.o));
+  if(r.z){var a=document.getElementById('affiche');if(a)a.style.isolation='isolate';
+    if(getComputedStyle(e).position==='static')poser(e,'position','relative');poser(e,'z-index',r.z>0?'30':'-1');}
+  if(r.fl){var f=r.fl,t=[];if(f.l!=null&&f.l!==1)t.push('brightness('+f.l+')');if(f.c!=null&&f.c!==1)t.push('contrast('+f.c+')');
+    if(f.s!=null&&f.s!==1)t.push('saturate('+f.s+')');if(f.se)t.push('sepia('+f.se+')');if(f.h)t.push('hue-rotate('+f.h+'deg)');if(f.b)t.push('blur('+f.b+'px)');
+    if(t.length){var base=e.style.getPropertyValue('filter');poser(e,'filter',((base&&base!=='none')?base+' ':'')+t.join(' '));}}
+  if(r.tc){poser(e,'-webkit-text-stroke',(r.tw||3)+'px '+r.tc);poser(e,'paint-order','stroke fill');}
+  if(r.to)poser(e,'text-shadow',r.to==1?'0 4px 10px rgba(0,0,0,.45)':'0 6px 0 rgba(0,0,0,.45), 0 12px 26px rgba(0,0,0,.55)');
+  if(r.td){poser(e,'background-image','linear-gradient(180deg,'+r.td[0]+','+r.td[1]+')');poser(e,'-webkit-background-clip','text');
+    poser(e,'background-clip','text');poser(e,'-webkit-text-fill-color','transparent');}
 });}
 /* Arrière-plan : couleur du fond de l'affiche et des grands calques de fond (sans photo ni texte) */
 function fond(R){var a=document.getElementById('affiche');if(!a)return;var c=(R['@fond']||{}).f;
@@ -81,6 +92,30 @@ def lire_retouches(brut):
                 v[k] = r[k]
         if r.get("h"):
             v["h"] = 1
+        try:
+            if r.get("r"):
+                v["r"] = max(-180, min(180, round(float(r["r"]))))
+            if r.get("o") is not None and float(r["o"]) < 1:
+                v["o"] = max(0.05, min(1.0, round(float(r["o"]), 2)))
+            if r.get("z") in (1, -1):
+                v["z"] = r["z"]
+            if isinstance(r.get("fl"), dict):
+                f, fl = r["fl"], {}
+                for k, (a, b) in {"l": (0.2, 2.5), "c": (0.2, 2.5), "s": (0, 3), "b": (0, 20), "se": (0, 1), "h": (-180, 180)}.items():
+                    if f.get(k) is not None:
+                        fl[k] = max(a, min(b, round(float(f[k]), 2)))
+                if fl:
+                    v["fl"] = fl
+            if COULEUR.match(str(r.get("tc", ""))):
+                v["tc"] = r["tc"]
+                v["tw"] = max(1, min(12, round(float(r.get("tw") or 3))))
+            if r.get("to") in (1, 2):
+                v["to"] = r["to"]
+            td = r.get("td")
+            if isinstance(td, list) and len(td) == 2 and all(COULEUR.match(str(x)) for x in td):
+                v["td"] = td
+        except (TypeError, ValueError):
+            pass
         if v:
             sortie[cle] = v
     return sortie
