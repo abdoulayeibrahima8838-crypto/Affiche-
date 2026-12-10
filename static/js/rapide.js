@@ -345,3 +345,71 @@ function choisirOccasion(o) {
   afficherRecentes(); afficherOccasions();
   setTimeout(() => { afficherRecentes(); }, 1500);
 })();
+
+/* ================= 7. Adapter l'affiche à un autre usage (même modèle) ================= */
+const RE_GARDER = /(tel|t[ée]l[ée]phone|whatsapp|contact|numero|num[ée]ro|adresse|quartier|reseau|réseau|facebook|instagram|tiktok|site|web|mail|compte|marque|entreprise|etablissement|établissement|societe|société|logo_texte|nom_)/i;
+const EXEMPLES_ADAPTATION = [
+  'C\'est pour l\'ouverture de ma boulangerie : pains, croissants, gâteaux',
+  'Même affiche pour recruter 3 vendeuses',
+  'Promo spéciale Tabaski sur nos produits',
+  'Annoncer une formation gratuite en informatique',
+];
+function ouvrirAdaptation(depuis) {
+  if (!S) { toast('Choisissez d\'abord un modèle.'); return; }
+  A_DEPUIS = depuis || 'etapes';
+  $('adp-erreur').innerHTML = '';
+  const z = $('adp-exemples'); z.innerHTML = '';
+  EXEMPLES_ADAPTATION.forEach(t => z.append(el('button', { type: 'button', class: 'ex-puce', onclick: () => { $('adp-demande').value = t; $('adp-demande').focus(); } }, t)));
+  $('feuille-adapter').classList.add('ouverte');
+  setTimeout(() => $('adp-demande').focus(), 250);
+}
+let A_DEPUIS = 'etapes', AVANT_ADAPTATION = null;
+function fermerAdaptation() { $('feuille-adapter').classList.remove('ouverte'); }
+async function adapterAffiche() {
+  const demande = $('adp-demande').value.trim();
+  if (demande.length < 8) { $('adp-erreur').innerHTML = ''; $('adp-erreur').append(el('div', { class: 'erreur' }, 'Dites en une ou deux phrases à quoi doit servir l\'affiche.')); return; }
+  const garder = $('adp-garder').checked ? S.m.champs.filter(c => RE_GARDER.test(c.cle + ' ' + c.label)).map(c => c.cle)
+    .concat(Object.keys(S.textes).filter(k => RE_GARDER.test(k))) : [];
+  const b = $('adp-ok'); b.disabled = true; b.textContent = 'Claude adapte votre affiche…';
+  try {
+    const r = await (await fetch('/adapter', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modele: S.m.id, textes: S.textes, demande, garder: [...new Set(garder)], couleurs: $('adp-couleurs').checked }) })).json();
+    if (!r.ok) throw new Error(r.error);
+    AVANT_ADAPTATION = { textes: { ...S.textes }, couleurs: { ...S.couleurs }, effets: S.effets, effetsChoisis: S.effetsChoisis, precisions: S.precisions };
+    S.textes = { ...S.textes, ...r.valeurs };
+    for (const [k, v] of Object.entries(S.textes)) if (!String(v || '').trim()) delete S.textes[k];
+    if (r.couleurs && r.couleurs.principale) Object.assign(S.couleurs, r.couleurs);
+    S.precisions = `Usage de l'affiche : ${demande}`.slice(0, 400);
+    S.resultat = null; S.verifie = false; S.verifs = 0; S.diag = null; S.decisions = {};
+    fermerAdaptation();
+    if (r.effets && r.effets.ambiance) { try { await choisirAmbiance(r.effets.ambiance, r.effets.elements ? { elements: r.effets.elements } : {}, false); } catch (e) {} }
+    sauverBrouillon();
+    afficherAdaptation(r);
+    commencerEtapes(0);
+    toast('Affiche adaptée : vérifiez chaque étape.');
+  } catch (e) { $('adp-erreur').innerHTML = ''; $('adp-erreur').append(el('div', { class: 'erreur' }, e.message || 'Adaptation impossible.')); }
+  finally { b.disabled = false; b.textContent = 'Adapter l\'affiche'; }
+}
+function afficherAdaptation(r) {
+  const z = $('adapte-info'); z.innerHTML = '';
+  const photo = cle => { const p = S.m.photos.find(x => x.cle === cle); return p ? p.label : cle; };
+  const lignes = [
+    ...(r.a_completer || []).map(t => el('li', {}, t)),
+    ...(r.photos || []).map(p => el('li', {}, el('b', {}, photo(p.cle) + ' : '), p.conseil)),
+  ];
+  z.append(el('div', { class: 'adapte' },
+    el('div', { class: 'tete' }, el('strong', {}, 'Affiche adaptée'),
+      el('button', { class: 'mini-lien', type: 'button', onclick: annulerAdaptation }, 'Annuler l\'adaptation')),
+    r.compris ? el('p', {}, r.compris) : null,
+    lignes.length ? el('span', { class: 'surtitre', style: 'margin-top:4px' }, 'À compléter') : null,
+    lignes.length ? el('ul', {}, ...lignes) : null,
+    el('button', { class: 'mini-lien', type: 'button', onclick: () => { z.innerHTML = ''; } }, 'Masquer')));
+}
+function annulerAdaptation() {
+  if (!AVANT_ADAPTATION) return;
+  Object.assign(S, { textes: AVANT_ADAPTATION.textes, couleurs: AVANT_ADAPTATION.couleurs, effets: AVANT_ADAPTATION.effets,
+    effetsChoisis: AVANT_ADAPTATION.effetsChoisis, precisions: AVANT_ADAPTATION.precisions });
+  AVANT_ADAPTATION = null; $('adapte-info').innerHTML = '';
+  sauverBrouillon(); afficherEtape(); planifierApercu(0);
+  toast('Textes d\'avant remis.');
+}

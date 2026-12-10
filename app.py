@@ -937,6 +937,108 @@ def extraire():
         return jsonify({"ok": False, "error": f"Lecture impossible pour le moment : {e}"}), 500
 
 
+# ------------------------------------------------------------------ adapter l'affiche à un autre usage (même modèle)
+
+MODELE_ADAPTATION = os.environ.get("CLAUDE_MODEL_ADAPTATION", MODELE_CREATION)
+ADAPTATIONS_PAR_JOUR = int(os.environ.get("ADAPTATIONS_PAR_JOUR", "20"))
+_quota_adaptation = {}
+
+
+def adapter_textes(modele, textes, demande, garder, couleurs_aussi):
+    """Réécrit tous les textes du MÊME modèle pour un nouvel usage décrit par le client.
+    La mise en page, les photos et le modèle ne changent pas."""
+    proprietes = {ch["cle"]: {"type": "string", "description": f"{ch['label']} ({ch['max']} caractères max)"} for ch in modele["champs"]}
+    props = {
+        "compris": {"type": "string", "description": "Ce que tu as compris de la demande, en une phrase courte, en vouvoyant."},
+        "valeurs": {"type": "object", "properties": proprietes,
+                    "description": "Le nouveau texte de CHAQUE zone utile. Une zone sans objet pour ce nouvel usage vaut \"\" (vide)."},
+        "a_completer": {"type": "array", "items": {"type": "string"},
+                        "description": "Informations réelles que le client doit encore donner (prix exacts, date, adresse…), en phrases courtes."},
+        "photos": {"type": "array", "description": "Photos du modèle qui ne conviennent plus au nouvel usage, et quoi mettre à la place.",
+                   "items": {"type": "object", "properties": {"cle": {"type": "string"}, "conseil": {"type": "string"}}, "required": ["cle", "conseil"]}},
+    }
+    requis = ["compris", "valeurs", "a_completer", "photos"]
+    if couleurs_aussi:
+        props.update({"couleur_principale": {"type": "string", "description": "#RRGGBB adaptée au nouvel usage"},
+                      "couleur_accent": {"type": "string", "description": "#RRGGBB d'accent, bien contrastée"},
+                      "ambiance": {"type": "string", "enum": list(AMBIANCES)},
+                      "elements": {"type": "string", "enum": list(ELEMENTS)}})
+        requis += ["couleur_principale", "couleur_accent", "ambiance", "elements"]
+    outil = {"name": "adaptation", "description": "Nouveaux textes de l'affiche pour le nouvel usage.",
+             "input_schema": {"type": "object", "properties": props, "required": requis}}
+    consignes = (
+        "Tu es rédacteur d'affiches pour des entreprises au Niger. Le client garde EXACTEMENT ce modèle d'affiche "
+        "(même mise en page, mêmes zones) mais veut l'utiliser pour un autre usage, décrit dans sa demande. "
+        "Tu réécris le texte de chaque zone pour ce nouvel usage. Tu ne proposes jamais un autre modèle.\n"
+        "- Chaque zone garde son rôle dans la mise en page (un titre reste un titre court, une ligne de liste reste une ligne de liste, un bouton reste un appel à l'action) "
+        "mais son contenu sert le nouvel usage.\n"
+        "- Respecte strictement la longueur maximale de chaque zone : des textes courts, percutants, en français simple.\n"
+        "- Zones « à garder » : recopie-les telles quelles, sauf si la demande donne explicitement une nouvelle valeur.\n"
+        "- N'invente AUCUN fait réel : ni prix, ni date, ni numéro, ni adresse, ni nom, ni chiffre, ni promesse chiffrée. "
+        "Utilise ceux de la demande ou de l'affiche actuelle s'ils restent valables ; sinon écris une formule sans fait "
+        "(« Prix doux », « Ouverture bientôt ») ou laisse la zone vide, et ajoute-le dans « a_completer ».\n"
+        "- Pour une liste, remplis autant de lignes que l'usage le demande (pas plus que le modèle n'en permet) ; vide les lignes en trop.\n"
+        "- Signale dans « photos » chaque photo du modèle qui ne correspond plus (par exemple une photo de pressing pour une boulangerie).\n"
+        + REGLES_FORMAT
+    )
+    contenu = json.dumps({
+        "modele": modele["nom"], "usage_actuel_du_modele": modele["description"],
+        "zones": zones(modele), "photos_du_modele": {p["cle"]: p["label"] for p in modele["photos"]},
+        "textes_actuels": {k: v for k, v in textes.items() if v.strip()},
+        "zones_a_garder": {k: textes[k] for k in garder if textes.get(k, "").strip()},
+        "date_du_jour": time.strftime("%d/%m/%Y"),
+    }, ensure_ascii=False) + "\n\nDemande du client :\n" + demande
+    r = appeler_claude(consignes, contenu, outil, max_tokens=2500, modele=MODELE_ADAPTATION)
+    maxi = {ch["cle"]: ch["max"] for ch in modele["champs"]}
+    valeurs = {k: str(v).strip()[: maxi[k] + 10] for k, v in (r.get("valeurs") or {}).items() if k in maxi}
+    norm = lambda t: re.sub(r"[\s.+-]", "", t.lower())
+    for k in garder:  # les coordonnées ne bougent que si la demande donne la nouvelle valeur
+        ancien = textes.get(k, "").strip()
+        if ancien and valeurs.get(k, ancien) != ancien and norm(valeurs.get(k, "")) not in norm(demande):
+            valeurs[k] = ancien
+    photos_ok = {p["cle"] for p in modele["photos"]}
+    res = {"compris": str(r.get("compris", ""))[:300], "valeurs": valeurs,
+           "a_completer": [str(x)[:200] for x in (r.get("a_completer") or [])[:6]],
+           "photos": [{"cle": p["cle"], "conseil": str(p.get("conseil", ""))[:200]} for p in (r.get("photos") or []) if p.get("cle") in photos_ok][:4]}
+    if couleurs_aussi:
+        couleurs = {}
+        for cle, nom in (("couleur_principale", "principale"), ("couleur_accent", "accent")):
+            v = str(r.get(cle, ""))
+            if re.match(r"^#[0-9a-fA-F]{6}$", v):
+                couleurs[nom] = v.upper()
+        res["couleurs"] = couleurs
+        res["effets"] = {"ambiance": r.get("ambiance") if r.get("ambiance") in AMBIANCES else None,
+                         "elements": r.get("elements") if r.get("elements") in ELEMENTS else None}
+    return res
+
+
+@app.route("/adapter", methods=["POST"])
+def adapter():
+    d = request.get_json(silent=True) or {}
+    base = MODELES.get(d.get("modele", ""))
+    if not base:
+        return jsonify({"ok": False, "error": "Modèle inconnu."}), 400
+    if not claude_disponible():
+        return jsonify({"ok": False, "error": "L'adaptation n'est pas activée sur ce serveur."}), 503
+    demande = str(d.get("demande", "")).strip()[:1500]
+    if len(demande) < 8:
+        return jsonify({"ok": False, "error": "Dites en une ou deux phrases à quoi doit servir l'affiche."}), 400
+    cle_q = _appareil_du_jour()
+    if _quota_adaptation.get(cle_q, 0) >= ADAPTATIONS_PAR_JOUR:
+        return jsonify({"ok": False, "error": "Limite d'adaptations atteinte pour aujourd'hui. Réessayez demain."}), 429
+    modele = etendre(base, tout=True)
+    textes = lire_textes(modele, d.get("textes") or {})
+    garder = [k for k in (d.get("garder") or []) if k in textes][:20]
+    try:
+        r = adapter_textes(modele, textes, demande, garder, bool(d.get("couleurs")))
+        _quota_adaptation[cle_q] = _quota_adaptation.get(cle_q, 0) + 1
+        journal(f"adaptation de {base['id']} : {demande[:60]!r}")
+        return jsonify({"ok": True, **r})
+    except Exception as e:
+        app.logger.exception("Échec d'adaptation")
+        return jsonify({"ok": False, "error": "Adaptation impossible pour le moment. Réessayez dans un instant."}), 500
+
+
 # ------------------------------------------------------------------ reproduire une affiche modèle (inspiration)
 
 def analyser_inspiration(image_b64, besoin):
