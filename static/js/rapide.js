@@ -1,0 +1,347 @@
+/* Affiche+ · gain de temps : dictée, nouvelle version, affiches récentes, kit WhatsApp,
+   code QR, partage depuis WhatsApp, occasions du calendrier, formats automatiques.
+   Utilise les fonctions globales de la page ($, el, S, toast, aller…). */
+
+/* ================= 1. Dictée ================= */
+const V = { reco: null, ecoute: false, base: '', enreg: null, morceaux: [], suite: null, remplacer: false, langue: 'fr' };
+const RECO = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function ouvrirDictee(suite, remplacer) {
+  if (!S) { toast('Choisissez d\'abord un modèle.'); return; }
+  V.suite = suite || 'verif'; V.remplacer = !!remplacer; V.langue = 'fr';
+  $('dic-texte').value = ''; $('dic-erreur').innerHTML = '';
+  $('dic-remplacer').checked = V.remplacer;
+  $('dic-exemple').textContent = exempleDictee();
+  const seg = $('dic-langue'); seg.innerHTML = '';
+  const langues = [['fr', 'Français']].concat(CAPA.dictee_langues ? [['ha', 'Haoussa'], ['dje', 'Zarma']] : []);
+  seg.style.display = langues.length > 1 ? '' : 'none';
+  seg.style.gridTemplateColumns = `repeat(${langues.length},1fr)`;
+  langues.forEach(([c, t]) => seg.append(el('button', { type: 'button', class: c === 'fr' ? 'on' : '', onclick: () => { arreterDictee(); V.langue = c; seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === t)); majMicro(); } }, t)));
+  majMicro();
+  $('feuille-dictee').classList.add('ouverte');
+}
+function fermerDictee() { arreterDictee(); $('feuille-dictee').classList.remove('ouverte'); }
+function exempleDictee() {
+  const ex = S.m.champs.filter(c => c.requis && c.exemple).slice(0, 4).map(c => c.exemple);
+  return ex.length ? `Par exemple : « ${ex.join(', ')} »` : '';
+}
+function majMicro() {
+  const b = $('dic-micro'), dispo = (V.langue === 'fr' && RECO) || (window.MediaRecorder && CAPA.dictee_langues);
+  b.classList.toggle('actif', V.ecoute);
+  $('dic-etat').textContent = V.ecoute ? (V.enreg ? 'J\'écoute… touchez pour terminer' : 'J\'écoute… parlez naturellement')
+    : dispo ? 'Touchez le micro et dites tout ce qui doit figurer sur l\'affiche'
+    : 'Votre navigateur ne sait pas écouter ici : utilisez le micro de votre clavier dans la zone ci-dessous.';
+  b.disabled = !dispo;
+}
+function basculerDictee() { V.ecoute ? arreterDictee() : demarrerDictee(); }
+function demarrerDictee() {
+  $('dic-erreur').innerHTML = '';
+  if (V.langue === 'fr' && RECO) {
+    const r = new RECO(); V.reco = r;
+    r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true;
+    V.base = $('dic-texte').value.trim();
+    r.onresult = ev => {
+      let fini = '', provisoire = '';
+      for (let i = 0; i < ev.results.length; i++) (ev.results[i].isFinal ? (fini += ev.results[i][0].transcript + ' ') : (provisoire += ev.results[i][0].transcript));
+      $('dic-texte').value = [V.base, fini + provisoire].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    };
+    r.onerror = ev => { if (ev.error === 'not-allowed') erreurDictee('Autorisez le micro pour Affiche+ dans votre navigateur.'); else if (ev.error !== 'no-speech' && ev.error !== 'aborted') erreurDictee('Le micro s\'est arrêté. Touchez-le pour continuer.'); };
+    r.onend = () => { V.ecoute = false; V.reco = null; majMicro(); };
+    try { r.start(); V.ecoute = true; } catch (e) { erreurDictee('Micro indisponible.'); }
+    majMicro(); return;
+  }
+  // enregistrement envoyé au serveur (langues nationales, ou téléphone sans reconnaissance vocale)
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(flux => {
+    const types = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', ''];
+    const type = types.find(t => !t || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)));
+    const enr = new MediaRecorder(flux, type ? { mimeType: type, audioBitsPerSecond: 32000 } : undefined);
+    V.enreg = enr; V.morceaux = [];
+    enr.ondataavailable = e => e.data.size && V.morceaux.push(e.data);
+    enr.onstop = () => { flux.getTracks().forEach(t => t.stop()); envoyerEnregistrement(new Blob(V.morceaux, { type: enr.mimeType || 'audio/webm' })); };
+    enr.start(); V.ecoute = true; majMicro();
+    V.minuteur = setTimeout(() => arreterDictee(), 120000);
+  }).catch(() => erreurDictee('Autorisez le micro pour Affiche+ dans votre navigateur.'));
+}
+function arreterDictee() {
+  clearTimeout(V.minuteur);
+  if (V.reco) try { V.reco.stop(); } catch (e) {}
+  if (V.enreg && V.enreg.state === 'recording') V.enreg.stop();
+  V.ecoute = false; majMicro();
+}
+async function envoyerEnregistrement(blob) {
+  V.enreg = null;
+  if (blob.size < 2000) { erreurDictee('Je n\'ai rien entendu. Réessayez plus près du téléphone.'); return; }
+  $('dic-etat').textContent = 'Transcription…'; $('dic-micro').disabled = true;
+  try {
+    const fd = new FormData(); fd.append('audio', blob, 'dictee'); fd.append('langue', V.langue);
+    const r = await (await fetch('/transcrire', { method: 'POST', body: fd })).json();
+    if (!r.ok) throw new Error(r.error);
+    $('dic-texte').value = [$('dic-texte').value.trim(), r.texte].filter(Boolean).join(' ');
+  } catch (e) { erreurDictee(e.message || 'Transcription impossible.'); }
+  finally { majMicro(); }
+}
+function erreurDictee(t) { $('dic-erreur').innerHTML = ''; $('dic-erreur').append(el('div', { class: 'erreur' }, t)); }
+async function remplirParDictee() {
+  arreterDictee();
+  const texte = $('dic-texte').value.trim();
+  if (texte.length < 6) { toast('Dites ou écrivez d\'abord vos informations.'); return; }
+  const b = $('dic-ok'); b.disabled = true; b.textContent = 'Je range vos informations…';
+  try {
+    const fd = new FormData(); fd.append('modele', S.m.id); fd.append('texte', texte);
+    const r = await (await fetch('/extraire', { method: 'POST', body: fd })).json();
+    if (!r.ok) throw new Error(r.error);
+    const n = Object.keys(r.valeurs || {}).length;
+    if (!n) throw new Error('Je n\'ai trouvé aucune information pour ce modèle. Précisez le titre, les prix, la date, le numéro…');
+    if ($('dic-remplacer').checked) Object.assign(S.textes, r.valeurs); else garderSaisie(r.valeurs);
+    S.remarques = r.remarques || [];
+    sauverBrouillon();
+    $('feuille-dictee').classList.remove('ouverte');
+    toast(`${n} information${n > 1 ? 's' : ''} rangée${n > 1 ? 's' : ''} dans l'affiche`);
+    if (V.suite === 'etapes') { afficherEtape(); planifierApercu(0); }
+    else if (V.suite === 'version') { afficherVersion(); }
+    else ouvrirVerif();
+  } catch (e) { erreurDictee(e.message || 'Lecture impossible. Réessayez.'); }
+  finally { b.disabled = false; b.textContent = 'Remplir l\'affiche'; }
+}
+
+/* ================= 2. Formats automatiques (prix, téléphones) ================= */
+const RE_PRIX = /(prix|tarif|montant|participation|cout|coût|frais|promo_prix|ancien|nouveau)/i;
+const RE_TEL = /(tel|t[ée]l[ée]phone|whatsapp|contact|numero|num[ée]ro|appel)/i;
+function formaterTelephones(v) {
+  return v.replace(/(?:\+?227[\s.-]?)?(\d{2})[\s.-]?(\d{2})[\s.-]?(\d{2})[\s.-]?(\d{2})(?!\d)/g, (m, a, b, c, d, i, tout) => {
+    const avant = tout.slice(Math.max(0, i - 1), i);
+    if (/\d/.test(avant)) return m;
+    return `+227 ${a} ${b} ${c} ${d}`;
+  });
+}
+function formaterPrix(v) {
+  // « 7500f », « 12 500 F », « 5000 » → « 7 500 FCFA »… (appelé seulement pour un montant seul)
+  const n = v.trim().replace(/\s*(f\s?cfa|cfa|francs?|f)\s*$/i, '').replace(/[\s.]/g, '').replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(n)) return v;
+  return (+n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' FCFA';
+}
+document.addEventListener('focusout', ev => {
+  const i = ev.target; if (!S || !i.id || !i.id.startsWith('f-') || !i.value) return;
+  const cle = i.id.slice(2), c = typeof champ === 'function' ? champ(cle) : null; if (!c) return;
+  const nom = cle + ' ' + (c.label || '');
+  let v = i.value;
+  if (RE_TEL.test(nom)) v = formaterTelephones(v);
+  else if (RE_PRIX.test(nom) && /^\s*[\d\s.,]+\s*(f|fcfa|cfa|francs?)?\s*$/i.test(v)) v = formaterPrix(v);
+  if (v !== i.value) { i.value = v; i.dispatchEvent(new Event('input')); }
+});
+
+/* ================= 3. Affiches récentes + nouvelle version ================= */
+const MAX_RECENTES = 8;
+async function lireRecentes() { try { return (await baseFaire('readonly', st => st.get('recentes'))) || []; } catch (e) { return []; } }
+async function enregistrerRecente() {
+  if (!S || !S.resultat) return;
+  try {
+    const vignette = await vignetteDe(S.resultat);
+    const h = { id: Date.now(), quand: Date.now(), m: S.m.perso ? S.m : { id: S.m.id }, textes: { ...S.textes }, photos: { ...S.photos }, originaux: { ...(S.originaux || {}) },
+      couleurs: { ...S.couleurs }, effets: S.effets, effetsChoisis: S.effetsChoisis, retouches: S.retouches || {}, calques: S.calques || [], lignes: S.lignes || {}, precisions: S.precisions, vignette };
+    const liste = (await lireRecentes()).filter(x => !(x.m.id === h.m.id && JSON.stringify(x.textes) === JSON.stringify(h.textes)));
+    liste.unshift(h);
+    await baseFaire('readwrite', st => st.put(liste.slice(0, MAX_RECENTES), 'recentes'));
+  } catch (e) {}
+}
+async function vignetteDe(url) {
+  const bmp = await createImageBitmap(await (await fetch(url)).blob());
+  const c = document.createElement('canvas'), k = 220 / bmp.width; c.width = 220; c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.8));
+}
+async function afficherRecentes() {
+  const z = $('recentes'); if (!z) return; z.innerHTML = '';
+  const liste = (await lireRecentes()).filter(h => h.m.perso || modeles.some(m => m.id === h.m.id));
+  if (!liste.length) return;
+  const rang = el('div', { class: 'recentes-rang' });
+  liste.forEach(h => {
+    const titre = Object.values(h.textes).find(v => String(v || '').trim()) || '';
+    rang.append(el('button', { class: 'recente', type: 'button', onclick: () => refaire(h) },
+      el('img', { src: URL.createObjectURL(h.vignette), alt: '' }),
+      el('span', {}, String(titre).slice(0, 26)), el('small', {}, quandLisible(h.quand))));
+  });
+  z.append(el('div', { class: 'recentes-tete' }, el('span', { class: 'surtitre' }, 'Refaire une affiche récente'),
+    el('span', { class: 'sous', style: 'font-size:12px' }, 'Tout est gardé : changez juste les prix ou la date')), rang);
+}
+function quandLisible(t) {
+  const j = Math.floor((Date.now() - t) / 864e5);
+  return j <= 0 ? 'aujourd\'hui' : j === 1 ? 'hier' : j < 7 ? `il y a ${j} jours` : new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+function refaire(h) {
+  const m = h.m.perso ? h.m : modeles.find(x => x.id === h.m.id); if (!m) return;
+  if (S && aDesDonnees() && !S.resultat && !confirm('Remplacer l\'affiche en cours par celle-ci ?')) return;
+  if (S) Object.values(S.urls).forEach(u => URL.revokeObjectURL(u));
+  S = nouvelEtat(m);
+  if (m.perso) enregistrerPerso(m);
+  Object.assign(S, { textes: { ...h.textes }, couleurs: { ...h.couleurs }, effets: h.effets, effetsChoisis: h.effetsChoisis, retouches: h.retouches || {},
+    calques: h.calques || [], lignes: h.lignes || {}, precisions: h.precisions || '', originaux: { ...(h.originaux || {}) } });
+  for (const [k, b] of Object.entries(h.photos || {})) poserPhoto(k, b);
+  nouvelleVersion();
+}
+/* champs qui changent d'une semaine à l'autre */
+const RE_CHANGE = /(prix|tarif|montant|promo|reduc|réduc|remise|offre|date|jour|heure|horaire|mois|annee|année|edition|édition|periode|période|duree|durée|places|participation|j_|compte|nombre)/i;
+function champsQuiChangent() {
+  const tous = S.m.champs.filter(c => (S.textes[c.cle] || '').trim() || c.requis);
+  const changent = tous.filter(c => RE_CHANGE.test(c.cle + ' ' + c.label) || /\d/.test(S.textes[c.cle] || '') && !RE_TEL.test(c.cle + ' ' + c.label));
+  return changent.length ? changent : tous.slice(0, 4);
+}
+function nouvelleVersion() {
+  if (!S) return;
+  S.resultat = null; S.verifie = false; S.verifs = 0; S.diag = null; S.decisions = {}; S.alertesVues = {};
+  afficherVersion(); aller('e-version'); planifierApercuVersion();
+}
+function afficherVersion() {
+  const z = $('version-champs'); z.innerHTML = '';
+  $('version-nom').textContent = S.m.nom;
+  champsQuiChangent().forEach(c => {
+    const id = 'f-' + c.cle, long = c.max > 50;
+    const i = el(long ? 'textarea' : 'input', { id, rows: long ? 2 : null, maxlength: 400, autocomplete: 'off', placeholder: c.exemple ? 'Ex : ' + c.exemple : '' });
+    i.value = S.textes[c.cle] || '';
+    i.addEventListener('input', () => { S.textes[c.cle] = i.value; sauverBrouillon(); planifierApercuVersion(); });
+    z.append(el('div', { class: 'champ' }, el('label', { for: id }, c.label), i));
+  });
+}
+let minuteurVersion = null;
+function planifierApercuVersion() {
+  clearTimeout(minuteurVersion);
+  minuteurVersion = setTimeout(async () => {
+    await rafraichirApercu();
+    const cadre = $('version-apercu'); if (!S.apercuHtml || !cadre) return;
+    cadre.querySelector('iframe').srcdoc = S.apercuHtml; ajusterCadre(cadre);
+  }, 450);
+}
+function creerVersion() {
+  const vides = S.m.champs.filter(c => c.requis && !(S.textes[c.cle] || '').trim());
+  if (vides.length) { toast('À remplir : ' + vides.map(c => c.label).join(', ')); return; }
+  telechargerDirect();
+}
+
+/* ================= 4. Kit WhatsApp : texte de publication + code QR ================= */
+function texteSimple() {
+  const t = S.textes, lignes = [];
+  S.m.champs.forEach(c => { const v = (t[c.cle] || '').trim(); if (v && lignes.length < 7) lignes.push(v); });
+  return lignes.join('\n');
+}
+async function ecrireLegende() {
+  const z = $('legende-zone'), b = $('btn-legende');
+  b.disabled = true; b.textContent = 'Claude écrit votre texte…'; z.innerHTML = '';
+  let r = null;
+  try { r = await (await fetch('/legende', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modele: S.m.id, textes: S.textes }) })).json(); } catch (e) {}
+  const textes = r && r.ok ? [['Statut et groupes WhatsApp', r.statut], ['Facebook', r.facebook]] : [['Texte à publier', texteSimple()]];
+  textes.forEach(([titre, t]) => {
+    const ta = el('textarea', { rows: 5, 'aria-label': titre }); ta.value = t;
+    z.append(el('div', { class: 'legende' }, el('div', { class: 'tete' }, el('b', {}, titre),
+      el('button', { class: 'copier', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(ta.value); toast('Texte copié : collez-le sous votre affiche.'); } catch (e) { ta.select(); document.execCommand('copy'); toast('Texte copié.'); } } }, 'Copier')), ta));
+  });
+  b.textContent = 'Réécrire le texte'; b.disabled = false;
+}
+function numeroWhatsApp() {
+  const champs = S.m.champs.filter(c => RE_TEL.test(c.cle + ' ' + c.label)).map(c => S.textes[c.cle] || '');
+  const sources = [...champs, ...Object.values((COMPTE && COMPTE.infos) || {})];
+  for (const v of sources) {
+    const d = String(v).replace(/[^\d+]/g, '');
+    const m = d.match(/(?:\+?227)?(\d{8})/); if (m) return '227' + m[1];
+  }
+  return '';
+}
+async function ajouterCodeQR() {
+  const defaut = numeroWhatsApp();
+  const saisie = prompt('Numéro WhatsApp à ouvrir (ou adresse d\'un site, d\'une page Facebook) :', defaut ? '+' + defaut.replace(/^(\d{3})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5') : '+227 ');
+  if (!saisie) return;
+  let cible = saisie.trim();
+  const chiffres = cible.replace(/[^\d]/g, '');
+  if (!/[a-z]/i.test(cible) && chiffres.length >= 8) cible = 'https://wa.me/' + (chiffres.length === 8 ? '227' + chiffres : chiffres);
+  else if (!/^https?:\/\//i.test(cible)) cible = 'https://' + cible;
+  try {
+    const blob = await (await fetch('/qr?texte=' + encodeURIComponent(cible))).blob();
+    S.calques = calquesActifs();
+    if (S.calques.length >= 8) { toast('8 images ajoutées au maximum.'); return; }
+    let n = 1; while (S.calques.some(c => c.n === n)) n++;
+    S.calques.push({ n, l: 0.2 });
+    S.originaux = S.originaux || {}; S.originaux['calque_' + n] = blob;
+    poserPhoto('calque_' + n, blob);
+    toast('Code QR ajouté : faites-le glisser à sa place (un coin libre, assez grand pour être scanné).');
+    chargerEditeur();
+  } catch (e) { toast('Code QR impossible pour le moment.'); }
+}
+
+/* ================= 5. Reçu depuis WhatsApp (partage) ================= */
+let PARTAGE = null;
+(async () => {
+  const cle = new URLSearchParams(location.search).get('partage'); if (!cle) return;
+  history.replaceState(null, '', '/');
+  try {
+    const r = await (await fetch('/partage/' + cle)).json(); if (!r.ok) return;
+    PARTAGE = { texte: r.texte || '', image: r.image ? await (await fetch(r.image)).blob() : null };
+    afficherPartage();
+  } catch (e) {}
+})();
+function afficherPartage() {
+  const z = $('partage-recu'); if (!z || !PARTAGE) return; z.innerHTML = '';
+  const image = PARTAGE.image ? el('img', { src: URL.createObjectURL(PARTAGE.image), alt: '' }) : null;
+  z.append(el('div', { class: 'partage' }, image,
+    el('div', { class: 'tx' }, el('strong', {}, PARTAGE.image ? 'Image reçue' : 'Message reçu'),
+      el('span', {}, PARTAGE.image ? 'Choisissez un modèle ci-dessous : on y range ses informations.' : `« ${PARTAGE.texte.slice(0, 60)}${PARTAGE.texte.length > 60 ? '…' : ''} » · choisissez un modèle ci-dessous.`),
+      PARTAGE.image ? el('button', { class: 'mini-lien', type: 'button', onclick: () => { const f = new File([PARTAGE.image], 'modele.jpg', { type: 'image/jpeg' }); PARTAGE = null; z.innerHTML = ''; ouvrirInspiration(); inspiChoisie(f); } }, 'Ou reproduire sa mise en page →') : null),
+    el('button', { class: 'icone-btn', 'aria-label': 'Ignorer', onclick: () => { PARTAGE = null; z.innerHTML = ''; }, html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' })));
+}
+/* après le choix du modèle, on remplit avec ce qui a été partagé */
+function utiliserPartage() {
+  if (!PARTAGE || !S) return false;
+  const p = PARTAGE; PARTAGE = null; $('partage-recu').innerHTML = '';
+  if (p.image) {
+    ouvrirJointe();
+    afficheChoisie({ files: [new File([p.image], 'affiche.jpg', { type: 'image/jpeg' })] }).then(() => lireAffiche());
+  } else { ouvrirMessage(); $('msg-texte').value = p.texte; analyserMessage(); }
+  return true;
+}
+
+/* ================= 6. Occasions du calendrier ================= */
+// Fêtes religieuses : dates prévues, à un jour près selon la lune.
+const OCCASIONS = [
+  ['2026-12-18', 'Fête de la République', 'national'], ['2026-12-25', 'Noël', 'fete'], ['2027-01-01', 'Nouvel An', 'fete'],
+  ['2027-02-08', 'Début du Ramadan', 'religion', true], ['2027-02-14', 'Saint-Valentin', 'promo'], ['2027-03-08', 'Journée de la femme', 'journee'],
+  ['2027-03-10', 'Korité (Aïd el-Fitr)', 'religion', true], ['2027-04-24', 'Fête de la Concorde', 'national'], ['2027-05-01', 'Fête du Travail', 'national'],
+  ['2027-05-13', 'Journée de la femme nigérienne', 'journee'], ['2027-05-17', 'Tabaski (Aïd el-Kébir)', 'religion', true],
+  ['2027-06-06', 'Nouvel an musulman', 'religion', true], ['2027-08-03', 'Fête de l\'Indépendance', 'national'], ['2027-08-15', 'Mouloud', 'religion', true],
+  ['2027-10-01', 'Rentrée scolaire', 'ecole'], ['2027-12-18', 'Fête de la République', 'national'], ['2027-12-25', 'Noël', 'fete'],
+];
+let OCCASION = null;
+function afficherOccasions() {
+  const z = $('occasions'); if (!z) return; z.innerHTML = '';
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  const proches = OCCASIONS.map(([d, nom, type, lune]) => ({ date: new Date(d + 'T00:00'), nom, type, lune }))
+    .filter(o => o.date >= auj && (o.date - auj) / 864e5 <= 30).slice(0, 3);
+  if (!proches.length) return;
+  z.append(el('span', { class: 'surtitre' }, 'Bientôt · préparez votre affiche à l\'avance'),
+    el('div', { class: 'occ-rang' }, ...proches.map(o => {
+      const j = Math.round((o.date - auj) / 864e5);
+      return el('button', { type: 'button', class: 'occ' + (OCCASION === o.nom ? ' on' : ''), onclick: () => choisirOccasion(o) },
+        el('b', {}, o.nom), el('small', {}, (j === 0 ? 'aujourd\'hui' : j === 1 ? 'demain' : `dans ${j} jours`) + ' · ' + o.date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + (o.lune ? ' (selon la lune)' : '')));
+    })));
+}
+function choisirOccasion(o) {
+  OCCASION = OCCASION === o.nom ? null : o.nom;
+  afficherOccasions();
+  if (OCCASION) toast(`« ${o.nom} » noté : choisissez un modèle.`);
+}
+
+/* ================= branchements sur la page ================= */
+(function brancher() {
+  // affiches récentes et occasions à l'accueil
+  const repriseOrig = window.afficherReprise;
+  window.afficherReprise = async function () { await repriseOrig(); afficherRecentes(); afficherOccasions(); afficherPartage(); };
+  // après une création réussie : on garde l'affiche pour la refaire plus tard
+  const observer = new MutationObserver(() => { if ($('e-resultat').classList.contains('actif') && S && S.resultat && S.resultat !== V.derniere) { V.derniere = S.resultat; enregistrerRecente(); $('legende-zone').innerHTML = ''; $('btn-legende').textContent = 'Écrire le texte de publication'; } });
+  observer.observe($('e-resultat'), { attributes: true, attributeFilter: ['class'] });
+  // modèle choisi : occasion et contenu partagé
+  const choisirOrig = window.choisirModele;
+  window.choisirModele = function (m) {
+    choisirOrig(m);
+    if (OCCASION && S && !(S.precisions || '').includes(OCCASION)) S.precisions = ((S.precisions || '') + ` Affiche pour ${OCCASION}.`).trim();
+    utiliserPartage();
+  };
+  afficherRecentes(); afficherOccasions();
+  setTimeout(() => { afficherRecentes(); }, 1500);
+})();

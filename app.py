@@ -866,7 +866,8 @@ def convertir():
 
 @app.route("/capacites")
 def capacites():
-    return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": bool(GEMINI_CLE), "ia_par_jour": IA_IMAGES_PAR_JOUR})
+    return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": bool(GEMINI_CLE), "ia_par_jour": IA_IMAGES_PAR_JOUR,
+                    "dictee_langues": bool(GEMINI_CLE), "claude": claude_disponible()})
 
 
 @app.route("/retoucher", methods=["POST"])
@@ -1377,6 +1378,138 @@ def effacer():
     except Exception as e:
         app.logger.exception("Échec d'effacement")
         return jsonify({"ok": False, "error": f"Effacement impossible : {e}"}), 500
+
+
+# ---------- Gain de temps : dictée, légende WhatsApp, code QR, partage depuis WhatsApp ----------
+GEMINI_TEXTE = os.environ.get("GEMINI_TEXT_MODEL", "gemini-flash-latest")
+DICTEES_PAR_JOUR = int(os.environ.get("DICTEES_PAR_JOUR", "30"))
+_quota_dictee = {}
+PARTAGES = {}
+
+
+def _appareil_du_jour():
+    appareil = (request.headers.get("X-Forwarded-For", request.remote_addr or "") or "").split(",")[0].strip()
+    return (appareil, time.strftime("%Y-%m-%d"))
+
+
+@app.route("/transcrire", methods=["POST"])
+def transcrire():
+    """Transcrit une dictée (français, haoussa, zarma…) et la rend en français. Sert quand le téléphone
+    ne sait pas transcrire lui-même, ou pour les langues nationales."""
+    import urllib.request
+    if not GEMINI_CLE:
+        return jsonify({"ok": False, "error": "La dictée en langues nationales n'est pas activée sur ce serveur."}), 503
+    f = request.files.get("audio")
+    if not f:
+        return jsonify({"ok": False, "error": "Aucun enregistrement reçu."}), 400
+    donnees = f.read()
+    if len(donnees) > 6_000_000:
+        return jsonify({"ok": False, "error": "Enregistrement trop long : 2 minutes au maximum."}), 400
+    cle_q = _appareil_du_jour()
+    if _quota_dictee.get(cle_q, 0) >= DICTEES_PAR_JOUR:
+        return jsonify({"ok": False, "error": "Limite de dictées atteinte pour aujourd'hui. Écrivez votre message, ou réessayez demain."}), 429
+    langue = {"ha": "haoussa", "dje": "zarma (djerma)", "fr": "français"}.get(request.form.get("langue", "fr"), "français")
+    mime = (f.mimetype or "audio/webm").split(";")[0]
+    consigne = (f"Cet enregistrement est en {langue} (il peut mélanger plusieurs langues). Un commerçant au Niger y décrit l'affiche qu'il veut. "
+                "Écris en français ce qu'il dit, fidèlement, sans rien inventer ni résumer : noms, prix, dates, numéros et adresses exactement comme dits. "
+                "Écris les nombres en chiffres. Réponds seulement par le texte.")
+    corps = {"contents": [{"parts": [{"text": consigne}, {"inline_data": {"mime_type": mime, "data": base64.b64encode(donnees).decode()}}]}]}
+    try:
+        req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TEXTE}:generateContent",
+                                     data=json.dumps(corps).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_CLE})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            rep = json.loads(r.read())
+        texte = "".join(p.get("text", "") for c in rep.get("candidates", []) for p in (c.get("content") or {}).get("parts", [])).strip()
+        if not texte:
+            raise ValueError("rien entendu")
+        _quota_dictee[cle_q] = _quota_dictee.get(cle_q, 0) + 1
+        journal(f"dictée transcrite ({langue}, {len(donnees) // 1000} Ko)")
+        return jsonify({"ok": True, "texte": texte[:3000]})
+    except Exception as e:
+        app.logger.exception("Échec de transcription")
+        return jsonify({"ok": False, "error": "Je n'ai pas pu comprendre l'enregistrement. Parlez plus près du téléphone, ou écrivez votre message."}), 500
+
+
+@app.route("/legende", methods=["POST"])
+def legende():
+    """Texte prêt à coller sous l'affiche sur WhatsApp ou Facebook."""
+    donnees = request.get_json(silent=True) or {}
+    modele = MODELES.get(donnees.get("modele", ""))
+    textes = {k: str(v)[:400] for k, v in (donnees.get("textes") or {}).items() if str(v).strip()}
+    if not modele or not textes:
+        return jsonify({"ok": False, "error": "Rien à décrire."}), 400
+    if not claude_disponible():
+        return jsonify({"ok": False, "error": "indisponible"}), 503
+    outil = {"name": "legende", "description": "Textes de publication.", "input_schema": {"type": "object", "properties": {
+        "statut": {"type": "string", "description": "Texte court pour un statut ou un groupe WhatsApp (3 à 5 lignes)."},
+        "facebook": {"type": "string", "description": "Texte pour une publication Facebook (5 à 8 lignes, 3 à 5 hashtags à la fin)."}},
+        "required": ["statut", "facebook"]}}
+    consignes = ("Tu écris le texte qui accompagne une affiche publiée sur WhatsApp et Facebook par une entreprise au Niger. "
+                 "Français simple et chaleureux, phrases courtes, 2 à 4 émojis bien choisis, un appel à l'action clair (appeler, écrire, passer). "
+                 "Reprends exactement les informations fournies (prix, dates, numéros, adresse) : n'invente rien, aucune promesse ni chiffre en plus.\n"
+                 + REGLES_FORMAT)
+    contenu = json.dumps({"type_d_affiche": modele["nom"], "informations": {ch["label"]: textes[ch["cle"]] for ch in modele["champs"] if ch["cle"] in textes}},
+                         ensure_ascii=False)
+    try:
+        r = appeler_claude(consignes, contenu, outil, max_tokens=700, modele=MODELE_CLAUDE)
+        return jsonify({"ok": True, "statut": str(r.get("statut", ""))[:1200], "facebook": str(r.get("facebook", ""))[:2000]})
+    except Exception as e:
+        app.logger.exception("Échec de légende")
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+
+@app.route("/qr")
+def code_qr():
+    """Code QR (PNG) : discussion WhatsApp, site, page Facebook…"""
+    from flask import send_file
+    import qrcode
+    texte = request.args.get("texte", "")[:500]
+    if not texte:
+        return jsonify({"ok": False, "error": "Rien à encoder."}), 400
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=16, border=2)
+    qr.add_data(texte); qr.make(fit=True)
+    image = qr.make_image(fill_color=request.args.get("couleur", "#111111")[:7] if re.match(r"^#[0-9a-fA-F]{6}$", request.args.get("couleur", "")) else "#111111",
+                          back_color="white").convert("RGB")
+    tampon = io.BytesIO(); image.save(tampon, format="PNG"); tampon.seek(0)
+    return send_file(tampon, mimetype="image/png")
+
+
+@app.route("/partage", methods=["POST"])
+def recevoir_partage():
+    """Cible de partage : WhatsApp (ou la galerie) → Affiche+. Garde le contenu 30 minutes."""
+    from flask import redirect
+    cle = uuid.uuid4().hex[:16]
+    texte = " ".join(x for x in (request.form.get("title", ""), request.form.get("text", ""), request.form.get("url", "")) if x).strip()[:3000]
+    image = None
+    for f in request.files.getlist("image")[:1]:
+        if f and f.filename:
+            try:
+                im = ImageOps.exif_transpose(Image.open(f.stream)).convert("RGB")
+                im.thumbnail((1800, 1800))
+                tampon = io.BytesIO(); im.save(tampon, format="JPEG", quality=90); image = tampon.getvalue()
+            except Exception:
+                pass
+    for k in [k for k, v in PARTAGES.items() if time.time() - v["quand"] > 1800]:
+        PARTAGES.pop(k, None)
+    PARTAGES[cle] = {"quand": time.time(), "texte": texte, "image": image}
+    return redirect(f"/?partage={cle}", code=303)
+
+
+@app.route("/partage/<cle>")
+def lire_partage(cle):
+    p = PARTAGES.get(cle)
+    if not p:
+        return jsonify({"ok": False}), 404
+    return jsonify({"ok": True, "texte": p["texte"], "image": f"/partage/{cle}/image" if p["image"] else None})
+
+
+@app.route("/partage/<cle>/image")
+def image_partage(cle):
+    from flask import send_file
+    p = PARTAGES.get(cle)
+    if not p or not p["image"]:
+        return "", 404
+    return send_file(io.BytesIO(p["image"]), mimetype="image/jpeg")
 
 
 @app.route("/sante")
