@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/ondes.html" as o %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fff; color: #111; }
+{{ k.css_commun() }}
+.haut { position: absolute; left: 0; top: 0; width: 1080px; height: 815px; background: radial-gradient(ellipse at 30% 30%, color-mix(in srgb, var(--p) 80%, #fff), var(--p) 70%); overflow: hidden; }
+.logo-img { left: 135px; top: 90px; width: 230px; height: 70px; background-position: left center; filter: brightness(0) invert(1); }
+.bulle { position: absolute; left: 130px; top: 340px; width: 495px; height: 330px; border-radius: 38px; background: var(--a); box-shadow: 0 18px 40px rgba(0,0,0,.18); }
+.bulle::after { content: ''; position: absolute; left: 110px; bottom: -58px; border-left: 0 solid transparent; border-right: 70px solid transparent; border-top: 70px solid var(--a); }
+.question { position: absolute; left: 170px; top: 440px; width: 430px; height: 200px; font-weight: 800; font-style: italic; font-size: 42px; line-height: 1.12; letter-spacing: -.02em; color: #111; }
+.question .acc { color: #111; font-weight: 900; }
+.picto { position: absolute; left: 210px; top: 245px; width: 170px; height: 170px; border-radius: 50%; background: #fff; box-shadow: 0 10px 24px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.picto div { width: 140px; height: 140px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.interdit { width: 140px; height: 140px; }
+.objet { position: absolute; left: 545px; top: 210px; width: 470px; height: 680px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 26px 26px rgba(0,0,0,.25)); }
+.trait { position: absolute; left: 130px; right: 130px; top: 875px; height: 4px; background: var(--a); }
+.pied { position: absolute; left: 130px; right: 130px; top: 905px; height: 90px; display: flex; align-items: center; gap: 22px; }
+.pied .bloc { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.pied .rond { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--p); display: flex; align-items: center; justify-content: center; }
+.pied .rond svg { width: 24px; height: 24px; }
+.pied .tx { height: 40px; font-size: 27px; white-space: nowrap; flex: 1; }
+.bouton { flex: none; max-width: 260px; height: 76px; padding: 0 22px; border-radius: 14px; background: var(--p); color: #fff; display: flex; align-items: center; font-weight: 800; font-size: 25px; letter-spacing: -.02em; white-space: nowrap; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="haut">{{ o.ondes(0.09, 460) }}</div>
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  <div class="bulle"></div>
+  <div class="picto">{% if p.pictogramme %}<div style="background-image:url('{{ p.pictogramme }}')"></div>{% else %}<svg class="interdit" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#E3141F" stroke-width="11"/><rect x="36" y="20" width="28" height="56" rx="6" fill="#111" transform="rotate(-18 50 50)"/><path d="M22 22 78 78" stroke="#E3141F" stroke-width="11" stroke-linecap="round"/></svg>{% endif %}</div>
+  <div class="question fit">{{ k.colorer(t.question) }}</div>
+  {{ k.image(p.objet, 'objet', '', apercu, 'objet', 'rgba(255,255,255,.35)') }}
+  <div class="trait"></div>
+  <div class="pied">
+    <div class="bloc"><span class="rond"><svg viewBox="0 0 24 24" fill="#fff"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><b class="tx fit">{{ t.telephone }}</b></div>
+    <div class="bloc"><span class="rond"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg></span><span class="tx fit">{{ t.adresse }}</span></div>
+    {% if t.bouton %}<div class="bouton"><span class="fit">{{ t.bouton }}</span></div>{% endif %}
+  </div>
+</div>
+</body></html>

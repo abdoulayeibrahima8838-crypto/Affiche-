@@ -1,0 +1,149 @@
+{
+  "id": "titre_produits",
+  "nom": "Annonce – titre centré et produits",
+  "categorie": "boutique",
+  "description": "Annoncer un statut ou une nouveauté (distributeur officiel, nouvelle gamme, ouverture) : grand titre centré sur 3 lignes, produits en groupe, 4 points forts et contacts encadrés.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Distributeur officiel",
+      "max": 24,
+      "aide": "Le début du titre. Exemple : « Distributeur officiel ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "des *produits phares*",
+      "max": 26,
+      "aide": "Les *mots entre astérisques* sont en couleur. Exemple : « des *produits phares* ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "au Niger.",
+      "max": 24,
+      "aide": "La fin du titre. Exemple : « au Niger. ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "valeur_1",
+      "label": "Point fort 1",
+      "exemple": "Excellence",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Excellence ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "valeur_2",
+      "label": "Point fort 2",
+      "exemple": "Performance",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Performance ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "valeur_3",
+      "label": "Point fort 3",
+      "exemple": "Protection",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Protection ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "valeur_4",
+      "label": "Point fort 4",
+      "exemple": "Économie",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Économie ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, Quartier",
+      "max": 40,
+      "aide": "Quartier et ville, ou un repère connu. Exemple : « Niamey, Quartier ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan",
+      "exemple": "Comptez sur nous pour vous servir !",
+      "max": 44,
+      "aide": "Votre phrase de marque. Exemple : « Comptez sur nous pour vous servir ! ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "produits",
+      "label": "Vos produits (en groupe)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "vedette",
+      "label": "Produit vedette à droite (facultatif)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Vos produits",
+      "champs": [
+        "valeur_1",
+        "valeur_2",
+        "valeur_3",
+        "valeur_4"
+      ],
+      "photos": [
+        "produits",
+        "vedette"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "adresse",
+        "slogan",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

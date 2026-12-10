@@ -1,0 +1,165 @@
+{
+  "id": "service_atelier",
+  "nom": "Service – atelier et produits",
+  "categorie": "service",
+  "description": "Présenter un service d'atelier (vidange, réparation, lavage, entretien) : titre géant, photo du technicien au travail, 4 points forts, produits utilisés et véhicules concernés.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "SERVICE",
+      "max": 12,
+      "aide": "Exemple : « SERVICE ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "VIDANGE",
+      "max": 12,
+      "aide": "Exemple : « VIDANGE ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Protégez votre moteur avec une vidange professionnelle et une huile de qualité.",
+      "max": 100,
+      "aide": "Exemple : « Protégez votre moteur avec une vidange professionnelle et une huile de qualité. ». Conseillé : 15 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "valeur_1",
+      "label": "Point fort 1",
+      "exemple": "Excellence",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Excellence ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "valeur_2",
+      "label": "Point fort 2",
+      "exemple": "Performance",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Performance ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "valeur_3",
+      "label": "Point fort 3",
+      "exemple": "Protection",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Protection ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "valeur_4",
+      "label": "Point fort 4",
+      "exemple": "Économie",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Économie ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, Quartier",
+      "max": 40,
+      "aide": "Quartier et ville, ou un repère connu. Exemple : « Niamey, Quartier ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "partenaire_texte",
+      "label": "Badge partenaire",
+      "exemple": "Distributeur *officiel* de la marque",
+      "max": 60,
+      "aide": "Une courte mention de partenariat. Les *mots entre astérisques* sont mis en couleur. Laissez vide pour ne pas afficher de badge. Exemple : « Distributeur *officiel* de la marque ». Conseillé : 9 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "technicien",
+      "label": "Photo du technicien au travail",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "produits",
+      "label": "Vos produits (en groupe)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "vehicules",
+      "label": "Véhicules concernés (voiture, moto…)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "partenaire_logo",
+      "label": "Logo du partenaire (si vous êtes autorisé à l'utiliser)",
+      "detourer": false,
+      "aide": "Le logo de la marque que vous distribuez, seulement si vous avez son accord. Laissez vide sinon."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le service",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "sous_titre"
+      ],
+      "photos": [
+        "logo",
+        "technicien"
+      ]
+    },
+    {
+      "titre": "Points forts et produits",
+      "champs": [
+        "valeur_1",
+        "valeur_2",
+        "valeur_3",
+        "valeur_4"
+      ],
+      "photos": [
+        "produits",
+        "vehicules"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "adresse",
+        "telephone",
+        "partenaire_texte"
+      ],
+      "photos": [
+        "partenaire_logo"
+      ]
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

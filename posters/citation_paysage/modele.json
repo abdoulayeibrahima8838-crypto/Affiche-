@@ -1,0 +1,77 @@
+{
+  "id": "citation_paysage",
+  "nom": "Bannière – citation et photo",
+  "categorie": "service",
+  "description": "Bannière large (couverture Facebook, écran) : phrase de marque à gauche, grande photo de votre lieu ou équipe qui se fond à droite, guillemets et 3 services.",
+  "largeur": 1920,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "citation",
+      "label": "Phrase de marque",
+      "exemple": "Plus que des stations, un réseau de confiance et de qualité.",
+      "max": 80,
+      "aide": "Votre promesse, en une phrase. Exemple : « Plus que des stations, un réseau de confiance et de qualité. ». Conseillé : 12 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "service_1",
+      "label": "Service 1",
+      "exemple": "Carburant",
+      "max": 16,
+      "aide": "Un mot : le pictogramme est choisi d'après ce mot. Exemple : « Carburant ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "service_2",
+      "label": "Service 2",
+      "exemple": "Lubrifiants",
+      "max": 16,
+      "aide": "Un mot : le pictogramme est choisi d'après ce mot. Exemple : « Lubrifiants ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "service_3",
+      "label": "Service 3",
+      "exemple": "Services",
+      "max": 16,
+      "aide": "Un mot : le pictogramme est choisi d'après ce mot. Exemple : « Services ». Conseillé : 2 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "photo",
+      "label": "Photo de votre lieu, équipe ou clients",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La bannière",
+      "champs": [
+        "citation",
+        "service_1",
+        "service_2",
+        "service_3"
+      ],
+      "photos": [
+        "logo",
+        "photo"
+      ]
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

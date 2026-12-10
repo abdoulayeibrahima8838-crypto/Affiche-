@@ -1,0 +1,92 @@
+{
+  "id": "question_bulle",
+  "nom": "Question – bulle et objet",
+  "categorie": "service",
+  "description": "Poser une question à vos clients (conseil, sécurité, astuce) : grande bulle avec la question, pictogramme, objet à droite et bouton de contact.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "question",
+      "label": "La question",
+      "exemple": "Pourquoi on dit de ne pas *téléphoner* à la station ?",
+      "max": 80,
+      "aide": "Une vraie question que se posent vos clients. Les *mots entre astérisques* sont mis en gras. Exemple : « Pourquoi on dit de ne pas *téléphoner* à la station ? ». Conseillé : 12 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, Quartier",
+      "max": 40,
+      "aide": "Quartier et ville, ou un repère connu. Exemple : « Niamey, Quartier ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "CONTACTEZ-NOUS",
+      "max": 16,
+      "aide": "L'action à faire. Exemple : « CONTACTEZ-NOUS ». Conseillé : 2 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "objet",
+      "label": "Objet ou personne à droite",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "pictogramme",
+      "label": "Pictogramme sur la bulle (facultatif)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La question",
+      "champs": [
+        "question"
+      ],
+      "photos": [
+        "logo",
+        "objet",
+        "pictogramme"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "adresse",
+        "telephone",
+        "bouton"
+      ],
+      "photos": []
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

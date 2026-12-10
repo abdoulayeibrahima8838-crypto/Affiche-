@@ -1,0 +1,110 @@
+{
+  "id": "page_reseau",
+  "nom": "Réseaux – page officielle",
+  "categorie": "service",
+  "description": "Faire connaître votre page officielle (Facebook, TikTok, WhatsApp) : grand nom, badge « page certifiée », capture de la page dans un téléphone, appel à s'abonner.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "intro",
+      "label": "Phrase d'introduction",
+      "exemple": "Reconnaissez plus facilement la page officielle de",
+      "max": 64,
+      "aide": "Ce que vous annoncez. Exemple : « Reconnaissez plus facilement la page officielle de ». Conseillé : 10 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de la page",
+      "exemple": "VOTRE MARQUE SERVICES",
+      "max": 40,
+      "aide": "Le nom tel qu'il apparaît sur le réseau. Il s'affiche sur 1 à 3 lignes. Exemple : « VOTRE MARQUE SERVICES ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "badge",
+      "label": "Badge",
+      "exemple": "PAGE CERTIFIÉE",
+      "max": 18,
+      "aide": "Page certifiée, compte officiel… Exemple : « PAGE CERTIFIÉE ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "appel",
+      "label": "Appel à l'action",
+      "exemple": "Abonnez-vous dès aujourd'hui…",
+      "max": 40,
+      "aide": "Ce que vous demandez. Exemple : « Abonnez-vous dès aujourd'hui… ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "etiquette_contact",
+      "label": "Étiquette des contacts",
+      "exemple": "Informations de contacts",
+      "max": 28,
+      "aide": "Le petit titre de la bande des contacts. Exemple : « Informations de contacts ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, Quartier",
+      "max": 40,
+      "aide": "Quartier et ville, ou un repère connu. Exemple : « Niamey, Quartier ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "capture",
+      "label": "Capture de votre page (sans infos personnelles)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Votre page",
+      "champs": [
+        "intro",
+        "nom",
+        "badge",
+        "appel"
+      ],
+      "photos": [
+        "logo",
+        "capture"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "etiquette_contact",
+        "adresse",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

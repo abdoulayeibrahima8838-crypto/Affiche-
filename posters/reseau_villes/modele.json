@@ -1,0 +1,284 @@
+{
+  "id": "reseau_villes",
+  "nom": "Réseau – villes et offres",
+  "categorie": "service",
+  "description": "Montrer où vous êtes présent : titre, liste des villes en 2 colonnes, 4 offres avec pictogrammes, grand repère et photo d'un point de vente.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "titre",
+      "label": "Titre",
+      "exemple": "Nous sommes partout où vous êtes",
+      "max": 44,
+      "aide": "Il s'affiche sur 2 ou 3 lignes. Exemple : « Nous sommes partout où vous êtes ». Conseillé : 7 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Un réseau de points de vente présent sur *tout le territoire*.",
+      "max": 90,
+      "aide": "Une phrase. Les *mots entre astérisques* sont en gras. Exemple : « Un réseau de points de vente présent sur *tout le territoire*. ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "ville_1",
+      "label": "Ville 1",
+      "exemple": "Niamey",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Niamey ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "ville_2",
+      "label": "Ville 2",
+      "exemple": "Agadez",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Agadez ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_3",
+      "label": "Ville 3",
+      "exemple": "Arlit",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Arlit ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_4",
+      "label": "Ville 4",
+      "exemple": "Dosso",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Dosso ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_5",
+      "label": "Ville 5",
+      "exemple": "Diffa",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Diffa ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_6",
+      "label": "Ville 6",
+      "exemple": "Maradi",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Maradi ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_7",
+      "label": "Ville 7",
+      "exemple": "Tahoua",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Tahoua ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_8",
+      "label": "Ville 8",
+      "exemple": "Zinder",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Zinder ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_9",
+      "label": "Ville 9",
+      "exemple": "Tillabéri",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Tillabéri ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_10",
+      "label": "Ville 10",
+      "exemple": "Konni",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Konni ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_11",
+      "label": "Ville 11",
+      "exemple": "Madaoua",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Madaoua ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_12",
+      "label": "Ville 12",
+      "exemple": "Tessaoua",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Tessaoua ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_13",
+      "label": "Ville 13",
+      "exemple": "Gaya",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Gaya ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_14",
+      "label": "Ville 14",
+      "exemple": "Gouré",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Gouré ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_15",
+      "label": "Ville 15",
+      "exemple": "Filingué",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Filingué ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ville_16",
+      "label": "Ville 16",
+      "exemple": "Téra",
+      "max": 14,
+      "aide": "Une ville ou un quartier. Exemple : « Téra ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "offres_titre",
+      "label": "Titre des offres",
+      "exemple": "Nos offres",
+      "max": 16,
+      "aide": "Exemple : « Nos offres ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "offre_1",
+      "label": "Offre 1",
+      "exemple": "Carburant",
+      "max": 14,
+      "aide": "Un mot : le pictogramme est choisi d'après ce mot (carburant, lavage, vidange, livraison, boutique, paiement…). Exemple : « Carburant ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "offre_2",
+      "label": "Offre 2",
+      "exemple": "Services",
+      "max": 14,
+      "aide": "Un mot : le pictogramme est choisi d'après ce mot (carburant, lavage, vidange, livraison, boutique, paiement…). Exemple : « Services ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "offre_3",
+      "label": "Offre 3",
+      "exemple": "Lavage",
+      "max": 14,
+      "aide": "Un mot : le pictogramme est choisi d'après ce mot (carburant, lavage, vidange, livraison, boutique, paiement…). Exemple : « Lavage ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "offre_4",
+      "label": "Offre 4",
+      "exemple": "Vidange",
+      "max": 14,
+      "aide": "Un mot : le pictogramme est choisi d'après ce mot (carburant, lavage, vidange, livraison, boutique, paiement…). Exemple : « Vidange ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan",
+      "exemple": "Comptez sur nous pour vous servir !",
+      "max": 44,
+      "aide": "Exemple : « Comptez sur nous pour vous servir ! ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "lieu",
+      "label": "Photo d'un point de vente",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "fond",
+      "label": "Photo de fond : ville, paysage (facultatif)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "repere",
+      "label": "Image dans le repère : drapeau, logo… (facultatif)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "listes": [
+    {
+      "prefixe": "ville_",
+      "suffixes": [
+        ""
+      ],
+      "base": 16,
+      "max": 24
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre",
+        "sous_titre"
+      ],
+      "photos": [
+        "logo",
+        "fond"
+      ]
+    },
+    {
+      "titre": "Vos villes",
+      "champs": [
+        "ville_1",
+        "ville_2",
+        "ville_3",
+        "ville_4",
+        "ville_5",
+        "ville_6",
+        "ville_7",
+        "ville_8",
+        "ville_9",
+        "ville_10",
+        "ville_11",
+        "ville_12",
+        "ville_13",
+        "ville_14",
+        "ville_15",
+        "ville_16"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Offres et contact",
+      "champs": [
+        "offres_titre",
+        "offre_1",
+        "offre_2",
+        "offre_3",
+        "offre_4",
+        "slogan",
+        "telephone"
+      ],
+      "photos": [
+        "lieu",
+        "repere"
+      ]
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

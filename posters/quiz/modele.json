@@ -1,0 +1,103 @@
+{
+  "id": "quiz",
+  "nom": "Quiz – question aux abonnés",
+  "categorie": "service",
+  "description": "Faire participer vos abonnés : titre « QUIZ ? » en relief, question dans une carte blanche, image dans un cadre, invitation à répondre en commentaire.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Lilita One",
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "mot_titre",
+      "label": "Titre en relief",
+      "exemple": "QUIZ ?",
+      "max": 10,
+      "aide": "QUIZ ?, DEVINETTE, LE SAVIEZ-VOUS ?… Exemple : « QUIZ ? ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "question",
+      "label": "La question",
+      "exemple": "Quel est le *rôle du lubrifiant* dans le moteur ?",
+      "max": 90,
+      "aide": "Une question simple. Les *mots entre astérisques* sont mis en couleur. Exemple : « Quel est le *rôle du lubrifiant* dans le moteur ? ». Conseillé : 14 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "appel",
+      "label": "Invitation",
+      "exemple": "Donnez vos réponses en commentaire !",
+      "max": 44,
+      "aide": "Ce que les abonnés doivent faire. Exemple : « Donnez vos réponses en commentaire ! ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "etiquette_contact",
+      "label": "Étiquette des contacts",
+      "exemple": "Informations de contacts",
+      "max": 28,
+      "aide": "Le petit titre de la bande des contacts. Exemple : « Informations de contacts ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, Quartier",
+      "max": 40,
+      "aide": "Quartier et ville, ou un repère connu. Exemple : « Niamey, Quartier ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "image",
+      "label": "Image de la question (produit, moteur, objet…)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La question",
+      "champs": [
+        "mot_titre",
+        "question",
+        "appel"
+      ],
+      "photos": [
+        "logo",
+        "image"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "etiquette_contact",
+        "adresse",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}
