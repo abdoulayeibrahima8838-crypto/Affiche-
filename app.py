@@ -879,7 +879,7 @@ def convertir():
 @app.route("/capacites")
 def capacites():
     return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": bool(GEMINI_CLE), "ia_par_jour": IA_IMAGES_PAR_JOUR,
-                    "dictee_langues": bool(GEMINI_CLE), "claude": claude_disponible()})
+                    "dictee_langues": bool(GEMINI_CLE), "claude": claude_disponible(), "prix_ia": PRIX_IA})
 
 
 @app.route("/retoucher", methods=["POST"])
@@ -1680,6 +1680,124 @@ def image_partage(cle):
     if not p or not p["image"]:
         return "", 404
     return send_file(io.BytesIO(p["image"]), mimetype="image/jpeg")
+
+
+# ---------- Discuter avec l'IA dans l'éditeur (« Ajuster ») ----------
+PRIX_IA = int(os.environ.get("PRIX_IA", "100"))   # frais indiqué au client par utilisation de l'IA, en F CFA
+MODELE_CHAT = os.environ.get("CLAUDE_MODEL_CHAT", MODELE_CLAUDE)
+CHATS_PAR_JOUR = int(os.environ.get("CHATS_PAR_JOUR", "60"))
+_quota_chat = {}
+CONSIGNES_CHAT = """Tu es l'assistant de mise en page d'Affiche+, au Niger. Le client regarde son affiche dans l'éditeur et te dit,
+en français simple, ce qu'il veut changer. Tu réponds par des ACTIONS précises sur l'affiche, et par une phrase courte et chaleureuse
+qui dit ce que tu as fait (en vouvoyant).
+
+Tu reçois : la taille de l'affiche en pixels, la liste des éléments visibles (clé, description, type, position x/y, largeur/hauteur),
+les retouches déjà faites, les textes des zones (champ → valeur), les couleurs, et la conversation.
+
+Actions possibles :
+- « retouche » sur un élément (clé exacte de la liste) : x, y = décalage TOTAL en pixels depuis la place d'origine (reprends la valeur
+  actuelle et ajoute-y le déplacement voulu) ; s = échelle (1 = taille d'origine, 0.2 à 4) ; c = couleur du texte ou de la forme ;
+  f = couleur du fond du bloc ; h = 1 pour masquer, 0 pour réafficher ; r = rotation en degrés ; o = opacité 0.05 à 1 ;
+  ff = police parmi Poppins, Montserrat, Anton, Archivo Black, Playfair Display, Lilita One, Caveat, Great Vibes ;
+  fw = graisse 400 ou 900 ; fi = 1 italique ; m = "h", "v" ou "hv" pour retourner en miroir, "" pour annuler ;
+  tc + tw = couleur et épaisseur du contour du texte ; to = 1 ombre douce, 2 relief ; td = [couleur haut, couleur bas] dégradé ;
+  z = 1 premier plan, -1 arrière-plan ; reset = true pour remettre l'élément comme à l'origine.
+- « texte » : change le texte d'une zone (champ = clé de zone exacte, valeur = nouveau texte, sans dépasser sa longueur max).
+- « couleurs » : principale, accent (couleurs de toute l'affiche) et/ou fond (arrière-plan) en #RRGGBB.
+- « ajout_texte » : ajoute un texte libre (texte, et facultatif : x, y = décalage depuis le centre, couleur, police).
+
+Règles :
+- Ne fais que ce qui est demandé. Pour « plus grand », multiplie l'échelle actuelle par 1,2 à 1,4 ; « un peu » = 1,1.
+- Pour placer un élément (« en haut à droite »), calcule x, y à partir de sa position et de la taille de l'affiche, en gardant une marge de 5 %.
+- N'invente jamais de prix, date, numéro ou nom : si la demande en a besoin et ne le donne pas, demande-le dans ta réponse sans agir.
+- Garde les textes lisibles : bon contraste entre texte et fond.
+- Si la demande est floue (plusieurs éléments possibles), pose une question courte au lieu d'agir.
+- Couleurs toujours en #RRGGBB."""
+
+
+@app.route("/chat_editeur", methods=["POST"])
+def chat_editeur():
+    d = request.get_json(silent=True) or {}
+    modele = MODELES.get(d.get("modele", ""))
+    if not modele:
+        return jsonify({"ok": False, "error": "Modèle inconnu."}), 400
+    if not claude_disponible():
+        return jsonify({"ok": False, "error": "L'assistant n'est pas activé sur ce serveur."}), 503
+    message = str(d.get("message", "")).strip()[:600]
+    if not message:
+        return jsonify({"ok": False, "error": "Écrivez ce que vous voulez changer."}), 400
+    cle_q = _appareil_du_jour()
+    if _quota_chat.get(cle_q, 0) >= CHATS_PAR_JOUR:
+        return jsonify({"ok": False, "error": "Limite de messages à l'assistant atteinte pour aujourd'hui."}), 429
+    m = etendre(modele, d.get("textes"))
+    elements = []
+    for e in (d.get("elements") or [])[:80]:
+        try:
+            elements.append({"cle": str(e["cle"])[:300], "description": str(e.get("description", ""))[:80], "type": str(e.get("type", ""))[:12],
+                             "x": round(float(e.get("x", 0))), "y": round(float(e.get("y", 0))), "l": round(float(e.get("l", 0))), "h": round(float(e.get("h", 0)))})
+        except (KeyError, TypeError, ValueError):
+            continue
+    cles_ok = {e["cle"] for e in elements} | {"@fond"}
+    zones_ = {ch["cle"]: {"role": ch["label"], "max": ch["max"], "valeur": str((d.get("textes") or {}).get(ch["cle"], ""))[:400]} for ch in m["champs"]}
+    historique = [{"de": str(h.get("de", ""))[:10], "texte": str(h.get("texte", ""))[:400]} for h in (d.get("historique") or [])[-8:]]
+    proprietes_retouche = {k: {} for k in ("x", "y", "s", "c", "f", "h", "r", "o", "ff", "fw", "fi", "m", "tc", "tw", "to", "td", "z", "reset")}
+    outil = {"name": "modifier_affiche", "description": "Modifications à appliquer à l'affiche, et réponse au client.", "input_schema": {
+        "type": "object", "properties": {
+            "reponse": {"type": "string", "description": "Une ou deux phrases au client : ce qui a été fait, ou la question à poser."},
+            "actions": {"type": "array", "items": {"type": "object", "properties": {
+                "type": {"type": "string", "enum": ["retouche", "texte", "couleurs", "ajout_texte"]},
+                "cle": {"type": "string", "description": "Pour « retouche » : clé exacte de l'élément."},
+                "changements": {"type": "object", "properties": proprietes_retouche, "description": "Pour « retouche »."},
+                "champ": {"type": "string", "description": "Pour « texte » : clé de la zone."},
+                "valeur": {"type": "string", "description": "Pour « texte » : nouveau texte."},
+                "principale": {"type": "string"}, "accent": {"type": "string"}, "fond": {"type": "string"},
+                "texte": {"type": "string", "description": "Pour « ajout_texte »."},
+                "x": {"type": "number"}, "y": {"type": "number"}, "couleur": {"type": "string"}, "police": {"type": "string"}},
+                "required": ["type"]}}},
+        "required": ["reponse", "actions"]}}
+    contenu = json.dumps({"affiche": {"nom": m["nom"], "largeur": m["largeur"], "hauteur": m["hauteur"]},
+                          "elements": elements, "retouches_actuelles": d.get("retouches") or {}, "zones": zones_,
+                          "couleurs": d.get("couleurs") or m["couleurs"], "conversation": historique, "demande": message}, ensure_ascii=False)
+    try:
+        r = appeler_claude(CONSIGNES_CHAT, contenu[:60000], outil, max_tokens=1500, modele=MODELE_CHAT)
+    except Exception:
+        app.logger.exception("Échec de l'assistant")
+        return jsonify({"ok": False, "error": "L'assistant ne répond pas pour le moment. Réessayez."}), 500
+    actions = []
+    maxi = {ch["cle"]: ch["max"] for ch in m["champs"]}
+    for a in (r.get("actions") or [])[:30]:
+        t = a.get("type")
+        if t == "retouche" and a.get("cle") in cles_ok:
+            ch = dict(a.get("changements") or {})
+            reset = bool(ch.pop("reset", False))
+            if ch.get("m") == "":
+                ch.pop("m")
+            if ch.get("h") in (0, False):
+                ch.pop("h")
+            v = lire_retouches({a["cle"]: ch}).get(a["cle"], {})
+            actions.append({"type": "retouche", "cle": a["cle"], "changements": v, "reset": reset,
+                            "retirer": [k for k in ("h", "m") if k in (a.get("changements") or {}) and k not in v]})
+        elif t == "texte" and a.get("champ") in maxi:
+            actions.append({"type": "texte", "champ": a["champ"], "valeur": str(a.get("valeur", ""))[: maxi[a["champ"]] + 20]})
+        elif t == "couleurs":
+            c = {k: a[k].upper() for k in ("principale", "accent", "fond") if re.match(r"^#[0-9a-fA-F]{6}$", str(a.get(k, "")))}
+            if c:
+                actions.append({"type": "couleurs", **c})
+        elif t == "ajout_texte" and str(a.get("texte", "")).strip():
+            v = {"type": "ajout_texte", "texte": str(a["texte"]).strip()[:240]}
+            for k in ("x", "y"):
+                try:
+                    v[k] = max(-3000, min(3000, round(float(a.get(k) or 0))))
+                except (TypeError, ValueError):
+                    pass
+            if re.match(r"^#[0-9a-fA-F]{6}$", str(a.get("couleur", ""))):
+                v["couleur"] = a["couleur"]
+            if a.get("police") in POLICES_EDITEUR:
+                v["police"] = a["police"]
+            actions.append(v)
+    _quota_chat[cle_q] = _quota_chat.get(cle_q, 0) + 1
+    journal(f"assistant éditeur : {message[:60]!r} → {len(actions)} action(s)")
+    return jsonify({"ok": True, "reponse": str(r.get("reponse", ""))[:600], "actions": actions})
 
 
 @app.route("/sante")

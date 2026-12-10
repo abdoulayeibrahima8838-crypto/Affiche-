@@ -12,7 +12,8 @@ function ouvrirDictee(suite, remplacer) {
   $('dic-texte').value = ''; $('dic-erreur').innerHTML = '';
   $('dic-remplacer').checked = V.remplacer;
   $('dic-remplacer').parentElement.style.display = V.suite === 'demande' ? 'none' : '';
-  $('dic-ok').textContent = V.suite === 'demande' ? 'Proposer mon affiche' : 'Remplir l\'affiche';
+  $('dic-ok').textContent = V.suite === 'demande' ? 'Proposer mon affiche' : V.suite === 'chat' ? 'Envoyer à l\'assistant' : 'Remplir l\'affiche';
+  $('dic-remplacer').parentElement.style.display = ['demande', 'chat'].includes(V.suite) ? 'none' : '';
   $('dic-exemple').textContent = exempleDictee();
   const seg = $('dic-langue'); seg.innerHTML = '';
   const langues = [['fr', 'Français']].concat(CAPA.dictee_langues ? [['ha', 'Haoussa'], ['dje', 'Zarma']] : []);
@@ -24,6 +25,7 @@ function ouvrirDictee(suite, remplacer) {
 }
 function fermerDictee() { arreterDictee(); $('feuille-dictee').classList.remove('ouverte'); }
 function exempleDictee() {
+  if (V.suite === 'chat') return 'Par exemple : « Mets le titre en jaune et déplace le logo en haut à droite »';
   if (V.suite === 'demande') return 'Par exemple : « Ouverture de ma boutique à Maradi samedi, 10 % de remise, appelez le 96 00 00 00 »';
   const ex = S.m.champs.filter(c => c.requis && c.exemple).slice(0, 4).map(c => c.exemple);
   return ex.length ? `Par exemple : « ${ex.join(', ')} »` : '';
@@ -89,6 +91,7 @@ async function remplirParDictee() {
   const texte = $('dic-texte').value.trim();
   if (texte.length < 6) { toast('Dites ou écrivez d\'abord vos informations.'); return; }
   if (V.suite === 'demande') { $('feuille-dictee').classList.remove('ouverte'); $('dem-texte').value = texte; proposerAffiche(); return; }
+  if (V.suite === 'chat') { $('feuille-dictee').classList.remove('ouverte'); $('chat-texte').value = texte; envoyerChat(); return; }
   const b = $('dic-ok'); b.disabled = true; b.textContent = 'Je range vos informations…';
   try {
     const fd = new FormData(); fd.append('modele', S.m.id); fd.append('texte', texte);
@@ -337,7 +340,7 @@ function choisirOccasion(o) {
   const repriseOrig = window.afficherReprise;
   window.afficherReprise = async function () { await repriseOrig(); afficherRecentes(); afficherOccasions(); afficherPartage(); };
   // après une création réussie : on garde l'affiche pour la refaire plus tard
-  const observer = new MutationObserver(() => { if ($('e-resultat').classList.contains('actif') && S && S.resultat && S.resultat !== V.derniere) { V.derniere = S.resultat; enregistrerRecente(); $('legende-zone').innerHTML = ''; $('btn-legende').textContent = 'Écrire le texte de publication'; } });
+  const observer = new MutationObserver(() => { if ($('e-resultat').classList.contains('actif') && S && S.resultat && S.resultat !== V.derniere) { V.derniere = S.resultat; enregistrerRecente(); majFrais(); $('legende-zone').innerHTML = ''; $('btn-legende').textContent = 'Écrire le texte de publication'; } });
   observer.observe($('e-resultat'), { attributes: true, attributeFilter: ['class'] });
   // modèle choisi : occasion et contenu partagé
   const choisirOrig = window.choisirModele;
@@ -487,4 +490,132 @@ async function afficherProposition() {
   z.append(el('button', { class: 'mini-lien', style: 'align-self:flex-start', onclick: () => { history.back(); setTimeout(() => $('dem-texte').focus(), 300); } }, 'Changer ma demande'));
   await rafraichirApercu();
   const f = cadre.querySelector('iframe'); f.srcdoc = S.apercuHtml || ''; ajusterCadre(cadre);
+}
+
+/* ================= 9. Frais d'IA : 100 F par utilisation, indiqués et comptés ================= */
+const ROUTES_IA = ['/verifier', '/extraire', '/adapter', '/proposer', '/legende', '/transcrire', '/ia_image', '/inspirer', '/creer_modele', '/chat_editeur'];
+const prixIA = () => (CAPA && CAPA.prix_ia) || 100;
+const fcfa = n => n.toLocaleString('fr-FR').replace(/ | /g, ' ') + ' F';
+function lireFrais() { try { return JSON.parse(localStorage.getItem('affiche-frais-ia') || '{"total":0,"n":0,"liste":[]}'); } catch (e) { return { total: 0, n: 0, liste: [] }; } }
+function noterFrais(route) {
+  const f = lireFrais(), p = prixIA();
+  f.total += p; f.n += 1; f.liste = [{ quand: Date.now(), quoi: route, prix: p }, ...(f.liste || [])].slice(0, 100);
+  try { localStorage.setItem('affiche-frais-ia', JSON.stringify(f)); } catch (e) {}
+  if (S) { S.fraisIA = (S.fraisIA || 0) + p; }
+  majFrais();
+  toast(`IA : +${fcfa(p)} · total ${fcfa(f.total)}`);
+}
+function majFrais() {
+  const f = lireFrais(), p = prixIA();
+  if ($('chat-frais')) $('chat-frais').textContent = `${fcfa(p)} / message`;
+  if ($('res-frais')) $('res-frais').textContent = S && S.fraisIA ? `Frais d'IA pour cette affiche : ${fcfa(S.fraisIA)} · total à régler : ${fcfa(f.total)}` : '';
+  ['dem-ok', 'adp-ok', 'btn-legende'].forEach(id => { const b = $(id); if (b) b.setAttribute('data-frais', fcfa(p)); });
+}
+let accordIA = false;
+try { accordIA = sessionStorage.getItem('affiche-accord-ia') === '1'; } catch (e) {}
+function demanderAccordIA() {
+  return new Promise(ok => {
+    const f = lireFrais(), p = prixIA();
+    $('ia-texte').innerHTML = `Chaque utilisation de l'IA (proposition d'affiche, relecture, adaptation, assistant, dictée en langue nationale, image…) coûte <b>${fcfa(p)}</b>. Les frais s'ajoutent à votre note.`;
+    $('ia-total').textContent = f.total ? `Déjà utilisé : ${f.n} fois, ${fcfa(f.total)}.` : '';
+    const fin = r => { $('feuille-ia').classList.remove('ouverte'); $('ia-oui').onclick = $('ia-non').onclick = null; ok(r); };
+    $('ia-oui').onclick = () => { accordIA = true; try { sessionStorage.setItem('affiche-accord-ia', '1'); } catch (e) {} fin(true); };
+    $('ia-non').onclick = () => fin(false);
+    $('feuille-ia').classList.add('ouverte');
+  });
+}
+(function () {
+  const avant = window.fetch;
+  window.fetch = async (url, opts) => {
+    const route = typeof url === 'string' ? url.split('?')[0] : '';
+    const ia = ROUTES_IA.includes(route) && opts && (opts.method || 'GET').toUpperCase() === 'POST';
+    if (ia && !accordIA && !(await demanderAccordIA())) throw new Error('Utilisation de l\'IA annulée : rien n\'a été facturé.');
+    const r = await avant(url, opts);
+    if (ia && r.ok) {
+      // une proposition, une relecture… = une utilisation, même si elle fait plusieurs appels au serveur
+      try { const c = r.clone(); const j = await c.json(); if (j && j.ok !== false) noterFrais(route); } catch (e) { noterFrais(route); }
+    }
+    return r;
+  };
+  setTimeout(majFrais, 1500);
+})();
+
+/* ================= 10. Assistant IA dans « Ajuster » ================= */
+const CHAT = { fil: [] };
+const EXEMPLES_CHAT = ['Mets le titre en jaune', 'Agrandis la photo', 'Déplace le logo en haut à droite', 'Ajoute « -20 % » en gros', 'Passe l\'affiche en vert', 'Retourne la photo'];
+(function () {
+  const z = $('chat-exemples'); if (!z) return;
+  EXEMPLES_CHAT.forEach(t => z.append(el('button', { type: 'button', class: 'ex-puce', onclick: () => { $('chat-texte').value = t; envoyerChat(); } }, t)));
+  $('chat-texte').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); envoyerChat(); } });
+})();
+function basculerChat(forcer) {
+  const c = $('chat-corps'), ouvert = forcer !== undefined ? forcer : c.style.display === 'none';
+  c.style.display = ouvert ? 'flex' : 'none'; $('chat-plier').setAttribute('aria-expanded', ouvert);
+  majFrais();
+}
+function elementsPourIA() {
+  const doc = ED.doc; if (!doc) return [];
+  const aff = doc.getElementById('affiche'); if (!aff) return [];
+  const a = aff.getBoundingClientRect(), aire = a.width * a.height, liste = [];
+  doc.querySelectorAll('[data-ri]').forEach(e => {
+    const b = e.getBoundingClientRect(); if (b.width * b.height < 300) return;
+    const st = doc.defaultView.getComputedStyle(e);
+    const texteDirect = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (e.classList.contains('ondes') || e.closest('.ondes')) return;  // motif décoratif
+    const image = e.tagName === 'IMG' || (st.backgroundImage.includes('url(') && !st.backgroundImage.includes('data:image/svg'));
+    const calque = e.hasAttribute('data-calque');
+    if (!(texteDirect || image || calque || b.width * b.height > aire * 0.02)) return;
+    liste.push({ cle: e.getAttribute('data-ri'), description: decrireElement(e), type: image ? 'image' : texteDirect || calque ? 'texte' : 'forme',
+      x: b.left - a.left, y: b.top - a.top, l: b.width, h: b.height });
+  });
+  return liste.slice(0, 80);
+}
+function bulle(qui, texte, annuler) {
+  const b = el('div', { class: 'bulle-chat ' + qui }, texte);
+  if (annuler) b.append(el('br'), el('button', { class: 'mini-lien', type: 'button', onclick: () => { annuler(); b.querySelector('.mini-lien').remove(); } }, 'Annuler ce changement'));
+  $('chat-fil').append(b); $('chat-fil').scrollTop = $('chat-fil').scrollHeight;
+  return b;
+}
+async function envoyerChat() {
+  const msg = $('chat-texte').value.trim(); if (!msg || !S) return;
+  $('chat-texte').value = ''; bulle('moi', msg); CHAT.fil.push({ de: 'client', texte: msg });
+  const attente = bulle('ia', 'Je regarde votre affiche…'); $('chat-ok').disabled = true;
+  try {
+    const r = await (await fetch('/chat_editeur', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modele: S.m.id, textes: S.textes, couleurs: S.couleurs, retouches: S.retouches, elements: elementsPourIA(),
+        historique: CHAT.fil.slice(-8), message: msg }) })).json();
+    if (!r.ok) throw new Error(r.error);
+    attente.remove();
+    const annuler = (r.actions || []).length ? await appliquerActionsIA(r.actions) : null;
+    bulle('ia', r.reponse || 'C\'est fait.', annuler); CHAT.fil.push({ de: 'ia', texte: r.reponse || '' });
+  } catch (e) { attente.textContent = e.message || 'L\'assistant ne répond pas. Réessayez.'; }
+  finally { $('chat-ok').disabled = false; }
+}
+async function appliquerActionsIA(actions) {
+  const avant = JSON.stringify({ retouches: S.retouches, textes: S.textes, couleurs: S.couleurs, calques: S.calques || [] });
+  memoriser();
+  let recharger = false, dernier = null;
+  for (const a of actions) {
+    if (a.type === 'retouche') {
+      if (a.reset) { delete S.retouches[a.cle]; }
+      else { const rr = S.retouches[a.cle] = { ...(S.retouches[a.cle] || {}), ...a.changements }; (a.retirer || []).forEach(k => delete rr[k]); if (rr.s === 1) delete rr.s; }
+      dernier = a.cle;
+    } else if (a.type === 'texte') { S.textes[a.champ] = a.valeur; recharger = true; }
+    else if (a.type === 'couleurs') {
+      if (a.principale) S.couleurs.principale = a.principale; if (a.accent) S.couleurs.accent = a.accent;
+      if (a.fond) S.retouches['@fond'] = { f: a.fond };
+      if (a.principale || a.accent) recharger = true;
+    } else if (a.type === 'ajout_texte') {
+      S.calques = calquesActifs(); if (S.calques.length >= 8) continue;
+      let n = 1; while (S.calques.some(c => c.n === n)) n++;
+      S.calques.push({ n, l: 0.35, t: a.texte });
+      const rr = {}; if (a.x) rr.x = a.x; if (a.y) rr.y = a.y; if (a.couleur) rr.c = a.couleur; if (a.police) rr.ff = a.police;
+      if (Object.keys(rr).length) S.retouches['calque:' + n] = rr;
+      recharger = true; dernier = 'calque:' + n;
+    }
+  }
+  sauverBrouillon();
+  if (recharger) { ED.aSelectionner = dernier; await chargerEditeur(); }
+  else { edAppliquer(); if (dernier && ED.doc) { ED.sel = [...ED.doc.querySelectorAll('[data-ri]')].find(x => x.getAttribute('data-ri') === dernier) || ED.sel; majSelection(); } panneauEditeur(); }
+  return async () => { const v = JSON.parse(avant); Object.assign(S, v); sauverBrouillon(); await chargerEditeur(true); toast('Changement annulé.'); };
 }
