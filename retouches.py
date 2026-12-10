@@ -37,7 +37,7 @@ function appliquer(R){R=R||{};elements().forEach(function(e){
   var i=cle(e);e.setAttribute('data-ri',i);remettre(e);
   var r=R[i];if(!r)return;
   if(r.x||r.y)poser(e,'translate',(r.x||0)+'px '+(r.y||0)+'px');
-  var sx=r.s||1,sy=r.s||1;if(r.m&&r.m.indexOf('h')>=0)sx=-sx;if(r.m&&r.m.indexOf('v')>=0)sy=-sy;
+  var sx=(r.s||1)*(r.sw||1),sy=(r.s||1)*(r.sh||1);if(r.m&&r.m.indexOf('h')>=0)sx=-sx;if(r.m&&r.m.indexOf('v')>=0)sy=-sy;
   if(sx!==1||sy!==1)poser(e,'scale',sx+' '+sy);
   if(r.ff)poser(e,'font-family',"'"+r.ff+"', sans-serif");
   if(r.fw)poser(e,'font-weight',String(r.fw));
@@ -95,6 +95,11 @@ def lire_retouches(brut):
                 s = max(0.2, min(4.0, round(float(r["s"]), 3)))
                 if s != 1:
                     v["s"] = s
+            for k in ("sw", "sh"):
+                if r.get(k):
+                    e = max(0.2, min(4.0, round(float(r[k]), 3)))
+                    if e != 1:
+                        v[k] = e
         except (TypeError, ValueError):
             continue
         for k in ("c", "f"):

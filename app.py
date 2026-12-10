@@ -1696,7 +1696,8 @@ les retouches déjà faites, les textes des zones (champ → valeur), les couleu
 
 Actions possibles :
 - « retouche » sur un élément (clé exacte de la liste) : x, y = décalage TOTAL en pixels depuis la place d'origine (reprends la valeur
-  actuelle et ajoute-y le déplacement voulu) ; s = échelle (1 = taille d'origine, 0.2 à 4) ; c = couleur du texte ou de la forme ;
+  actuelle et ajoute-y le déplacement voulu) ; s = échelle (1 = taille d'origine, 0.2 à 4) ;
+  sw, sh = étirer en largeur ou en hauteur seulement (formes, bandes, cadres, images ; 0.2 à 4) ; c = couleur du texte ou de la forme ;
   f = couleur du fond du bloc ; h = 1 pour masquer, 0 pour réafficher ; r = rotation en degrés ; o = opacité 0.05 à 1 ;
   ff = police parmi Poppins, Montserrat, Anton, Archivo Black, Playfair Display, Lilita One, Caveat, Great Vibes ;
   fw = graisse 400 ou 900 ; fi = 1 italique ; m = "h", "v" ou "hv" pour retourner en miroir, "" pour annuler ;
@@ -1740,7 +1741,7 @@ def chat_editeur():
     cles_ok = {e["cle"] for e in elements} | {"@fond"}
     zones_ = {ch["cle"]: {"role": ch["label"], "max": ch["max"], "valeur": str((d.get("textes") or {}).get(ch["cle"], ""))[:400]} for ch in m["champs"]}
     historique = [{"de": str(h.get("de", ""))[:10], "texte": str(h.get("texte", ""))[:400]} for h in (d.get("historique") or [])[-8:]]
-    proprietes_retouche = {k: {} for k in ("x", "y", "s", "c", "f", "h", "r", "o", "ff", "fw", "fi", "m", "tc", "tw", "to", "td", "z", "reset")}
+    proprietes_retouche = {k: {} for k in ("x", "y", "s", "sw", "sh", "c", "f", "h", "r", "o", "ff", "fw", "fi", "m", "tc", "tw", "to", "td", "z", "reset")}
     outil = {"name": "modifier_affiche", "description": "Modifications à appliquer à l'affiche, et réponse au client.", "input_schema": {
         "type": "object", "properties": {
             "reponse": {"type": "string", "description": "Une ou deux phrases au client : ce qui a été fait, ou la question à poser."},
