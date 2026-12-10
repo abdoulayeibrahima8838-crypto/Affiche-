@@ -1051,6 +1051,61 @@ def adapter():
         return jsonify({"ok": False, "error": "Adaptation impossible pour le moment. Réessayez dans un instant."}), 500
 
 
+# ------------------------------------------------------------------ « Décrivez votre affiche » : modèle choisi + textes écrits
+
+def choisir_modeles(demande):
+    """Claude choisit dans le catalogue les 3 modèles qui conviennent le mieux à la demande."""
+    catalogue = [{"id": m["id"], "nom": m["nom"], "domaine": m.get("domaine", ""), "usage": m["description"][:200],
+                  "format": "carré" if m["largeur"] == m["hauteur"] else ("paysage" if m["largeur"] > m["hauteur"] else "portrait"),
+                  "photos": len(m["photos"])} for m in MODELES.values()]
+    outil = {"name": "choix", "description": "Les modèles d'affiche les plus adaptés à la demande.", "input_schema": {
+        "type": "object", "properties": {
+            "choix": {"type": "array", "description": "3 modèles, du meilleur au moins bon.", "items": {"type": "object", "properties": {
+                "id": {"type": "string", "enum": list(MODELES)},
+                "raison": {"type": "string", "description": "Pourquoi ce modèle convient, en une phrase courte, en vouvoyant."}},
+                "required": ["id", "raison"]}}},
+        "required": ["choix"]}}
+    consignes = ("Un client au Niger décrit l'affiche qu'il veut. Choisis les 3 modèles du catalogue dont la mise en page sert le mieux "
+                 "son message (type d'annonce, quantité d'informations, liste ou pas, photos disponibles). Un modèle peut servir "
+                 "d'autres secteurs que le sien : les textes seront réécrits. Préfère le format carré ou portrait sauf demande de bannière.")
+    r = appeler_claude(consignes, json.dumps({"demande": demande, "catalogue": catalogue}, ensure_ascii=False), outil, max_tokens=600)
+    choix, vus = [], set()
+    for c in r.get("choix") or []:
+        if c.get("id") in MODELES and c["id"] not in vus:
+            vus.add(c["id"])
+            choix.append({"id": c["id"], "raison": str(c.get("raison", ""))[:200]})
+    return choix[:3]
+
+
+@app.route("/proposer", methods=["POST"])
+def proposer():
+    """Le client décrit son affiche ; Claude choisit le modèle et écrit tous les textes, prêts à compléter."""
+    d = request.get_json(silent=True) or {}
+    if not claude_disponible():
+        return jsonify({"ok": False, "error": "La proposition automatique n'est pas activée sur ce serveur."}), 503
+    demande = str(d.get("demande", "")).strip()[:1500]
+    if len(demande) < 8:
+        return jsonify({"ok": False, "error": "Dites en une ou deux phrases ce que l'affiche doit annoncer."}), 400
+    cle_q = _appareil_du_jour()
+    if _quota_adaptation.get(cle_q, 0) >= ADAPTATIONS_PAR_JOUR:
+        return jsonify({"ok": False, "error": "Limite de propositions atteinte pour aujourd'hui. Choisissez un modèle dans la galerie, ou réessayez demain."}), 429
+    try:
+        choix = [c for c in ([{"id": d["modele"], "raison": ""}] if d.get("modele") in MODELES else []) or choisir_modeles(demande)]
+        if not choix:
+            return jsonify({"ok": False, "error": "Je n'ai pas trouvé de modèle adapté. Décrivez un peu plus votre annonce."}), 422
+        base = MODELES[choix[0]["id"]]
+        modele = etendre(base, tout=True)
+        textes = lire_textes(modele, d.get("textes") or {})
+        garder = [k for k in (d.get("garder") or []) if k in textes][:20]
+        r = adapter_textes(modele, textes, demande, garder, True)
+        _quota_adaptation[cle_q] = _quota_adaptation.get(cle_q, 0) + 1
+        journal(f"proposition : {base['id']} pour {demande[:60]!r}")
+        return jsonify({"ok": True, "modele": base["id"], "raison": choix[0]["raison"], "autres": choix[1:], **r})
+    except Exception:
+        app.logger.exception("Échec de proposition")
+        return jsonify({"ok": False, "error": "Proposition impossible pour le moment. Réessayez dans un instant."}), 500
+
+
 # ------------------------------------------------------------------ reproduire une affiche modèle (inspiration)
 
 def analyser_inspiration(image_b64, besoin):

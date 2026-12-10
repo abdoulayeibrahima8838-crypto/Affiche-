@@ -162,6 +162,17 @@ h1.grand { font-size: 30px; }
 .adapte .tete strong { color: var(--texte); font-size: 14px; }
 .adapte p { margin: 0; } .adapte ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .adapte > .mini-lien { align-self: flex-start; }
+.demande-bloc { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--or); box-shadow: var(--halo); }
+.demande-bloc b { font-size: 16px; }
+.demande-bloc textarea, .prop-champ { width: 100%; border-radius: 14px; border: 1px solid var(--ligne-2); background: var(--surface-2); color: inherit; padding: 10px 12px; font: inherit; font-size: 15px; resize: none; }
+.prop-apercu { align-self: center; width: min(100%, 360px); }
+.prop-info { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--ligne-2); font-size: 13.5px; color: var(--doux-2); }
+.prop-info b { color: var(--texte); }
+.prop-info ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.prop-autres { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.prop-autre { flex: none; width: 150px; display: flex; flex-direction: column; gap: 6px; text-align: left; background: var(--surface); border: 1px solid var(--ligne-2); border-radius: 14px; padding: 8px; color: inherit; cursor: pointer; }
+.prop-autre img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.prop-autre b { font-size: 12.5px; } .prop-autre small { font-size: 11.5px; color: var(--doux-2); }
 .micro { align-self: center; width: 86px; height: 86px; border-radius: 50%; border: 0; background: var(--or); color: #111; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(244,183,64,.3); cursor: pointer; }
 .micro:disabled { opacity: .4; }
 .micro.actif { background: #FF5A5F; color: #fff; animation: pulse 1.2s infinite; }
@@ -379,7 +390,14 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <div class="titre-bloc">
     <span class="surtitre">Studio d'affiches</span>
     <h1 class="grand">Votre affiche pro, prête en 2 minutes.</h1>
-    <p class="sous">Choisissez un modèle. Vous ajoutez vos infos, on vérifie tout avant de créer.</p>
+    <p class="sous">Dites ce que vous voulez annoncer : on vous propose l'affiche, déjà écrite, prête à compléter.</p>
+  </div>
+  <div class="demande-bloc">
+    <label for="dem-texte"><b>Que doit annoncer votre affiche ?</b></label>
+    <textarea id="dem-texte" rows="3" maxlength="1500" placeholder="Ex : ouverture de ma boutique de pagnes à Zinder le 20 décembre, -20 % sur tout le magasin"></textarea>
+    <div class="ex-puces" id="dem-exemples"></div>
+    <div class="deux"><button class="btn" type="button" onclick="ouvrirDictee('demande')">Dicter</button><button class="btn or" id="dem-ok" type="button" onclick="proposerAffiche()">Proposer mon affiche</button></div>
+    <p class="sous" style="font-size:12.5px;margin:0">Ou choisissez vous-même un modèle plus bas.</p>
   </div>
   <div id="reprise"></div>
   <div id="partage-recu"></div>
@@ -501,6 +519,12 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 <section class="ecran" id="e-verif" aria-label="Vérification">
   <div class="barre"><button class="icone-btn" onclick="retourDepuisVerif()" aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" id="verif-reste" style="font-size:12px"></span></div>
   <div id="verif-contenu" style="display:flex;flex-direction:column;gap:16px;flex:1"></div>
+</section>
+
+<!-- 4a. PROPOSITION -->
+<section class="ecran" id="e-proposition" aria-label="Affiche proposée">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Votre affiche proposée</span><span style="width:44px"></span></div>
+  <div id="prop-contenu" style="display:flex;flex-direction:column;gap:16px"></div>
 </section>
 
 <!-- 4b. NOUVELLE VERSION -->
@@ -2019,6 +2043,7 @@ function terminerEditeur() {
   planifierApercu(0); sauverBrouillon();
   // retour exactement là où on était : étape en cours, vérification ou résultat (rien n'est perdu)
   if (ED.retour === 'e-etapes') { aller('e-etapes'); afficherEtape(); }
+  else if (ED.retour === 'e-proposition' && typeof afficherProposition === 'function') { history.back(); setTimeout(afficherProposition, 50); return; }
   else if (S.diag) { aller('e-verif'); afficherDiagnostic(); }
   else history.back();
   const nb = Object.keys(S.retouches).length;

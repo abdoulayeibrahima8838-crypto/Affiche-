@@ -7,10 +7,12 @@ const V = { reco: null, ecoute: false, base: '', enreg: null, morceaux: [], suit
 const RECO = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function ouvrirDictee(suite, remplacer) {
-  if (!S) { toast('Choisissez d\'abord un modèle.'); return; }
+  if (!S && suite !== 'demande') { toast('Choisissez d\'abord un modèle.'); return; }
   V.suite = suite || 'verif'; V.remplacer = !!remplacer; V.langue = 'fr';
   $('dic-texte').value = ''; $('dic-erreur').innerHTML = '';
   $('dic-remplacer').checked = V.remplacer;
+  $('dic-remplacer').parentElement.style.display = V.suite === 'demande' ? 'none' : '';
+  $('dic-ok').textContent = V.suite === 'demande' ? 'Proposer mon affiche' : 'Remplir l\'affiche';
   $('dic-exemple').textContent = exempleDictee();
   const seg = $('dic-langue'); seg.innerHTML = '';
   const langues = [['fr', 'Français']].concat(CAPA.dictee_langues ? [['ha', 'Haoussa'], ['dje', 'Zarma']] : []);
@@ -22,6 +24,7 @@ function ouvrirDictee(suite, remplacer) {
 }
 function fermerDictee() { arreterDictee(); $('feuille-dictee').classList.remove('ouverte'); }
 function exempleDictee() {
+  if (V.suite === 'demande') return 'Par exemple : « Ouverture de ma boutique à Maradi samedi, 10 % de remise, appelez le 96 00 00 00 »';
   const ex = S.m.champs.filter(c => c.requis && c.exemple).slice(0, 4).map(c => c.exemple);
   return ex.length ? `Par exemple : « ${ex.join(', ')} »` : '';
 }
@@ -85,6 +88,7 @@ async function remplirParDictee() {
   arreterDictee();
   const texte = $('dic-texte').value.trim();
   if (texte.length < 6) { toast('Dites ou écrivez d\'abord vos informations.'); return; }
+  if (V.suite === 'demande') { $('feuille-dictee').classList.remove('ouverte'); $('dem-texte').value = texte; proposerAffiche(); return; }
   const b = $('dic-ok'); b.disabled = true; b.textContent = 'Je range vos informations…';
   try {
     const fd = new FormData(); fd.append('modele', S.m.id); fd.append('texte', texte);
@@ -398,8 +402,8 @@ function afficherAdaptation(r) {
     ...(r.photos || []).map(p => el('li', {}, el('b', {}, photo(p.cle) + ' : '), p.conseil)),
   ];
   z.append(el('div', { class: 'adapte' },
-    el('div', { class: 'tete' }, el('strong', {}, 'Affiche adaptée'),
-      el('button', { class: 'mini-lien', type: 'button', onclick: annulerAdaptation }, 'Annuler l\'adaptation')),
+    el('div', { class: 'tete' }, el('strong', {}, r.titre || 'Affiche adaptée'),
+      AVANT_ADAPTATION ? el('button', { class: 'mini-lien', type: 'button', onclick: annulerAdaptation }, 'Annuler l\'adaptation') : null),
     r.compris ? el('p', {}, r.compris) : null,
     lignes.length ? el('span', { class: 'surtitre', style: 'margin-top:4px' }, 'À compléter') : null,
     lignes.length ? el('ul', {}, ...lignes) : null,
@@ -412,4 +416,75 @@ function annulerAdaptation() {
   AVANT_ADAPTATION = null; $('adapte-info').innerHTML = '';
   sauverBrouillon(); afficherEtape(); planifierApercu(0);
   toast('Textes d\'avant remis.');
+}
+
+/* ================= 8. « Que doit annoncer votre affiche ? » : proposition directe ================= */
+const EXEMPLES_DEMANDE = [
+  'Ouverture de ma boulangerie à Niamey, pains et gâteaux, le 15 janvier',
+  'Promo Tabaski : -20 % sur les pagnes wax',
+  'Inscriptions ouvertes à mon école pour la rentrée',
+  'Formation gratuite en informatique, samedi à 9 h',
+  'Mon restaurant livre à domicile : menu du jour 2 500 F',
+];
+(function () {
+  const z = $('dem-exemples'); if (!z) return;
+  EXEMPLES_DEMANDE.forEach(t => z.append(el('button', { type: 'button', class: 'ex-puce', onclick: () => { $('dem-texte').value = t; $('dem-texte').focus(); } }, t)));
+})();
+let PROP = null;  // dernière proposition : demande, réponse, autres modèles
+async function proposerAffiche(idModele) {
+  const demande = (idModele && PROP ? PROP.demande : $('dem-texte').value).trim();
+  if (demande.length < 8) { toast('Dites en une phrase ce que l\'affiche doit annoncer.'); $('dem-texte').focus(); return; }
+  if (S && aDesDonnees() && !S.resultat && !idModele && !confirm('Commencer une nouvelle affiche ? (l\'affiche en cours reste dans « Reprendre »)')) return;
+  const z = $('prop-contenu'); z.innerHTML = '';
+  z.append(el('div', { class: 'attente' }, el('div', { class: 'anneau' }),
+    el('div', {}, el('h1', { style: 'font-size:22px' }, idModele ? 'Claude réécrit vos textes…' : 'Claude prépare votre affiche…'),
+      el('p', { class: 'sous', style: 'margin-top:6px' }, idModele ? 'Même demande, autre modèle. Quelques secondes.' : 'Il choisit le modèle qui convient et écrit chaque texte. 10 à 20 secondes.'))));
+  if (ecranActif() !== 'e-proposition') aller('e-proposition');
+  const b = $('dem-ok'); b.disabled = true;
+  try {
+    const r = await (await fetch('/proposer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ demande, modele: idModele || undefined }) })).json();
+    if (!r.ok) throw new Error(r.error);
+    const m = modeles.find(x => x.id === r.modele); if (!m) throw new Error('Modèle introuvable.');
+    PROP = { demande, r, autres: idModele && PROP ? PROP.autres.filter(a => a.id !== idModele).concat(PROP.actuel ? [PROP.actuel] : []) : r.autres, actuel: { id: r.modele, raison: r.raison } };
+    // nouvelle affiche avec ce modèle : compte d'abord (coordonnées, logo), puis les textes de Claude
+    if (S) Object.values(S.urls || {}).forEach(u => URL.revokeObjectURL(u));
+    S = nouvelEtat(m);
+    remplirDepuisCompte();
+    const duCompte = S.depuisCompte || {};
+    for (const [k, v] of Object.entries(r.valeurs || {})) if (!duCompte[k] && String(v || '').trim()) S.textes[k] = v;
+    if (r.couleurs && r.couleurs.principale && !(COMPTE && COMPTE.utiliserCouleurs)) Object.assign(S.couleurs, r.couleurs);
+    S.precisions = `Usage de l'affiche : ${demande}`.slice(0, 400);
+    if (r.effets && r.effets.ambiance) { try { await choisirAmbiance(r.effets.ambiance, r.effets.elements ? { elements: r.effets.elements } : {}, false); } catch (e) {} }
+    sauverBrouillon();
+    afficherProposition();
+  } catch (e) {
+    z.innerHTML = '';
+    z.append(el('div', { class: 'erreur' }, e.message || 'Proposition impossible.'),
+      el('button', { class: 'btn or plein', onclick: () => proposerAffiche(idModele) }, 'Réessayer'),
+      el('button', { class: 'btn', onclick: () => history.back() }, 'Choisir un modèle moi-même'));
+  } finally { b.disabled = false; }
+}
+async function afficherProposition() {
+  const z = $('prop-contenu'), r = PROP.r; z.innerHTML = '';
+  const cadre = el('div', { class: 'apercu-cadre prop-apercu', id: 'prop-apercu', style: 'width:min(100%,340px)' }, el('iframe', { title: 'Affiche proposée', tabindex: '-1' }));
+  z.append(el('div', { class: 'titre-bloc' }, el('span', { class: 'surtitre' }, S.m.nom), el('h1', { style: 'font-size:24px' }, 'Voici votre affiche'),
+    r.compris ? el('p', { class: 'sous', style: 'margin:0' }, r.compris) : null), cadre);
+  const photo = cle => { const p = S.m.photos.find(x => x.cle === cle); return p ? p.label : cle; };
+  const reste = [...(r.a_completer || []).map(t => el('li', {}, t)),
+    ...(r.photos || []).map(p => el('li', {}, el('b', {}, photo(p.cle) + ' : '), p.conseil)),
+    ...S.m.photos.filter(p => !S.photos[p.cle] && !(r.photos || []).some(x => x.cle === p.cle) && !/logo/.test(p.cle)).slice(0, 3).map(p => el('li', {}, el('b', {}, p.label + ' : '), 'à ajouter'))];
+  if (reste.length) z.append(el('div', { class: 'prop-info' }, el('b', {}, 'Il reste à compléter'), el('ul', {}, ...reste)));
+  z.append(el('button', { class: 'btn or plein', onclick: () => { AVANT_ADAPTATION = null; afficherAdaptation({ titre: 'Affiche proposée par Claude', compris: '', a_completer: r.a_completer, photos: r.photos }); commencerEtapes(0); } }, 'Compléter mon affiche'),
+    el('div', { class: 'deux' },
+      el('button', { class: 'btn', onclick: () => { ouvrirEditeur('e-proposition'); } }, 'Ajuster'),
+      el('button', { class: 'btn', onclick: () => telechargerDirect() }, 'Télécharger tel quel')));
+  if (PROP.autres && PROP.autres.length) {
+    z.append(el('span', { class: 'surtitre', style: 'margin-top:6px' }, 'Ou avec un autre modèle'),
+      el('div', { class: 'prop-autres' }, ...PROP.autres.map(a => { const m = modeles.find(x => x.id === a.id); if (!m) return null;
+        return el('button', { class: 'prop-autre', type: 'button', onclick: () => proposerAffiche(a.id) }, el('img', { src: m.apercu, alt: '' }), el('b', {}, m.nom), a.raison ? el('small', {}, a.raison) : null); })));
+  }
+  z.append(el('button', { class: 'mini-lien', style: 'align-self:flex-start', onclick: () => { history.back(); setTimeout(() => $('dem-texte').focus(), 300); } }, 'Changer ma demande'));
+  await rafraichirApercu();
+  const f = cadre.querySelector('iframe'); f.srcdoc = S.apercuHtml || ''; ajusterCadre(cadre);
 }
