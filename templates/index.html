@@ -115,6 +115,15 @@ h1.grand { font-size: 30px; }
 .edit-panneau .fleches button, .edit-panneau .outils button { height: 38px; border-radius: 10px; border: 1px solid var(--ligne-2); background: var(--surface-2); color: inherit; font: inherit; font-size: 13px; }
 .edit-panneau .outils { display: flex; flex-wrap: wrap; gap: 8px; }
 .edit-panneau .outils button { padding: 0 12px; }
+@font-face { font-family: 'Ap Anton'; src: url(/static/fonts/Anton-Regular.ttf); font-display: swap; }
+@font-face { font-family: 'Ap Montserrat'; src: url(/static/fonts/Montserrat-VF.ttf); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Ap Poppins'; src: url(/static/fonts/Poppins-Bold.ttf); font-display: swap; }
+@font-face { font-family: 'Ap Archivo Black'; src: url(/static/fonts/ArchivoBlack-Regular.ttf); font-display: swap; }
+@font-face { font-family: 'Ap Playfair Display'; src: url(/static/fonts/PlayfairDisplay-900.woff2); font-display: swap; }
+@font-face { font-family: 'Ap Lilita One'; src: url(/static/fonts/LilitaOne.woff2); font-display: swap; }
+@font-face { font-family: 'Ap Caveat'; src: url(/static/fonts/Caveat-700.woff2); font-display: swap; }
+@font-face { font-family: 'Ap Great Vibes'; src: url(/static/fonts/GreatVibes.woff2); font-display: swap; }
+.edit-panneau .outils.polices { flex-wrap: wrap; }
 .edit-panneau .outils button.on { border-color: var(--or); box-shadow: 0 0 0 2px rgba(244,183,64,.25); }
 .edit-panneau input[type=range] { width: 100%; accent-color: var(--or); }
 .edit-panneau .cible { font-size: 13px; color: var(--doux-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -724,7 +733,7 @@ function boutonsLignes(et) {
   return zone.children.length ? zone : null;
 }
 const photoDef = cle => S.m.photos.find(p => p.cle === cle) || (/^calque_\d+$/.test(cle) ? { cle, label: 'Image ajoutée', detourer: false } : undefined);
-const calquesActifs = () => (S.calques || []).filter(c => S.photos['calque_' + c.n]);
+const calquesActifs = () => (S.calques || []).filter(c => c.t || S.photos['calque_' + c.n]);
 /* image ajoutée librement : pour les affiches qui montrent plus d'images que le modèle n'en prévoit */
 function ajouterImage(apres) {
   S.calques = S.calques || [];
@@ -733,6 +742,19 @@ function ajouterImage(apres) {
   let n = 1; while (S.calques.some(c => c.n === n)) n++;
   S.calques.push({ n, l: 0.35 });
   choisirPhoto('calque_' + n, () => { planifierApercu(); apres && apres(); });
+}
+/* texte ajouté librement : posé au centre, à écrire puis déplacer dans l'éditeur */
+function ajouterTexte() {
+  S.calques = calquesActifs();
+  if (S.calques.length >= 8) { toast('8 éléments ajoutés au maximum.'); return; }
+  let n = 1; while (S.calques.some(c => c.n === n)) n++;
+  S.calques.push({ n, l: 0.35, t: 'Votre texte' });
+  ED.aSelectionner = 'calque:' + n;
+  sauverBrouillon(); chargerEditeur().then(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  toast('Écrivez votre texte dans le panneau, puis faites-le glisser à sa place.');
+}
+function supprimerTexte(n) {
+  S.calques = (S.calques || []).filter(c => c.n !== n); delete S.retouches['calque:' + n]; sauverBrouillon();
 }
 function supprimerCalque(n) {
   S.calques = (S.calques || []).filter(c => c.n !== n);
@@ -1763,7 +1785,7 @@ async function chargerEditeur(garderSel) {
   cadre.style.width = Math.min(cadre.parentElement.clientWidth || 360, hMax * S.m.largeur / S.m.hauteur) + 'px';
   ajusterCadre(cadre); cadre.classList.add('charge');
   clearTimeout(minuteurApercu); await rafraichirApercu();
-  const index = garderSel && ED.sel ? ED.sel.getAttribute('data-ri') : null;
+  const index = ED.aSelectionner || (garderSel && ED.sel ? ED.sel.getAttribute('data-ri') : null); ED.aSelectionner = null;
   await new Promise(ok => { f.onload = ok; f.srcdoc = S.apercuHtml; setTimeout(ok, 8000); });
   cadre.classList.remove('charge');
   const doc = f.contentDocument; ED.doc = doc;
@@ -1870,7 +1892,7 @@ function nuancier(actuelle, choisir, avecAucun) {
 function decrireElement(e) {
   const txt = (e.textContent || '').replace(/\s+/g, ' ').trim();
   const st = e.ownerDocument.defaultView.getComputedStyle(e);
-  if (e.hasAttribute('data-calque')) return 'Image ajoutée';
+  if (e.hasAttribute('data-calque')) return e.tagName === 'IMG' ? 'Image ajoutée' : 'Texte ajouté';
   if (e.tagName === 'IMG' || st.backgroundImage.includes('url(')) return 'Image ou photo';
   if (txt) return '« ' + (txt.length > 34 ? txt.slice(0, 34) + '…' : txt) + ' »';
   if (e instanceof e.ownerDocument.defaultView.SVGElement) return 'Icône ou forme';
@@ -1892,8 +1914,9 @@ function panneauEditeur() {
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Principale'), nuancier(S.couleurs.principale, c => { if (c) { S.couleurs.principale = c; chargerEditeur(); } })),
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Accent'), nuancier(S.couleurs.accent, c => { if (c) { S.couleurs.accent = c; chargerEditeur(); } })),
       el('div', { class: 'ligne-ed' }, el('span', {}, 'Arrière-plan'), nuancier((S.retouches['@fond'] || {}).f, c => { memoriser(); if (c) S.retouches['@fond'] = { f: c }; else delete S.retouches['@fond']; edAppliquer(); panneauEditeur(); }, true)),
-      el('h3', { style: 'margin-top:6px' }, 'Une image en plus'),
-      el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Logo partenaire, produit, photo… Elle se place au centre : faites-la glisser et réglez sa taille.'),
+      el('h3', { style: 'margin-top:6px' }, 'Ajouter un élément'),
+      el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Un texte, un logo partenaire, un produit, une photo… Il se place au centre : faites-le glisser et réglez sa taille.'),
+      el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: ajouterTexte }, '+ Ajouter un texte'),
       el('div', { class: 'deux' }, el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: () => ajouterImage(() => chargerEditeur()) }, '+ Ajouter une image'),
         el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: ajouterCodeQR }, '+ Code QR WhatsApp')),
       outilsGlobaux);
@@ -1919,10 +1942,22 @@ function panneauEditeur() {
   p.append(curseur('Taille', 20, 250, 1, Math.round((r.s || 1) * 100), v => `Taille ${v} %`, (rr, v) => { if (v === 100) delete rr.s; else rr.s = v / 100; }));
   p.append(curseur('Rotation', -180, 180, 1, r.r || 0, v => `Rotation ${v}°`, (rr, v) => { if (!v) delete rr.r; else rr.r = v; }));
   p.append(curseur('Opacité', 5, 100, 1, Math.round((r.o ?? 1) * 100), v => `Opacité ${v} %`, (rr, v) => { if (v >= 100) delete rr.o; else rr.o = v / 100; }));
+  const basculerMiroir = axe => { memoriser(); const rr = retouche(e, true); let m = (rr.m || '').replace(axe, ''); if (!(r.m || '').includes(axe)) m += axe; m = ['h', 'v'].filter(a => m.includes(a)).join(''); if (m) rr.m = m; else delete rr.m; edAppliquer(); panneauEditeur(); };
+  p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Retourner'), el('div', { class: 'outils' },
+    el('button', { type: 'button', class: (r.m || '').includes('h') ? 'on' : '', onclick: () => basculerMiroir('h') }, '⇆ Gauche-droite'),
+    el('button', { type: 'button', class: (r.m || '').includes('v') ? 'on' : '', onclick: () => basculerMiroir('v') }, '⇅ Haut-bas'))));
   p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Plan'), el('div', { class: 'outils' },
     el('button', { type: 'button', class: r.z === 1 ? 'on' : '', onclick: () => regler('z', r.z === 1 ? null : 1) }, 'Au premier plan'),
     el('button', { type: 'button', class: r.z === -1 ? 'on' : '', onclick: () => regler('z', r.z === -1 ? null : -1) }, 'À l\'arrière'))));
-  if (e.hasAttribute('data-calque')) {
+  if (e.hasAttribute('data-calque') && e.tagName !== 'IMG') {
+    const n = +e.getAttribute('data-calque'), cq = (S.calques || []).find(c => c.n === n);
+    const ta = el('textarea', { rows: 2, maxlength: 240, 'aria-label': 'Texte', style: 'width:100%;border-radius:12px;border:1px solid var(--ligne-2);background:var(--surface-2);color:inherit;padding:10px 12px;font:inherit;font-size:15px;resize:vertical' });
+    ta.value = cq ? cq.t : '';
+    ta.addEventListener('input', () => { if (!cq) return; cq.t = ta.value.trim() ? ta.value : ' '; e.innerText = ta.value; majSelection(); sauverBrouillon(); });
+    p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Votre texte'), ta));
+    p.append(el('div', { class: 'outils' }, el('button', { type: 'button', onclick: () => { if (!confirm('Supprimer ce texte ?')) return; supprimerTexte(n); ED.sel = null; chargerEditeur(); } }, 'Supprimer le texte')));
+  }
+  if (e.hasAttribute('data-calque') && e.tagName === 'IMG') {
     const n = +e.getAttribute('data-calque');
     p.append(el('div', { class: 'outils' },
       el('button', { type: 'button', onclick: () => ouvrirRetouche('calque_' + n, () => chargerEditeur(true), false) }, 'Retoucher l\'image'),
@@ -1955,9 +1990,17 @@ function panneauEditeur() {
         el('button', { type: 'button', class: (r.fd || null) === v ? 'on' : '', onclick: () => { memoriser(); const rr = retouche(e, true); if (v) rr.fd = v; else { delete rr.fd; delete rr.fl2; } edAppliquer(); panneauEditeur(); } }, t)))));
     if (r.fd && r.fd !== 'c') p.append(curseur('Longueur du fondu', 10, 90, 1, r.fl2 || 45, v => `Fondu ${v} %`, (rr, v) => { rr.fl2 = v; }));
   }
-  // styles de texte : contour, ombre, dégradé
+  // styles de texte : police, contour, ombre, dégradé
   if (aTexte) {
     p.append(el('h3', { style: 'margin-top:4px' }, 'Style du texte'));
+    const POLICES_ED = ['Poppins', 'Montserrat', 'Anton', 'Archivo Black', 'Playfair Display', 'Lilita One', 'Caveat', 'Great Vibes'];
+    p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Police'), el('div', { class: 'outils polices' },
+      el('button', { type: 'button', class: !r.ff ? 'on' : '', onclick: () => regler('ff', null) }, 'D\'origine'),
+      ...POLICES_ED.map(f => el('button', { type: 'button', class: r.ff === f ? 'on' : '', style: `font-family:'Ap ${f}';font-size:${['Caveat', 'Great Vibes'].includes(f) ? 19 : 15}px`, onclick: () => regler('ff', f) }, f)))));
+    p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Écriture'), el('div', { class: 'outils' },
+      el('button', { type: 'button', class: r.fw === 900 ? 'on' : '', style: 'font-weight:900', onclick: () => regler('fw', r.fw === 900 ? null : 900) }, 'Gras'),
+      el('button', { type: 'button', class: r.fw === 400 ? 'on' : '', style: 'font-weight:400', onclick: () => regler('fw', r.fw === 400 ? null : 400) }, 'Fin'),
+      el('button', { type: 'button', class: r.fi === 1 ? 'on' : '', style: 'font-style:italic', onclick: () => regler('fi', r.fi === 1 ? (2) : 1) }, 'Italique'))));
     p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Contour'), nuancier(r.tc, c => { memoriser(); const rr = retouche(e, true); if (c) { rr.tc = c; rr.tw = rr.tw || 3; } else { delete rr.tc; delete rr.tw; } edAppliquer(); panneauEditeur(); }, true)));
     if (r.tc) p.append(curseur('Épaisseur', 1, 12, 1, r.tw || 3, v => `Épaisseur ${v} px`, (rr, v) => { rr.tw = v; }));
     p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Ombre'), el('div', { class: 'outils' },

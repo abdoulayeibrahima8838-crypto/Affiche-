@@ -55,7 +55,7 @@ except ImportError:
 
 from effets import AMBIANCES, ELEMENTS, appliquer_effets, lire_effets, marquer_photos
 import creation
-from retouches import appliquer_calques, appliquer_retouches, lire_calques, lire_retouches
+from retouches import POLICES_EDITEUR, appliquer_calques, appliquer_retouches, lire_calques, lire_retouches, polices_utilisees
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 Mo par envoi
@@ -526,6 +526,15 @@ def html_affiche(modele, textes, photos, couleurs, apercu=False, polices_par_url
     return html
 
 
+def ajouter_polices(html, modele, familles, par_url=False):
+    """Charge les polices choisies dans l'éditeur que le modèle n'a pas déjà."""
+    en_plus = tuple(sorted(f for f in familles if f in POLICES and f not in modele.get("polices", [])))
+    if not en_plus:
+        return html
+    css = css_polices_url(en_plus) if par_url else css_polices(en_plus)
+    return html.replace("</head>", f"<style>{css}</style></head>", 1)
+
+
 def journal(message):
     print(f"[affiche] {message}", flush=True)
 
@@ -698,7 +707,10 @@ def apercu():
     calques = lire_calques(d.get("calques"))
     html = appliquer_calques(html, calques, {f"calque_{c['n']}": f"__PHOTO_calque_{c['n']}__" for c in calques},
                              modele["largeur"], modele["hauteur"])
-    html = appliquer_retouches(html, lire_retouches(d.get("retouches")), toujours=True)
+    retouches = lire_retouches(d.get("retouches"))
+    # aperçu : toutes les polices de l'éditeur, pour essayer une police sans recharger
+    html = ajouter_polices(html, modele, set(POLICES_EDITEUR), par_url=True)
+    html = appliquer_retouches(html, retouches, toujours=True)
     script = ("<script>document.fonts.ready.then(()=>{(" + SCRIPT_AJUSTEMENT.strip() + ")();"
               "parent.postMessage('apercu-pret','*')});</script>")
     return html.replace("</body>", script + "</body>")
@@ -1289,6 +1301,7 @@ def _rendu_affiche(cle, modele, textes, couleurs, fichiers, effets, calques, ret
         sources = {f"calque_{c['n']}": preparer_photo(fichiers[f"calque_{c['n']}"])
                    for c in calques if f"calque_{c['n']}" in fichiers}
         html = appliquer_calques(html, calques, sources, modele["largeur"], modele["hauteur"])
+        html = ajouter_polices(html, modele, polices_utilisees(retouches, calques))
         html = appliquer_retouches(html, retouches)
         rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
         job.update(etat="fini", url=f"/static/generated/{nom}")

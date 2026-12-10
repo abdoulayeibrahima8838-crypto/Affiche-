@@ -6,14 +6,18 @@ Un petit script, identique dans l'aperçu et dans le rendu final, applique ces r
 ce que le client voit est ce qu'il obtient.
 """
 
+import html as html_mod
 import json
 import re
+
+# Polices proposées dans l'éditeur (toutes intégrées au serveur)
+POLICES_EDITEUR = ("Poppins", "Montserrat", "Anton", "Archivo Black", "Playfair Display", "Lilita One", "Caveat", "Great Vibes")
 
 COULEUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 CLE = re.compile(r"^(@fond|[a-z0-9._:/-]{1,400})$")
 
 SCRIPT = """<script>(function(){
-function elements(){return Array.prototype.filter.call(document.querySelectorAll('#affiche *, #calques > img'),function(e){
+function elements(){return Array.prototype.filter.call(document.querySelectorAll('#affiche *, #calques > *'),function(e){
   return !e.closest('[id^="fx-"]')&&!e.closest('#sel-cadre');});}
 /* Clé stable : chemin de « balise.classes » avec le rang parmi les frères du même genre.
    Ajouter ou enlever un texte facultatif ailleurs ne décale donc pas les retouches. */
@@ -33,7 +37,11 @@ function appliquer(R){R=R||{};elements().forEach(function(e){
   var i=cle(e);e.setAttribute('data-ri',i);remettre(e);
   var r=R[i];if(!r)return;
   if(r.x||r.y)poser(e,'translate',(r.x||0)+'px '+(r.y||0)+'px');
-  if(r.s&&r.s!==1)poser(e,'scale',String(r.s));
+  var sx=r.s||1,sy=r.s||1;if(r.m&&r.m.indexOf('h')>=0)sx=-sx;if(r.m&&r.m.indexOf('v')>=0)sy=-sy;
+  if(sx!==1||sy!==1)poser(e,'scale',sx+' '+sy);
+  if(r.ff)poser(e,'font-family',"'"+r.ff+"', sans-serif");
+  if(r.fw)poser(e,'font-weight',String(r.fw));
+  if(r.fi)poser(e,'font-style',r.fi===1?'italic':'normal');
   if(r.c){if(e instanceof SVGElement&&e.tagName!=='svg')poser(e,'fill',r.c);else poser(e,'color',r.c);}
   if(r.f){poser(e,'background-color',r.f);poser(e,'background-image','none');}
   if(r.h)poser(e,'visibility','hidden');
@@ -115,6 +123,14 @@ def lire_retouches(brut):
                 v["fd"] = r["fd"]
                 if r.get("fl2"):
                     v["fl2"] = max(10, min(90, round(float(r["fl2"]))))
+            if r.get("m") in ("h", "v", "hv"):
+                v["m"] = r["m"]
+            if r.get("ff") in POLICES_EDITEUR:
+                v["ff"] = r["ff"]
+            if r.get("fw") in (400, 500, 700, 800, 900):
+                v["fw"] = r["fw"]
+            if r.get("fi") in (1, 2):
+                v["fi"] = r["fi"]
             if r.get("to") in (1, 2):
                 v["to"] = r["to"]
             td = r.get("td")
@@ -156,14 +172,30 @@ def lire_calques(brut):
         except (TypeError, ValueError, AttributeError):
             continue
         if 1 <= n <= 20 and n not in [x["n"] for x in sortie]:
-            sortie.append({"n": n, "l": l})
+            texte = str(c.get("t") or "").strip()[:240]
+            sortie.append({"n": n, "l": l, "t": texte} if texte else {"n": n, "l": l})
     return sortie
+
+
+def polices_utilisees(retouches, calques):
+    """Polices à charger en plus de celles du modèle : choisies dans l'éditeur, ou textes ajoutés."""
+    familles = {r["ff"] for r in (retouches or {}).values() if isinstance(r, dict) and r.get("ff") in POLICES_EDITEUR}
+    if any(c.get("t") for c in calques or []):
+        familles.add("Poppins")
+    return familles
 
 
 def appliquer_calques(html, calques, sources, largeur, hauteur):
     """Pose les images ajoutées au-dessus du modèle, centrées au départ ; l'éditeur les déplace ensuite."""
     imgs = []
     for c in calques:
+        if c.get("t"):  # texte ajouté
+            texte = html_mod.escape(c["t"]).replace("\n", "<br>")
+            imgs.append(f'<div data-calque="{c["n"]}" style="position:absolute;left:50%;top:{hauteur // 2}px;transform:translate(-50%,-50%);'
+                        f'width:max-content;max-width:{round(largeur * 0.9)}px;text-align:center;font-family:\'Poppins\',sans-serif;'
+                        f'font-weight:800;font-size:{round(largeur * 0.06)}px;line-height:1.12;color:#fff;'
+                        f'text-shadow:0 3px 12px rgba(0,0,0,.35);white-space:pre-wrap;pointer-events:auto">{texte}</div>')
+            continue
         src = sources.get(f"calque_{c['n']}")
         if not src:
             continue
