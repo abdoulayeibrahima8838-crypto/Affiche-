@@ -214,6 +214,28 @@ h1.grand { font-size: 30px; }
 .recente span { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recente small { font-size: 11px; color: var(--doux-2); }
 .recente.mm { position: relative; }
+.btn-points { margin-left: auto; margin-right: 6px; color: var(--or); }
+#btn-points:not([style*="none"]) ~ #btn-compte #btn-compte-nom { display: none; }
+.carte-modele .vignette { position: relative; }
+.badge-gratuit { position: absolute; top: 8px; left: 8px; font-style: normal; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: #2FBF71; color: #06140C; }
+.solde { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--or); }
+.solde strong { font-size: 34px; line-height: 1.1; color: var(--or); }
+.pack { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne-2); }
+.pack.conseille { border-color: var(--or); box-shadow: var(--halo); }
+.pack-tete { display: flex; align-items: center; justify-content: space-between; font-size: 18px; }
+.pack-tete em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--or); color: #1a1406; }
+.pack-prix { font-size: 24px; font-weight: 800; }
+.pack-prix small { font-size: 13px; font-weight: 500; color: var(--doux-2); }
+.pack ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--doux); display: flex; flex-direction: column; gap: 3px; }
+.bareme, .histo { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; border: 1px solid var(--ligne-2); }
+.bareme div, .histo div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; font-size: 13.5px; background: var(--surface); }
+.bareme div + div, .histo div + div { border-top: 1px solid var(--ligne); }
+.bareme b, .histo b { white-space: nowrap; }
+.histo span { display: flex; flex-direction: column; } .histo small { color: var(--doux-2); font-size: 11.5px; }
+.histo b.plus { color: #2FBF71; }
+.cout-dl { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--ligne-2); font-size: 13.5px; }
+.cout-dl.bloque { border-color: var(--or); }
+.cout-dl .mini-lien { align-self: flex-start; }
 .mm-ouvrir { display: flex; flex-direction: column; gap: 4px; background: none; border: 0; color: inherit; padding: 0; text-align: left; cursor: pointer; font: inherit; }
 .mm-ouvrir img { width: 112px; aspect-ratio: 4/5; object-fit: cover; border-radius: 12px; border: 1px solid var(--or); }
 .mm-ouvrir span { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 112px; }
@@ -417,7 +439,8 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 <section class="ecran actif" id="e-galerie" aria-label="Galerie des modèles">
   <div class="barre">
     <div class="marque"><img src="/static/marque/logo.svg" alt="Affiche+" height="30" style="display:block;height:30px;width:auto"></div>
-    <button class="btn-compte" id="btn-compte" type="button" onclick="ouvrirCompte()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="btn-compte-nom">Mon compte</span></button>
+    <button class="btn-compte btn-points" id="btn-points" type="button" onclick="ouvrirPoints()" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2.2 3-2.2s3 .8 3 2.1-1.2 1.8-3 2.2-3 .9-3 2.3 1.3 2.1 3 2.1 3-.8 3-2.2"/></svg><span id="btn-points-txt">Points</span></button>
+    <button class="btn-compte" id="btn-compte" type="button" onclick="ouvrirCompte()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="btn-compte-nom">Mes infos</span></button>
   </div>
   <div id="invite-compte"></div>
   <div class="titre-bloc">
@@ -518,13 +541,18 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 </section>
 
 <!-- 0. MON COMPTE -->
-<section class="ecran" id="e-compte" aria-label="Mon compte">
-  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Mon compte</span><span style="width:44px"></span></div>
+<section class="ecran" id="e-compte" aria-label="Mes infos">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Mes infos</span><span style="width:44px"></span></div>
   <div class="titre-bloc"><h1>Vos informations, saisies une fois</h1><p class="sous">Elles remplissent chaque nouvelle affiche automatiquement. Vous pourrez toujours les modifier sur une affiche précise.</p></div>
   <div id="compte-form" style="display:flex;flex-direction:column;gap:16px"></div>
   <p class="note" style="font-size:12.5px">Vos informations restent sur cet appareil. Elles ne sont envoyées que pour fabriquer vos affiches.</p>
   <div class="actions" style="flex-direction:column"><button class="btn or" onclick="enregistrerCompte()">Enregistrer mon compte</button>
     <button class="btn" id="btn-compte-effacer" style="display:none" onclick="effacerCompte()">Supprimer mon compte de cet appareil</button></div>
+</section>
+
+<section class="ecran" id="e-points" aria-label="Mes points">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Mes points</span><span style="width:44px"></span></div>
+  <div id="pts-contenu" style="display:flex;flex-direction:column;gap:14px"></div>
 </section>
 
 <!-- 1b. AFFICHE MODÈLE (inspiration) -->
@@ -702,6 +730,13 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <label class="accord" style="font-size:13px"><input type="checkbox" id="adp-couleurs"> Adapter aussi les couleurs et l'ambiance</label>
     <div id="adp-erreur"></div>
     <button class="btn or plein" id="adp-ok" onclick="adapterAffiche()">Adapter l'affiche</button></div>
+</div>
+<div class="feuille" id="feuille-besoin" role="dialog" aria-modal="true" aria-labelledby="besoin-titre">
+  <div class="corps"><div class="poignee"></div>
+    <h2 id="besoin-titre" style="margin:0;font-size:19px">Points nécessaires</h2>
+    <p id="besoin-texte" style="margin:0"></p>
+    <div class="deux"><button class="btn" type="button" onclick="$('feuille-besoin').classList.remove('ouverte')">Plus tard</button><button class="btn or" id="besoin-ok" type="button">Voir les packs</button></div>
+  </div>
 </div>
 <div class="feuille" id="feuille-ia" role="dialog" aria-modal="true" aria-labelledby="ia-titre">
   <div class="corps accord-ia"><div class="poignee"></div>
@@ -1150,7 +1185,8 @@ function afficherGalerie() {
   liste.forEach(m => {
     const req = m.champs.filter(c => c.requis).length;
     g.append(el('button', { class: 'carte-modele', type: 'button', onclick: () => choisirModele(m) },
-      el('span', { class: 'vignette' }, el('img', { src: m.apercu, alt: 'Modèle ' + m.nom, loading: 'lazy' })),
+      el('span', { class: 'vignette' }, el('img', { src: m.apercu, alt: 'Modèle ' + m.nom, loading: 'lazy' }),
+        typeof estGratuit === 'function' && comptesActifs() && estGratuit(m.id) ? el('em', { class: 'badge-gratuit' }, 'Gratuit') : null),
       el('strong', {}, m.nom), el('span', {}, `${req} infos · ${m.photos.length} photo${m.photos.length > 1 ? 's' : ''}`)));
   });
   if (!liste.length) g.append(el('p', { class: 'vide', style: 'grid-column:1/-1' }, 'Aucun modèle ne correspond. Essayez un autre mot.'));
@@ -1710,11 +1746,24 @@ function telechargerDirect() {
   const z = $('dl-choix'); z.innerHTML = '';
   const choix = (titre, texte, action, desactive) => el('button', { class: 'choix', type: 'button', disabled: desactive ? 'disabled' : null, style: desactive ? 'opacity:.5' : '',
     onclick: () => { $('feuille-dl').classList.remove('ouverte'); action(); } }, el('span', {}, el('strong', {}, titre), el('span', { class: 'p' }, texte)));
+  // prix du téléchargement (comptes activés)
+  const cout = typeof coutTelechargement === 'function' ? coutTelechargement() : null;
+  if (cout) {
+    z.append(el('div', { class: 'cout-dl' + (cout.bloque ? ' bloque' : '') }, el('strong', {}, cout.gratuit ? 'Affiche gratuite' : 'Prix du téléchargement'), el('span', {}, cout.texte),
+      cout.gratuit && POINTS.compte && POINTS.compte.points >= POINTS.tarifs.points_affiche
+        ? el('button', { class: 'mini-lien', type: 'button', onclick: () => { S.payer = true; telechargerDirect(); } }, `Sans la mention : ${pts(POINTS.tarifs.points_affiche)}`) : null,
+      S.payer ? el('button', { class: 'mini-lien', type: 'button', onclick: () => { S.payer = false; telechargerDirect(); } }, 'Revenir à la version gratuite') : null));
+    if (cout.bloque) {
+      z.append(el('button', { class: 'btn or plein', type: 'button', onclick: () => { $('feuille-dl').classList.remove('ouverte'); ouvrirPoints(); } },
+        cout.bloque === 'connexion' ? 'Créer mon compte ou me connecter' : 'Acheter des points'));
+      $('feuille-dl').classList.add('ouverte'); return;
+    }
+  }
   z.append(
     choix('Télécharger tel quel', 'Tout de suite, sans relecture. Vérifiez vous-même l\'orthographe, les dates et les prix.', () => { S.telechargerApres = true; creer(); }),
     dejaRelue
       ? choix('Revoir la relecture puis télécharger', 'Claude a déjà relu ces textes : retrouvez ses propositions, puis créez.', () => { S.telechargerApres = true; aller('e-verif'); afficherDiagnostic(); })
-      : choix('Faire relire par Claude d\'abord', reste ? `Orthographe, dates, prix, ambiance conseillée. Puis téléchargement. IA : ${(CAPA.prix_ia || 100)} F. (${reste} relecture${reste > 1 ? 's' : ''} restante${reste > 1 ? 's' : ''})` : 'Plus de relecture disponible pour cette affiche.',
+      : choix('Faire relire par Claude d\'abord', reste ? `Orthographe, dates, prix, ambiance conseillée. Puis téléchargement. IA : ${typeof pts === 'function' && comptesActifs() ? pts(coutIA('/verifier')) : '100 F'}. (${reste} relecture${reste > 1 ? 's' : ''} restante${reste > 1 ? 's' : ''})` : 'Plus de relecture disponible pour cette affiche.',
           () => { S.telechargerApres = true; ouvrirVerif(); }, !reste));
   $('feuille-dl').classList.add('ouverte');
 }
@@ -1735,6 +1784,7 @@ async function creer() {
   const debut = Date.now();
   try {
     const fd = new FormData(); fd.append('modele', S.m.id);
+    if (typeof idAffiche === 'function') { fd.append('affiche_id', idAffiche()); fd.append('payer', S.payer ? '1' : '0'); }
     S.m.champs.forEach(ch => fd.append(ch.cle, S.textes[ch.cle] || ''));
     // lignes ajoutées aux listes
     listesDe().forEach(li => { for (let i = li.base + 1; i <= nbLignes(li); i++) li.suffixes.forEach(sf => { const k = li.prefixe + i + sf; fd.append(k, S.textes[k] || ''); }); });
@@ -1760,6 +1810,7 @@ async function creer() {
     if (!r.ok) throw new Error('La création prend trop de temps. Réessayez dans un moment.');
     clearInterval(anim);
     S.verifie = true; S.resultat = r.url; sauverBrouillon();
+    if (typeof rechargerPoints === 'function') rechargerPoints();
     $('res-img').src = r.url; $('res-dl').href = r.url;
     $('res-temps').textContent = (n => `Créée en ${n} seconde${n > 1 ? 's' : ''}`)(Math.max(1, Math.round((Date.now() - debut) / 1000)));
     if (attenteSeule && pile[pile.length - 1] === 'e-verif') { pile[pile.length - 1] = 'e-resultat'; history.replaceState({ id: 'e-resultat' }, ''); aller('e-resultat', true); }
@@ -1909,7 +1960,7 @@ async function relireCouleursLogo() {
 function clarte(hex) { const v = parseInt(hex.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255; }
 function appliquerCouleursLogo() {
   const c = S.couleursLogo || [];
-  if (!c.length) { toast('Ajoutez votre logo (ou enregistrez-le dans Mon compte) pour reprendre ses couleurs.'); return; }
+  if (!c.length) { toast('Ajoutez votre logo (ou enregistrez-le dans Mes infos) pour reprendre ses couleurs.'); return; }
   // principale : la plus présente ; accent : celle qui contraste le plus avec elle
   const principale = c[0], accent = c.slice(1).sort((a, b) => Math.abs(clarte(b) - clarte(principale)) - Math.abs(clarte(a) - clarte(principale)))[0] || (clarte(principale) > .5 ? '#111111' : '#FFFFFF');
   S.couleurs.principale = principale; S.couleurs.accent = accent; sauverBrouillon && sauverBrouillon();
@@ -2222,7 +2273,7 @@ async function chargerCompte() {
 function majBoutonCompte() {
   const b = $('btn-compte-nom'), inv = $('invite-compte'); if (!b) return;
   const nom = COMPTE && (COMPTE.infos.marque || COMPTE.infos.responsable);
-  b.textContent = nom || 'Créer mon compte';
+  b.textContent = nom || 'Mes infos';
   const btn = $('btn-compte'); btn.querySelector('img') && btn.querySelector('img').remove();
   if (COMPTE && COMPTE.logo) btn.prepend(el('img', { src: URL.createObjectURL(COMPTE.logo), alt: '' }));
   inv.innerHTML = '';
@@ -2396,6 +2447,6 @@ function reprendreBrouillon(b, m) {
 window.addEventListener('message', e => { if (e.data === 'apercu-pret') document.querySelectorAll('.apercu-cadre').forEach(c => c.classList.remove('charge')); });
 chargerModeles();
 </script>
-<script src="/static/js/rapide.js?v=14"></script>
+<script src="/static/js/rapide.js?v=16"></script>
 </body>
 </html>

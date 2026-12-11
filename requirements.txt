@@ -11,3 +11,4 @@ pillow-heif>=0.18
 opencv-python-headless>=4.9
 qrcode>=7.4
 imageio-ffmpeg>=0.5
+psycopg[binary]>=3.1

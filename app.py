@@ -61,6 +61,12 @@ from retouches import POLICES_EDITEUR, appliquer_calques, appliquer_retouches, l
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 Mo par envoi
 
+# comptes, points et packs (voir comptes.py)
+import comptes  # noqa: E402
+app.register_blueprint(comptes.bp)
+app.before_request(comptes.controler)
+app.after_request(comptes.apres)
+
 RACINE = app.root_path
 DOSSIER_MODELES = os.path.join(RACINE, "posters")
 DOSSIER_POLICES = os.path.join(RACINE, "static", "fonts")
@@ -1362,10 +1368,36 @@ def _rendu_affiche(cle, modele, textes, couleurs, fichiers, effets, calques, ret
         html = ajouter_polices(html, modele, polices_utilisees(retouches, calques))
         html = appliquer_retouches(html, retouches)
         rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
+        if job.get("mention"):
+            ajouter_mention(os.path.join(DOSSIER_SORTIE, nom))
         job.update(etat="fini", url=f"/static/generated/{nom}")
     except Exception as e:
         app.logger.exception("Échec de génération")
+        if job.get("debit"):  # création ratée : les points reviennent
+            try:
+                comptes.crediter(job["debit"], comptes.POINTS_AFFICHE, "Remboursement : création non aboutie")
+            except Exception:
+                pass
         job.update(etat="erreur", erreur=f"La création n'a pas abouti ({e}). Réessayez.")
+
+
+def ajouter_mention(chemin):
+    """Affiche gratuite : petite mention « Fait avec Affiche+ » en bas à droite."""
+    im = Image.open(chemin).convert("RGB")
+    w, h = im.size
+    taille = max(12, w // 85)
+    try:
+        police = ImageFont.truetype("DejaVuSans-Bold.ttf", taille)
+    except OSError:
+        police = ImageFont.load_default()
+    texte = "Fait avec Affiche+"
+    d = ImageDraw.Draw(im, "RGBA")
+    l, t, r, b = d.textbbox((0, 0), texte, font=police)
+    m = taille // 2
+    x, y = w - (r - l) - 3 * m, h - (b - t) - 3 * m
+    d.rounded_rectangle((x - m, y - m // 2, x + (r - l) + m, y + (b - t) + m), radius=taille // 2, fill=(0, 0, 0, 120))
+    d.text((x - l, y - t + m // 4), texte, font=police, fill=(255, 255, 255, 235))
+    im.save(chemin, quality=92)
 
 
 @app.route("/generate", methods=["POST"])
@@ -1392,8 +1424,26 @@ def generer():
             f = request.files.get(k)
             if f and f.filename:
                 fichiers[k] = SimpleNamespace(stream=io.BytesIO(f.read()), filename=f.filename)
+        # facturation : affiche gratuite du mois (modèle simple, avec mention), ou 20 points
+        mention, debit = False, None
+        if comptes.BASE_OK:
+            c = comptes.compte_courant()
+            appareil = request.headers.get("X-Appareil", "")[:64]
+            affiche_id = re.sub(r"[^a-zA-Z0-9-]", "", request.form.get("affiche_id", ""))[:40]
+            payer = request.form.get("payer") == "1"
+            if modele["id"] in comptes.MODELES_GRATUITS and not payer and comptes.gratuites_restantes(c, appareil) > 0:
+                mention = True
+                comptes.utiliser_gratuite(c, appareil)
+            elif not c:
+                return comptes.erreur("connexion", "Ce téléchargement demande un compte : créez-le en 1 minute (10 points offerts).", 401)
+            elif comptes.deja_payee(c["id"], affiche_id):
+                pass  # même affiche corrigée dans les 24 h
+            elif comptes.debiter(c["id"], comptes.POINTS_AFFICHE, "Affiche « " + modele["nom"] + " »", "affiche:" + affiche_id if affiche_id else None):
+                debit = c["id"]
+            else:
+                return comptes.erreur("points", f"Il faut {comptes.POINTS_AFFICHE} points pour télécharger cette affiche ; votre solde est de {c['points']}.", 402)
         cle = uuid.uuid4().hex[:12]
-        RENDUS[cle] = {"etat": "en_cours", "debut": time.time()}
+        RENDUS[cle] = {"etat": "en_cours", "debut": time.time(), "mention": mention, "debit": debit}
         for k in [k for k, v in RENDUS.items() if time.time() - v["debut"] > 3600]:
             RENDUS.pop(k, None)
         threading.Thread(target=_rendu_affiche, daemon=True, args=(
@@ -1410,7 +1460,7 @@ def suivi_rendu(cle):
     job = RENDUS.get(cle)
     if not job:
         return jsonify({"etat": "erreur", "erreur": "Le serveur a redémarré pendant la création. Relancez-la."}), 404
-    return jsonify({k: v for k, v in job.items() if k != "debut"})
+    return jsonify({k: v for k, v in job.items() if k not in ("debut", "debit")})
 
 
 # ---------- Déclinaisons, export imprimeur, effacement d'objet ----------
