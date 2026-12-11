@@ -37,6 +37,7 @@ import json
 import os
 import queue
 import sys
+import tempfile
 import threading
 import time
 import uuid
@@ -1445,6 +1446,95 @@ def lire_image_envoyee():
     return im
 
 
+# ---------- Vidéo courte pour le statut WhatsApp (MP4, sans IA) ----------
+VIDEO_STYLES = ("zoom", "eclat", "glisse")
+
+
+def animer_affiche(affiche, style="zoom", largeur=720, hauteur=1280, fps=24, duree=7.0):
+    """Petite vidéo verticale : apparition, zoom lent et reflet lumineux qui balaie l'affiche."""
+    import subprocess
+    import cv2
+    import imageio_ffmpeg
+    affiche = affiche.convert("RGB")
+    fond = poser_sur_fond(affiche, largeur, hauteur, 0.0)  # fond flouté plein cadre
+    fond = np.array(Image.blend(fond, Image.new("RGB", fond.size, (0, 0, 0)), 0.25))[:, :, ::-1].copy()
+    w = int(largeur * 0.9)
+    r = min(w / affiche.width, (hauteur * 0.8) / affiche.height)
+    pw, ph = round(affiche.width * r), round(affiche.height * r)
+    poster = np.array(affiche.resize((pw, ph), Image.LANCZOS))[:, :, ::-1].copy()
+    # ombre douce sous l'affiche, dessinée une seule fois
+    ombre = np.zeros((hauteur, largeur), np.uint8)
+    x0, y0 = (largeur - pw) // 2, (hauteur - ph) // 2
+    cv2.rectangle(ombre, (x0 + 6, y0 + 18), (x0 + pw - 6, y0 + ph + 18), 255, -1)
+    ombre = cv2.GaussianBlur(ombre, (0, 0), 22)
+    fond = (fond.astype(np.uint16) * (255 - (ombre.astype(np.uint16) * 6 // 10))[:, :, None] // 255).astype(np.uint8)
+    # bande de lumière diagonale (précalculée)
+    bande_l = int(pw * 0.35)
+    diag = np.add.outer(np.arange(ph), np.arange(pw)).astype(np.int32)
+    n = int(fps * duree)
+    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{largeur}x{hauteur}",
+           "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "pipe:1"]
+    sortie = tempfile.NamedTemporaryFile(suffix=".mp4", delete=False); sortie.close()
+    cmd[-1] = sortie.name
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    try:
+        for i in range(n):
+            t = i / fps
+            # échelle : apparition rapide (0 → 0,6 s) puis zoom très lent
+            if style == "glisse":
+                ap = min(1.0, t / 0.8); ap = 1 - (1 - ap) ** 3
+                k, dy = 1.0 + 0.04 * (t / duree), (1 - ap) * hauteur * 0.6
+            else:
+                ap = min(1.0, t / 0.6); ap = 1 - (1 - ap) ** 3
+                k, dy = (0.82 + 0.18 * ap) * (1.0 + 0.06 * (t / duree)), 0.0
+            M = np.float32([[k, 0, largeur / 2 - k * pw / 2], [0, k, hauteur / 2 - k * ph / 2 + dy]])
+            img = fond.copy()
+            calque = cv2.warpAffine(poster, M, (largeur, hauteur), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+            masque = cv2.warpAffine(np.full((ph, pw), 255, np.uint8), M, (largeur, hauteur), flags=cv2.INTER_LINEAR)
+            if ap < 1:
+                masque = (masque.astype(np.uint16) * int(255 * min(1, t / 0.4)) // 255).astype(np.uint8)
+            m3 = cv2.merge([masque, masque, masque])
+            img = cv2.add(cv2.multiply(img, 255 - m3, scale=1 / 255), cv2.multiply(calque, m3, scale=1 / 255))
+            # reflet : passe à 1,2 s puis à 4,5 s (style « éclat » : plus large et plus fort)
+            for debut in ((1.2, 4.5) if style == "eclat" else (1.6,)):
+                if debut <= t <= debut + 0.9:
+                    pos = int((t - debut) / 0.9 * (pw + ph + bande_l)) - bande_l
+                    d = np.abs(diag - pos)
+                    lum = np.clip(1 - d / (bande_l / 2), 0, 1) * (0.45 if style == "eclat" else 0.3)
+                    lum = (lum * 255).astype(np.uint8)
+                    lum = cv2.warpAffine(lum, M, (largeur, hauteur))
+                    img = cv2.add(img, cv2.merge([lum, lum, lum]))
+            proc.stdin.write(img.tobytes())
+        proc.stdin.close()
+        if proc.wait(timeout=120) != 0:
+            raise RuntimeError("Encodage vidéo impossible.")
+    except Exception:
+        proc.kill()
+        os.unlink(sortie.name)
+        raise
+    return sortie.name
+
+
+@app.route("/animer", methods=["POST"])
+def animer():
+    from flask import send_file
+    try:
+        style = request.form.get("style", "zoom")
+        if style not in VIDEO_STYLES:
+            style = "zoom"
+        chemin = animer_affiche(lire_image_envoyee(), style)
+    except ValueError as e:
+        return jsonify({"ok": False, "error": str(e)}), 400
+    except Exception:
+        app.logger.exception("Échec de la vidéo")
+        return jsonify({"ok": False, "error": "La vidéo n'a pas pu être préparée. Réessayez."}), 500
+    with open(chemin, "rb") as f:
+        donnees = f.read()
+    os.unlink(chemin)
+    journal(f"vidéo statut ({style})")
+    return send_file(io.BytesIO(donnees), mimetype="video/mp4", as_attachment=True, download_name="affiche-statut.mp4")
+
+
 @app.route("/decliner", methods=["POST"])
 def decliner():
     """Même affiche dans un autre format (carré, statut, bannière), sans rien couper."""
@@ -1737,6 +1827,7 @@ Actions possibles :
   sw, sh = étirer en largeur ou en hauteur seulement (formes, bandes, cadres, images ; 0.2 à 4) ; c = couleur du texte ou de la forme ;
   ta = alignement du texte (l, c, r) ; ls = espacement des lettres en em (-0.1 à 0.6) ; lh = interligne (0.7 à 2.5) ; arc = texte courbé en degrés (-180 à 180, positif = vers le haut) ;
   bz, bx, by = recadrer une photo dans sa place (zoom 1 à 4, position 0 à 1) ;
+  ds = ombre portée (1 douce, 2 forte, 3 lueur blanche) ; bg = couleur de pastille derrière un texte ;
   f = couleur du fond du bloc ; h = 1 pour masquer, 0 pour réafficher ; r = rotation en degrés ; o = opacité 0.05 à 1 ;
   ff = police parmi Poppins, Montserrat, Anton, Archivo Black, Playfair Display, Lilita One, Caveat, Great Vibes ;
   fw = graisse 400 ou 900 ; fi = 1 italique ; m = "h", "v" ou "hv" pour retourner en miroir, "" pour annuler ;
@@ -1780,7 +1871,7 @@ def chat_editeur():
     cles_ok = {e["cle"] for e in elements} | {"@fond"}
     zones_ = {ch["cle"]: {"role": ch["label"], "max": ch["max"], "valeur": str((d.get("textes") or {}).get(ch["cle"], ""))[:400]} for ch in m["champs"]}
     historique = [{"de": str(h.get("de", ""))[:10], "texte": str(h.get("texte", ""))[:400]} for h in (d.get("historique") or [])[-8:]]
-    proprietes_retouche = {k: {} for k in ("x", "y", "s", "sw", "sh", "c", "f", "h", "r", "o", "ff", "fw", "fi", "m", "tc", "tw", "to", "td", "z", "ta", "ls", "lh", "arc", "bz", "bx", "by", "reset")}
+    proprietes_retouche = {k: {} for k in ("x", "y", "s", "sw", "sh", "c", "f", "h", "r", "o", "ff", "fw", "fi", "m", "tc", "tw", "to", "td", "z", "ta", "ls", "lh", "arc", "bz", "bx", "by", "ds", "bg", "reset")}
     outil = {"name": "modifier_affiche", "description": "Modifications à appliquer à l'affiche, et réponse au client.", "input_schema": {
         "type": "object", "properties": {
             "reponse": {"type": "string", "description": "Une ou deux phrases au client : ce qui a été fait, ou la question à poser."},

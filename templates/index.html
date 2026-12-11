@@ -617,6 +617,12 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
       <button class="btn" onclick="decliner('story')">Statut WhatsApp</button>
       <button class="btn" onclick="decliner('paysage')">Bannière</button>
     </div>
+    <span class="surtitre" style="margin-top:6px">Vidéo pour le statut WhatsApp · 7 s</span>
+    <div class="grille-corr">
+      <button class="btn" onclick="animer('zoom')">Zoom doux</button>
+      <button class="btn" onclick="animer('eclat')">Reflet brillant</button>
+      <button class="btn" onclick="animer('glisse')">Arrivée par le bas</button>
+    </div>
     <span class="surtitre" style="margin-top:6px">Pour l'imprimeur · PDF</span>
     <div class="grille-corr">
       <button class="btn" onclick="imprimeur('A5')">A5 · flyer</button>
@@ -703,6 +709,17 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <div class="barre" style="min-height:auto"><h2 id="elts-titre" style="margin:0;font-size:19px">Ajouter un élément</h2><button class="mini-lien" onclick="$('feuille-elements').classList.remove('ouverte')">Fermer</button></div>
     <div class="ex-puces" id="elts-cats"></div>
     <div class="elts-grille" id="elts-grille"></div>
+  </div>
+</div>
+<div class="feuille" id="feuille-video" role="dialog" aria-modal="true" aria-labelledby="video-titre">
+  <div class="corps"><div class="poignee"></div>
+    <div class="barre" style="min-height:auto"><h2 id="video-titre" style="margin:0;font-size:19px">Votre vidéo de statut</h2><button class="mini-lien" onclick="$('feuille-video').classList.remove('ouverte'); $('video-apercu').pause()">Fermer</button></div>
+    <video id="video-apercu" playsinline muted loop controls style="width:100%;max-height:52vh;border-radius:14px;background:#000"></video>
+    <div class="grille-corr" style="grid-template-columns:1fr 1fr">
+      <button class="btn or" type="button" onclick="partagerVideo()">Envoyer sur WhatsApp</button>
+      <a class="btn" id="video-dl" href="#" download="affiche-statut.mp4" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Enregistrer</a>
+    </div>
+    <p class="sous" style="font-size:12.5px;margin:0">7 secondes, format vertical. Dans WhatsApp : Statut → choisir la vidéo.</p>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -1763,6 +1780,26 @@ function decliner(f) {
   const noms = { carre: 'carré', story: 'statut WhatsApp', paysage: 'bannière' };
   telechargerDepuis('/decliner', { format: f }, `affiche-${f}.jpg`, `Préparation du format ${noms[f]}…`);
 }
+let VIDEO = null;
+async function animer(st) {
+  toast('Préparation de la vidéo (environ 30 secondes)…');
+  try {
+    const fd = new FormData(); fd.append('image', await (await fetch(S.resultat)).blob(), 'affiche.jpg'); fd.append('style', st);
+    const r = await fetch('/animer', { method: 'POST', body: fd });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Vidéo impossible.'); }
+    const blob = await r.blob();
+    if (VIDEO) URL.revokeObjectURL(VIDEO.url);
+    VIDEO = { blob, url: URL.createObjectURL(blob), nom: `affiche-statut-${st}.mp4` };
+    const v = $('video-apercu'); v.src = VIDEO.url; v.play().catch(() => {});
+    $('video-dl').href = VIDEO.url; $('video-dl').download = VIDEO.nom;
+    $('feuille-video').classList.add('ouverte');
+  } catch (e) { toast(e.message || 'Vidéo impossible. Réessayez.'); }
+}
+async function partagerVideo() {
+  const f = new File([VIDEO.blob], VIDEO.nom, { type: 'video/mp4' });
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  $('video-dl').click();
+}
 function imprimeur(p) {
   const img = $('res-img'), mm = { A5: 210, A4: 297, A3: 420, A2: 594 }[p];
   const dpi = Math.round(Math.max(img.naturalWidth, img.naturalHeight) / (mm / 25.4));
@@ -2324,6 +2361,6 @@ function reprendreBrouillon(b, m) {
 window.addEventListener('message', e => { if (e.data === 'apercu-pret') document.querySelectorAll('.apercu-cadre').forEach(c => c.classList.remove('charge')); });
 chargerModeles();
 </script>
-<script src="/static/js/rapide.js?v=11"></script>
+<script src="/static/js/rapide.js?v=12"></script>
 </body>
 </html>

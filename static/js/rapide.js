@@ -726,6 +726,20 @@ function sectionsSelection(p, e, r, { image, aTexte, curseur }) {
           el('button', { type: 'button', class: (r.fr || null) === v ? 'on' : '', onclick: () => regler('fr', v) }, t))));
     }
   }
+  // aligner sur l'affiche (marge de 5 %)
+  const aligner = (axe, ou) => {
+    memoriser(); const rr = retouche(e, true), b = e.getBoundingClientRect(), W = S.m.largeur, H = S.m.hauteur, m = Math.round(W * 0.05);
+    if (axe === 'x') { const cible = ou === 0 ? m : ou === 1 ? (W - b.width) / 2 : W - m - b.width; rr.x = Math.round((rr.x || 0) + cible - b.left); if (!rr.x) delete rr.x; }
+    else { const cible = ou === 0 ? m : ou === 1 ? (H - b.height) / 2 : H - m - b.height; rr.y = Math.round((rr.y || 0) + cible - b.top); if (!rr.y) delete rr.y; }
+    edAppliquer(); panneauEditeur(); sauverBrouillon();
+  };
+  if (!r.k) p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Aligner sur l\'affiche'), el('div', { class: 'outils' },
+    el('button', { type: 'button', onclick: () => aligner('x', 0) }, '⇤ Gauche'), el('button', { type: 'button', onclick: () => aligner('x', 1) }, 'Centre'), el('button', { type: 'button', onclick: () => aligner('x', 2) }, 'Droite ⇥'),
+    el('button', { type: 'button', onclick: () => aligner('y', 0) }, '⤒ Haut'), el('button', { type: 'button', onclick: () => aligner('y', 1) }, 'Milieu'), el('button', { type: 'button', onclick: () => aligner('y', 2) }, 'Bas ⤓'))));
+  // ombre portée ou lueur : formes, images, éléments, textes
+  p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Ombre portée'), el('div', { class: 'outils' },
+    ...[[null, 'Aucune'], [1, 'Douce'], [2, 'Forte'], [3, 'Lueur blanche']].map(([v, t]) => el('button', { type: 'button', class: (r.ds || null) === v ? 'on' : '', onclick: () => regler('ds', v) }, t)))));
+  if (aTexte) p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Pastille derrière le texte'), nuancier(r.bg, c => regler('bg', c), true)));
   // texte avancé : alignement, espacement, interligne, arc
   if (aTexte) {
     p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Alignement'), el('div', { class: 'outils' },
