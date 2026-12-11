@@ -8,7 +8,12 @@ ce que le client voit est ce qu'il obtient.
 
 import html as html_mod
 import json
+import os
 import re
+
+# Bibliothèque d'éléments (formes, flèches, étiquettes, pictogrammes) : même fichier pour l'aperçu et le rendu
+with open(os.path.join(os.path.dirname(__file__), "static", "elements.json"), encoding="utf-8") as _f:
+    ELEMENTS_BIBLIO = json.load(_f)
 
 # Polices proposées dans l'éditeur (toutes intégrées au serveur)
 POLICES_EDITEUR = ("Poppins", "Montserrat", "Anton", "Archivo Black", "Playfair Display", "Lilita One", "Caveat", "Great Vibes")
@@ -18,7 +23,7 @@ CLE = re.compile(r"^(@fond|[a-z0-9._:/-]{1,400})$")
 
 SCRIPT = """<script>(function(){
 function elements(){return Array.prototype.filter.call(document.querySelectorAll('#affiche *, #calques > *'),function(e){
-  return !e.closest('[id^="fx-"]')&&!e.closest('#sel-cadre');});}
+  return !e.closest('[id^="fx-"]')&&!e.closest('#sel-cadre')&&!(e.parentElement&&e.parentElement.closest('[data-calque],[data-arc]'));});}
 /* Clé stable : chemin de « balise.classes » avec le rang parmi les frères du même genre.
    Ajouter ou enlever un texte facultatif ailleurs ne décale donc pas les retouches. */
 function genre(e){return e.tagName.toLowerCase()+'.'+Array.prototype.filter.call(e.classList,function(c){return c!=='fit';}).sort().join('.');}
@@ -33,9 +38,19 @@ function poser(e,p,v){var o=JSON.parse(e.getAttribute('data-ro')||'{}');
 function remettre(e){var o=JSON.parse(e.getAttribute('data-ro')||'{}');
   Object.keys(o).forEach(function(p){if(o[p][0])e.style.setProperty(p,o[p][0],o[p][1]);else e.style.removeProperty(p);});
   e.removeAttribute('data-ro');}
+/* texte en arc : le texte est redessiné sur un chemin courbe (SVG) ; on garde l'original pour revenir */
+function arc(e,deg){var t=e.getAttribute('data-arc-t')||e.textContent;var cs=getComputedStyle(e),W=e.clientWidth||e.getBoundingClientRect().width,H=e.clientHeight,fs=parseFloat(cs.fontSize)||40;
+  var tw=W;if(!e.hasAttribute('data-arc')){var rg=document.createRange();rg.selectNodeContents(e);tw=rg.getBoundingClientRect().width||W;e.setAttribute('data-arc-w',tw);}else tw=parseFloat(e.getAttribute('data-arc-w'))||W;
+  var w=Math.max(fs*2,Math.min(W*1.4,tw*1.08)),x0=cs.textAlign==='left'||cs.textAlign==='start'?0:cs.textAlign==='right'||cs.textAlign==='end'?W-w:(W-w)/2;
+  var a=Math.min(Math.abs(deg),300)*Math.PI/180,R=w/2/Math.sin(Math.min(a,3.1)/2),f=R-R*Math.cos(a/2);if(a>Math.PI){R=w/2;f=R;}
+  var h=Math.ceil(f+fs*1.4),y=deg>0?f+fs*1.05:fs*.95,d=deg>0?'M'+x0+','+y+' A'+R+','+R+' 0 0,1 '+(x0+w)+','+y:'M'+x0+','+y+' A'+R+','+R+' 0 0,0 '+(x0+w)+','+y;
+  e.setAttribute('data-arc',deg);e.setAttribute('data-arc-t',t);if(!e.hasAttribute('data-arc-h'))e.setAttribute('data-arc-h',e.innerHTML);
+  var id='arc'+Math.random().toString(36).slice(2,8),mt=deg>0?(H-h):0;
+  e.innerHTML='<svg viewBox="0 0 '+W+' '+h+'" width="'+W+'" height="'+h+'" style="display:block;overflow:visible;margin-top:'+mt+'px"><path id="'+id+'" d="'+d+'" fill="none"/><text fill="currentColor" text-anchor="middle" style="font:inherit;letter-spacing:inherit"><textPath href="#'+id+'" startOffset="50%%">'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textPath></text></svg>';}
+function sansArc(e){if(e.hasAttribute('data-arc-h')){e.innerHTML=e.getAttribute('data-arc-h');['data-arc','data-arc-h','data-arc-t','data-arc-w'].forEach(function(a){e.removeAttribute(a);});}}
 function appliquer(R){R=R||{};elements().forEach(function(e){
   var i=cle(e);e.setAttribute('data-ri',i);remettre(e);
-  var r=R[i];if(!r)return;
+  var r=R[i];if(!r||!r.arc)sansArc(e);if(!r)return;
   if(r.x||r.y)poser(e,'translate',(r.x||0)+'px '+(r.y||0)+'px');
   var sx=(r.s||1)*(r.sw||1),sy=(r.s||1)*(r.sh||1);if(r.m&&r.m.indexOf('h')>=0)sx=-sx;if(r.m&&r.m.indexOf('v')>=0)sy=-sy;
   if(sx!==1||sy!==1)poser(e,'scale',sx+' '+sy);
@@ -56,6 +71,19 @@ function appliquer(R){R=R||{};elements().forEach(function(e){
   if(r.to)poser(e,'text-shadow',r.to==1?'0 4px 10px rgba(0,0,0,.45)':'0 6px 0 rgba(0,0,0,.45), 0 12px 26px rgba(0,0,0,.55)');
   if(r.td){poser(e,'background-image','linear-gradient(180deg,'+r.td[0]+','+r.td[1]+')');poser(e,'-webkit-background-clip','text');
     poser(e,'background-clip','text');poser(e,'-webkit-text-fill-color','transparent');}
+  if(r.ta){var A={l:'left',c:'center',r:'right'}[r.ta],J={l:'flex-start',c:'center',r:'flex-end'}[r.ta];poser(e,'text-align',A);
+    var dsp=getComputedStyle(e).display;if(dsp.indexOf('flex')>=0){poser(e,getComputedStyle(e).flexDirection.indexOf('column')>=0?'align-items':'justify-content',J);}}
+  if(r.ls!=null)poser(e,'letter-spacing',r.ls+'em');
+  if(r.lh)poser(e,'line-height',String(r.lh));
+  if(r.fr){if(r.fr==='rond'){poser(e,'aspect-ratio','1');poser(e,'object-fit','cover');poser(e,'border-radius','50%%');}
+    else if(r.fr==='arrondi'){poser(e,'border-radius','9%%');poser(e,'object-fit','cover');}
+    else if(r.fr==='bord'){poser(e,'border','10px solid #fff');poser(e,'box-shadow','0 10px 30px rgba(0,0,0,.25)');}
+    else if(r.fr==='tel'){poser(e,'border','14px solid #111');poser(e,'border-radius','12%%');poser(e,'object-fit','cover');poser(e,'aspect-ratio','9 / 17');poser(e,'box-shadow','0 20px 40px rgba(0,0,0,.35)');}}
+  if(r.ra&&(r.bz||r.bx!=null||r.by!=null)){var W=e.clientWidth,H=e.clientHeight;
+    if(e.tagName==='IMG'){poser(e,'object-position',((r.bx==null?.5:r.bx)*100)+'%% '+((r.by==null?.5:r.by)*100)+'%%');}
+    else if(W&&H){var bs=getComputedStyle(e).backgroundSize,iw=1000*r.ra,ih=1000,k=(bs.indexOf('contain')>=0?Math.min(W/iw,H/ih):Math.max(W/iw,H/ih))*(r.bz||1),
+      w=iw*k,h=ih*k;poser(e,'background-size',w+'px '+h+'px');poser(e,'background-position',((W-w)*(r.bx==null?.5:r.bx))+'px '+((H-h)*(r.by==null?.5:r.by))+'px');}}
+  if(r.arc)poser(e,'overflow','visible');if(r.arc&&(e.hasAttribute('data-arc')||!e.querySelector('img,div,p,li,ul,svg,br')))arc(e,r.arc);
   if(r.fd){var D={b:'to bottom',h:'to top',g:'to left',d:'to right'},m=r.fd==='c'?'radial-gradient(ellipse at center,#000 45%%,transparent 75%%)':'linear-gradient('+D[r.fd]+',#000 '+(100-(r.fl2||45))+'%%,transparent)';
     poser(e,'-webkit-mask-image',m);poser(e,'mask-image',m);}
 });}
@@ -128,6 +156,17 @@ def lire_retouches(brut):
                 v["fd"] = r["fd"]
                 if r.get("fl2"):
                     v["fl2"] = max(10, min(90, round(float(r["fl2"]))))
+            for k, bas, haut in (("bz", 1.0, 4.0), ("bx", 0.0, 1.0), ("by", 0.0, 1.0), ("ra", 0.1, 10.0), ("ls", -0.1, 0.6), ("lh", 0.7, 2.5)):
+                if r.get(k) is not None and r.get(k) != "":
+                    v[k] = max(bas, min(haut, round(float(r[k]), 3)))
+            if r.get("arc"):
+                v["arc"] = max(-300, min(300, int(r["arc"])))
+            if r.get("ta") in ("l", "c", "r"):
+                v["ta"] = r["ta"]
+            if r.get("fr") in ("rond", "arrondi", "bord", "tel"):
+                v["fr"] = r["fr"]
+            if r.get("k") in (1, True):
+                v["k"] = 1
             if r.get("m") in ("h", "v", "hv"):
                 v["m"] = r["m"]
             if r.get("ff") in POLICES_EDITEUR:
@@ -160,7 +199,7 @@ def appliquer_retouches(html, retouches, toujours=False):
 # Pour les affiches qui montrent des images sans emplacement prévu : le client ajoute une image
 # (photo, logo partenaire, objet détouré…), puis la place et la redimensionne dans l'éditeur.
 
-MAX_CALQUES = 8
+MAX_CALQUES = 12
 
 
 def lire_calques(brut):
@@ -178,7 +217,10 @@ def lire_calques(brut):
             continue
         if 1 <= n <= 20 and n not in [x["n"] for x in sortie]:
             texte = str(c.get("t") or "").strip()[:240]
-            sortie.append({"n": n, "l": l, "t": texte} if texte else {"n": n, "l": l})
+            if c.get("el") in ELEMENTS_BIBLIO:
+                sortie.append({"n": n, "l": l, "el": c["el"]})
+            else:
+                sortie.append({"n": n, "l": l, "t": texte} if texte else {"n": n, "l": l})
     return sortie
 
 
@@ -194,6 +236,12 @@ def appliquer_calques(html, calques, sources, largeur, hauteur):
     """Pose les images ajoutées au-dessus du modèle, centrées au départ ; l'éditeur les déplace ensuite."""
     imgs = []
     for c in calques:
+        if c.get("el"):  # élément de la bibliothèque (forme, flèche, étiquette…) : couleur = celle du texte de l'élément
+            b = ELEMENTS_BIBLIO[c["el"]]
+            imgs.append(f'<div data-calque="{c["n"]}" style="position:absolute;left:50%;top:{hauteur // 2}px;transform:translate(-50%,-50%);'
+                        f'width:{round(largeur * c["l"])}px;color:#E3141F;line-height:0;pointer-events:auto">'
+                        f'<svg viewBox="{b["vb"]}" style="display:block;width:100%;height:auto;overflow:visible">{b["svg"]}</svg></div>')
+            continue
         if c.get("t"):  # texte ajouté
             texte = html_mod.escape(c["t"]).replace("\n", "<br>")
             imgs.append(f'<div data-calque="{c["n"]}" style="position:absolute;left:50%;top:{hauteur // 2}px;transform:translate(-50%,-50%);'

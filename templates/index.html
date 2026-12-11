@@ -190,6 +190,17 @@ h1.grand { font-size: 30px; }
 .prop-autre { flex: none; width: 150px; display: flex; flex-direction: column; gap: 6px; text-align: left; background: var(--surface); border: 1px solid var(--ligne-2); border-radius: 14px; padding: 8px; color: inherit; cursor: pointer; }
 .prop-autre img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
 .prop-autre b { font-size: 12.5px; } .prop-autre small { font-size: 11.5px; color: var(--doux-2); }
+.elts-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-height: 52vh; overflow-y: auto; }
+.elt { aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--ligne-2); background: var(--surface-2); color: var(--or); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; cursor: pointer; }
+.elt svg { width: 70%; height: 55%; }
+.elt span { font-size: 10.5px; color: var(--doux-2); text-align: center; line-height: 1.1; }
+.calques-liste { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; }
+.calque-l { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border-radius: 10px; background: var(--surface-2); }
+.calque-l .nom { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: inherit; font: inherit; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 0; cursor: pointer; }
+.calque-l .nom small { color: var(--doux-2); margin-left: 6px; }
+.calque-l .ic { flex: none; width: 34px; height: 34px; border-radius: 8px; border: 0; background: none; color: var(--doux-2); display: grid; place-items: center; cursor: pointer; }
+.calque-l .ic.on { color: var(--or); }
+.calque-l.masque .nom { opacity: .45; text-decoration: line-through; }
 .micro { align-self: center; width: 86px; height: 86px; border-radius: 50%; border: 0; background: var(--or); color: #111; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(244,183,64,.3); cursor: pointer; }
 .micro:disabled { opacity: .4; }
 .micro.actif { background: #FF5A5F; color: #fff; animation: pulse 1.2s infinite; }
@@ -687,6 +698,13 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <div class="deux"><button class="btn" id="ia-non" type="button">Annuler</button><button class="btn or" id="ia-oui" type="button">Continuer</button></div>
   </div>
 </div>
+<div class="feuille" id="feuille-elements" role="dialog" aria-modal="true" aria-labelledby="elts-titre">
+  <div class="corps"><div class="poignee"></div>
+    <div class="barre" style="min-height:auto"><h2 id="elts-titre" style="margin:0;font-size:19px">Ajouter un élément</h2><button class="mini-lien" onclick="$('feuille-elements').classList.remove('ouverte')">Fermer</button></div>
+    <div class="ex-puces" id="elts-cats"></div>
+    <div class="elts-grille" id="elts-grille"></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="photo-fichier" accept="image/*" class="sr">
 
@@ -803,11 +821,11 @@ function boutonsLignes(et) {
   return zone.children.length ? zone : null;
 }
 const photoDef = cle => S.m.photos.find(p => p.cle === cle) || (/^calque_\d+$/.test(cle) ? { cle, label: 'Image ajoutée', detourer: false } : undefined);
-const calquesActifs = () => (S.calques || []).filter(c => c.t || S.photos['calque_' + c.n]);
+const calquesActifs = () => (S.calques || []).filter(c => c.t || c.el || S.photos['calque_' + c.n]);
 /* image ajoutée librement : pour les affiches qui montrent plus d'images que le modèle n'en prévoit */
 function ajouterImage(apres) {
   S.calques = S.calques || [];
-  if (calquesActifs().length >= 8) { toast('8 images ajoutées au maximum.'); return; }
+  if (calquesActifs().length >= 12) { toast('12 éléments ajoutés au maximum.'); return; }
   S.calques = calquesActifs();
   let n = 1; while (S.calques.some(c => c.n === n)) n++;
   S.calques.push({ n, l: 0.35 });
@@ -816,7 +834,7 @@ function ajouterImage(apres) {
 /* texte ajouté librement : posé au centre, à écrire puis déplacer dans l'éditeur */
 function ajouterTexte() {
   S.calques = calquesActifs();
-  if (S.calques.length >= 8) { toast('8 éléments ajoutés au maximum.'); return; }
+  if (S.calques.length >= 12) { toast('12 éléments ajoutés au maximum.'); return; }
   let n = 1; while (S.calques.some(c => c.n === n)) n++;
   S.calques.push({ n, l: 0.35, t: 'Votre texte' });
   ED.aSelectionner = 'calque:' + n;
@@ -1895,6 +1913,7 @@ function edDebut(ev) {
   ev.preventDefault();
   if (ED.sel !== t) { ED.sel = t; majSelection(); panneauEditeur(); }
   const r = retouche(t);
+  if (r.k) return;  // élément verrouillé : on peut le sélectionner, pas le déplacer
   ED.glisse = { x: ev.clientX, y: ev.clientY, ox: r.x || 0, oy: r.y || 0, bouge: false };
 }
 /* Repères magnétiques : l'élément s'aligne tout seul sur le centre, les marges et les autres éléments */
@@ -1962,7 +1981,7 @@ function nuancier(actuelle, choisir, avecAucun) {
 function decrireElement(e) {
   const txt = (e.textContent || '').replace(/\s+/g, ' ').trim();
   const st = e.ownerDocument.defaultView.getComputedStyle(e);
-  if (e.hasAttribute('data-calque')) return e.tagName === 'IMG' ? 'Image ajoutée' : 'Texte ajouté';
+  if (e.hasAttribute('data-calque')) return e.tagName === 'IMG' ? 'Image ajoutée' : e.querySelector('svg') && !e.textContent.trim() ? 'Élément ajouté' : 'Texte ajouté';
   if (e.tagName === 'IMG' || st.backgroundImage.includes('url(')) return 'Image ou photo';
   if (txt) return '« ' + (txt.length > 34 ? txt.slice(0, 34) + '…' : txt) + ' »';
   if (e instanceof e.ownerDocument.defaultView.SVGElement) return 'Icône ou forme';
@@ -1989,6 +2008,7 @@ function panneauEditeur() {
       el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: ajouterTexte }, '+ Ajouter un texte'),
       el('div', { class: 'deux' }, el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: () => ajouterImage(() => chargerEditeur()) }, '+ Ajouter une image'),
         el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: ajouterCodeQR }, '+ Code QR WhatsApp')),
+      ...(typeof sectionsGlobales === 'function' ? sectionsGlobales() : []),
       outilsGlobaux);
     return;
   }
@@ -1997,6 +2017,7 @@ function panneauEditeur() {
   const forme = e instanceof win.SVGElement && e.tagName !== 'svg';
   const aTexte = !image && !!(e.textContent || '').trim();
   const parent = e.parentElement && e.parentElement.hasAttribute('data-ri') ? e.parentElement : null;
+  if (r.k && typeof panneauVerrouille === 'function') { panneauVerrouille(p, e); p.append(outilsGlobaux); return; }
   p.append(el('div', { style: 'display:flex;align-items:center;gap:8px' }, el('div', { class: 'cible', style: 'flex:1' }, decrireElement(e)),
     parent ? el('button', { class: 'btn-petit', type: 'button', onclick: () => { ED.sel = parent; majSelection(); panneauEditeur(); } }, 'Bloc entier') : null,
     el('button', { class: 'btn-petit', type: 'button', onclick: () => { ED.sel = null; majSelection(); panneauEditeur(); } }, '✕')));
@@ -2085,6 +2106,7 @@ function panneauEditeur() {
       ...DEGRADES.map(([t, d]) => el('button', { type: 'button', class: JSON.stringify(r.td || null) === JSON.stringify(d) ? 'on' : '',
         style: d ? `background:linear-gradient(180deg,${d[0]},${d[1]});color:#111;font-weight:700` : '', onclick: () => regler('td', d) }, t)))));
   }
+  if (typeof sectionsSelection === 'function') sectionsSelection(p, e, r, { image, forme, aTexte, curseur });
   p.append(el('div', { class: 'outils' },
     el('button', { type: 'button', onclick: () => regler('h', r.h ? null : 1) }, r.h ? 'Afficher' : 'Masquer'),
     Object.keys(r).length ? el('button', { type: 'button', onclick: () => { memoriser(); delete S.retouches[e.getAttribute('data-ri')]; edAppliquer(); panneauEditeur(); } }, 'Réinitialiser cet élément') : null),
@@ -2302,6 +2324,6 @@ function reprendreBrouillon(b, m) {
 window.addEventListener('message', e => { if (e.data === 'apercu-pret') document.querySelectorAll('.apercu-cadre').forEach(c => c.classList.remove('charge')); });
 chargerModeles();
 </script>
-<script src="/static/js/rapide.js"></script>
+<script src="/static/js/rapide.js?v=11"></script>
 </body>
 </html>

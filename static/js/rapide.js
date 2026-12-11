@@ -263,7 +263,7 @@ async function ajouterCodeQR() {
   try {
     const blob = await (await fetch('/qr?texte=' + encodeURIComponent(cible))).blob();
     S.calques = calquesActifs();
-    if (S.calques.length >= 8) { toast('8 images ajoutées au maximum.'); return; }
+    if (S.calques.length >= 12) { toast('12 éléments ajoutés au maximum.'); return; }
     let n = 1; while (S.calques.some(c => c.n === n)) n++;
     S.calques.push({ n, l: 0.2 });
     S.originaux = S.originaux || {}; S.originaux['calque_' + n] = blob;
@@ -493,7 +493,7 @@ async function afficherProposition() {
 }
 
 /* ================= 9. Frais d'IA : 100 F par utilisation, indiqués et comptés ================= */
-const ROUTES_IA = ['/verifier', '/extraire', '/adapter', '/proposer', '/legende', '/transcrire', '/ia_image', '/inspirer', '/creer_modele', '/chat_editeur'];
+const ROUTES_IA = ['/verifier', '/extraire', '/adapter', '/proposer', '/legende', '/transcrire', '/ia_image', '/inspirer', '/creer_modele', '/chat_editeur', '/traduire'];
 const prixIA = () => (CAPA && CAPA.prix_ia) || 100;
 const fcfa = n => n.toLocaleString('fr-FR').replace(/ | /g, ' ') + ' F';
 function lireFrais() { try { return JSON.parse(localStorage.getItem('affiche-frais-ia') || '{"total":0,"n":0,"liste":[]}'); } catch (e) { return { total: 0, n: 0, liste: [] }; } }
@@ -606,7 +606,7 @@ async function appliquerActionsIA(actions) {
       if (a.fond) S.retouches['@fond'] = { f: a.fond };
       if (a.principale || a.accent) recharger = true;
     } else if (a.type === 'ajout_texte') {
-      S.calques = calquesActifs(); if (S.calques.length >= 8) continue;
+      S.calques = calquesActifs(); if (S.calques.length >= 12) continue;
       let n = 1; while (S.calques.some(c => c.n === n)) n++;
       S.calques.push({ n, l: 0.35, t: a.texte });
       const rr = {}; if (a.x) rr.x = a.x; if (a.y) rr.y = a.y; if (a.couleur) rr.c = a.couleur; if (a.police) rr.ff = a.police;
@@ -615,7 +615,140 @@ async function appliquerActionsIA(actions) {
     }
   }
   sauverBrouillon();
+  // recadrage demandé par l'assistant : il faut la proportion de la photo pour le calcul
+  for (const [cle, rr] of Object.entries(S.retouches)) if ((rr.bz || rr.bx != null || rr.by != null) && !rr.ra && ED.doc) {
+    const e = [...ED.doc.querySelectorAll('[data-ri]')].find(x => x.getAttribute('data-ri') === cle), src = e && urlFond(e);
+    if (src) rr.ra = (await ratioImage(src)) || 1;
+  }
   if (recharger) { ED.aSelectionner = dernier; await chargerEditeur(); }
   else { edAppliquer(); if (dernier && ED.doc) { ED.sel = [...ED.doc.querySelectorAll('[data-ri]')].find(x => x.getAttribute('data-ri') === dernier) || ED.sel; majSelection(); } panneauEditeur(); }
   return async () => { const v = JSON.parse(avant); Object.assign(S, v); sauverBrouillon(); await chargerEditeur(true); toast('Changement annulé.'); };
+}
+
+/* ================= 11. Panneau des éléments, bibliothèque, recadrage, texte avancé, traduction ================= */
+const ICO = {
+  oeil: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  cache: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/></svg>',
+  cadenas: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  ouvert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1"/></svg>',
+};
+function choisirElementAffiche(cle) {
+  const e = ED.doc && [...ED.doc.querySelectorAll('[data-ri]')].find(x => x.getAttribute('data-ri') === cle);
+  if (!e) return; ED.sel = e; majSelection(); panneauEditeur();
+  const cadre = $('apercu-edit'); if (cadre) cadre.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function basculer(cle, k) { memoriser(); const rr = S.retouches[cle] = { ...(S.retouches[cle] || {}) }; if (rr[k]) delete rr[k]; else rr[k] = 1; if (!Object.keys(rr).length) delete S.retouches[cle]; edAppliquer(); panneauEditeur(); sauverBrouillon(); }
+function sectionsGlobales() {
+  const liste = el('div', { class: 'calques-liste' });
+  elementsPourIA().forEach(x => {
+    const r = S.retouches[x.cle] || {};
+    liste.append(el('div', { class: 'calque-l' + (r.h ? ' masque' : '') },
+      el('button', { class: 'nom', type: 'button', onclick: () => choisirElementAffiche(x.cle) }, x.description || x.type, el('small', {}, { texte: 'texte', image: 'image', forme: 'forme' }[x.type] || '')),
+      el('button', { class: 'ic' + (r.h ? ' on' : ''), type: 'button', title: r.h ? 'Afficher' : 'Masquer', 'aria-label': r.h ? 'Afficher' : 'Masquer', html: r.h ? ICO.cache : ICO.oeil, onclick: () => basculer(x.cle, 'h') }),
+      el('button', { class: 'ic' + (r.k ? ' on' : ''), type: 'button', title: r.k ? 'Déverrouiller' : 'Verrouiller', 'aria-label': r.k ? 'Déverrouiller' : 'Verrouiller', html: r.k ? ICO.cadenas : ICO.ouvert, onclick: () => basculer(x.cle, 'k') })));
+  });
+  const LANGUES = [['en', 'Anglais'], ['ha', 'Haoussa'], ['dje', 'Zarma'], ['ar', 'Arabe'], ['fr', 'Français']];
+  return [
+    el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: ouvrirElements }, '+ Forme, flèche, étiquette, pictogramme…'),
+    el('h3', { style: 'margin-top:6px' }, 'Éléments de l\'affiche'),
+    el('p', { class: 'sous', style: 'font-size:12.5px;margin:0' }, 'Touchez un nom pour le sélectionner. L\'œil masque, le cadenas bloque l\'élément pour ne pas le déplacer par erreur.'),
+    liste,
+    el('h3', { style: 'margin-top:6px' }, 'Traduire l\'affiche'),
+    el('div', { class: 'outils' }, ...LANGUES.map(([c, t]) => el('button', { type: 'button', onclick: () => traduireAffiche(c, t) }, t))),
+    el('p', { class: 'sous', style: 'font-size:12px;margin:0' }, `Tous les textes sont traduits ; noms, numéros et prix ne changent pas. IA : ${fcfa(prixIA())}.`),
+  ];
+}
+function panneauVerrouille(p, e) {
+  const cle = e.getAttribute('data-ri');
+  p.append(el('div', { class: 'cible' }, decrireElement(e)),
+    el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Cet élément est verrouillé : il ne bouge plus quand vous touchez l\'affiche.'),
+    el('div', { class: 'outils' }, el('button', { type: 'button', onclick: () => basculer(cle, 'k') }, 'Déverrouiller'),
+      el('button', { type: 'button', onclick: () => { ED.sel = null; majSelection(); panneauEditeur(); } }, 'Désélectionner')));
+}
+/* ---- bibliothèque d'éléments ---- */
+let BIBLIO = null, BIBLIO_CAT = 'Formes';
+async function ouvrirElements() {
+  if (!BIBLIO) { try { BIBLIO = await (await fetch('/static/elements.json')).json(); } catch (e) { toast('Bibliothèque indisponible.'); return; } }
+  const cats = [...new Set(Object.values(BIBLIO).map(b => b.cat))];
+  const zc = $('elts-cats'); zc.innerHTML = '';
+  cats.forEach(c => zc.append(el('button', { type: 'button', class: 'ex-puce', style: c === BIBLIO_CAT ? 'border-color:var(--or);color:var(--texte)' : '', onclick: () => { BIBLIO_CAT = c; ouvrirElements(); } }, c)));
+  const g = $('elts-grille'); g.innerHTML = '';
+  Object.entries(BIBLIO).filter(([, b]) => b.cat === BIBLIO_CAT).forEach(([id, b]) => g.append(el('button', { type: 'button', class: 'elt', onclick: () => ajouterElement(id) },
+    el('span', { html: `<svg viewBox="${b.vb}" style="width:100%;height:100%">${b.svg}</svg>`, style: 'width:70%;height:55%;display:block;color:var(--or)' }), el('span', {}, b.nom))));
+  $('feuille-elements').classList.add('ouverte');
+}
+function nouveauNumero() { S.calques = calquesActifs(); let n = 1; while (S.calques.some(c => c.n === n)) n++; return n; }
+function ajouterElement(id) {
+  S.calques = calquesActifs();
+  if (S.calques.length >= 12) { toast('12 éléments ajoutés au maximum.'); return; }
+  const n = nouveauNumero(), b = BIBLIO[id];
+  const large = b.vb.split(' ').map(Number), ratio = large[2] / large[3];
+  S.calques.push({ n, l: ratio > 2 ? 0.45 : 0.22, el: id });
+  S.retouches['calque:' + n] = { c: S.couleurs.principale };
+  $('feuille-elements').classList.remove('ouverte');
+  ED.aSelectionner = 'calque:' + n; sauverBrouillon();
+  chargerEditeur().then(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  toast('Faites-le glisser à sa place ; réglez sa couleur et sa taille ici.');
+}
+function dupliquer(e) {
+  const n0 = +e.getAttribute('data-calque'), c0 = (S.calques || []).find(c => c.n === n0); if (!c0) return;
+  if (calquesActifs().length >= 12) { toast('12 éléments ajoutés au maximum.'); return; }
+  memoriser();
+  const n = nouveauNumero(); S.calques.push({ ...c0, n });
+  if (!c0.t && !c0.el) { const b = S.photos['calque_' + n0]; if (b) { S.originaux = S.originaux || {}; S.originaux['calque_' + n] = (S.originaux['calque_' + n0]) || b; poserPhoto('calque_' + n, b); } }
+  const r0 = S.retouches['calque:' + n0] || {};
+  S.retouches['calque:' + n] = { ...r0, x: (r0.x || 0) + 40, y: (r0.y || 0) + 40 };
+  ED.aSelectionner = 'calque:' + n; sauverBrouillon(); chargerEditeur();
+}
+/* ---- recadrage d'une photo dans sa place ---- */
+function urlFond(e) { const st = e.ownerDocument.defaultView.getComputedStyle(e), m = (st.backgroundImage || '').match(/url\(["']?(.*?)["']?\)/); return e.tagName === 'IMG' ? e.src : m ? m[1] : null; }
+function ratioImage(src) { return new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth / i.naturalHeight); i.onerror = () => ok(null); i.src = src; }); }
+function sectionsSelection(p, e, r, { image, aTexte, curseur }) {
+  const cle = e.getAttribute('data-ri'), calque = e.hasAttribute('data-calque');
+  const estElement = calque && e.querySelector('svg') && !e.textContent.trim();
+  if (estElement) p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Couleur'), nuancier(r.c, c => regler('c', c), true)));
+  if (calque) p.append(el('div', { class: 'outils' }, el('button', { type: 'button', onclick: () => dupliquer(e) }, 'Dupliquer')));
+  // recadrer la photo dans sa place (photos du modèle) ; cadres pour les images ajoutées
+  if (image) {
+    const src = urlFond(e);
+    if (src && !src.startsWith('data:image/svg')) {
+      p.append(el('h3', { style: 'margin-top:4px' }, calque ? 'Forme de l\'image' : 'Recadrer la photo dans sa place'));
+      if (!calque) {
+        const avecRatio = ecrire => (rr, v) => { if (!rr.ra) rr.ra = ED.ratio || 1; ecrire(rr, v); };
+        ratioImage(src).then(x => { ED.ratio = x || 1; });
+        p.append(curseur('Zoom', 100, 300, 1, Math.round((r.bz || 1) * 100), v => `Zoom ${v} %`, avecRatio((rr, v) => { if (v === 100) delete rr.bz; else rr.bz = v / 100; })),
+          curseur('Gauche-droite', 0, 100, 1, Math.round((r.bx ?? 0.5) * 100), v => `Position ${v} %`, avecRatio((rr, v) => { rr.bx = v / 100; })),
+          curseur('Haut-bas', 0, 100, 1, Math.round((r.by ?? 0.5) * 100), v => `Hauteur ${v} %`, avecRatio((rr, v) => { rr.by = v / 100; })));
+        p.append(el('p', { class: 'sous', style: 'font-size:12px;margin:0' }, 'Zoomez puis déplacez la photo pour cadrer le visage ou le produit, sans changer la mise en page.'));
+      }
+      if (calque || e.tagName === 'IMG') p.append(el('div', { class: 'outils' },
+        ...[[null, 'Normale'], ['rond', 'Rond'], ['arrondi', 'Arrondi'], ['bord', 'Bord blanc'], ['tel', 'Téléphone']].map(([v, t]) =>
+          el('button', { type: 'button', class: (r.fr || null) === v ? 'on' : '', onclick: () => regler('fr', v) }, t))));
+    }
+  }
+  // texte avancé : alignement, espacement, interligne, arc
+  if (aTexte) {
+    p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Alignement'), el('div', { class: 'outils' },
+      ...[['l', 'Gauche'], ['c', 'Centré'], ['r', 'Droite']].map(([v, t]) => el('button', { type: 'button', class: r.ta === v ? 'on' : '', onclick: () => regler('ta', r.ta === v ? null : v) }, t)))));
+    p.append(curseur('Lettres', -10, 60, 1, Math.round((r.ls ?? 0) * 100), v => `Lettres ${v > 0 ? '+' : ''}${v}`, (rr, v) => { if (!v) delete rr.ls; else rr.ls = v / 100; }),
+      curseur('Interligne', 70, 250, 5, Math.round((r.lh || 1.15) * 100), v => `Interligne ${v} %`, (rr, v) => { rr.lh = v / 100; }));
+    if (e.hasAttribute('data-arc') || !e.querySelector('img,div,p,li,ul,svg,br'))
+      p.append(curseur('Arc', -180, 180, 5, r.arc || 0, v => v ? `Arc ${v > 0 ? 'vers le haut' : 'vers le bas'} ${Math.abs(v)}°` : 'Texte droit', (rr, v) => { if (!v) delete rr.arc; else rr.arc = v; }));
+  }
+}
+/* ---- traduction ---- */
+async function traduireAffiche(code, nom) {
+  if (!S) return;
+  toast(`Traduction en ${nom.toLowerCase()}…`);
+  try {
+    const r = await (await fetch('/traduire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modele: S.m.id, textes: S.textes, langue: code }) })).json();
+    if (!r.ok) throw new Error(r.error);
+    const avant = { ...S.textes };
+    memoriser(); Object.assign(S.textes, r.valeurs); sauverBrouillon();
+    await chargerEditeur();
+    const b = el('div', { class: 'adapte' }, el('div', { class: 'tete' }, el('strong', {}, `Affiche traduite en ${nom.toLowerCase()}`),
+      el('button', { class: 'mini-lien', type: 'button', onclick: async () => { S.textes = avant; sauverBrouillon(); await chargerEditeur(true); b.remove(); toast('Textes d\'avant remis.'); } }, 'Annuler')),
+      r.remarque ? el('p', {}, r.remarque) : null, el('p', {}, 'Relisez chaque texte : faites-le vérifier par quelqu\'un qui parle la langue avant d\'imprimer.'));
+    $('edit-panneau').prepend(b);
+  } catch (e) { toast(e.message || 'Traduction impossible.'); }
 }

@@ -109,6 +109,7 @@ SCRIPT_AJUSTEMENT = """
     }
   }
   for (const el of document.querySelectorAll('.fit')) {
+    if (el.hasAttribute('data-arc')) continue;  // texte en arc : déjà dessiné à sa taille
     let taille = parseFloat(getComputedStyle(el).fontSize);
     while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && taille > 10) {
       taille -= 1;
@@ -1682,6 +1683,42 @@ def image_partage(cle):
     return send_file(io.BytesIO(p["image"]), mimetype="image/jpeg")
 
 
+# ---------- Traduire l'affiche ----------
+LANGUES = {"en": "anglais", "fr": "français", "ha": "haoussa (orthographe latine standard du Niger)", "dje": "zarma (djerma)", "ar": "arabe"}
+
+
+@app.route("/traduire", methods=["POST"])
+def traduire():
+    d = request.get_json(silent=True) or {}
+    base = MODELES.get(d.get("modele", ""))
+    langue = d.get("langue")
+    if not base or langue not in LANGUES:
+        return jsonify({"ok": False, "error": "Langue ou modèle inconnu."}), 400
+    if not claude_disponible():
+        return jsonify({"ok": False, "error": "La traduction n'est pas activée sur ce serveur."}), 503
+    m = etendre(base, d.get("textes"))
+    textes = {k: str(v)[:400] for k, v in (d.get("textes") or {}).items() if str(v).strip()}
+    zones_ = {ch["cle"]: {"role": ch["label"], "max": ch["max"], "texte": textes[ch["cle"]]} for ch in m["champs"] if ch["cle"] in textes}
+    if not zones_:
+        return jsonify({"ok": False, "error": "Il n'y a pas encore de texte à traduire."}), 400
+    outil = {"name": "traduction", "description": "Textes traduits, zone par zone.", "input_schema": {"type": "object", "properties": {
+        "valeurs": {"type": "object", "properties": {k: {"type": "string"} for k in zones_}},
+        "remarque": {"type": "string", "description": "Une phrase courte au client s'il faut vérifier quelque chose (mot difficile), sinon vide."}},
+        "required": ["valeurs"]}}
+    consignes = (f"Traduis les textes de cette affiche en {LANGUES[langue]}, pour des lecteurs au Niger. Garde le ton publicitaire, "
+                 "des phrases courtes et naturelles, pas du mot à mot. Ne traduis pas : noms de marque, noms de personnes, numéros de téléphone, "
+                 "adresses, prix, dates en chiffres, sites et comptes de réseaux sociaux. Garde les *astérisques* autour des mêmes mots. "
+                 "Respecte la longueur maximale de chaque zone (un peu plus courte si possible).")
+    try:
+        r = appeler_claude(consignes, json.dumps(zones_, ensure_ascii=False), outil, max_tokens=2000)
+    except Exception:
+        app.logger.exception("Échec de traduction")
+        return jsonify({"ok": False, "error": "Traduction impossible pour le moment. Réessayez."}), 500
+    valeurs = {k: str(v)[: zones_[k]["max"] + 20] for k, v in (r.get("valeurs") or {}).items() if k in zones_ and str(v).strip()}
+    journal(f"traduction en {langue} : {len(valeurs)} zone(s)")
+    return jsonify({"ok": True, "valeurs": valeurs, "remarque": str(r.get("remarque", ""))[:300], "rtl": langue == "ar"})
+
+
 # ---------- Discuter avec l'IA dans l'éditeur (« Ajuster ») ----------
 PRIX_IA = int(os.environ.get("PRIX_IA", "100"))   # frais indiqué au client par utilisation de l'IA, en F CFA
 MODELE_CHAT = os.environ.get("CLAUDE_MODEL_CHAT", MODELE_CLAUDE)
@@ -1698,6 +1735,8 @@ Actions possibles :
 - « retouche » sur un élément (clé exacte de la liste) : x, y = décalage TOTAL en pixels depuis la place d'origine (reprends la valeur
   actuelle et ajoute-y le déplacement voulu) ; s = échelle (1 = taille d'origine, 0.2 à 4) ;
   sw, sh = étirer en largeur ou en hauteur seulement (formes, bandes, cadres, images ; 0.2 à 4) ; c = couleur du texte ou de la forme ;
+  ta = alignement du texte (l, c, r) ; ls = espacement des lettres en em (-0.1 à 0.6) ; lh = interligne (0.7 à 2.5) ; arc = texte courbé en degrés (-180 à 180, positif = vers le haut) ;
+  bz, bx, by = recadrer une photo dans sa place (zoom 1 à 4, position 0 à 1) ;
   f = couleur du fond du bloc ; h = 1 pour masquer, 0 pour réafficher ; r = rotation en degrés ; o = opacité 0.05 à 1 ;
   ff = police parmi Poppins, Montserrat, Anton, Archivo Black, Playfair Display, Lilita One, Caveat, Great Vibes ;
   fw = graisse 400 ou 900 ; fi = 1 italique ; m = "h", "v" ou "hv" pour retourner en miroir, "" pour annuler ;
@@ -1741,7 +1780,7 @@ def chat_editeur():
     cles_ok = {e["cle"] for e in elements} | {"@fond"}
     zones_ = {ch["cle"]: {"role": ch["label"], "max": ch["max"], "valeur": str((d.get("textes") or {}).get(ch["cle"], ""))[:400]} for ch in m["champs"]}
     historique = [{"de": str(h.get("de", ""))[:10], "texte": str(h.get("texte", ""))[:400]} for h in (d.get("historique") or [])[-8:]]
-    proprietes_retouche = {k: {} for k in ("x", "y", "s", "sw", "sh", "c", "f", "h", "r", "o", "ff", "fw", "fi", "m", "tc", "tw", "to", "td", "z", "reset")}
+    proprietes_retouche = {k: {} for k in ("x", "y", "s", "sw", "sh", "c", "f", "h", "r", "o", "ff", "fw", "fi", "m", "tc", "tw", "to", "td", "z", "ta", "ls", "lh", "arc", "bz", "bx", "by", "reset")}
     outil = {"name": "modifier_affiche", "description": "Modifications à appliquer à l'affiche, et réponse au client.", "input_schema": {
         "type": "object", "properties": {
             "reponse": {"type": "string", "description": "Une ou deux phrases au client : ce qui a été fait, ou la question à poser."},

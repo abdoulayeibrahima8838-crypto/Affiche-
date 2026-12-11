@@ -1,6 +1,8 @@
 # Image officielle Playwright : Chromium et ses dépendances déjà installés
 FROM mcr.microsoft.com/playwright/python:v1.48.0-jammy
 WORKDIR /app
+# Polices de secours : arabe (Amiri) et lettres du haoussa (ɓ ɗ ƙ ƴ) pour les affiches traduites
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-hosny-amiri fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 # Modèle de détourage téléchargé pendant la construction (évite l'attente au premier usage)
