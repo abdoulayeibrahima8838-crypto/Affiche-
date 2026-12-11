@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1200px; }
+#affiche { position: relative; width: 1080px; height: 1200px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: radial-gradient(ellipse at 60% 35%, color-mix(in srgb, var(--p) 80%, #3b6cff), color-mix(in srgb, var(--p) 45%, #000) 75%); }
+{{ k.css_commun() }}
+.fond { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(14px) brightness(.55) saturate(1.2); }
+.teinte { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--p) 55%, transparent), color-mix(in srgb, var(--p) 75%, transparent)); mix-blend-mode: multiply; }
+.t1 { position: absolute; left: 70px; top: 70px; width: 560px; height: 100px; font-weight: 400; font-size: 90px; line-height: 100px; white-space: nowrap; letter-spacing: -.03em; }
+.t2 { position: absolute; left: 70px; width: 560px; height: 96px; font-weight: 800; font-size: 86px; line-height: 96px; white-space: nowrap; letter-spacing: -.03em; }
+.sous { position: absolute; left: 72px; top: 362px; width: 480px; height: 64px; font-size: 25px; line-height: 32px; color: color-mix(in srgb, var(--p) 25%, #fff); }
+.logo-img { right: 66px; top: 100px; width: 190px; height: 90px; background-position: center; }
+.slogan { position: absolute; right: 66px; top: 196px; width: 190px; height: 64px; border-top: 2px solid rgba(255,255,255,.6); padding-top: 6px; text-align: center; font-size: 19px; line-height: 26px; }
+.carte { position: absolute; left: 70px; top: 455px; width: 640px; height: 440px; background: #fff; box-shadow: 0 30px 40px rgba(0,0,0,.25); }
+.offre { position: absolute; left: 120px; top: 510px; width: 545px; height: 340px; background: color-mix(in srgb, var(--p) 85%, #4a78ff); padding: 64px 26px 20px 90px; box-shadow: 0 16px 20px rgba(0,0,0,.25); display: flex; flex-direction: column; justify-content: space-evenly; }
+.offre .et { position: absolute; left: 62px; top: -16px; width: 300px; height: 48px; background: var(--a); padding: 0 34px; font-size: 30px; line-height: 48px; white-space: nowrap; }
+.offre div { flex: none; display: flex; gap: 18px; align-items: flex-start; line-height: 1.15; margin-left: -50px; }
+.offre i { flex: none; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 60% 40%, #fff 40%, var(--a) 42%); margin-top: .32em; }
+.badge { position: absolute; left: 830px; top: 350px; width: 190px; height: 190px; border-radius: 50%; background: var(--a); display: flex; align-items: flex-start; justify-content: center; padding-top: 44px; font-weight: 800; font-size: 44px; letter-spacing: -.02em; white-space: nowrap; }
+.objet { position: absolute; left: 600px; top: 380px; width: 460px; height: 820px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 30px 30px rgba(0,0,0,.45)); }
+.objet2 { position: absolute; left: -6px; top: 1000px; width: 140px; height: 200px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 14px 14px rgba(0,0,0,.35)); }
+.cmd-fond { position: absolute; left: 70px; top: 920px; width: 640px; height: 120px; background: #fff; }
+.cmd { position: absolute; left: 120px; top: 940px; width: 540px; height: 62px; background: var(--p); display: flex; align-items: center; gap: 18px; padding: 0 22px; font-size: 32px; white-space: nowrap; }
+.cmd svg { flex: none; width: 22px; height: 28px; }
+.cmd span { min-width: 0; height: 62px; line-height: 62px; }
+.cmd b { font-weight: 800; }
+.valid { position: absolute; left: 150px; top: 1072px; width: 500px; height: 42px; display: flex; align-items: center; gap: 10px; font-size: 25px; white-space: nowrap; }
+.valid svg { flex: none; width: 34px; height: 34px; }
+.bas { position: absolute; left: 0; right: 0; top: 1130px; bottom: 0; background: #fff; clip-path: polygon(0 0, 52% 0, 58% 100%, 0 100%); }
+.site { position: absolute; left: 150px; top: 1140px; width: 450px; height: 48px; display: flex; align-items: center; gap: 12px; font-size: 24px; color: var(--p); white-space: nowrap; }
+.site .r { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--a); display: flex; align-items: center; justify-content: center; }
+.site svg { width: 24px; height: 24px; }
+</style></head>
+<body>
+<div id="affiche">
+  {% if p.fond %}<div class="fond" style="background-image:url('{{ p.fond }}')"></div><div class="teinte"></div>{% endif %}
+  <div class="t1 fit">{{ t.titre_1 }}</div>
+  <div class="t2 fit" style="top:168px">{{ t.titre_2 }}</div>
+  {% if t.titre_3 %}<div class="t2 fit" style="top:258px">{{ t.titre_3 }}</div>{% endif %}
+  {% if t.sous_titre %}<div class="sous fit">{{ t.sous_titre }}</div>{% endif %}
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  {% if t.slogan %}<div class="slogan fit">{{ t.slogan }}</div>{% endif %}
+  <div class="carte"></div>
+  {% set items = [] %}{% for i in liste('offre_', 5) %}{% if t['offre_' ~ i] %}{% set _ = items.append(t['offre_' ~ i]) %}{% endif %}{% endfor %}
+  {% set fs = 36 if items|length <= 4 else (31 if items|length <= 5 else 27) %}
+  <div class="offre">{% if t.titre_offre %}<span class="et fit">{{ t.titre_offre }}</span>{% endif %}{% for it in items %}<div class="l{{ loop.index }}" style="font-size:{{ fs }}px"><i></i><span>{{ it }}</span></div>{% endfor %}</div>
+  {% if t.reduction %}<div class="badge"><span class="fit" style="max-width:150px">{{ t.reduction }}</span></div>{% endif %}
+  {{ k.image(p.objet, 'objet', '', apercu, couleur='rgba(255,255,255,.18)') }}
+  {% if p.objet_2 %}<div class="objet2" style="background-image:url('{{ p.objet_2 }}')"></div>{% endif %}
+  <div class="cmd-fond"></div>
+  <div class="cmd"><span class="fit" style="flex:none;max-width:230px">{{ t.commande }}</span>{{ ev.triangle('#fff') }}<span class="fit" style="flex:1"><b>{{ t.telephone }}</b></span></div>
+  {% if t.validite %}<div class="valid">{{ ev.alerte(c.accent) }}<span class="fit">{{ t.validite }}</span></div>{% endif %}
+  <div class="bas"></div>
+  {% if t.site %}<div class="site"><span class="r">{{ ic.web('#fff') }}</span><span class="fit">{{ t.site }}</span></div>{% endif %}
+</div>
+</body></html>

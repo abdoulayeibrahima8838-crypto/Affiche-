@@ -1,0 +1,87 @@
+{
+  "id": "site_qr",
+  "nom": "Site web – téléphone et code QR",
+  "categorie": "service",
+  "domaine": "Services",
+  "description": "Faire visiter votre site, votre boutique en ligne ou votre page : capture d'écran dans un téléphone, titre, adresse du site et code QR créé automatiquement.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1F4FB4",
+    "accent": "#EE6A2C"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne fine",
+      "exemple": "Visitez-nous",
+      "max": 22,
+      "aide": "Exemple : « Visitez-nous ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne grasse 1",
+      "exemple": "sur notre site",
+      "max": 20,
+      "aide": "Exemple : « sur notre site ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne grasse 2",
+      "exemple": "officiel",
+      "max": 20,
+      "aide": "Exemple : « officiel ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Adresse du site ou de la page",
+      "exemple": "www.monentreprise.com",
+      "max": 40,
+      "aide": "Le code QR mène à cette adresse. Exemple : « www.monentreprise.com ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "scan",
+      "label": "Texte au-dessus du code QR",
+      "exemple": "Scannez-moi",
+      "max": 18,
+      "aide": "Exemple : « Scannez-moi ». Conseillé : 3 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "capture",
+      "label": "Capture d'écran de votre site (photo de l'écran du téléphone)",
+      "detourer": false,
+      "aide": "Faites une capture d'écran de votre site sur votre téléphone : elle est placée dans le téléphone de l'affiche."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Votre site",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "site",
+        "scan"
+      ],
+      "photos": [
+        "capture",
+        "logo"
+      ]
+    }
+  ]
+}

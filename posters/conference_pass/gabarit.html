@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --f: color-mix(in srgb, var(--p) 55%, #000); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: radial-gradient(ellipse at 70% 25%, color-mix(in srgb, var(--p) 70%, var(--a)) 0%, var(--p) 45%, color-mix(in srgb, var(--p) 75%, #000) 100%); }
+{{ k.css_commun() }}
+.rayons { position: absolute; inset: 0; opacity: .12; background: repeating-conic-gradient(from 0deg at 60% 30%, #fff 0deg 4deg, transparent 4deg 14deg); }
+.blanc { position: absolute; left: 520px; top: 640px; width: 900px; height: 900px; border-radius: 50%; background: #fff; }
+.blanc2 { position: absolute; left: 0; top: 880px; width: 1080px; height: 470px; background: #fff; }
+.titre { position: absolute; left: 70px; width: 520px; height: 190px; font-family: 'Playfair Display'; font-weight: 900; font-size: 190px; line-height: 190px; white-space: nowrap; letter-spacing: -.01em; text-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.feuille { position: absolute; left: 500px; top: 120px; width: 110px; height: 110px; }
+.slogan { position: absolute; left: 70px; top: 478px; width: 520px; height: 96px; background: var(--a); color: #fff; padding: 0 28px; display: flex; align-items: center; font-family: 'Montserrat'; font-weight: 800; font-size: 30px; line-height: 1.2; text-transform: uppercase; border-radius: 0 48px 48px 0; text-shadow: 0 2px 0 rgba(0,0,0,.15); }
+.badge { position: absolute; left: 60px; top: 30px; height: 96px; padding: 0 34px; background: #E3141F; color: #fff; font-family: 'Montserrat'; font-weight: 900; font-style: italic; font-size: 60px; line-height: 88px; white-space: nowrap; transform: rotate(-5deg); display: flex; align-items: center; box-shadow: 0 10px 0 #9b0c13, 0 20px 30px rgba(0,0,0,.35); max-width: 520px; border: 4px solid #fff; }
+.org { position: absolute; right: 60px; top: 56px; width: 300px; height: 70px; text-align: right; font-family: 'Montserrat'; font-weight: 800; font-size: 25px; line-height: 1.15; }
+.org small { display: block; font-weight: 600; font-size: 20px; }
+.personne { position: absolute; left: 560px; top: 120px; width: 500px; height: 620px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.cercle { position: absolute; left: 860px; top: 210px; width: 170px; height: 170px; border-radius: 50%; background: var(--a); opacity: .9; }
+.nom { position: absolute; left: 640px; width: 360px; top: 748px; height: 50px; text-align: center; color: var(--f); font-family: 'Montserrat'; font-weight: 800; font-size: 38px; line-height: 50px; white-space: nowrap; }
+.fonction { position: absolute; left: 640px; width: 360px; top: 796px; height: 34px; text-align: center; color: var(--f); font-family: 'Montserrat'; font-weight: 700; font-size: 24px; line-height: 34px; white-space: nowrap; }
+.swoosh { position: absolute; left: 700px; top: 828px; width: 240px; height: 18px; }
+.themes { position: absolute; left: 70px; top: 610px; width: 470px; height: 500px; background: var(--f); padding: 24px 40px; display: flex; flex-direction: column; justify-content: space-evenly; }
+.themes .t { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+.themes .t + .t { border-top: 2px solid rgba(255,255,255,.7); }
+.themes small { display: block; height: 26px; font-weight: 700; font-size: 19px; line-height: 26px; color: var(--a); white-space: nowrap; }
+.themes em { display: block; height: 18px; font-style: normal; font-size: 13px; line-height: 18px; white-space: nowrap; }
+.themes b { display: block; height: 76px; margin-top: 6px; font-family: 'Montserrat'; font-weight: 800; font-size: 31px; line-height: 1.2; }
+.quand { position: absolute; left: 70px; top: 1138px; width: 470px; height: 182px; border: 3px solid var(--a); background: #fff; color: var(--f); padding: 14px 24px; display: flex; flex-direction: column; justify-content: space-evenly; }
+.quand div { display: flex; align-items: center; gap: 16px; font-family: 'Montserrat'; font-weight: 800; font-size: 25px; line-height: 1.15; text-transform: uppercase; }
+.quand .ic { flex: none; width: 52px; height: 52px; border-radius: 10px; background: var(--a); display: flex; align-items: center; justify-content: center; }
+.quand .ic svg { width: 32px; height: 32px; }
+.quand span.fit { flex: 1; max-height: 62px; }
+.quand hr { border: 0; height: 2px; background: color-mix(in srgb, var(--a) 60%, #fff); }
+.tarifs { position: absolute; left: 580px; top: 860px; width: 440px; }
+.tarifs h3 { height: 50px; background: var(--a); text-align: center; font-family: 'Montserrat'; font-weight: 800; font-size: 25px; line-height: 50px; white-space: nowrap; margin-bottom: 14px; }
+.pass { display: flex; height: 100px; margin-bottom: 10px; border: 1px solid var(--f); }
+.pass .g { flex: none; width: 170px; background: var(--f); display: flex; flex-direction: column; justify-content: center; padding: 0 12px 0 40px; position: relative; }
+.pass .g svg { position: absolute; left: 8px; top: 50%; margin-top: -13px; width: 26px; height: 26px; }
+.pass .g small { display: block; height: 20px; font-size: 14px; line-height: 20px; color: var(--a); white-space: nowrap; font-weight: 600; }
+.pass .g b { display: block; height: 40px; font-family: 'Montserrat'; font-weight: 900; font-size: 32px; line-height: 40px; white-space: nowrap; }
+.pass ul { flex: 1; list-style: none; background: #fff; color: #234; padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; }
+.pass li { display: flex; gap: 6px; font-size: 13px; line-height: 1.2; }
+.pass li svg { flex: none; width: 13px; height: 13px; margin-top: 2px; }
+.parts { position: absolute; left: 580px; top: 1258px; width: 440px; height: 70px; display: flex; align-items: center; gap: 14px; color: var(--f); }
+.parts > span { flex: none; width: 110px; font-size: 18px; line-height: 1.15; font-weight: 600; }
+.parts div { flex: 1; height: 60px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="rayons"></div>
+  <div class="blanc"></div><div class="blanc2"></div>
+  {{ ic.photo(p.personne, 'personne', '', apercu, silhouette) }}
+  <div class="titre fit" style="top:{{ 120 if t.badge else 70 }}px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="titre fit" style="top:{{ 290 if t.badge else 250 }}px">{{ t.titre_2 }}</div>{% endif %}
+  <svg class="feuille" viewBox="0 0 60 60" fill="{{ c.accent }}"><path d="M10 50C8 26 26 8 54 6 52 32 36 50 10 50z" opacity=".9"/><path d="M14 46 46 12" stroke="{{ c.principale }}" stroke-width="3"/></svg>
+  {% if t.slogan %}<div class="slogan"><span class="fit" style="max-height:80px">{{ t.slogan }}</span></div>{% endif %}
+  {% if t.badge %}<div class="badge"><span class="fit">{{ t.badge }}</span></div>{% endif %}
+  {% if t.organisateur %}<div class="org fit"><small>Organisé par</small>{{ t.organisateur }}</div>{% endif %}
+  {% if t.nom %}<div class="nom fit">{{ t.nom }}</div>{% endif %}
+  {% if t.fonction %}<div class="fonction fit">{{ t.fonction }}</div><svg class="swoosh" viewBox="0 0 240 18" fill="none" stroke="{{ c.principale }}" stroke-width="4" stroke-linecap="round"><path d="M4 12C70 2 170 2 236 10"/></svg>{% endif %}
+  <div class="themes">{% for i in range(1, 4) %}{% if t['theme_' ~ i] %}<div class="t"><small class="fit">{{ t['theme_' ~ i ~ '_par'] }}</small>{% if t['theme_' ~ i ~ '_fonction'] %}<em class="fit">{{ t['theme_' ~ i ~ '_fonction'] }}</em>{% endif %}<b class="fit">{{ t['theme_' ~ i] }}</b></div>{% endif %}{% endfor %}</div>
+  <div class="quand"><div><span class="ic">{{ ev.cal('#fff') }}</span><span class="fit">{{ t.date }}</span></div><hr><div><span class="ic">{{ ic.pin('#fff') }}</span><span class="fit">{{ t.lieu }}</span></div></div>
+  <div class="tarifs">
+    {% if t.titre_tarifs %}<h3 class="fit">{{ t.titre_tarifs }}</h3>{% endif %}
+    {% for i in range(1, 4) %}{% if t['pass_' ~ i ~ '_nom'] %}<div class="pass"><div class="g">{{ ev.coche(c.accent, c.principale) }}<small class="fit">{{ t['pass_' ~ i ~ '_nom'] }}</small><b class="fit">{{ t['pass_' ~ i ~ '_prix'] }}</b></div>
+      <ul>{% for d in (t['pass_' ~ i ~ '_detail'] or '').split(';') %}{% if d.strip() %}<li>{{ ev.coche(c.principale) }}<span>{{ d.strip() }}</span></li>{% endif %}{% endfor %}</ul></div>{% endif %}{% endfor %}
+  </div>
+  {% set logos = [] %}{% for i in range(1, 5) %}{% if p['partenaire_' ~ i] %}{% set _ = logos.append(p['partenaire_' ~ i]) %}{% endif %}{% endfor %}
+  {% if logos %}<div class="parts"><span>{{ t.partenaires_label }}</span>{% for l in logos %}<div style="background-image:url('{{ l }}')"></div>{% endfor %}</div>{% endif %}
+</div>
+</body></html>

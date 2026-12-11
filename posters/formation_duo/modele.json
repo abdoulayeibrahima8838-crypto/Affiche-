@@ -1,0 +1,284 @@
+{
+  "id": "formation_duo",
+  "nom": "Formation – duo et programme",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Formation ou atelier avec deux formateurs ou deux participants souriants en haut, programme en liste, encadré dates et prix, places limitées, avantages et pied de contact sur trois colonnes.",
+  "largeur": 1080,
+  "hauteur": 1200,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#1F4FB4",
+    "accent": "#EE6A2C"
+  },
+  "listes": [
+    {
+      "prefixe": "prog_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 7
+    }
+  ],
+  "champs": [
+    {
+      "cle": "ruban",
+      "label": "Ruban",
+      "exemple": "Atelier",
+      "max": 16,
+      "aide": "Exemple : « Atelier ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Vente",
+      "max": 16,
+      "aide": "Exemple : « Vente ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "en ligne",
+      "max": 16,
+      "aide": "Exemple : « en ligne ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Texte de présentation",
+      "exemple": "Trois semaines pour apprendre à trouver des clients sur internet et à les fidéliser.",
+      "max": 120,
+      "aide": "Exemple : « Trois semaines pour apprendre à trouver des clients sur internet et à les fidéliser. ». Conseillé : 18 mots environ."
+    },
+    {
+      "cle": "etiquette_programme",
+      "label": "Titre du programme",
+      "exemple": "Au programme",
+      "max": 16,
+      "aide": "Exemple : « Au programme ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "prog_1",
+      "label": "Point du programme 1",
+      "exemple": "Ouvrir une boutique en ligne",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Ouvrir une boutique en ligne ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prog_2",
+      "label": "Point du programme 2",
+      "exemple": "Photographier ses produits",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Photographier ses produits ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_3",
+      "label": "Point du programme 3",
+      "exemple": "Rédiger des annonces claires",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Rédiger des annonces claires ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_4",
+      "label": "Point du programme 4",
+      "exemple": "Fixer ses prix et livrer",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Fixer ses prix et livrer ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_5",
+      "label": "Point du programme 5",
+      "exemple": "Répondre aux clients",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Répondre aux clients ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_6",
+      "label": "Point du programme 6",
+      "exemple": "Suivre ses ventes",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Suivre ses ventes ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "dates",
+      "label": "Dates",
+      "exemple": "*Du 6 au 24* Mars",
+      "max": 26,
+      "aide": "Les *mots entre astérisques* sont en gras. Exemple : « *Du 6 au 24* Mars ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "heure",
+      "label": "Heure",
+      "exemple": "17h00 - 19h00",
+      "max": 18,
+      "aide": "Exemple : « 17h00 - 19h00 ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "jours",
+      "label": "Jours",
+      "exemple": "Lun - Mer - Ven",
+      "max": 22,
+      "aide": "Exemple : « Lun - Mer - Ven ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "prix_1",
+      "label": "Prix 1 (libellé : montant)",
+      "exemple": "Inscription : *5.000f*",
+      "max": 30,
+      "aide": "Exemple : « Inscription : *5.000f* ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "prix_2",
+      "label": "Prix 2 (libellé : montant)",
+      "exemple": "Formation : *25.000f*",
+      "max": 30,
+      "aide": "Exemple : « Formation : *25.000f* ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "places",
+      "label": "Places",
+      "exemple": "Places limitées à 12 participants !",
+      "max": 50,
+      "aide": "Exemple : « Places limitées à 12 participants ! ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "etiquette_avantages",
+      "label": "Titre des avantages",
+      "exemple": "Avantages",
+      "max": 14,
+      "aide": "Exemple : « Avantages ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "avantages",
+      "label": "Avantages",
+      "exemple": "Attestation, supports de cours et un mois de suivi personnalisé",
+      "max": 100,
+      "aide": "Exemple : « Attestation, supports de cours et un mois de suivi personnalisé ». Conseillé : 15 mots environ."
+    },
+    {
+      "cle": "inscription",
+      "label": "Texte devant le numéro",
+      "exemple": "Inscription via",
+      "max": 18,
+      "aide": "Exemple : « Inscription via ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "reseaux",
+      "label": "Réseaux sociaux",
+      "exemple": "Mon Entreprise",
+      "max": 28,
+      "aide": "Exemple : « Mon Entreprise ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site web",
+      "exemple": "monentreprise.com",
+      "max": 32,
+      "aide": "Exemple : « monentreprise.com ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, *Plateau*",
+      "max": 44,
+      "aide": "Quartier et ville, ou un repère connu. Les *mots entre astérisques* sont en gras. Exemple : « Niamey, *Plateau* ». Conseillé : 7 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    },
+    {
+      "cle": "personne_1",
+      "label": "Personne 1 (à gauche)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "personne_2",
+      "label": "Personne 2 (à droite)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "fond",
+      "label": "Photo de fond floutée (facultatif)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "ruban",
+        "titre_1",
+        "titre_2",
+        "texte"
+      ],
+      "photos": [
+        "logo",
+        "personne_1",
+        "personne_2",
+        "fond"
+      ]
+    },
+    {
+      "titre": "Le programme",
+      "champs": [
+        "etiquette_programme",
+        "prog_1",
+        "prog_2",
+        "prog_3",
+        "prog_4",
+        "prog_5",
+        "prog_6"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Dates et prix",
+      "champs": [
+        "dates",
+        "heure",
+        "jours",
+        "prix_1",
+        "prix_2",
+        "places",
+        "etiquette_avantages",
+        "avantages"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "inscription",
+        "telephone",
+        "reseaux",
+        "site",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

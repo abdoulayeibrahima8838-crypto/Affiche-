@@ -1,0 +1,236 @@
+{
+  "id": "formation_avantages",
+  "nom": "Formation – titre géant et avantages",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Formation courte ou atelier : titre géant sur 3 lignes (dernier mot en couleur), sous-titre dans un cadre, programme à chevrons, fiche format / date / heure, personne qui présente, trois avantages en icônes et contacts.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1F4FB4",
+    "accent": "#EE6A2C"
+  },
+  "listes": [
+    {
+      "prefixe": "prog_",
+      "suffixes": [
+        ""
+      ],
+      "base": 5,
+      "max": 6
+    }
+  ],
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "COUTURE",
+      "max": 14,
+      "aide": "Exemple : « COUTURE ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "ET MODE",
+      "max": 14,
+      "aide": "Exemple : « ET MODE ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3 (en couleur)",
+      "exemple": "AFRICAINE",
+      "max": 14,
+      "aide": "Exemple : « AFRICAINE ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Apprenez à couper, coudre et vendre vos propres modèles",
+      "max": 90,
+      "aide": "Exemple : « Apprenez à couper, coudre et vendre vos propres modèles ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "etiquette_programme",
+      "label": "Titre du programme",
+      "exemple": "Au programme",
+      "max": 16,
+      "aide": "Exemple : « Au programme ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "prog_1",
+      "label": "Point du programme 1",
+      "exemple": "Prise de mesures et patrons",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Prise de mesures et patrons ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prog_2",
+      "label": "Point du programme 2",
+      "exemple": "Coupe du pagne et du bazin",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Coupe du pagne et du bazin ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_3",
+      "label": "Point du programme 3",
+      "exemple": "Finitions et broderie",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Finitions et broderie ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_4",
+      "label": "Point du programme 4",
+      "exemple": "Photographier ses créations",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Photographier ses créations ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_5",
+      "label": "Point du programme 5",
+      "exemple": "Fixer ses prix",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Fixer ses prix ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "format",
+      "label": "Format",
+      "exemple": "Présentiel",
+      "max": 14,
+      "aide": "Exemple : « Présentiel ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "date",
+      "label": "Date",
+      "exemple": "8, 9 & 10 MARS",
+      "max": 18,
+      "aide": "Exemple : « 8, 9 & 10 MARS ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "heure",
+      "label": "Heure",
+      "exemple": "9h à 12h",
+      "max": 14,
+      "aide": "Exemple : « 9h à 12h ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "etiquette_contact",
+      "label": "Titre du contact",
+      "exemple": "INFOS & INSCRIPTIONS",
+      "max": 22,
+      "aide": "Exemple : « INFOS & INSCRIPTIONS ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "etiquette_avantages",
+      "label": "Titre des avantages",
+      "exemple": "Avantages",
+      "max": 14,
+      "aide": "Exemple : « Avantages ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "avantage_1",
+      "label": "Avantage 1",
+      "exemple": "Attestation",
+      "max": 14,
+      "aide": "Exemple : « Attestation ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "avantage_2",
+      "label": "Avantage 2",
+      "exemple": "Ressources",
+      "max": 14,
+      "aide": "Exemple : « Ressources ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "avantage_3",
+      "label": "Avantage 3",
+      "exemple": "Suivi",
+      "max": 14,
+      "aide": "Exemple : « Suivi ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "Niamey, Plateau",
+      "max": 28,
+      "aide": "Exemple : « Niamey, Plateau ». Conseillé : 4 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    },
+    {
+      "cle": "personne",
+      "label": "Personne qui présente (détourée)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "sous_titre"
+      ],
+      "photos": [
+        "logo",
+        "personne"
+      ]
+    },
+    {
+      "titre": "Programme",
+      "champs": [
+        "etiquette_programme",
+        "prog_1",
+        "prog_2",
+        "prog_3",
+        "prog_4",
+        "prog_5"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Infos pratiques",
+      "champs": [
+        "format",
+        "date",
+        "heure",
+        "etiquette_avantages",
+        "avantage_1",
+        "avantage_2",
+        "avantage_3"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "etiquette_contact",
+        "telephone",
+        "lieu"
+      ],
+      "photos": []
+    }
+  ]
+}

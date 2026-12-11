@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Montserrat', sans-serif; color: #fff; background: #d9dee8; }
+{{ k.css_commun() }}
+.photo { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.photo.vide { background: linear-gradient(135deg, #f3f4f6, #c9ced8); }
+.voile { position: absolute; left: 444px; top: 0; right: 0; bottom: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--p) 78%, transparent), color-mix(in srgb, var(--p) 70%, transparent)); backdrop-filter: saturate(.7); }
+.logo-img { left: 70px; top: 80px; width: 160px; height: 70px; background-position: left center; }
+.droite { position: absolute; left: 520px; right: 90px; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.trait { position: absolute; right: 90px; top: 162px; width: 180px; height: 4px; background: #fff; }
+.annonce { position: absolute; right: 90px; top: 178px; width: 460px; height: 88px; text-align: right; font-weight: 300; font-size: 76px; line-height: 88px; white-space: nowrap; }
+.edition { position: absolute; right: 90px; top: 272px; height: 48px; max-width: 460px; padding: 0 18px; background: var(--a); font-weight: 400; font-size: 32px; line-height: 48px; white-space: nowrap; }
+.titre { position: absolute; right: 90px; top: 336px; width: 470px; height: 220px; text-align: right; font-weight: 600; font-size: 98px; line-height: 104px; letter-spacing: -.02em; display: flex; align-items: flex-start; justify-content: flex-end; }
+.liaison { position: absolute; right: 90px; top: 560px; width: 300px; height: 50px; text-align: right; font-size: 40px; line-height: 50px; }
+.sujet { position: absolute; right: 90px; height: 62px; max-width: 520px; padding: 0 12px; background: var(--a); font-weight: 600; font-size: 50px; line-height: 62px; white-space: nowrap; }
+.message { position: absolute; right: 90px; top: 830px; height: 44px; max-width: 520px; padding: 0 16px; background: #fff; color: var(--p); font-weight: 600; font-style: italic; font-size: 24px; line-height: 44px; white-space: nowrap; }
+.contact { position: absolute; right: 200px; top: 948px; width: 330px; height: 58px; text-align: right; font-size: 18px; line-height: 29px; }
+.contact span { display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 29px; white-space: nowrap; }
+.contact svg { flex: none; width: 18px; height: 18px; }
+.qr { position: absolute; right: 90px; top: 932px; width: 92px; height: 92px; background: #fff; padding: 6px; }
+.qr img { width: 100%; height: 100%; display: block; }
+</style></head>
+<body>
+<div id="affiche">
+  {% if p.photo %}<div class="photo" style="background-image:url('{{ p.photo }}')"></div>{% else %}<div class="photo vide"></div>{% endif %}
+  <div class="voile"></div>
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  <div class="trait"></div>
+  <div class="annonce fit">{{ t.annonce }}</div>
+  {% if t.edition %}<div class="edition"><span class="fit">{{ t.edition }}</span></div>{% endif %}
+  <div class="titre fit">{{ t.titre }}</div>
+  {% if t.liaison %}<div class="liaison fit">{{ t.liaison }}</div>{% endif %}
+  <div class="sujet" style="top:{{ 618 if t.liaison else 580 }}px"><span class="fit">{{ t.sujet_1 }}</span></div>
+  {% if t.sujet_2 %}<div class="sujet" style="top:{{ 690 if t.liaison else 652 }}px"><span class="fit">{{ t.sujet_2 }}</span></div>{% endif %}
+  {% if t.message %}<div class="message"><span class="fit">{{ t.message }}</span></div>{% endif %}
+  {% set q = t.site|qr %}
+  <div class="contact" style="{% if not q %}right:90px{% endif %}">{% if t.reseaux %}<span><span class="fit">{{ t.reseaux }}</span>{{ ev.reseau('#fff') }}</span>{% endif %}{% if t.site %}<span><span class="fit">{{ t.site }}</span>{{ ic.web('#fff') }}</span>{% endif %}</div>
+  {% if q %}<div class="qr"><img src="{{ q }}" alt=""></div>{% endif %}
+</div>
+</body></html>

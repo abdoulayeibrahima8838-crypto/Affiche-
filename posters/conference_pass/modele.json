@@ -1,0 +1,324 @@
+{
+  "id": "conference_pass",
+  "nom": "Conférence – thèmes et tarifs",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Conférence, forum ou journée payante : grand titre à empattements, slogan, trois thèmes avec leurs intervenants, date et lieu, portrait de l'organisatrice ou de l'invité, trois pass détaillés et logos des partenaires. Badge « J-2 » ou « Urgent » en option.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E8A2E",
+    "accent": "#7ED321"
+  },
+  "champs": [
+    {
+      "cle": "badge",
+      "label": "Badge compte à rebours (facultatif)",
+      "exemple": "",
+      "max": 16,
+      "aide": "Ex. : J-2, J-1, DERNIÈRE CHANCE. Laissez vide pour ne pas l'afficher. Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "BIEN",
+      "max": 8,
+      "aide": "Exemple : « BIEN ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "VIVRE",
+      "max": 8,
+      "aide": "Exemple : « VIVRE ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan",
+      "exemple": "Votre santé, votre plus grande richesse.",
+      "max": 60,
+      "aide": "Exemple : « Votre santé, votre plus grande richesse. ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "organisateur",
+      "label": "Organisé par",
+      "exemple": "ASSOCIATION SANTÉ PLUS",
+      "max": 30,
+      "aide": "Exemple : « ASSOCIATION SANTÉ PLUS ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "theme_1_par",
+      "label": "Thème 1 : intervenant",
+      "exemple": "THÈME N°1 par Dr Moussa",
+      "max": 40,
+      "aide": "Exemple : « THÈME N°1 par Dr Moussa ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "theme_1_fonction",
+      "label": "Thème 1 : fonction",
+      "exemple": "Médecin généraliste",
+      "max": 50,
+      "aide": "Exemple : « Médecin généraliste ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "theme_1",
+      "label": "Thème 1 : titre",
+      "exemple": "Bien manger chaque jour",
+      "max": 40,
+      "aide": "Exemple : « Bien manger chaque jour ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "theme_2_par",
+      "label": "Thème 2 : intervenant",
+      "exemple": "THÈME N°2 par Mme Hadiza",
+      "max": 40,
+      "aide": "Exemple : « THÈME N°2 par Mme Hadiza ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "theme_2_fonction",
+      "label": "Thème 2 : fonction",
+      "exemple": "Coach sportive",
+      "max": 50,
+      "aide": "Exemple : « Coach sportive ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "theme_2",
+      "label": "Thème 2 : titre",
+      "exemple": "Bouger sans se blesser",
+      "max": 40,
+      "aide": "Exemple : « Bouger sans se blesser ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "theme_3_par",
+      "label": "Thème 3 : intervenant",
+      "exemple": "THÈME N°3 par M. Issa",
+      "max": 40,
+      "aide": "Exemple : « THÈME N°3 par M. Issa ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "theme_3_fonction",
+      "label": "Thème 3 : fonction",
+      "exemple": "Psychologue",
+      "max": 50,
+      "aide": "Exemple : « Psychologue ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "theme_3",
+      "label": "Thème 3 : titre",
+      "exemple": "Mieux gérer son stress",
+      "max": 40,
+      "aide": "Exemple : « Mieux gérer son stress ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "date",
+      "label": "Date et heure",
+      "exemple": "SAM 13 MARS 2027 À PARTIR DE 09H00",
+      "max": 50,
+      "aide": "Exemple : « SAM 13 MARS 2027 À PARTIR DE 09H00 ». Conseillé : 8 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "PALAIS DES CONGRÈS",
+      "max": 40,
+      "aide": "Exemple : « PALAIS DES CONGRÈS ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de la personne en photo",
+      "exemple": "Mariama Issoufou",
+      "max": 30,
+      "aide": "Exemple : « Mariama Issoufou ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "fonction",
+      "label": "Fonction",
+      "exemple": "PRÉSIDENTE SANTÉ PLUS",
+      "max": 30,
+      "aide": "Exemple : « PRÉSIDENTE SANTÉ PLUS ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "titre_tarifs",
+      "label": "Titre des tarifs",
+      "exemple": "FRAIS DE PARTICIPATION",
+      "max": 30,
+      "aide": "Exemple : « FRAIS DE PARTICIPATION ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "pass_1_nom",
+      "label": "Pass 1",
+      "exemple": "PASS SIMPLE",
+      "max": 20,
+      "aide": "Exemple : « PASS SIMPLE ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "pass_1_prix",
+      "label": "Prix du pass 1",
+      "exemple": "10.000F",
+      "max": 12,
+      "aide": "Exemple : « 10.000F ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "pass_1_detail",
+      "label": "Pass 1 : ce qui est inclus",
+      "exemple": "Accès à la conférence ; Livret de recettes",
+      "max": 140,
+      "aide": "Séparez les éléments par un point-virgule ; Exemple : « Accès à la conférence ; Livret de recettes ». Conseillé : 22 mots environ."
+    },
+    {
+      "cle": "pass_2_nom",
+      "label": "Pass 2",
+      "exemple": "PASS VIP",
+      "max": 20,
+      "aide": "Exemple : « PASS VIP ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "pass_2_prix",
+      "label": "Prix du pass 2",
+      "exemple": "35.000F",
+      "max": 12,
+      "aide": "Exemple : « 35.000F ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "pass_2_detail",
+      "label": "Pass 2 : ce qui est inclus",
+      "exemple": "Accès à la conférence ; Bilan de santé offert ; Un mois de coaching",
+      "max": 140,
+      "aide": "Séparez les éléments par un point-virgule ; Exemple : « Accès à la conférence ; Bilan de santé offert ; Un mois de coaching ». Conseillé : 22 mots environ."
+    },
+    {
+      "cle": "pass_3_nom",
+      "label": "Pass 3",
+      "exemple": "PASS ENTREPRISE",
+      "max": 20,
+      "aide": "Exemple : « PASS ENTREPRISE ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "pass_3_prix",
+      "label": "Prix du pass 3",
+      "exemple": "150.000F",
+      "max": 12,
+      "aide": "Exemple : « 150.000F ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "pass_3_detail",
+      "label": "Pass 3 : ce qui est inclus",
+      "exemple": "5 places réservées ; Stand d'exposition ; Prise de parole de 5 mn",
+      "max": 140,
+      "aide": "Séparez les éléments par un point-virgule ; Exemple : « 5 places réservées ; Stand d'exposition ; Prise de parole de 5 mn ». Conseillé : 22 mots environ."
+    },
+    {
+      "cle": "partenaires_label",
+      "label": "Titre des partenaires",
+      "exemple": "Partenaires",
+      "max": 22,
+      "aide": "Exemple : « Partenaires ». Conseillé : 3 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne",
+      "label": "Portrait de l'organisatrice ou de l'invité (détouré)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "partenaire_1",
+      "label": "Logo partenaire 1 (si autorisé)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "partenaire_2",
+      "label": "Logo partenaire 2 (si autorisé)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "partenaire_3",
+      "label": "Logo partenaire 3 (si autorisé)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "partenaire_4",
+      "label": "Logo partenaire 4 (si autorisé)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "badge",
+        "titre_1",
+        "titre_2",
+        "slogan",
+        "organisateur"
+      ],
+      "photos": [
+        "personne"
+      ]
+    },
+    {
+      "titre": "Les thèmes",
+      "champs": [
+        "theme_1_par",
+        "theme_1_fonction",
+        "theme_1",
+        "theme_2_par",
+        "theme_2_fonction",
+        "theme_2",
+        "theme_3_par",
+        "theme_3_fonction",
+        "theme_3"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Date, lieu et personne",
+      "champs": [
+        "date",
+        "lieu",
+        "nom",
+        "fonction"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Tarifs et partenaires",
+      "champs": [
+        "titre_tarifs",
+        "pass_1_nom",
+        "pass_1_prix",
+        "pass_1_detail",
+        "pass_2_nom",
+        "pass_2_prix",
+        "pass_2_detail",
+        "pass_3_nom",
+        "pass_3_prix",
+        "pass_3_detail",
+        "partenaires_label"
+      ],
+      "photos": [
+        "partenaire_1",
+        "partenaire_2",
+        "partenaire_3",
+        "partenaire_4"
+      ]
+    }
+  ]
+}

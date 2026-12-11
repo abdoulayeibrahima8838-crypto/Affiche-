@@ -1,0 +1,226 @@
+{
+  "id": "concours_produit",
+  "nom": "Concours – produit, prix et conditions",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Lancer un concours ou un jeu (lecture, talent, quiz) : photo de foule, titre manuscrit + grandes lettres, produit détouré, encadré de la cagnotte, conditions cochées et contacts.",
+  "largeur": 1080,
+  "hauteur": 1300,
+  "polices": [
+    "Anton",
+    "Montserrat",
+    "Poppins",
+    "Great Vibes"
+  ],
+  "couleurs": {
+    "principale": "#2A1A8C",
+    "accent": "#FF2E93"
+  },
+  "listes": [
+    {
+      "prefixe": "condition_",
+      "suffixes": [
+        ""
+      ],
+      "base": 3,
+      "max": 4
+    }
+  ],
+  "champs": [
+    {
+      "cle": "mot_manuscrit",
+      "label": "Mot manuscrit",
+      "exemple": "Grand",
+      "max": 12,
+      "aide": "Exemple : « Grand ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1 (couleur)",
+      "exemple": "CONCOURS",
+      "max": 14,
+      "aide": "Exemple : « CONCOURS ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2 (jaune)",
+      "exemple": "DE LECTURE",
+      "max": 16,
+      "aide": "Exemple : « DE LECTURE ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "ville",
+      "label": "Ville et année",
+      "exemple": "NIAMEY 2027",
+      "max": 18,
+      "aide": "Exemple : « NIAMEY 2027 ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "etiquette",
+      "label": "Étiquette",
+      "exemple": "AUTOUR DU LIVRE",
+      "max": 24,
+      "aide": "Exemple : « AUTOUR DU LIVRE ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "sujet",
+      "label": "Titre du livre ou du produit",
+      "exemple": "Le chemin des étoiles",
+      "max": 40,
+      "aide": "Exemple : « Le chemin des étoiles ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prix_label",
+      "label": "Étiquette du prix",
+      "exemple": "À GAGNER",
+      "max": 18,
+      "aide": "Exemple : « À GAGNER ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "prix",
+      "label": "Prix à gagner",
+      "exemple": "500.000 FCFA",
+      "max": 20,
+      "aide": "Exemple : « 500.000 FCFA ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prix_detail",
+      "label": "Détail des lots",
+      "exemple": "Plus un trophée et de nombreux lots à gagner.",
+      "max": 80,
+      "aide": "Exemple : « Plus un trophée et de nombreux lots à gagner. ». Conseillé : 12 mots environ."
+    },
+    {
+      "cle": "titre_conditions",
+      "label": "Titre des conditions",
+      "exemple": "CONDITIONS DE PARTICIPATION :",
+      "max": 32,
+      "aide": "Exemple : « CONDITIONS DE PARTICIPATION : ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "condition_1",
+      "label": "Condition 1",
+      "exemple": "Avoir entre 15 et 30 ans",
+      "max": 60,
+      "aide": "Une ligne courte. Exemple : « Avoir entre 15 et 30 ans ». Conseillé : 9 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "condition_2",
+      "label": "Condition 2",
+      "exemple": "Remplir la fiche d'inscription (2000F)",
+      "max": 60,
+      "aide": "Une ligne courte. Exemple : « Remplir la fiche d'inscription (2000F) ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "condition_3",
+      "label": "Condition 3",
+      "exemple": "Lire le livre avant le 30 mai",
+      "max": 60,
+      "aide": "Une ligne courte. Exemple : « Lire le livre avant le 30 mai ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "produit_prix_label",
+      "label": "Étiquette du prix du produit",
+      "exemple": "PRIX DU LIVRE",
+      "max": 18,
+      "aide": "Exemple : « PRIX DU LIVRE ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "produit_prix",
+      "label": "Prix du produit",
+      "exemple": "7.500F CFA",
+      "max": 16,
+      "aide": "Exemple : « 7.500F CFA ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "+227 80 00 00 00",
+      "max": 30,
+      "aide": "Exemple : « +227 80 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "whatsapp_label",
+      "label": "Étiquette WhatsApp",
+      "exemple": "INFOLINE",
+      "max": 14,
+      "aide": "Exemple : « INFOLINE ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "whatsapp",
+      "label": "Numéro WhatsApp",
+      "exemple": "+227 96 00 00 00",
+      "max": 30,
+      "aide": "Exemple : « +227 96 00 00 00 ». Conseillé : 5 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "fond",
+      "label": "Photo de fond (foule, public, salle)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "produit",
+      "label": "Le livre ou le produit (détouré)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "mot_manuscrit",
+        "titre_1",
+        "titre_2",
+        "ville",
+        "etiquette",
+        "sujet"
+      ],
+      "photos": [
+        "fond",
+        "produit"
+      ]
+    },
+    {
+      "titre": "Prix et conditions",
+      "champs": [
+        "prix_label",
+        "prix",
+        "prix_detail",
+        "titre_conditions",
+        "condition_1",
+        "condition_2",
+        "condition_3",
+        "produit_prix_label",
+        "produit_prix"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "telephone_2",
+        "whatsapp_label",
+        "whatsapp"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: radial-gradient(ellipse at 85% 20%, color-mix(in srgb, var(--p) 70%, #ff6a3d) 0%, var(--p) 45%, color-mix(in srgb, var(--p) 60%, #000) 100%); }
+{{ k.css_commun() }}
+.jaune { position: absolute; left: 0; top: 0; width: 450px; height: 1080px; background: linear-gradient(180deg, var(--a), color-mix(in srgb, var(--a) 85%, #e07a00)); clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%); }
+.personne { position: absolute; left: -10px; top: 40px; width: 610px; height: 1040px; background-size: contain; background-repeat: no-repeat; background-position: left bottom; filter: drop-shadow(10px 20px 24px rgba(0,0,0,.35)); }
+.nom { position: absolute; left: 540px; right: 40px; top: 40px; height: 96px; text-align: center; font-family: 'Montserrat'; font-weight: 900; font-size: 84px; line-height: 96px; white-space: nowrap; letter-spacing: .01em; }
+.surnom { position: absolute; left: 520px; right: 30px; top: 136px; height: 50px; text-align: center; font-family: 'Montserrat'; font-weight: 800; font-size: 38px; line-height: 50px; white-space: nowrap; }
+.souligne { position: absolute; left: 640px; width: 280px; top: 192px; height: 4px; background: #fff; border-radius: 2px; }
+.metier { position: absolute; left: 540px; right: 40px; top: 208px; height: 84px; text-align: center; font-size: 28px; line-height: 42px; }
+.carte { position: absolute; left: 568px; top: 312px; width: 410px; height: 424px; border-radius: 0 26px 26px 0; background: linear-gradient(135deg, #fff9e6, var(--a)); box-shadow: 0 18px 40px rgba(0,0,0,.3); padding: 18px 22px 18px 92px; color: color-mix(in srgb, var(--p) 70%, #000); display: flex; flex-direction: column; }
+.carte::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 70px; background: #fff; border-radius: 0 18px 18px 0; box-shadow: 6px 0 12px rgba(0,0,0,.08); }
+.carte h3 { font-family: 'Montserrat'; font-weight: 800; font-size: 25px; height: 38px; line-height: 34px; white-space: nowrap; border-bottom: 2px solid color-mix(in srgb, var(--p) 70%, #000); margin-bottom: 8px; }
+.carte ul { list-style: none; flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+.carte li { font-size: 22px; line-height: 1.15; white-space: nowrap; overflow: hidden; }
+.carte li::before { content: '• '; }
+.signature { position: absolute; left: 520px; right: 40px; top: 756px; height: 100px; text-align: center; font-family: 'Great Vibes'; font-size: 38px; line-height: 50px; color: #ffe7c2; }
+.bouton { position: absolute; left: 662px; top: 880px; width: 212px; height: 50px; border-radius: 10px; background: #fff; display: flex; align-items: stretch; overflow: hidden; color: color-mix(in srgb, var(--p) 70%, #000); font-family: 'Montserrat'; font-weight: 800; font-size: 20px; }
+.bouton .f { flex: none; width: 52px; background: var(--a); display: flex; align-items: center; justify-content: center; }
+.bouton .f svg { width: 26px; height: 26px; }
+.bouton span:last-child { flex: 1; display: flex; align-items: center; justify-content: center; }
+.tel { position: absolute; left: 580px; right: 60px; top: 942px; height: 54px; text-align: center; color: var(--a); font-family: 'Montserrat'; font-weight: 800; font-size: 40px; line-height: 54px; white-space: nowrap; }
+.page { position: absolute; left: 600px; right: 60px; top: 1004px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700; font-size: 25px; white-space: nowrap; }
+.page .r { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--a); display: flex; align-items: center; justify-content: center; }
+.page .r svg { width: 24px; height: 24px; }
+.cri { position: absolute; left: 0; top: 968px; width: 450px; height: 112px; background: #fff; border-radius: 0 34px 0 0; display: flex; align-items: center; justify-content: center; font-family: 'Great Vibes'; font-size: 64px; color: var(--p); white-space: nowrap; padding: 0 20px; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="jaune"></div>
+  {{ ic.photo(p.personne, 'personne', '', apercu, silhouette) }}
+  <div class="nom fit">{{ t.nom }}</div>
+  {% if t.surnom %}<div class="surnom fit">{{ t.surnom }}</div><div class="souligne"></div>{% endif %}
+  <div class="metier fit">{{ t.metier }}</div>
+  {% set items = [] %}{% for i in liste('presta_', 8) %}{% if t['presta_' ~ i] %}{% set _ = items.append(t['presta_' ~ i]) %}{% endif %}{% endfor %}
+  <div class="carte">{% if t.titre_liste %}<h3 class="fit">{{ t.titre_liste }}</h3>{% endif %}<ul style="font-size:0">{% for it in items %}<li class="l{{ loop.index }}" style="font-size:{{ 23 if items|length <= 8 else 20 }}px">{{ it }}</li>{% endfor %}</ul></div>
+  {% if t.signature %}<div class="signature fit">{{ t.signature }}</div>{% endif %}
+  {% if t.bouton %}<div class="bouton"><span class="f">{{ ev.fleche(c.principale) }}</span><span class="fit">{{ t.bouton }}</span></div>{% endif %}
+  <div class="tel fit">{{ t.telephone }}</div>
+  {% if t.page %}<div class="page"><span class="r">{{ ev.reseau('#fff') }}</span><span class="fit">{{ t.page }}</span></div>{% endif %}
+  {% if t.cri %}<div class="cri"><span class="fit">{{ t.cri }}</span></div>{% endif %}
+</div>
+</body></html>

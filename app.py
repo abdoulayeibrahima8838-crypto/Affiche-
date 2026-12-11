@@ -86,6 +86,26 @@ gabarits = Environment(
     autoescape=select_autoescape(["html"]),
 )
 
+
+def qr_svg(texte, couleur="#111"):
+    """Code QR en image SVG (data URI) pour les gabarits : {{ t.site|qr }}."""
+    import qrcode
+    texte = (texte or "").strip()
+    if not texte:
+        return ""
+    q = qrcode.QRCode(border=1, error_correction=qrcode.constants.ERROR_CORRECT_M)
+    q.add_data(texte)
+    q.make(fit=True)
+    m = q.get_matrix()
+    n = len(m)
+    d = "".join(f"M{x},{y}h1v1h-1z" for y, ligne in enumerate(m) for x, v in enumerate(ligne) if v)
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n} {n}" shape-rendering="crispEdges">'
+           f'<rect width="{n}" height="{n}" fill="#fff"/><path d="{d}" fill="{couleur}"/></svg>')
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
+gabarits.filters["qr"] = qr_svg
+
 SILHOUETTE = "data:image/svg+xml;base64," + base64.b64encode(
     b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260">'
     b'<circle cx="100" cy="70" r="46" fill="#ffffff" fill-opacity=".55"/>'
