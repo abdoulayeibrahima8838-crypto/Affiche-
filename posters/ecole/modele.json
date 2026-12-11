@@ -1,0 +1,164 @@
+{
+  "id": "ecole",
+  "nom": "École – inscriptions",
+  "categorie": "evenement",
+  "domaine": "Écoles",
+  "description": "École, collège, lycée ou centre de formation qui annonce l'ouverture des inscriptions : année scolaire, cycles proposés, photo d'élèves et du bâtiment.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2D6B5E",
+    "accent": "#F0B323"
+  },
+  "champs": [
+    {
+      "cle": "mot_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Inscriptions",
+      "max": 21,
+      "requis": true,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Inscriptions ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "mot_2",
+      "label": "Titre, ligne 2",
+      "exemple": "ouvertes",
+      "max": 18,
+      "requis": true,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « ouvertes ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "annee",
+      "label": "Année scolaire",
+      "exemple": "2026 – 2027",
+      "max": 21,
+      "requis": true,
+      "aide": "L'année, en chiffres. Exemple : « 2026 – 2027 ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "cycles_1",
+      "label": "Cycles (ligne 1)",
+      "exemple": "Maternelle · Primaire · Collège",
+      "max": 54,
+      "requis": true,
+      "aide": "Cycles (ligne 1). Exemple : « Maternelle · Primaire · Collège ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "cycles_2",
+      "label": "Programmes (ligne 2)",
+      "exemple": "Bilingue français – anglais",
+      "max": 54,
+      "aide": "Programmes (ligne 2). Exemple : « Bilingue français – anglais ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "bouton",
+      "label": "Texte du bouton",
+      "exemple": "Contactez-nous",
+      "max": 27,
+      "aide": "L'action à faire : « Réservez », « Appelez », « Inscrivez-vous »…. Exemple : « Contactez-nous ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'école",
+      "exemple": "Groupe scolaire Votre École",
+      "max": 54,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître sur l'affiche. Exemple : « Groupe scolaire Votre École ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votreecole",
+      "max": 42,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @votreecole ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "+227 96 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 96 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 66,
+      "requis": true,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 10 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "eleves_photo",
+      "label": "Deux élèves souriants (avec l'accord des parents)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "batiment_photo",
+      "label": "Photo de la cour ou du bâtiment",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Écusson de l'école (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "L'annonce",
+      "champs": [
+        "mot_1",
+        "mot_2",
+        "annee"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Vos cycles",
+      "champs": [
+        "cycles_1",
+        "cycles_2",
+        "bouton"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les photos",
+      "champs": [],
+      "photos": [
+        "eleves_photo",
+        "batiment_photo"
+      ]
+    },
+    {
+      "titre": "Votre école",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

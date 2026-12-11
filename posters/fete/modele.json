@@ -1,0 +1,142 @@
+{
+  "id": "fete",
+  "nom": "Fête nationale – date géante",
+  "categorie": "evenement",
+  "domaine": "Fêtes et vœux",
+  "description": "Vœux d'une école, d'une entreprise ou d'une institution pour une fête nationale du Niger (18 décembre, 3 août, 24 avril) : date géante, drapeau du Niger, message de vœux.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2D6B5E",
+    "accent": "#F2B01E"
+  },
+  "champs": [
+    {
+      "cle": "jour_num",
+      "label": "Jour (chiffre)",
+      "exemple": "18",
+      "max": 2,
+      "requis": true,
+      "aide": "Jour (chiffre). Exemple : « 18 ». Conseillé : 1 mot."
+    },
+    {
+      "cle": "mois",
+      "label": "Mois",
+      "exemple": "Décembre",
+      "max": 15,
+      "requis": true,
+      "aide": "Le mois en toutes lettres. Exemple : « Décembre ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "voeux_1",
+      "label": "Vœux, ligne 1",
+      "exemple": "Bonne fête",
+      "max": 27,
+      "requis": true,
+      "aide": "Vœux, ligne 1. Exemple : « Bonne fête ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "voeux_2",
+      "label": "Vœux, ligne 2",
+      "exemple": "de la République",
+      "max": 30,
+      "requis": true,
+      "aide": "Vœux, ligne 2. Exemple : « de la République ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "phrase",
+      "label": "Phrase",
+      "exemple": "Ensemble, construisons un Niger uni et prospère.",
+      "max": 120,
+      "aide": "Phrase. Exemple : « Ensemble, construisons un Niger uni et prospère. ». Conseillé : 18 mots environ."
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'établissement",
+      "exemple": "Votre établissement",
+      "max": 51,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître sur l'affiche. Exemple : « Votre établissement ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votreetablissement",
+      "max": 42,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @votreetablissement ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 60,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 9 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "groupe_photo",
+      "label": "Groupe qui lève le drapeau (accord des parents si enfants)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Écusson ou logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La date",
+      "champs": [
+        "jour_num",
+        "mois"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Vos vœux",
+      "champs": [
+        "voeux_1",
+        "voeux_2",
+        "phrase"
+      ],
+      "photos": [
+        "groupe_photo"
+      ]
+    },
+    {
+      "titre": "Votre établissement",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

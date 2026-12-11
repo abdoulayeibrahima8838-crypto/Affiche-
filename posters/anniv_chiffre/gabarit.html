@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+#affiche { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--p) 60%, #4aa3ff), var(--p) 55%, color-mix(in srgb, var(--p) 60%, #000)); color: var(--a); }
+.ts { position: absolute; left: 140px; top: 20px; width: 800px; height: 130px; text-align: center; font-family: 'Great Vibes'; font-size: 120px; white-space: nowrap; padding: 0 16px; opacity: .9; }
+.tt { position: absolute; left: 40px; top: 100px; width: 1000px; height: 190px; text-align: center; font-family: 'Playfair Display'; font-weight: 900; font-size: 170px; white-space: nowrap; letter-spacing: -0.01em; }
+.nom { position: absolute; left: 140px; top: 290px; width: 800px; height: 50px; text-align: center; font-family: 'Montserrat'; font-size: 34px; letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; }
+.nom b { font-weight: 800; }
+.chiffre { position: absolute; left: 40px; top: 330px; width: 1000px; height: 1000px; text-align: center; font-family: 'Montserrat'; font-weight: 900; font-size: 900px; line-height: 1.05; color: transparent; -webkit-text-stroke: 8px rgba(255,255,255,.85); white-space: nowrap; letter-spacing: -0.06em; }
+.perso { position: absolute; left: 240px; top: 330px; width: 600px; height: 1020px; filter: drop-shadow(0 20px 40px rgba(0,0,0,.45)); }
+.date { position: absolute; right: 60px; top: 1250px; width: 420px; height: 60px; text-align: right; font-family: 'Montserrat'; font-weight: 800; font-size: 46px; text-transform: uppercase; white-space: nowrap; }
+.sig { position: absolute; left: 50px; top: 1230px; width: 300px; height: 90px; display: flex; align-items: center; gap: 12px; font-size: 20px; line-height: 1.3; }
+.sig img { max-height: 80px; max-width: 100px; }
+
+</style></head><body><div id="affiche">
+{% if t.titre_script %}<div class="ts fit">{{ t.titre_script }}</div>{% endif %}
+<div class="tt fit">{{ t.titre }}</div>
+<div class="nom fit">{{ t.prenom }} <b>{{ t.nom }}</b></div>
+<div class="chiffre fit">{{ t.chiffre }}</div>
+{{ ic.photo(p.personne_photo,'perso contain','',apercu,silhouette) }}
+{% if t.date %}<div class="date fit">{{ t.date }}</div>{% endif %}
+{% if p.logo or t.signature %}<div class="sig">{% if p.logo %}<img src="{{ p.logo }}">{% endif %}<span class="fit">{{ t.signature }}</span></div>{% endif %}
+</div></body></html>

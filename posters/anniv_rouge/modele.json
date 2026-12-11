@@ -1,0 +1,98 @@
+{
+  "id": "anniv_rouge",
+  "nom": "Anniversaire – portrait et reflet",
+  "categorie": "evenement",
+  "domaine": "Anniversaires et félicitations",
+  "description": "Anniversaire, couronnement, fiançailles ou félicitations : portrait au premier plan et son reflet en grand derrière, bannière verticale, date dans une pastille et grand mot en bas.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Archivo Black",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#B3121A",
+    "accent": "#FFFFFF"
+  },
+  "champs": [
+    {
+      "cle": "vertical",
+      "label": "Mot vertical (bannière)",
+      "exemple": "Joyeux",
+      "max": 10,
+      "requis": true,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « Joyeux ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "grand_mot",
+      "label": "Grand mot en bas",
+      "exemple": "Anniv",
+      "max": 12,
+      "requis": true,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « Anniv ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "prenom",
+      "label": "Prénom et nom (écriture)",
+      "exemple": "Samira Oumarou",
+      "max": 39,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître. Exemple : « Samira Oumarou ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "jour",
+      "label": "Jour",
+      "exemple": "03",
+      "max": 2,
+      "requis": true,
+      "aide": "Le jour de la semaine, par exemple Samedi. Exemple : « 03 ». Conseillé : 1 mot."
+    },
+    {
+      "cle": "mois",
+      "label": "Mois (abrégé)",
+      "exemple": "Oct.",
+      "max": 9,
+      "requis": true,
+      "aide": "Le mois en toutes lettres. Exemple : « Oct. ». Conseillé : 1 mot."
+    },
+    {
+      "cle": "message",
+      "label": "Petit message",
+      "exemple": "",
+      "max": 75,
+      "aide": "Votre message en une ou deux phrases simples. Conseillé : 12 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_photo",
+      "label": "Portrait de la personne",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La personne",
+      "champs": [
+        "prenom",
+        "message"
+      ],
+      "photos": [
+        "personne_photo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "vertical",
+        "grand_mot",
+        "jour",
+        "mois"
+      ],
+      "photos": []
+    }
+  ]
+}

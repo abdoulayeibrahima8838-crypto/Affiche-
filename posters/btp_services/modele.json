@@ -1,0 +1,273 @@
+{
+  "id": "btp_services",
+  "nom": "BTP – services et grille",
+  "categorie": "service",
+  "domaine": "Immobilier et construction",
+  "description": "Entreprise du bâtiment ou artisan (toiture, maçonnerie, plomberie, électricité, peinture, menuiserie, forage) : longue liste de services, ouvrier au centre, réalisations et pourcentage de remise.",
+  "largeur": 1080,
+  "hauteur": 1620,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#4A6FB5",
+    "accent": "#F2C14E"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Toiture",
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Toiture ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "Installation",
+      "max": 24,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Installation ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "et réparation",
+      "max": 24,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « et réparation ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "experience",
+      "label": "Expérience",
+      "exemple": "Plus de 15 ans d'expérience",
+      "max": 60,
+      "aide": "Expérience. Exemple : « Plus de 15 ans d'expérience ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "services_titre",
+      "label": "Titre de la liste",
+      "exemple": "Nos services :",
+      "max": 27,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Nos services : ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "service_1",
+      "label": "Service 1",
+      "exemple": "Pose de toiture",
+      "max": 42,
+      "requis": true,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Pose de toiture ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_2",
+      "label": "Service 2",
+      "exemple": "Réparation de fuites",
+      "max": 42,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Réparation de fuites ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_3",
+      "label": "Service 3",
+      "exemple": "Charpente métallique",
+      "max": 42,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Charpente métallique ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_4",
+      "label": "Service 4",
+      "exemple": "Faux plafond",
+      "max": 42,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Faux plafond ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_5",
+      "label": "Service 5",
+      "exemple": "Étanchéité",
+      "max": 42,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Étanchéité ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_6",
+      "label": "Service 6",
+      "exemple": "Dépannage 24 h/24",
+      "max": 42,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Dépannage 24 h/24 ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "realisation_1",
+      "label": "Réalisation 1 (légende)",
+      "exemple": "Toiture posée",
+      "max": 33,
+      "aide": "Réalisation 1 (légende). Exemple : « Toiture posée ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "realisation_2",
+      "label": "Réalisation 2 (légende)",
+      "exemple": "Démontage",
+      "max": 33,
+      "aide": "Réalisation 2 (légende). Exemple : « Démontage ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "atout_1",
+      "label": "Atout 1",
+      "exemple": "Qualité",
+      "max": 30,
+      "aide": "Un point fort, en 1 à 3 mots (« Qualité », « Livraison rapide »). Exemple : « Qualité ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "atout_2",
+      "label": "Atout 2",
+      "exemple": "Entreprise locale",
+      "max": 30,
+      "aide": "Un point fort, en 1 à 3 mots (« Qualité », « Livraison rapide »). Exemple : « Entreprise locale ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "atout_3",
+      "label": "Atout 3",
+      "exemple": "Prix justes",
+      "max": 30,
+      "aide": "Un point fort, en 1 à 3 mots (« Qualité », « Livraison rapide »). Exemple : « Prix justes ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "specialite",
+      "label": "Spécialité",
+      "exemple": "Spécialiste de la rénovation de toiture",
+      "max": 75,
+      "aide": "Spécialité. Exemple : « Spécialiste de la rénovation de toiture ». Conseillé : 12 mots environ."
+    },
+    {
+      "cle": "remise",
+      "label": "Remise",
+      "exemple": "20 %",
+      "max": 8,
+      "aide": "La réduction, par exemple -20 %. Exemple : « 20 % ». Conseillé : 1 mot."
+    },
+    {
+      "cle": "remise_texte",
+      "label": "Texte de la remise",
+      "exemple": "sur votre premier chantier en décembre",
+      "max": 90,
+      "aide": "Texte de la remise. Exemple : « sur votre premier chantier en décembre ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site ou réseau",
+      "exemple": "@votreentreprise",
+      "max": 45,
+      "aide": "Site web ou compte de réseau social (@nom). Exemple : « @votreentreprise ». Conseillé : 7 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "ouvrier_photo",
+      "label": "L'ouvrier (bras croisés)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "chantier_photo",
+      "label": "Photo d'un chantier ou d'un bâtiment",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_1",
+      "label": "Réalisation 1",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_2",
+      "label": "Réalisation 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "experience"
+      ],
+      "photos": [
+        "logo",
+        "ouvrier_photo",
+        "chantier_photo"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "services_titre",
+        "service_1",
+        "service_2",
+        "service_3",
+        "service_4",
+        "service_5",
+        "service_6"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Réalisations",
+      "champs": [
+        "realisation_1",
+        "realisation_2",
+        "atout_1",
+        "atout_2",
+        "atout_3"
+      ],
+      "photos": [
+        "photo_1",
+        "photo_2"
+      ]
+    },
+    {
+      "titre": "Offre et contact",
+      "champs": [
+        "specialite",
+        "remise",
+        "remise_texte",
+        "telephone",
+        "site"
+      ],
+      "photos": []
+    }
+  ],
+  "listes": [
+    {
+      "prefixe": "service_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 10
+    },
+    {
+      "prefixe": "atout_",
+      "suffixes": [
+        ""
+      ],
+      "base": 3,
+      "max": 6
+    }
+  ]
+}

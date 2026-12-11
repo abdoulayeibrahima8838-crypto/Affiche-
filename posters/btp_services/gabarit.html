@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1620px; }
+#affiche { position: relative; width: 1080px; height: 1620px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+#affiche { background: #fff; color: #111; }
+.coin { position: absolute; left: 0; top: 0; width: 560px; height: 330px; background: #fff; clip-path: polygon(0 0, 100% 0, 60% 100%, 0 100%); z-index: 2; }
+.haut { position: absolute; left: 0; top: 0; width: 1080px; height: 330px; background: var(--p); }
+.logo { position: absolute; left: 50px; top: 50px; max-width: 320px; max-height: 200px; z-index: 3; }
+.tt { position: absolute; right: 50px; width: 560px; text-align: right; color: #fff; white-space: nowrap; font-family: 'Montserrat'; z-index: 3; }
+.chantier { position: absolute; right: 0; top: 330px; width: 500px; height: 560px; background-size: cover; background-position: center; background-color: #dfe6f0; }
+.ouvrier { position: absolute; left: 330px; top: 300px; width: 520px; height: 640px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.3)); z-index: 2; }
+.st { position: absolute; left: 50px; top: 380px; width: 420px; height: 64px; font-family: 'Montserrat'; font-weight: 500; font-size: 52px; text-transform: uppercase; white-space: nowrap; }
+.liste { position: absolute; left: 50px; top: 470px; width: 420px; z-index: 3; }
+.liste div { display: flex; align-items: center; gap: 12px; height: 66px; font-family: 'Montserrat'; font-weight: 600; font-size: 24px; text-transform: uppercase; white-space: nowrap; }
+.liste i { flex: none; width: 24px; height: 18px; background: #111; clip-path: polygon(0 0, 100% 50%, 0 100%, 25% 50%); }
+.grille { position: absolute; left: 0; top: 940px; width: 1080px; height: 520px; background: var(--p); display: grid; grid-template-columns: 1fr 1fr; color: #fff; }
+.real { display: flex; align-items: stretch; height: 150px; margin: 20px 0 0 0; }
+.real span { width: 210px; background: #fff; color: var(--p); display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; font-family: 'Montserrat'; font-weight: 800; font-size: 24px; text-transform: uppercase; line-height: 1.2; }
+.real div { flex: 1; background-size: cover; background-position: center; background-color: rgba(255,255,255,.3); }
+.spe { padding: 20px 30px; font-family: 'Montserrat'; font-weight: 600; font-size: 28px; line-height: 1.3; text-transform: uppercase; text-align: center; height: 160px; }
+.atouts { padding: 30px 40px 0; }
+.atouts div { display: flex; align-items: center; gap: 14px; height: 52px; font-family: 'Montserrat'; font-weight: 600; font-size: 28px; text-transform: uppercase; white-space: nowrap; }
+.atouts i { flex: none; width: 24px; height: 18px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%, 25% 50%); }
+.remise { margin: 30px 0 0; background: #fff; color: #111; height: 170px; display: flex; align-items: center; gap: 18px; padding: 0 30px; }
+.remise b { flex: none; font-family: 'Montserrat'; font-weight: 400; font-size: 110px; white-space: nowrap; }
+.remise span { flex: 1; min-width: 0; height: 110px; color: var(--p); font-size: 24px; line-height: 1.35; }
+.pied { position: absolute; left: 0; top: 1460px; width: 1080px; height: 160px; display: grid; grid-template-columns: 1fr 1fr; }
+.pied div { display: flex; align-items: center; gap: 16px; padding: 0 40px; min-width: 0; }
+.pied .ic { flex: none; width: 70px; height: 70px; border-radius: 50%; background: var(--p); display: flex; align-items: center; justify-content: center; }
+.pied .ic svg { width: 36px; height: 36px; }
+.pied small { display: block; font-size: 18px; text-transform: uppercase; color: #555; white-space: nowrap; }
+.pied b { display: block; height: 46px; font-family: 'Montserrat'; font-weight: 800; font-size: 36px; white-space: nowrap; }
+.pied .d { background: var(--p); color: #fff; }
+
+</style></head><body><div id="affiche">
+<div class="haut"></div><div class="coin"></div>
+{% if p.logo %}<img class="logo" src="{{ p.logo }}">{% endif %}
+<div class="tt fit" style="top:30px;height:110px;font-weight:900;font-size:104px;text-transform:uppercase">{{ t.titre_1 }}</div>
+{% if t.titre_2 %}<div class="tt fit" style="top:140px;height:66px;font-weight:500;font-size:60px;text-transform:uppercase">{{ t.titre_2 }}</div>{% endif %}
+{% if t.titre_3 %}<div class="tt fit" style="top:204px;height:66px;font-weight:500;font-size:60px;text-transform:uppercase">{{ t.titre_3 }}</div>{% endif %}
+{% if t.experience %}<div class="tt fit" style="top:276px;height:36px;font-size:26px">{{ t.experience }}</div>{% endif %}
+<div class="chantier" {% if p.chantier_photo %}style="background-image:url('{{ p.chantier_photo }}')"{% endif %}></div>
+{{ ic.photo(p.ouvrier_photo,'ouvrier contain','',apercu,silhouette) }}
+<div class="st fit">{{ t.services_titre or "Nos services :" }}</div>
+<div class="liste">{% for i in liste('service_', 6, '') %}{% if t['service_' ~ i] %}<div><i></i><span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+<div class="grille">
+  <div>{% for i in [1,2] %}{% if t['realisation_' ~ i] or p['photo_' ~ i] %}<div class="real"><span class="fit">{{ t['realisation_' ~ i] }}</span><div {% if p['photo_' ~ i] %}style="background-image:url('{{ p['photo_' ~ i] }}')"{% endif %}></div></div>{% endif %}{% endfor %}
+  {% if t.specialite %}<div class="spe fit">{{ t.specialite }}</div>{% endif %}</div>
+  <div><div class="atouts">{% for i in liste('atout_', 3, '') %}{% if t['atout_' ~ i] %}<div><i></i><span class="fit">{{ t['atout_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
+  {% if t.remise %}<div class="remise"><b>{{ t.remise }}</b><span class="fit">{{ t.remise_texte }}</span></div>{% endif %}</div>
+</div>
+<div class="pied"><div><span class="ic">{{ ic.tel('#fff') }}</span><span style="min-width:0"><small>Contactez-nous</small><b class="fit">{{ t.telephone }}</b></span></div>
+<div class="d"><span class="ic" style="background:#fff">{{ ic.web(c.principale) }}</span><span style="min-width:0"><small style="color:#dde">Plus d'informations</small><b class="fit" style="font-size:30px">{{ t.site }}</b></span></div></div>
+</div></body></html>

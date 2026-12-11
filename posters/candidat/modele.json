@@ -1,0 +1,141 @@
+{
+  "id": "candidat",
+  "nom": "Candidature – campagne",
+  "categorie": "evenement",
+  "domaine": "Institutions et ONG",
+  "description": "Candidature ou nomination dans une école, une université, une association ou une entreprise (élection de délégué, bureau d'association, prix) : slogan en lettres géantes, portrait, nom et fonction visée.",
+  "largeur": 1240,
+  "hauteur": 1754,
+  "polices": [
+    "Archivo Black",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#3B1C8C",
+    "accent": "#F26A21"
+  },
+  "champs": [
+    {
+      "cle": "organisation",
+      "label": "Organisation",
+      "exemple": "Association des étudiants",
+      "max": 60,
+      "requis": true,
+      "aide": "Organisation. Exemple : « Association des étudiants ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "nom",
+      "label": "Nom du candidat",
+      "exemple": "Prénom Nom",
+      "max": 42,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître sur l'affiche. Exemple : « Prénom Nom ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "slogan_1",
+      "label": "Slogan, mot 1 (lettres géantes)",
+      "exemple": "AGIR",
+      "max": 12,
+      "requis": true,
+      "aide": "Une phrase courte et frappante qui résume votre promesse. Exemple : « AGIR ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "slogan_2",
+      "label": "Slogan, mot 2 (lettres géantes)",
+      "exemple": "ENSEMBLE",
+      "max": 14,
+      "requis": true,
+      "aide": "Une phrase courte et frappante qui résume votre promesse. Exemple : « ENSEMBLE ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "fonction",
+      "label": "Fonction visée",
+      "exemple": "Candidat au poste de président",
+      "max": 60,
+      "requis": true,
+      "aide": "Le titre ou le poste de la personne. Exemple : « Candidat au poste de président ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "hashtag_1",
+      "label": "Hashtag 1",
+      "exemple": "AgirEnsemble",
+      "max": 33,
+      "aide": "Un mot-clé sans espace, par exemple #VotreMarque. Exemple : « AgirEnsemble ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "hashtag_2",
+      "label": "Hashtag 2",
+      "exemple": "VotezPourLeChangement",
+      "max": 39,
+      "aide": "Un mot-clé sans espace, par exemple #VotreMarque. Exemple : « VotezPourLeChangement ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "annee",
+      "label": "Année",
+      "exemple": "2027",
+      "max": 14,
+      "aide": "L'année, en chiffres. Exemple : « 2027 ». Conseillé : 2 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_photo",
+      "label": "Le candidat, de face, buste et mains",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "fond_photo",
+      "label": "Photo du lieu (campus, ville) pour le fond",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo de l'organisation (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "logo_2",
+      "label": "Logo de campagne ou de soutien (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le candidat",
+      "champs": [
+        "nom",
+        "fonction",
+        "organisation"
+      ],
+      "photos": [
+        "personne_photo"
+      ]
+    },
+    {
+      "titre": "Le slogan",
+      "champs": [
+        "slogan_1",
+        "slogan_2"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Campagne",
+      "champs": [
+        "hashtag_1",
+        "hashtag_2",
+        "annee"
+      ],
+      "photos": [
+        "fond_photo",
+        "logo",
+        "logo_2"
+      ]
+    }
+  ]
+}

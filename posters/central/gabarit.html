@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+{% include "_commun/service.css" %}
+.titre { position: absolute; left: 90px; width: 900px; height: 108px; text-align: center; font-size: 96px; }
+.sous { position: absolute; left: 200px; top: 300px; width: 680px; height: 48px; text-align: center; font-size: 28px; white-space: nowrap; border-bottom: 3px dotted rgba(255,255,255,.7); padding-bottom: 6px; }
+.halo { position: absolute; left: 300px; top: 420px; width: 520px; height: 520px; border-radius: 50%; background: rgba(255,255,255,.4); filter: blur(60px); }
+.ovale { position: absolute; border-radius: 50%; background: rgba(255,255,255,.12); }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="cercle" style="left:-160px;top:-200px;width:620px;height:620px"></div>
+  <div class="cercle" style="left:640px;top:-240px;width:560px;height:560px"></div>
+  <div class="ovale" style="left:770px;top:330px;width:120px;height:44px;transform:rotate(-20deg)"></div>
+  <div class="trame" style="left:0;top:380px"></div>
+  <div class="trame" style="right:0;top:420px;transform:scaleX(-1)"></div>
+  <div class="bulle" style="left:40px;top:1040px;width:80px;height:80px"></div><div class="bulle" style="left:130px;top:1120px;width:46px;height:46px"></div>
+  {% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
+  <div class="titre serif fit" style="top:70px">{{ t.titre_1 }}</div>
+  <div class="titre serif fit" style="top:176px">{{ t.titre_2 }}</div>
+  {% if t.sous_titre %}<div class="sous fit">{{ t.sous_titre }}</div>{% endif %}
+  <div class="halo"></div>
+  {% if p.equipement_photo %}<div class="detoure" style="right:-60px;top:520px;width:380px;height:700px;background-image:url('{{ p.equipement_photo }}');background-position:right bottom"></div>{% endif %}
+  {% if p.personne_photo or apercu %}<div class="detoure" style="left:300px;top:400px;width:560px;height:824px;background-image:url('{{ p.personne_photo or silhouette }}'){% if not p.personne_photo %};opacity:.55{% endif %}"></div>{% endif %}
+  <div class="panneau" style="left:40px;top:500px;width:440px">
+    {% include "_commun/service_cartes.html" %}
+  </div>
+  {% include "_commun/service_bas.html" %}
+</div>
+</body></html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --f: color-mix(in srgb, {{ c.principale }} 50%, #000); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fff; color: #111; }
+.fit { overflow: hidden; min-width: 0; }
+.entete { position: absolute; left: 0; top: 0; width: 1080px; height: 250px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 60px; z-index: 2; }
+.entete .m { display: flex; align-items: center; gap: 14px; height: 70px; max-width: 900px; font-family: 'Montserrat'; font-weight: 900; font-size: 46px; white-space: nowrap; }
+.entete .m img { max-height: 70px; max-width: 160px; }
+.entete .act { height: 42px; max-width: 900px; font-family: 'Montserrat'; font-weight: 800; font-size: 30px; text-transform: uppercase; letter-spacing: .06em; color: var(--p); white-space: nowrap; }
+.entete .serv { height: 36px; max-width: 940px; font-size: 22px; color: #6b6b6b; white-space: nowrap; }
+.photo { position: absolute; left: 0; top: 250px; width: 1080px; height: 1100px; background: radial-gradient(circle at 65% 35%, #7a7a7a, #4A4A4A 55%, #2e2e2e); background-size: cover; background-position: center 20%; }
+.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.55) 80%); }
+.silh { position: absolute; left: 470px; top: 330px; width: 560px; height: 760px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; opacity: .5; }
+.slogan { position: absolute; left: 60px; width: 640px; height: 96px; font-family: 'Montserrat'; font-weight: 900; font-size: 86px; line-height: 1.05; text-transform: uppercase; letter-spacing: -0.03em; color: #fff; white-space: nowrap; text-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.sous { position: absolute; left: 62px; top: 1000px; width: 600px; height: 76px; font-size: 25px; line-height: 1.45; text-transform: uppercase; letter-spacing: .06em; color: rgba(255,255,255,.92); font-weight: 500; }
+.bandeau { position: absolute; left: 0; top: 1100px; width: 1080px; height: 250px; background: linear-gradient(90deg, var(--p), var(--f)); clip-path: polygon(0 32%, 100% 0, 100% 100%, 0 100%); filter: drop-shadow(0 -6px 10px rgba(0,0,0,.25)); }
+.contact { position: absolute; right: 60px; top: 1190px; width: 760px; height: 140px; text-align: right; color: #fff; }
+.contact .tel { height: 78px; font-family: 'Montserrat'; font-weight: 900; font-size: 64px; white-space: nowrap; }
+.contact .mail { height: 40px; font-size: 27px; white-space: nowrap; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="photo" {% if p.portrait_photo %}style="background-image:url('{{ p.portrait_photo }}')"{% endif %}></div>
+  {% if not p.portrait_photo and apercu %}<div class="silh" style="background-image:url('{{ silhouette }}')"></div>{% endif %}
+  <div class="entete">
+    <div class="m">{% if p.logo %}<img src="{{ p.logo }}">{% endif %}<span class="fit">{{ t.marque }}</span></div>
+    <div class="act fit">{{ t.activite }}</div>
+    {% if t.services %}<div class="serv fit">{{ t.services }}</div>{% endif %}
+  </div>
+  <div class="slogan fit" style="top:{{ 800 if t.slogan_2 else 896 }}px">{{ t.slogan_1 }}</div>
+  {% if t.slogan_2 %}<div class="slogan fit" style="top:896px">{{ t.slogan_2 }}</div>{% endif %}
+  {% if t.sous_texte %}<div class="sous fit">{{ t.sous_texte }}</div>{% endif %}
+  <div class="bandeau"></div>
+  <div class="contact">
+    <div class="tel fit">{{ t.telephone }}</div>
+    {% if t.email %}<div class="mail fit">{{ t.email }}</div>{% endif %}
+  </div>
+</div>
+</body></html>

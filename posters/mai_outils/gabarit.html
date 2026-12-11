@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1920px; }
+#affiche { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+#affiche { background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--p) 70%, #888), var(--p) 60%); color: #fff; }
+.rayons { position: absolute; left: -400px; top: 700px; width: 1880px; height: 1880px; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.06) 0 3deg, transparent 3deg 9deg); -webkit-mask-image: radial-gradient(circle, #000, transparent 60%); mask-image: radial-gradient(circle, #000, transparent 60%); }
+.vis { position: absolute; width: 50px; height: 50px; border-radius: 10px; background: radial-gradient(circle at 35% 30%, #ddd, #777); opacity: .7; filter: blur(1px); }
+.sur { position: absolute; left: 90px; top: 170px; width: 900px; height: 70px; text-align: center; font-family: 'Archivo Black'; font-size: 60px; text-transform: uppercase; white-space: nowrap; }
+.t1 { position: absolute; left: 60px; top: 240px; width: 960px; height: 230px; text-align: center; font-family: 'Archivo Black'; font-size: 220px; color: var(--a); text-transform: uppercase; white-space: nowrap; line-height: 1.05; }
+.date { position: absolute; left: 170px; top: 500px; width: 740px; height: 100px; display: flex; transform: skewX(-12deg); box-shadow: 0 10px 20px rgba(0,0,0,.3); }
+.date b { flex: none; width: 180px; background: #E52B2B; display: flex; align-items: center; justify-content: center; font-family: 'Archivo Black'; font-size: 56px; }
+.date span { flex: 1; min-width: 0; background: #fff; color: #111; display: flex; align-items: center; justify-content: center; font-family: 'Archivo Black'; font-size: 54px; text-transform: uppercase; white-space: nowrap; padding: 0 20px; }
+.phrase { position: absolute; left: 90px; top: 660px; width: 900px; height: 70px; text-align: center; font-family: 'Montserrat'; font-weight: 800; font-size: 52px; white-space: nowrap; }
+.msg { position: absolute; left: 110px; top: 750px; width: 860px; height: 200px; text-align: center; font-size: 32px; line-height: 1.45; color: #e6e6e6; }
+.outils { position: absolute; left: 90px; top: 960px; width: 900px; height: 700px; filter: drop-shadow(0 30px 30px rgba(0,0,0,.5)); z-index: 2; }
+.socle { position: absolute; left: 0; top: 1500px; width: 1080px; height: 420px; background: linear-gradient(180deg, var(--a), color-mix(in srgb, var(--a) 80%, #000)); }
+.socle::before { content: ''; position: absolute; left: 0; right: 0; top: -36px; height: 36px; background: repeating-linear-gradient(135deg, #111 0 30px, var(--a) 30px 60px); }
+.sig { position: absolute; left: 290px; top: 1740px; width: 500px; height: 96px; border-radius: 999px; background: #fff; color: #111; display: flex; align-items: center; justify-content: center; gap: 14px; font-family: 'Montserrat'; font-weight: 900; font-size: 36px; text-transform: uppercase; white-space: nowrap; padding: 0 30px; z-index: 3; }
+.sig img { max-height: 70px; max-width: 120px; }
+
+</style></head><body><div id="affiche">
+<div class="rayons"></div>
+{% for x, y, s in [(60,120,60),(940,90,46),(980,900,70),(40,1000,54),(900,1380,50),(120,1420,40)] %}<div class="vis" style="left:{{x}}px;top:{{y}}px;width:{{s}}px;height:{{s}}px"></div>{% endfor %}
+{% if t.surtitre %}<div class="sur fit">{{ t.surtitre }}</div>{% endif %}
+<div class="t1 fit">{{ t.titre_1 }}</div>
+<div class="date"><b>{{ t.date_mot }}</b><span class="fit">{{ t.date_suite }}</span></div>
+{% if t.phrase %}<div class="phrase fit">{{ t.phrase }}</div>{% endif %}
+{% if t.message %}<div class="msg fit">{{ t.message }}</div>{% endif %}
+<div class="socle"></div>
+{{ ic.photo(p.outils_photo,'outils contain','',apercu,silhouette) }}
+<div class="sig">{% if p.logo %}<img src="{{ p.logo }}">{% endif %}<span class="fit">{{ t.signature }}</span></div>
+</div></body></html>

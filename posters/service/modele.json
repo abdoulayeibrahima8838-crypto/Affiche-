@@ -1,0 +1,183 @@
+{
+  "id": "service",
+  "nom": "Service – scène et liste",
+  "categorie": "service",
+  "domaine": "Services",
+  "description": "Prestataire de service (pressing, nettoyage, réparation, livraison, transfert d'argent, couture…) qui présente 4 services, avec une photo d'échange entre le prestataire et un client.",
+  "largeur": 1080,
+  "hauteur": 1440,
+  "polices": [
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E6BF0",
+    "accent": "#8BD12A"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Votre linge",
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Votre linge ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2 (avec !)",
+      "exemple": "impeccable !",
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « impeccable ! ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Lavé, repassé et livré chez vous en 48 heures.",
+      "max": 105,
+      "aide": "Une phrase qui complète le titre. Exemple : « Lavé, repassé et livré chez vous en 48 heures. ». Conseillé : 16 mots environ."
+    },
+    {
+      "cle": "service_1_titre",
+      "label": "Service 1 : titre",
+      "exemple": "Lavage",
+      "max": 30,
+      "requis": true,
+      "aide": "Le nom du service, en 2 ou 3 mots. Exemple : « Lavage ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "service_1_detail",
+      "label": "Service 1 : détail",
+      "exemple": "Linge de maison et vêtements",
+      "max": 66,
+      "aide": "Une précision sur ce service : ce qu'il comprend, à qui il s'adresse. Exemple : « Linge de maison et vêtements ». Conseillé : 10 mots environ."
+    },
+    {
+      "cle": "service_2_titre",
+      "label": "Service 2 : titre",
+      "exemple": "Repassage",
+      "max": 30,
+      "requis": true,
+      "aide": "Le nom du service, en 2 ou 3 mots. Exemple : « Repassage ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "service_2_detail",
+      "label": "Service 2 : détail",
+      "exemple": "Bazin, costumes, chemises",
+      "max": 66,
+      "aide": "Une précision sur ce service : ce qu'il comprend, à qui il s'adresse. Exemple : « Bazin, costumes, chemises ». Conseillé : 10 mots environ."
+    },
+    {
+      "cle": "service_3_titre",
+      "label": "Service 3 : titre",
+      "exemple": "Teinture",
+      "max": 30,
+      "aide": "Le nom du service, en 2 ou 3 mots. Exemple : « Teinture ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "service_3_detail",
+      "label": "Service 3 : détail",
+      "exemple": "Couleurs ravivées",
+      "max": 66,
+      "aide": "Une précision sur ce service : ce qu'il comprend, à qui il s'adresse. Exemple : « Couleurs ravivées ». Conseillé : 10 mots environ."
+    },
+    {
+      "cle": "service_4_titre",
+      "label": "Service 4 : titre",
+      "exemple": "Livraison",
+      "max": 30,
+      "aide": "Le nom du service, en 2 ou 3 mots. Exemple : « Livraison ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "service_4_detail",
+      "label": "Service 4 : détail",
+      "exemple": "Récupéré et rapporté chez vous",
+      "max": 66,
+      "aide": "Une précision sur ce service : ce qu'il comprend, à qui il s'adresse. Exemple : « Récupéré et rapporté chez vous ». Conseillé : 10 mots environ."
+    },
+    {
+      "cle": "devise",
+      "label": "Devise",
+      "exemple": "Propre, rapide, soigné",
+      "max": 51,
+      "aide": "Votre devise ou votre promesse, en quelques mots. Exemple : « Propre, rapide, soigné ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau ou téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 39,
+      "requis": true,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « +227 90 00 00 00 ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "scene_photo",
+      "label": "Photo : vous avec un client",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "sous_titre"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "service_1_titre",
+        "service_1_detail",
+        "service_2_titre",
+        "service_2_detail",
+        "service_3_titre",
+        "service_3_detail",
+        "service_4_titre",
+        "service_4_detail"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "La photo",
+      "champs": [],
+      "photos": [
+        "scene_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "devise",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ],
+  "listes": [
+    {
+      "prefixe": "service_",
+      "suffixes": [
+        "_titre",
+        "_detail"
+      ],
+      "base": 4,
+      "max": 7
+    }
+  ]
+}

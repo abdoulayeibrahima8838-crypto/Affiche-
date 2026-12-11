@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --pied: {{ c.principale }}; --or: {{ c.accent }}; --or2: color-mix(in srgb, {{ c.accent }} 55%, #FFF3B0); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff;
+  background: radial-gradient(circle at 92% 82%, #FFF1C9 0%, #FFD58A 14%, rgba(255,200,120,0) 42%), linear-gradient(180deg, #1BA6E0 0%, #63C0EA 45%, #FFE3B0 100%); }
+.fit { overflow: hidden; min-width: 0; }
+.rayons { position: absolute; left: 400px; top: 500px; width: 1300px; height: 1300px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0 4deg, transparent 4deg 12deg); -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 60%); mask-image: radial-gradient(circle, #000 10%, transparent 60%); }
+.confetti { position: absolute; width: 18px; height: 10px; border-radius: 2px; }
+.logo { position: absolute; left: 50px; top: 46px; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; }
+.logo img { max-width: 150px; max-height: 150px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.25)); }
+.num { position: absolute; right: 150px; top: 10px; width: 520px; height: 340px; text-align: right; font-family: 'Montserrat'; font-weight: 900; font-size: 330px; line-height: 1; letter-spacing: -0.04em; white-space: nowrap;
+  background: linear-gradient(180deg, var(--or2) 10%, var(--or) 60%, color-mix(in srgb, var(--or) 70%, #7a4a00)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 8px 10px rgba(0,60,100,.3)); }
+.ruban { position: absolute; left: 860px; top: 150px; width: 240px; height: 220px; }
+.mois { position: absolute; right: 60px; top: 360px; width: 520px; height: 76px; text-align: right; font-family: 'Montserrat'; font-weight: 900; font-size: 64px; text-transform: uppercase; white-space: nowrap; text-shadow: 0 4px 12px rgba(0,60,100,.35); }
+.tricolore { position: absolute; right: 62px; top: 446px; width: 300px; height: 10px; display: flex; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.tricolore i { flex: 1; }
+.voeux { position: absolute; right: 60px; width: 620px; height: 68px; text-align: right; font-family: 'Montserrat'; font-weight: 800; font-size: 58px; white-space: nowrap; text-shadow: 0 4px 14px rgba(0,60,100,.35); }
+.phrase { position: absolute; right: 62px; top: 640px; width: 520px; height: 90px; text-align: right; font-size: 28px; line-height: 1.4; font-weight: 400; text-shadow: 0 2px 8px rgba(0,60,100,.35); }
+.mat { position: absolute; left: 270px; top: 330px; width: 12px; height: 860px; border-radius: 6px; background: linear-gradient(90deg, #8a8a8a, #f2f2f2 40%, #777); transform: rotate(-14deg); transform-origin: 50% 100%; }
+.drapeau { position: absolute; left: 70px; top: 350px; width: 400px; height: 340px; transform: rotate(-6deg) skewY(-4deg); transform-origin: 0 0; filter: drop-shadow(0 12px 18px rgba(0,0,0,.25)); }
+.groupe { position: absolute; left: -20px; top: 640px; width: 620px; height: 560px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 16px 24px rgba(0,0,0,.3)); }
+.butte { position: absolute; left: 60px; top: 1120px; width: 520px; height: 120px; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #A0723E, #6B4423); }
+.herbes { position: absolute; left: 0; right: 0; top: 1110px; height: 90px; background: linear-gradient(180deg, transparent, rgba(110,140,60,.55)); }
+{% include "_commun/pied3.css" %}
+</style></head>
+<body>
+<div id="affiche">
+  <div class="rayons"></div>
+  <div class="herbes"></div>
+  {% for x, y, c, r in [(90,520,'#E05206',20),(720,560,'#fff',-30),(980,480,'#0DB02B',40),(420,230,'#E05206',-10),(640,820,'#0DB02B',15),(880,900,'#E05206',60),(140,960,'#fff',-45),(990,760,'#fff',10),(560,120,'#0DB02B',35),(300,90,'#fff',-20)] %}
+  <div class="confetti" style="left:{{x}}px;top:{{y}}px;background:{{c}};transform:rotate({{r}}deg)"></div>{% endfor %}
+
+  {% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
+
+  <div class="mat"></div>
+  <svg class="drapeau" viewBox="0 0 400 340" aria-hidden="true">
+    <defs>
+      <clipPath id="vague"><path d="M0 20 C 70 -10, 140 50, 210 20 S 340 -10, 400 22 L 400 320 C 340 290, 270 350, 200 320 S 70 290, 0 320 Z"/></clipPath>
+      <linearGradient id="ombre" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".25" stop-color="#fff" stop-opacity=".18"/>
+        <stop offset=".5" stop-color="#000" stop-opacity=".14"/><stop offset=".75" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".12"/>
+      </linearGradient>
+    </defs>
+    <g clip-path="url(#vague)">
+      <rect x="0" y="0" width="400" height="120" fill="#E05206"/>
+      <rect x="0" y="120" width="400" height="100" fill="#FFFFFF"/>
+      <rect x="0" y="220" width="400" height="120" fill="#0DB02B"/>
+      <circle cx="200" cy="170" r="36" fill="#E05206"/>
+      <rect x="0" y="0" width="400" height="340" fill="url(#ombre)"/>
+    </g>
+  </svg>
+  {% if p.groupe_photo or apercu %}<div class="groupe" style="background-image:url('{{ p.groupe_photo or silhouette }}'){% if not p.groupe_photo %};opacity:.55{% endif %}"></div>{% endif %}
+  {% if not p.groupe_photo %}<div class="butte"></div>{% endif %}
+
+  <div class="num fit">{{ t.jour_num }}</div>
+  <svg class="ruban" viewBox="0 0 240 220" aria-hidden="true"><defs><linearGradient id="or" x1="0" x2="1"><stop offset="0" stop-color="{{ c.accent }}"/><stop offset=".5" stop-color="#FFE48A"/><stop offset="1" stop-color="{{ c.accent }}"/></linearGradient></defs>
+    <path d="M0 150 C 60 60, 110 200, 170 110 S 230 40, 260 70" fill="none" stroke="url(#or)" stroke-width="34" stroke-linecap="round"/>
+    <path d="M0 150 C 60 60, 110 200, 170 110 S 230 40, 260 70" fill="none" stroke="rgba(120,70,0,.25)" stroke-width="6" stroke-linecap="round" transform="translate(0 12)"/></svg>
+  <div class="mois fit">{{ t.mois }}</div>
+  <div class="tricolore"><i style="background:#E05206"></i><i style="background:#fff"></i><i style="background:#0DB02B"></i></div>
+  <div class="voeux fit" style="top:476px">{{ t.voeux_1 }}</div>
+  <div class="voeux fit" style="top:548px">{{ t.voeux_2 }}</div>
+  {% if t.phrase %}<div class="phrase fit">{{ t.phrase }}</div>{% endif %}
+
+  {% include "_commun/pied3.html" %}
+</div>
+</body></html>

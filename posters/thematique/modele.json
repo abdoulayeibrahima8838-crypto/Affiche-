@@ -1,0 +1,142 @@
+{
+  "id": "thematique",
+  "nom": "Journée thématique – fond clair",
+  "categorie": "evenement",
+  "domaine": "Institutions et ONG",
+  "description": "Sensibilisation pour une journée mondiale ou thématique (santé, environnement, lecture, eau, paix…) par une école, une ONG ou une institution : titre, message d'engagement, personnages costumés.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Caveat",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2D6B5E",
+    "accent": "#1EA0D8"
+  },
+  "champs": [
+    {
+      "cle": "nom_journee",
+      "label": "Nom de la journée",
+      "exemple": "Journée mondiale de l'environnement",
+      "max": 66,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître. Exemple : « Journée mondiale de l'environnement ». Conseillé : 10 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Protégeons",
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Protégeons ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "notre planète",
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « notre planète ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Chaque geste compte, à l'école comme à la maison.",
+      "max": 120,
+      "aide": "Une phrase qui complète le titre. Exemple : « Chaque geste compte, à l'école comme à la maison. ». Conseillé : 18 mots environ."
+    },
+    {
+      "cle": "paragraphe",
+      "label": "Message d'engagement",
+      "exemple": "Planter un arbre, économiser l'eau, ramasser les déchets : nos élèves s'engagent pour un quartier plus propre.",
+      "max": 270,
+      "aide": "Votre message en quelques phrases simples. Exemple : « Planter un arbre, économiser l'eau, ramasser les déchets : nos élèves s'engagent pour un quartier plus propre. ». Conseillé : 42 mots environ."
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'établissement",
+      "exemple": "Votre établissement",
+      "max": 51,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître sur l'affiche. Exemple : « Votre établissement ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votreetablissement",
+      "max": 42,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @votreetablissement ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 60,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 9 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personnages_photo",
+      "label": "Deux personnes en tenue du thème (accord des parents si enfants)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Écusson ou logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La journée",
+      "champs": [
+        "nom_journee",
+        "titre_1",
+        "titre_2"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Votre message",
+      "champs": [
+        "sous_titre",
+        "paragraphe"
+      ],
+      "photos": [
+        "personnages_photo"
+      ]
+    },
+    {
+      "titre": "Votre établissement",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

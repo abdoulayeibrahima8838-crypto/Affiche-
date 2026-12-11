@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/ondes.html" as o %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --a2: {{ c.principale }}; --f: color-mix(in srgb, {{ c.principale }} 60%, #000); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fff; color: #111; }
+{{ k.css_commun() }}
+.haut { position: absolute; left: 0; top: 0; width: 1080px; height: 778px; background: radial-gradient(ellipse at 40% 35%, color-mix(in srgb, var(--p) 82%, #fff), var(--p) 75%); overflow: hidden; }
+.fondu { position: absolute; left: 0; right: 0; top: 700px; height: 90px; background: linear-gradient(180deg, transparent, #fff); }
+.logo-img { left: 690px; top: 92px; width: 250px; height: 80px; background-position: right center; filter: brightness(0) invert(1); }
+.carte { position: absolute; left: 156px; top: 256px; width: 450px; height: 364px; border-radius: 28px; background: #fff; box-shadow: 0 20px 40px rgba(0,0,0,.18); }
+.cadre { position: absolute; left: 566px; top: 282px; width: 296px; height: 312px; border-radius: 26px; background: var(--a); }
+.cadre::before { content: ''; position: absolute; left: -20px; top: 70px; width: 40px; height: 40px; border-radius: 50%; background: var(--a); }
+.image { position: absolute; left: 540px; top: 300px; width: 380px; height: 420px; background-size: contain; background-repeat: no-repeat; background-position: center; filter: drop-shadow(0 22px 22px rgba(0,0,0,.3)); }
+.titre3d { position: absolute; left: 175px; top: 120px; width: 520px; height: 190px; font-family: 'Lilita One'; font-size: 172px; line-height: 190px; white-space: nowrap; letter-spacing: -.01em;
+  background: linear-gradient(180deg, #FFE45A 15%, #FFB21E 50%, #F25A0F 85%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 3px #FFF6B0; filter: drop-shadow(0 2px 0 #C2410C) drop-shadow(0 3px 0 #B3260F) drop-shadow(0 3px 0 #9A1A0C) drop-shadow(0 4px 0 #7E120A) drop-shadow(0 14px 14px rgba(0,0,0,.35)); transform: rotate(-3deg); transform-origin: left bottom; }
+.question { position: absolute; left: 192px; top: 360px; width: 340px; height: 230px; font-weight: 800; font-style: italic; font-size: 40px; line-height: 1.12; letter-spacing: -.02em; color: #111; display: flex; align-items: center; }
+.question > span { display: block; width: 100%; }
+.appel { position: absolute; left: 160px; top: 664px; width: 360px; height: 96px; color: #fff; font-weight: 800; font-style: italic; font-size: 31px; line-height: 1.15; letter-spacing: -.02em; }
+.fleche { position: absolute; left: 395px; top: 690px; width: 110px; height: 70px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.pq { position: absolute; font-family: 'Lilita One'; color: var(--p); text-shadow: 0 6px 0 var(--f); }
+.pcadre { left: 129px; right: 189px; top: 851px; height: 76px; gap: 18px; padding: 0 26px; }
+.pcadre .etq { width: 230px; height: 40px; font-size: 18px; }
+.pcadre .rond { width: 34px; height: 34px; } .pcadre .rond svg { width: 20px; height: 20px; }
+.pcadre small { font-size: 13px; } .pcadre b { font-size: 21px; height: 28px; line-height: 28px; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="haut">{{ o.ondes(0.09, 460) }}</div>
+  <div class="fondu"></div>
+  <div class="pq" style="left:-40px;top:560px;font-size:300px;filter:blur(4px);transform:rotate(-14deg)">?</div>
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  <div class="carte"></div>
+  <div class="cadre"></div>
+  <div class="pq" style="left:845px;top:205px;font-size:110px;transform:rotate(14deg);z-index:1">?</div>
+  {{ k.image(p.image, 'image', '', apercu) }}
+  <div class="titre3d fit">{{ t.mot_titre }}</div>
+  <div class="question fit"><span>{{ k.colorer(t.question) }}</span></div>
+  {% if t.appel %}<div class="appel fit">{{ t.appel }}</div>
+  <svg class="fleche" viewBox="0 0 110 70" style="left:400px;top:700px"><path d="M4 10c40-8 80 8 96 50"/><path d="M84 56l16 6 2-17"/></svg>{% endif %}
+  {{ k.pied_cadre(t.etiquette_contact, t.adresse, t.telephone) }}
+</div>
+</body></html>

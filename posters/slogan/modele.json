@@ -1,0 +1,113 @@
+{
+  "id": "slogan",
+  "nom": "Pub – slogan et objet",
+  "categorie": "boutique",
+  "domaine": "Commerce et mode",
+  "description": "Publicité pour un produit ou une marque (chaussures, sac, vêtement, téléphone, parfum…) : le produit en grand qui « entre » dans l'affiche, un slogan entre guillemets et un bandeau de contact.",
+  "largeur": 1080,
+  "hauteur": 1440,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#0F4D3A",
+    "accent": "#2ECC71"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de la marque",
+      "exemple": "Votre marque",
+      "max": 36,
+      "requis": true,
+      "aide": "Le nom de votre entreprise ou de votre marque. Exemple : « Votre marque ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "hashtag",
+      "label": "Hashtag",
+      "exemple": "#NouvelleCollection",
+      "max": 39,
+      "aide": "Un mot-clé sans espace, par exemple #VotreMarque. Exemple : « #NouvelleCollection ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan (sans guillemets)",
+      "exemple": "Marchez avec style, chaque jour",
+      "max": 72,
+      "requis": true,
+      "aide": "Une phrase courte et frappante qui résume votre promesse. Exemple : « Marchez avec style, chaque jour ». Conseillé : 11 mots environ."
+    },
+    {
+      "cle": "accroche",
+      "label": "Phrase d'accroche",
+      "exemple": "Chaussures en cuir, fabriquées pour durer. Livraison partout à Niamey.",
+      "max": 135,
+      "aide": "Une phrase courte qui donne envie. Exemple : « Chaussures en cuir, fabriquées pour durer. Livraison partout à Niamey. ». Conseillé : 21 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votremarque",
+      "max": 39,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @votremarque ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "objet_photo",
+      "label": "Le produit (ou la personne en action), fond uni",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Votre marque",
+      "champs": [
+        "marque",
+        "hashtag"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le produit",
+      "champs": [],
+      "photos": [
+        "objet_photo"
+      ]
+    },
+    {
+      "titre": "Le slogan",
+      "champs": [
+        "slogan",
+        "accroche"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}
