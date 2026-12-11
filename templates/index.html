@@ -213,6 +213,11 @@ h1.grand { font-size: 30px; }
 .recente img { width: 112px; aspect-ratio: 4/5; object-fit: cover; border-radius: 12px; border: 1px solid var(--ligne-2); }
 .recente span { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recente small { font-size: 11px; color: var(--doux-2); }
+.recente.mm { position: relative; }
+.mm-ouvrir { display: flex; flex-direction: column; gap: 4px; background: none; border: 0; color: inherit; padding: 0; text-align: left; cursor: pointer; font: inherit; }
+.mm-ouvrir img { width: 112px; aspect-ratio: 4/5; object-fit: cover; border-radius: 12px; border: 1px solid var(--or); }
+.mm-ouvrir span { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 112px; }
+.mm-suppr { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(14,18,32,.75); color: #fff; font-size: 13px; cursor: pointer; }
 .occasions { display: flex; flex-direction: column; gap: 8px; }
 .occ { flex: none; display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--ligne-2); color: inherit; cursor: pointer; }
 .occ b { font-size: 13.5px; } .occ small { font-size: 11.5px; color: var(--doux-2); }
@@ -429,6 +434,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   </div>
   <div id="reprise"></div>
   <div id="partage-recu"></div>
+  <div id="mes-modeles" class="recentes"></div>
   <div id="recentes" class="recentes"></div>
   <div id="occasions" class="occasions"></div>
   <button class="bandeau-inspi" type="button" onclick="ouvrirInspiration()">
@@ -611,6 +617,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
       <button class="btn" onclick="ouvrirEditeur('e-resultat')">Mise en page</button>
       <button class="btn" onclick="changerDeModele()">Autre modèle</button>
     </div></div>
+  <button class="btn" type="button" onclick="ouvrirGarderModele()">☆ Garder comme mon modèle</button>
   <div class="corriger"><span class="surtitre">Autres formats · même affiche</span>
     <div class="grille-corr">
       <button class="btn" onclick="decliner('carre')">Carré · Facebook</button>
@@ -709,6 +716,18 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <div class="barre" style="min-height:auto"><h2 id="elts-titre" style="margin:0;font-size:19px">Ajouter un élément</h2><button class="mini-lien" onclick="$('feuille-elements').classList.remove('ouverte')">Fermer</button></div>
     <div class="ex-puces" id="elts-cats"></div>
     <div class="elts-grille" id="elts-grille"></div>
+  </div>
+</div>
+<div class="feuille" id="feuille-modele" role="dialog" aria-modal="true" aria-labelledby="mm-titre">
+  <div class="corps"><div class="poignee"></div>
+    <h2 id="mm-titre" style="margin:0;font-size:19px">Garder comme mon modèle</h2>
+    <p class="sous" style="font-size:13px;margin:0">Tout est gardé : textes, photos, couleurs et mise en page. La semaine prochaine, vous changez juste les prix ou la date.</p>
+    <label for="mm-nom" class="sous" style="font-size:13px">Nom du modèle</label>
+    <input id="mm-nom" type="text" maxlength="40" placeholder="Ex. : Promo du vendredi" style="height:48px;border-radius:12px;border:1px solid var(--ligne-2);background:var(--surface-2);color:inherit;padding:0 14px;font:inherit">
+    <div class="grille-corr" style="grid-template-columns:1fr 1fr">
+      <button class="btn" type="button" onclick="$('feuille-modele').classList.remove('ouverte')">Annuler</button>
+      <button class="btn or" type="button" onclick="garderModele()">Garder</button>
+    </div>
   </div>
 </div>
 <div class="feuille" id="feuille-video" role="dialog" aria-modal="true" aria-labelledby="video-titre">
@@ -1915,7 +1934,7 @@ async function chargerEditeur(garderSel) {
   cadre.classList.remove('charge');
   const doc = f.contentDocument; ED.doc = doc;
   const st = doc.createElement('style');
-  st.textContent = '#sel-cadre{position:absolute;pointer-events:none;border:4px solid #F4B740;box-shadow:0 0 0 3px rgba(14,18,32,.55);border-radius:6px;z-index:99999;display:none}#affiche *{cursor:pointer}html,body{touch-action:none;user-select:none;-webkit-user-select:none}';
+  st.textContent = '#sel-cadre{position:absolute;pointer-events:none;border:4px solid #F4B740;box-shadow:0 0 0 3px rgba(14,18,32,.55);border-radius:6px;z-index:99999;display:none}.sel-multi{position:absolute;pointer-events:none;border:3px dashed #F4B740;border-radius:6px;z-index:99998}#affiche *{cursor:pointer}html,body{touch-action:none;user-select:none;-webkit-user-select:none}';
   doc.head.append(st);
   const sc = doc.createElement('div'); sc.id = 'sel-cadre'; doc.body.append(sc);
   doc.addEventListener('pointerdown', edDebut); doc.addEventListener('pointermove', edBouge); doc.addEventListener('pointerup', edFin); doc.addEventListener('pointercancel', edFin);
@@ -1938,8 +1957,17 @@ function edAppliquer() {
   if (w && w.__retouches) w.__retouches(S.retouches);
   majSelection();
 }
+function membresGroupe(e) {
+  // éléments déplacés ensemble : la sélection multiple en cours, ou le groupe de l'élément
+  const cles = ED.multi && ED.multi.length ? ED.multi : (() => { const g = (S.retouches[e.getAttribute('data-ri')] || {}).g; return g ? Object.keys(S.retouches).filter(k => S.retouches[k].g === g) : []; })();
+  return cles.map(k => [...ED.doc.querySelectorAll('[data-ri]')].find(x => x.getAttribute('data-ri') === k)).filter(Boolean);
+}
 function majSelection() {
   const sc = ED.doc && ED.doc.getElementById('sel-cadre'); if (!sc) return;
+  ED.doc.querySelectorAll('.sel-multi').forEach(x => x.remove());
+  const autres = ED.multi && ED.multi.length ? membresGroupe(null) : ED.sel ? membresGroupe(ED.sel) : [];
+  autres.filter(x => x !== ED.sel).forEach(x => { const b = x.getBoundingClientRect(); const d = ED.doc.createElement('div'); d.className = 'sel-multi';
+    Object.assign(d.style, { left: (b.left - 3) + 'px', top: (b.top - 3) + 'px', width: (b.width + 6) + 'px', height: (b.height + 6) + 'px' }); ED.doc.body.append(d); });
   if (!ED.sel) { sc.style.display = 'none'; return; }
   const r = ED.sel.getBoundingClientRect();
   Object.assign(sc.style, { display: 'block', left: (r.left - 4) + 'px', top: (r.top - 4) + 'px', width: (r.width + 8) + 'px', height: (r.height + 8) + 'px' });
@@ -1948,10 +1976,15 @@ function edDebut(ev) {
   const t = edCible(ev.target);
   if (!t) { ED.sel = null; majSelection(); panneauEditeur(); return; }
   ev.preventDefault();
-  if (ED.sel !== t) { ED.sel = t; majSelection(); panneauEditeur(); }
+  if (ED.modeMulti) {  // sélection multiple : toucher ajoute ou retire l'élément
+    const k = t.getAttribute('data-ri'); ED.multi = ED.multi || [];
+    if (!ED.multi.includes(k)) { ED.multi.push(k); ED.sel = t; ED.glisse = null; majSelection(); panneauEditeur(); return; }
+    if (ED.sel !== t) { ED.sel = t; majSelection(); panneauEditeur(); }
+  } else if (ED.sel !== t) { ED.sel = t; majSelection(); panneauEditeur(); }
   const r = retouche(t);
   if (r.k) return;  // élément verrouillé : on peut le sélectionner, pas le déplacer
-  ED.glisse = { x: ev.clientX, y: ev.clientY, ox: r.x || 0, oy: r.y || 0, bouge: false };
+  const membres = membresGroupe(t).filter(x => x !== t && !retouche(x).k);
+  ED.glisse = { x: ev.clientX, y: ev.clientY, ox: r.x || 0, oy: r.y || 0, bouge: false, membres: membres.map(x => ({ e: x, ox: retouche(x).x || 0, oy: retouche(x).y || 0 })) };
 }
 /* Repères magnétiques : l'élément s'aligne tout seul sur le centre, les marges et les autres éléments */
 function lignesReperes(sel) {
@@ -1993,6 +2026,7 @@ function edBouge(ev) {
   if (meilleurX) dx += meilleurX.d; if (meilleurY) dy += meilleurY.d;
   montrerReperes(meilleurX ? meilleurX.pos : null, meilleurY ? meilleurY.pos : null);
   const r = retouche(ED.sel, true); r.x = Math.round(g.ox + dx); r.y = Math.round(g.oy + dy);
+  for (const m of g.membres || []) { const rr = retouche(m.e, true); rr.x = Math.round(m.ox + dx); rr.y = Math.round(m.oy + dy); }
   edAppliquer();
 }
 function edFin() { if (ED.glisse && ED.glisse.bouge) { montrerReperes(null, null); panneauEditeur(); } ED.glisse = null; }
@@ -2030,6 +2064,7 @@ function panneauEditeur() {
   const outilsGlobaux = el('div', { class: 'outils' },
     el('button', { type: 'button', disabled: ED.annuler.length ? null : 'disabled', onclick: () => { S.retouches = JSON.parse(ED.annuler.pop()); edAppliquer(); panneauEditeur(); } }, '↶ Annuler'),
     nb ? el('button', { type: 'button', onclick: () => { if (!confirm('Revenir à la mise en page d\'origine ?')) return; memoriser(); S.retouches = {}; edAppliquer(); panneauEditeur(); } }, 'Tout réinitialiser') : null);
+  if (ED.modeMulti && typeof panneauMulti === 'function') { panneauMulti(p); p.append(outilsGlobaux); return; }
   if (!ED.sel) {
     p.append(el('h3', {}, 'Touchez un élément de l\'affiche'),
       el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Puis faites-le glisser pour le déplacer, ou réglez sa taille et ses couleurs ici.'),
@@ -2361,6 +2396,6 @@ function reprendreBrouillon(b, m) {
 window.addEventListener('message', e => { if (e.data === 'apercu-pret') document.querySelectorAll('.apercu-cadre').forEach(c => c.classList.remove('charge')); });
 chargerModeles();
 </script>
-<script src="/static/js/rapide.js?v=12"></script>
+<script src="/static/js/rapide.js?v=14"></script>
 </body>
 </html>

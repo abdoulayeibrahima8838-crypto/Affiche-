@@ -117,6 +117,7 @@ SCRIPT_AJUSTEMENT = """
       el.style.fontSize = taille + 'px';
     }
   }
+  if (window.__pastilles) window.__pastilles();  // pastilles derrière les textes : recalculées après l'ajustement
 }
 """
 

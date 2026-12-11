@@ -50,7 +50,7 @@ function arc(e,deg){var t=e.getAttribute('data-arc-t')||e.textContent;var cs=get
 function sansArc(e){if(e.hasAttribute('data-arc-h')){e.innerHTML=e.getAttribute('data-arc-h');['data-arc','data-arc-h','data-arc-t','data-arc-w'].forEach(function(a){e.removeAttribute(a);});}}
 function appliquer(R){R=R||{};elements().forEach(function(e){
   var i=cle(e);e.setAttribute('data-ri',i);remettre(e);
-  var r=R[i];if(!r||!r.arc)sansArc(e);if(!r)return;
+  e.removeAttribute('data-bg');  var r=R[i];if(!r||!r.arc)sansArc(e);if(!r)return;
   if(r.x||r.y)poser(e,'translate',(r.x||0)+'px '+(r.y||0)+'px');
   var sx=(r.s||1)*(r.sw||1),sy=(r.s||1)*(r.sh||1);if(r.m&&r.m.indexOf('h')>=0)sx=-sx;if(r.m&&r.m.indexOf('v')>=0)sy=-sy;
   if(sx!==1||sy!==1)poser(e,'scale',sx+' '+sy);
@@ -69,7 +69,7 @@ function appliquer(R){R=R||{};elements().forEach(function(e){
     if(t.length){var base=e.style.getPropertyValue('filter');poser(e,'filter',((base&&base!=='none')?base+' ':'')+t.join(' '));}}
   if(r.ds){var o=r.ds==1?'drop-shadow(0 8px 14px rgba(0,0,0,.35))':r.ds==2?'drop-shadow(0 14px 10px rgba(0,0,0,.55))':'drop-shadow(0 0 14px rgba(255,255,255,.95)) drop-shadow(0 0 4px rgba(255,255,255,.9))',
     b0=e.style.getPropertyValue('filter');poser(e,'filter',((b0&&b0!=='none')?b0+' ':'')+o);}
-  if(r.bg){poser(e,'background-color',r.bg);poser(e,'background-image','none');poser(e,'box-shadow','0 0 0 .16em '+r.bg);poser(e,'border-radius','.12em');}
+  if(r.bg){e.setAttribute('data-bg',r.bg);poser(e,'background-repeat','no-repeat');}
   if(r.tc){poser(e,'-webkit-text-stroke',(r.tw||3)+'px '+r.tc);poser(e,'paint-order','stroke fill');}
   if(r.to)poser(e,'text-shadow',r.to==1?'0 4px 10px rgba(0,0,0,.45)':'0 6px 0 rgba(0,0,0,.45), 0 12px 26px rgba(0,0,0,.55)');
   if(r.td){poser(e,'background-image','linear-gradient(180deg,'+r.td[0]+','+r.td[1]+')');poser(e,'-webkit-background-clip','text');
@@ -99,7 +99,20 @@ function fond(R){var a=document.getElementById('affiche');if(!a)return;var c=(R[
 function remettreFond(e){var o=JSON.parse(e.getAttribute('data-rof')||'null');if(o){['background-color','background-image'].forEach(function(p,i){
   if(o[i])e.style.setProperty(p,o[i]);else e.style.removeProperty(p);});e.removeAttribute('data-rof');}
   e.setAttribute('data-rof',JSON.stringify([e.style.getPropertyValue('background-color'),e.style.getPropertyValue('background-image')]));}
-function tout(R){R=R||{};appliquer(R);fond(R);}
+function pastilles(){document.querySelectorAll('[data-bg]').forEach(function(e){
+  var c=e.getAttribute('data-bg'),sv={};['transform','rotate','scale'].forEach(function(p){sv[p]=[e.style.getPropertyValue(p),e.style.getPropertyPriority(p)];e.style.setProperty(p,'none','important');});
+  var b=e.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(e);var L=[];
+  Array.prototype.forEach.call(rg.getClientRects(),function(q){if(q.width<1)return;var l=L.find(function(x){return Math.abs(x.t-q.top)<q.height*0.5;});
+    if(l){l.g=Math.min(l.g,q.left);l.d=Math.max(l.d,q.right);l.b=Math.max(l.b,q.bottom);l.t=Math.min(l.t,q.top);}else L.push({g:q.left,d:q.right,t:q.top,b:q.bottom});});
+  ['transform','rotate','scale'].forEach(function(p){if(sv[p][0])e.style.setProperty(p,sv[p][0],sv[p][1]);else e.style.removeProperty(p);});
+  var fs=parseFloat(getComputedStyle(e).fontSize)||30,px=fs*0.28,py=fs*0.06,img=[],pos=[],tl=[],col=encodeURIComponent(c);
+  L.forEach(function(l){var w=l.d-l.g+2*px,h=l.b-l.t+2*py,rx=Math.min(h/2,fs*0.22);
+    img.push('url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+c+'"/></svg>')+'")');
+    pos.push((l.g-b.left-px)+'px '+(l.t-b.top-py)+'px');tl.push(w+'px '+h+'px');});
+  if(!img.length)return;poser(e,'background-image',img.join(','));poser(e,'background-position',pos.join(','));poser(e,'background-size',tl.join(','));
+  poser(e,'background-color','transparent');poser(e,'background-repeat','no-repeat');poser(e,'overflow','visible');});}
+window.__pastilles=pastilles;
+function tout(R){R=R||{};appliquer(R);fond(R);pastilles();}
 window.__retouches=tout;tout(%s);})();</script>"""
 
 
@@ -178,6 +191,8 @@ def lire_retouches(brut):
                 v["fw"] = r["fw"]
             if r.get("fi") in (1, 2):
                 v["fi"] = r["fi"]
+            if isinstance(r.get("g"), int) and 1 <= r["g"] <= 99:
+                v["g"] = r["g"]
             if r.get("ds") in (1, 2, 3):
                 v["ds"] = r["ds"]
             if COULEUR.match(str(r.get("bg", ""))):

@@ -766,3 +766,123 @@ async function traduireAffiche(code, nom) {
     $('edit-panneau').prepend(b);
   } catch (e) { toast(e.message || 'Traduction impossible.'); }
 }
+
+/* ================= 12. Sélection multiple et groupes ================= */
+function entrerMulti() { ED.modeMulti = true; ED.multi = ED.sel ? [ED.sel.getAttribute('data-ri')] : []; majSelection(); panneauEditeur(); toast('Touchez les autres éléments à ajouter.'); }
+function sortirMulti() { ED.modeMulti = false; ED.multi = []; majSelection(); panneauEditeur(); }
+function elsMulti() { return (ED.multi || []).map(k => [...ED.doc.querySelectorAll('[data-ri]')].find(x => x.getAttribute('data-ri') === k)).filter(Boolean); }
+function deplacerVers(e, dx, dy) { const rr = retouche(e, true); if (dx) rr.x = Math.round((rr.x || 0) + dx); if (dy) rr.y = Math.round((rr.y || 0) + dy); if (!rr.x) delete rr.x; if (!rr.y) delete rr.y; }
+function alignerEntre(mode) {
+  const els = elsMulti(); if (els.length < 2) return; memoriser();
+  const R = els.map(e => e.getBoundingClientRect());
+  const g = Math.min(...R.map(b => b.left)), d = Math.max(...R.map(b => b.right)), h = Math.min(...R.map(b => b.top)), bas = Math.max(...R.map(b => b.bottom));
+  els.forEach((e, i) => { const b = R[i];
+    if (mode === 'g') deplacerVers(e, g - b.left, 0); if (mode === 'd') deplacerVers(e, d - b.right, 0); if (mode === 'c') deplacerVers(e, (g + d) / 2 - (b.left + b.width / 2), 0);
+    if (mode === 'h') deplacerVers(e, 0, h - b.top); if (mode === 'b') deplacerVers(e, 0, bas - b.bottom); if (mode === 'm') deplacerVers(e, 0, (h + bas) / 2 - (b.top + b.height / 2)); });
+  edAppliquer(); panneauEditeur(); sauverBrouillon();
+}
+function repartir(axe) {
+  const els = elsMulti(); if (els.length < 3) return; memoriser();
+  const L = els.map(e => ({ e, b: e.getBoundingClientRect() })).sort((a, z) => axe === 'x' ? a.b.left - z.b.left : a.b.top - z.b.top);
+  const debut = axe === 'x' ? L[0].b.left : L[0].b.top, fin = axe === 'x' ? L[L.length - 1].b.right : L[L.length - 1].b.bottom;
+  const somme = L.reduce((t, o) => t + (axe === 'x' ? o.b.width : o.b.height), 0), ecart = (fin - debut - somme) / (L.length - 1);
+  let pos = debut;
+  L.forEach(o => { const avant = axe === 'x' ? o.b.left : o.b.top; deplacerVers(o.e, axe === 'x' ? pos - avant : 0, axe === 'y' ? pos - avant : 0); pos += (axe === 'x' ? o.b.width : o.b.height) + ecart; });
+  edAppliquer(); panneauEditeur(); sauverBrouillon();
+}
+function centrerEnsemble(axe) {
+  const els = elsMulti(); if (!els.length) return; memoriser();
+  const R = els.map(e => e.getBoundingClientRect());
+  const dx = axe === 'x' ? S.m.largeur / 2 - (Math.min(...R.map(b => b.left)) + Math.max(...R.map(b => b.right))) / 2 : 0;
+  const dy = axe === 'y' ? S.m.hauteur / 2 - (Math.min(...R.map(b => b.top)) + Math.max(...R.map(b => b.bottom))) / 2 : 0;
+  els.forEach(e => deplacerVers(e, dx, dy)); edAppliquer(); panneauEditeur(); sauverBrouillon();
+}
+function grouper() {
+  const cles = ED.multi || []; if (cles.length < 2) return; memoriser();
+  const pris = new Set(Object.values(S.retouches).map(r => r.g).filter(Boolean)); let g = 1; while (pris.has(g)) g++;
+  cles.forEach(k => { S.retouches[k] = { ...(S.retouches[k] || {}), g }; });
+  sauverBrouillon(); toast('Groupé : faites glisser un élément, tout le groupe suit.'); sortirMulti();
+}
+function degrouper(g) { memoriser(); Object.values(S.retouches).forEach(r => { if (r.g === g) delete r.g; }); edAppliquer(); panneauEditeur(); sauverBrouillon(); toast('Groupe défait.'); }
+function selectionnerGroupe(g) { ED.modeMulti = true; ED.multi = Object.keys(S.retouches).filter(k => S.retouches[k].g === g); majSelection(); panneauEditeur(); }
+function panneauMulti(p) {
+  const els = elsMulti(), n = els.length;
+  const groupes = [...new Set(els.map(e => (S.retouches[e.getAttribute('data-ri')] || {}).g))];
+  const memeGroupe = n >= 2 && groupes.length === 1 && groupes[0];
+  const b = (t, f, actif = true) => el('button', { type: 'button', disabled: actif ? null : 'disabled', onclick: f }, t);
+  p.append(el('div', { style: 'display:flex;align-items:center;gap:8px' }, el('div', { class: 'cible', style: 'flex:1' }, `Sélection multiple : ${n} élément${n > 1 ? 's' : ''}`),
+      el('button', { class: 'mini-lien', type: 'button', onclick: sortirMulti }, 'Terminer')),
+    el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, n < 2 ? 'Touchez sur l\'affiche les éléments à ajouter.' : 'Faites glisser l\'un d\'eux : tous bougent ensemble. Touchez un autre élément pour l\'ajouter.'),
+    el('div', { class: 'ex-puces' }, ...els.map(e => el('button', { type: 'button', class: 'ex-puce', onclick: () => { ED.multi = ED.multi.filter(k => k !== e.getAttribute('data-ri')); majSelection(); panneauEditeur(); } }, decrireElement(e).slice(0, 26) + ' ✕'))));
+  if (n >= 2) p.append(
+    el('div', { class: 'ligne-ed' }, el('span', {}, 'Aligner entre eux'), el('div', { class: 'outils' },
+      b('⇤ Gauches', () => alignerEntre('g')), b('Centres', () => alignerEntre('c')), b('Droites ⇥', () => alignerEntre('d')),
+      b('⤒ Hauts', () => alignerEntre('h')), b('Milieux', () => alignerEntre('m')), b('Bas ⤓', () => alignerEntre('b')))),
+    el('div', { class: 'ligne-ed' }, el('span', {}, 'Espacer pareil'), el('div', { class: 'outils' },
+      b('⇹ En largeur', () => repartir('x'), n >= 3), b('En hauteur', () => repartir('y'), n >= 3))),
+    el('div', { class: 'ligne-ed' }, el('span', {}, 'L\'ensemble sur l\'affiche'), el('div', { class: 'outils' },
+      b('Centrer en largeur', () => centrerEnsemble('x')), b('Centrer en hauteur', () => centrerEnsemble('y')))),
+    el('div', { class: 'outils' },
+      memeGroupe ? b('Dégrouper', () => { degrouper(memeGroupe); sortirMulti(); }) : b('Grouper', grouper),
+      b('Masquer tout', () => { memoriser(); ED.multi.forEach(k => { S.retouches[k] = { ...(S.retouches[k] || {}), h: 1 }; }); edAppliquer(); panneauEditeur(); })));
+}
+/* bouton d'entrée + infos de groupe dans le panneau d'un élément */
+(function () {
+  const avant = sectionsSelection;
+  sectionsSelection = function (p, e, r, o) {
+    // en haut du panneau, juste sous le nom de l'élément
+    const haut = [el('div', { class: 'outils' }, el('button', { type: 'button', onclick: entrerMulti }, '☐ Sélectionner plusieurs éléments'))];
+    if (r.g) haut.unshift(el('div', { class: 'ligne-ed' }, el('span', {}, 'Fait partie d\'un groupe'), el('div', { class: 'outils' },
+      el('button', { type: 'button', onclick: () => selectionnerGroupe(r.g) }, 'Voir le groupe'), el('button', { type: 'button', onclick: () => degrouper(r.g) }, 'Dégrouper'))));
+    if (p.firstElementChild) p.firstElementChild.after(...haut); else p.append(...haut);
+    avant(p, e, r, o);
+  };
+  const glob = sectionsGlobales;
+  sectionsGlobales = function () { return [el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: entrerMulti }, '☐ Sélectionner plusieurs éléments'), ...glob()]; };
+})();
+
+/* ================= 13. Mes modèles : garder une affiche pour la refaire chaque semaine ================= */
+const MAX_MES_MODELES = 30;
+async function lireMesModeles() { try { return (await baseFaire('readonly', st => st.get('mesmodeles'))) || []; } catch (e) { return []; } }
+function ouvrirGarderModele() {
+  if (!S || !S.resultat) return;
+  const premier = Object.values(S.textes).find(v => String(v || '').trim()) || S.m.nom || '';
+  $('mm-nom').value = String(premier).replace(/\*/g, '').slice(0, 40);
+  $('feuille-modele').classList.add('ouverte'); setTimeout(() => $('mm-nom').focus(), 200);
+}
+async function garderModele() {
+  const nom = $('mm-nom').value.trim() || 'Mon modèle';
+  try {
+    const vignette = await vignetteDe(S.resultat);
+    const h = { id: Date.now(), nom, quand: Date.now(), m: S.m.perso ? S.m : { id: S.m.id }, textes: { ...S.textes }, photos: { ...S.photos }, originaux: { ...(S.originaux || {}) },
+      couleurs: { ...S.couleurs }, effets: S.effets, effetsChoisis: S.effetsChoisis, retouches: S.retouches || {}, calques: S.calques || [], lignes: S.lignes || {}, precisions: S.precisions, vignette };
+    const liste = (await lireMesModeles()).filter(x => x.nom !== nom);
+    liste.unshift(h);
+    await baseFaire('readwrite', st => st.put(liste.slice(0, MAX_MES_MODELES), 'mesmodeles'));
+    $('feuille-modele').classList.remove('ouverte');
+    toast(`« ${nom} » est gardé dans Mes modèles, sur l'accueil.`);
+    afficherMesModeles();
+  } catch (e) { toast('Impossible d\'enregistrer ce modèle sur ce téléphone.'); }
+}
+async function supprimerMonModele(id) {
+  if (!confirm('Supprimer ce modèle ?')) return;
+  const liste = (await lireMesModeles()).filter(x => x.id !== id);
+  await baseFaire('readwrite', st => st.put(liste, 'mesmodeles')); afficherMesModeles();
+}
+async function afficherMesModeles() {
+  const z = $('mes-modeles'); if (!z) return; z.innerHTML = '';
+  const liste = (await lireMesModeles()).filter(h => h.m.perso || modeles.some(m => m.id === h.m.id));
+  if (!liste.length) return;
+  const rang = el('div', { class: 'recentes-rang' });
+  liste.forEach(h => rang.append(el('div', { class: 'recente mm' },
+    el('button', { type: 'button', class: 'mm-ouvrir', onclick: () => refaire(h), 'aria-label': 'Utiliser ' + h.nom },
+      el('img', { src: URL.createObjectURL(h.vignette), alt: '' }), el('span', {}, h.nom)),
+    el('button', { type: 'button', class: 'mm-suppr', 'aria-label': 'Supprimer ' + h.nom, onclick: () => supprimerMonModele(h.id) }, '✕'))));
+  z.append(el('div', { class: 'recentes-tete' }, el('span', { class: 'surtitre' }, 'Mes modèles'),
+    el('span', { class: 'sous', style: 'font-size:12px' }, 'Vos affiches gardées : touchez pour changer les prix, la date…')), rang);
+}
+(function () {
+  const rep = window.afficherReprise;
+  window.afficherReprise = async function () { await rep(); afficherMesModeles(); };
+  afficherMesModeles(); setTimeout(afficherMesModeles, 1500);
+})();
