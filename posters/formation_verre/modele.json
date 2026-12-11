@@ -1,0 +1,286 @@
+{
+  "id": "formation_verre",
+  "nom": "Formation – cartes en verre",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Formation pratique : titre géant, badge de niveau, phrase d'accroche, cartes en verre (programme, prérequis, dates, prix, places, horaires), visuel à droite et barre de contact blanche avec code QR.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2A55D8",
+    "accent": "#F26B1D"
+  },
+  "listes": [
+    {
+      "prefixe": "prog_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 6
+    }
+  ],
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Surtitre",
+      "exemple": "Formation pratique en",
+      "max": 30,
+      "aide": "Exemple : « Formation pratique en ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "MONTAGE",
+      "max": 9,
+      "aide": "Exemple : « MONTAGE ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "VIDÉO",
+      "max": 9,
+      "aide": "Exemple : « VIDÉO ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "badge_1",
+      "label": "Badge, haut",
+      "exemple": "Niveau débutant",
+      "max": 18,
+      "aide": "Exemple : « Niveau débutant ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "badge_2",
+      "label": "Badge, bas",
+      "exemple": "100% PRATIQUE",
+      "max": 14,
+      "aide": "Exemple : « 100% PRATIQUE ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "accroche",
+      "label": "Phrase d'accroche",
+      "exemple": "Montez vos vidéos sur téléphone et sur ordinateur",
+      "max": 70,
+      "aide": "Exemple : « Montez vos vidéos sur téléphone et sur ordinateur ». Conseillé : 11 mots environ."
+    },
+    {
+      "cle": "titre_programme",
+      "label": "Titre du programme",
+      "exemple": "Programme",
+      "max": 16,
+      "aide": "Exemple : « Programme ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "prog_1",
+      "label": "Point du programme 1",
+      "exemple": "Filmer proprement au téléphone",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Filmer proprement au téléphone ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prog_2",
+      "label": "Point du programme 2",
+      "exemple": "Couper et assembler les plans",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Couper et assembler les plans ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_3",
+      "label": "Point du programme 3",
+      "exemple": "Ajouter textes et musique",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Ajouter textes et musique ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_4",
+      "label": "Point du programme 4",
+      "exemple": "Corriger les couleurs",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Corriger les couleurs ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_5",
+      "label": "Point du programme 5",
+      "exemple": "Créer des vidéos pour les réseaux",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Créer des vidéos pour les réseaux ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_6",
+      "label": "Point du programme 6",
+      "exemple": "Exporter au bon format",
+      "max": 40,
+      "aide": "Une ligne courte. Exemple : « Exporter au bon format ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "titre_prerequis",
+      "label": "Titre des prérequis",
+      "exemple": "Prérequis",
+      "max": 16,
+      "aide": "Exemple : « Prérequis ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "prerequis",
+      "label": "Prérequis (séparés par ;)",
+      "exemple": "Un téléphone récent ; Un ordinateur ; Être motivé",
+      "max": 90,
+      "aide": "Exemple : « Un téléphone récent ; Un ordinateur ; Être motivé ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "dates",
+      "label": "Dates",
+      "exemple": "Du *3 MARS* au *21 MARS*",
+      "max": 30,
+      "aide": "Les *mots entre astérisques* sont en gras. Exemple : « Du *3 MARS* au *21 MARS* ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prix",
+      "label": "Prix",
+      "exemple": "60.000 CFA",
+      "max": 14,
+      "aide": "Exemple : « 60.000 CFA ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "places",
+      "label": "Places",
+      "exemple": "15 places",
+      "max": 18,
+      "aide": "Exemple : « 15 places ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "horaires",
+      "label": "Horaires",
+      "exemple": "17H - 20H",
+      "max": 14,
+      "aide": "Exemple : « 17H - 20H ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "appel",
+      "label": "Appel à l'action",
+      "exemple": "Inscrivez-vous dès maintenant !",
+      "max": 40,
+      "aide": "Exemple : « Inscrivez-vous dès maintenant ! ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "marque",
+      "label": "Nom de la marque",
+      "exemple": "MON AGENCE",
+      "max": 18,
+      "aide": "Exemple : « MON AGENCE ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "marque_slogan",
+      "label": "Slogan sous le nom",
+      "exemple": "VOTRE PARTENAIRE DIGITAL",
+      "max": 30,
+      "aide": "Exemple : « VOTRE PARTENAIRE DIGITAL ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@monentreprise.com",
+      "max": 40,
+      "aide": "Exemple : « contact@monentreprise.com ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site web",
+      "exemple": "www.monentreprise.com",
+      "max": 40,
+      "aide": "Exemple : « www.monentreprise.com ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "lien",
+      "label": "Lien du code QR",
+      "exemple": "monappli.com",
+      "max": 40,
+      "aide": "Le code QR mène à cette adresse. Laissez vide pour le retirer. Exemple : « monappli.com ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "visuel",
+      "label": "Visuel à droite (capture du logiciel, matériel…)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre_1",
+        "titre_2",
+        "badge_1",
+        "badge_2",
+        "accroche"
+      ],
+      "photos": [
+        "visuel"
+      ]
+    },
+    {
+      "titre": "Programme",
+      "champs": [
+        "titre_programme",
+        "prog_1",
+        "prog_2",
+        "prog_3",
+        "prog_4",
+        "prog_5",
+        "prog_6",
+        "titre_prerequis",
+        "prerequis"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Infos pratiques",
+      "champs": [
+        "dates",
+        "prix",
+        "places",
+        "horaires",
+        "appel"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "marque",
+        "marque_slogan",
+        "email",
+        "site",
+        "telephone",
+        "lien"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

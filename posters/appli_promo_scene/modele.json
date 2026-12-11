@@ -1,0 +1,148 @@
+{
+  "id": "appli_promo_scene",
+  "nom": "Application – promo, scène et téléphone",
+  "categorie": "service",
+  "domaine": "Applications et numérique",
+  "description": "Annonce d'une offre dans une application (livraison gratuite, réduction) : titre mélangé (grand, petit, souligné), flèche en pointillés, photo de scène à gauche, téléphone tenu en main avec la capture, pied avec logo, e-mail, code QR et boutons de téléchargement.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#4D6BD3",
+    "accent": "#111111"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Grand mot 1",
+      "exemple": "SAMEDI,",
+      "max": 10,
+      "aide": "Exemple : « SAMEDI, ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "petit_1",
+      "label": "Petit mot à droite",
+      "exemple": "c'est",
+      "max": 8,
+      "aide": "Exemple : « c'est ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "petit_2",
+      "label": "Petit mot à gauche",
+      "exemple": "Réduction",
+      "max": 12,
+      "aide": "Exemple : « Réduction ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Grand mot 2",
+      "exemple": "de 10% !",
+      "max": 12,
+      "aide": "Exemple : « de 10% ! ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "phrase",
+      "label": "Phrase avec la flèche",
+      "exemple": "Sur toutes vos commandes du jour !",
+      "max": 50,
+      "aide": "Exemple : « Sur toutes vos commandes du jour ! ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "marque",
+      "label": "Nom de l'application",
+      "exemple": "MonAppli",
+      "max": 18,
+      "aide": "Exemple : « MonAppli ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@monentreprise.com",
+      "max": 40,
+      "aide": "Exemple : « contact@monentreprise.com ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "magasins",
+      "label": "Texte au-dessus des boutons de téléchargement",
+      "exemple": "Disponible dès maintenant !",
+      "max": 40,
+      "aide": "Exemple : « Disponible dès maintenant ! ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "store_1",
+      "label": "Bouton 1",
+      "exemple": "App Store",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « App Store ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "store_2",
+      "label": "Bouton 2",
+      "exemple": "Google Play",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « Google Play ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "lien",
+      "label": "Lien du code QR",
+      "exemple": "monappli.com",
+      "max": 40,
+      "aide": "Le code QR mène à cette adresse. Laissez vide pour le retirer. Exemple : « monappli.com ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "scene",
+      "label": "Photo de scène (livreur, boutique, client…)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "capture",
+      "label": "Capture d'écran de l'application ou du site",
+      "detourer": false,
+      "aide": "Capture d'écran prise sur le téléphone : elle est placée dans le téléphone de l'affiche."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "L'offre",
+      "champs": [
+        "titre_1",
+        "petit_1",
+        "petit_2",
+        "titre_2",
+        "phrase"
+      ],
+      "photos": [
+        "scene",
+        "capture"
+      ]
+    },
+    {
+      "titre": "Téléchargement",
+      "champs": [
+        "marque",
+        "email",
+        "magasins",
+        "store_1",
+        "store_2",
+        "lien"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}{% import "_commun/appli.html" as ap %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--p) 70%, #9ab8ff) 0%, var(--p) 50%, var(--p) 74%, #fff 74%); }
+{{ k.css_commun() }}
+{{ ap.css() }}
+.titre { position: absolute; left: 160px; right: 160px; top: 90px; height: 136px; text-align: center; font-family: 'Anton'; font-size: 66px; line-height: 68px; text-shadow: 0 4px 10px rgba(0,0,0,.2); }
+.sous { position: absolute; left: 280px; right: 280px; top: 228px; height: 62px; text-align: center; font-size: 21px; line-height: 1.4; }
+.anneau { position: absolute; left: 150px; top: 500px; width: 780px; height: 220px; border-radius: 50%; border: 5px solid rgba(255,255,255,.75); box-shadow: 0 0 20px rgba(255,255,255,.6), inset 0 0 20px rgba(255,255,255,.4); transform: rotate(-8deg); }
+.piece { position: absolute; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe9a0, var(--a) 60%, #a37400); box-shadow: 0 8px 14px rgba(0,0,0,.25); }
+.personne { position: absolute; left: 400px; top: 360px; width: 420px; height: 620px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.notif { position: absolute; left: 590px; top: 330px; width: 390px; height: 140px; border-radius: 30px; background: #fff; color: #222; padding: 16px 20px; display: flex; gap: 14px; transform: rotate(-4deg); box-shadow: 0 0 0 8px rgba(255,255,255,.3), 0 20px 30px rgba(0,0,0,.2); }
+.notif .lg { flex: none; width: 54px; height: 54px; border-radius: 14px; background: var(--p) center / 70% no-repeat; }
+.notif .tx { flex: 1; min-width: 0; }
+.notif small { display: flex; gap: 10px; height: 20px; font-size: 14px; line-height: 20px; color: #555; white-space: nowrap; }
+.notif b { display: block; height: 26px; font-size: 18px; line-height: 26px; white-space: nowrap; }
+.notif p { height: 52px; font-size: 13.5px; line-height: 1.3; }
+.pied { position: absolute; left: 90px; right: 90px; top: 870px; height: 150px; display: flex; align-items: flex-end; justify-content: space-between; color: var(--p); }
+.pied .g { display: flex; flex-direction: column; gap: 10px; }
+.pied small { height: 30px; font-size: 22px; line-height: 30px; font-weight: 700; white-space: nowrap; max-width: 520px; }
+.pied .d { display: flex; align-items: flex-end; gap: 30px; }
+.pied .lg2 { width: 130px; height: 90px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.pied .qr { width: 110px; height: 110px; background: #fff; padding: 5px; }
+.pied .qr img { width: 100%; height: 100%; display: block; }
+.store { background: var(--p) !important; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="titre fit">{{ t.titre }}</div>
+  {% if t.sous_titre %}<div class="sous fit">{{ t.sous_titre }}</div>{% endif %}
+  <div class="anneau"></div>
+  {{ ap.telephone(p.capture, 'left:210px;top:340px;width:200px;height:500px;transform:rotate(-3deg)', apercu) }}
+  <div class="piece" style="left:220px;top:280px;transform:scale(.9) rotate(20deg);filter:blur(1px)"></div>
+  <div class="piece" style="left:720px;top:270px;transform:scale(.6);filter:blur(2px)"></div>
+  <div class="piece" style="left:640px;top:520px;transform:scale(1.3)"></div>
+  {{ ic.photo(p.personne, 'personne', '', apercu, silhouette) }}
+  <div class="notif"><span class="lg" style="{% if p.logo %}background-image:url('{{ p.logo }}'){% endif %}"></span><div class="tx"><small><span class="fit">{{ t.notif_app }}</span><span>{{ t.notif_heure }}</span></small><b class="fit">{{ t.notif_titre }}</b><p class="fit">{{ t.notif_texte }}</p></div></div>
+  <div class="pied">
+    <div class="g">{% if t.magasins %}<small class="fit">{{ t.magasins }}</small>{% endif %}<div class="stores">{{ ap.stores(t) }}</div></div>
+    <div class="d">{% if p.logo %}<div class="lg2" style="background-image:url('{{ p.logo }}')"></div>{% endif %}{% set q = t.lien|qr %}{% if q %}<div class="qr"><img src="{{ q }}" alt=""></div>{% endif %}</div>
+  </div>
+</div>
+</body></html>

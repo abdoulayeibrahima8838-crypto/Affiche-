@@ -1,0 +1,163 @@
+{
+  "id": "conseil_avant_apres",
+  "nom": "Carrousel – conseil avant / après",
+  "categorie": "service",
+  "domaine": "Créateurs et marques personnelles",
+  "description": "Diapositive de carrousel pour partager un conseil : numéro géant, titre sur 2 lignes, problème expliqué, comparaison « Avant / Après » avec deux images, bonne pratique en bandeau, auteur et pagination.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E31B23",
+    "accent": "#1A1A1A"
+  },
+  "champs": [
+    {
+      "cle": "numero",
+      "label": "Numéro du conseil",
+      "exemple": "03",
+      "max": 3,
+      "aide": "Exemple : « 03 ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "etiquette",
+      "label": "Étiquette",
+      "exemple": "Astuce",
+      "max": 14,
+      "aide": "Exemple : « Astuce ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Une photo",
+      "max": 18,
+      "aide": "Exemple : « Une photo ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2 (en couleur)",
+      "exemple": "trop sombre",
+      "max": 20,
+      "aide": "Exemple : « trop sombre ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Explication",
+      "exemple": "Un produit mal éclairé ne donne pas envie : le client passe à la publication suivante.",
+      "max": 120,
+      "aide": "Exemple : « Un produit mal éclairé ne donne pas envie : le client passe à la publication suivante. ». Conseillé : 18 mots environ."
+    },
+    {
+      "cle": "avant",
+      "label": "Libellé de gauche",
+      "exemple": "Avant",
+      "max": 12,
+      "aide": "Exemple : « Avant ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "apres",
+      "label": "Libellé de droite",
+      "exemple": "Après",
+      "max": 12,
+      "aide": "Exemple : « Après ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "bulle",
+      "label": "Bulle sur l'image de gauche",
+      "exemple": "On voit quoi… ?",
+      "max": 22,
+      "aide": "Exemple : « On voit quoi… ? ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "conseil",
+      "label": "Bonne pratique (bandeau)",
+      "exemple": "Photographiez près d'une fenêtre, en journée.",
+      "max": 70,
+      "aide": "Exemple : « Photographiez près d'une fenêtre, en journée. ». Conseillé : 11 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "auteur",
+      "label": "Votre nom",
+      "exemple": "Votre Nom",
+      "max": 24,
+      "aide": "Exemple : « Votre Nom ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "metier",
+      "label": "Votre métier",
+      "exemple": "Photographe · Formateur",
+      "max": 34,
+      "aide": "Exemple : « Photographe · Formateur ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "page",
+      "label": "Pagination",
+      "exemple": "03 / 07",
+      "max": 8,
+      "aide": "Exemple : « 03 / 07 ». Conseillé : 1 mot environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "image_avant",
+      "label": "Image « Avant »",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "image_apres",
+      "label": "Image « Après »",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le conseil",
+      "champs": [
+        "numero",
+        "etiquette",
+        "titre_1",
+        "titre_2",
+        "texte"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Avant / après",
+      "champs": [
+        "avant",
+        "apres",
+        "bulle",
+        "conseil"
+      ],
+      "photos": [
+        "image_avant",
+        "image_apres"
+      ]
+    },
+    {
+      "titre": "Signature",
+      "champs": [
+        "auteur",
+        "metier",
+        "page"
+      ],
+      "photos": []
+    }
+  ]
+}

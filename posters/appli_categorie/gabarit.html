@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/ev.html" as ev %}{% import "_commun/appli.html" as ap %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: linear-gradient(180deg, #cfdcff, #9fb6f2); }
+{{ k.css_commun() }}
+{{ ap.css() }}
+.fond { position: absolute; left: 0; right: 0; top: 0; height: 840px; background-size: cover; background-position: center; }
+.voile { position: absolute; left: 0; top: 0; width: 640px; height: 840px; background: linear-gradient(90deg, color-mix(in srgb, var(--p) 45%, transparent), transparent); }
+.t { position: absolute; left: 124px; width: 520px; height: 124px; font-family: 'Montserrat'; font-weight: 900; font-size: 116px; line-height: 124px; white-space: nowrap; letter-spacing: -.02em; text-shadow: 6px 6px 0 var(--p); }
+.vag { position: absolute; left: 150px; top: 320px; width: 280px; height: 40px; }
+.texte { position: absolute; left: 124px; top: 368px; width: 380px; height: 148px; border-radius: 18px; background: color-mix(in srgb, var(--p) 70%, transparent); backdrop-filter: blur(4px); padding: 18px 24px; font-size: 21px; line-height: 1.32; }
+.texte b { font-weight: 700; }
+.vague { position: absolute; left: -60px; top: 700px; width: 1200px; height: 500px; }
+.boite { position: absolute; left: 124px; top: 880px; width: 410px; height: 110px; border-radius: 14px; background: #fff; padding: 12px 16px; color: #111; }
+.boite small { display: block; height: 24px; font-size: 16px; line-height: 24px; font-weight: 600; white-space: nowrap; }
+.boite .stores { gap: 10px; margin-top: 6px; }
+.boite .store { height: 54px; background: var(--p); }
+.boite .store b { font-size: 19px; }
+.badge { position: absolute; left: 790px; top: 60px; width: 230px; height: 66px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 20px; line-height: 1.1; }
+.badge i { flex: none; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(#E05206 0 33.3%, #fff 33.3% 66.6%, #0DB02B 66.6%); border: 3px solid #fff; }
+</style></head>
+<body>
+<div id="affiche">
+  {% if p.fond %}<div class="fond" style="background-image:url('{{ p.fond }}')"></div><div class="voile"></div>{% endif %}
+  <div class="t fit" style="top:96px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="t fit" style="top:208px">{{ t.titre_2 }}</div>{% endif %}
+  <svg class="vag" viewBox="0 0 280 40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M10 26c40-24 60 12 100-4s60-12 90 4 50-8 70-12"/></svg>
+  {% if t.texte %}<div class="texte"><span class="fit" style="max-height:112px">{{ ev.gras(t.texte) }}</span></div>{% endif %}
+  <svg class="vague" viewBox="0 0 1200 500" preserveAspectRatio="none"><path d="M0 120C300 20 600 220 900 110S1200 40 1200 40V500H0z" fill="{{ c.principale }}"/><path d="M0 90C300 0 600 190 900 80S1200 20 1200 20" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="8"/></svg>
+  {{ ap.telephone(p.capture, 'left:640px;top:560px;width:330px;height:680px', apercu) }}
+  <div class="boite">{% if t.magasins %}<small class="fit">{{ t.magasins }}</small>{% endif %}<div class="stores">{{ ap.stores(t) }}</div></div>
+  {% if t.badge %}<div class="badge"><i></i><span class="fit" style="flex:1;max-height:50px">{{ t.badge }}</span></div>{% endif %}
+</div>
+</body></html>

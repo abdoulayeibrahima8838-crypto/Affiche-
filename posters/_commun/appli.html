@@ -1,0 +1,35 @@
+{# Pièces communes : téléphone avec capture, boutons de téléchargement, barre de contact #}
+{% macro css() %}
+.tel-m { position: absolute; border-radius: 13% / 6.5%; background: #111; padding: 2.2%; box-shadow: 0 0 0 3px #b9b4aa, 0 30px 60px rgba(0,0,0,.35); }
+.tel-m .ec { width: 100%; height: 100%; border-radius: 11% / 5.2%; overflow: hidden; background: #fff center top / cover no-repeat; position: relative; }
+.tel-m .ec.vide { background: linear-gradient(170deg, #f4f6fb 0 18%, var(--p) 18% 38%, #f4f6fb 38%); }
+.tel-m .ec.vide i { position: absolute; left: 8%; right: 8%; height: 7%; border-radius: 10px; background: #e1e6f2; }
+.tel-m .ile { position: absolute; left: 50%; top: 3.4%; width: 30%; height: 3.4%; margin-left: -15%; border-radius: 20px; background: #111; }
+.stores { display: flex; gap: 14px; }
+.store { flex: none; height: 62px; padding: 0 18px 0 12px; border-radius: 12px; background: #111; color: #fff; display: flex; align-items: center; gap: 10px; }
+.store svg { flex: none; width: 34px; height: 34px; }
+.store small { display: block; font-size: 12px; line-height: 14px; font-weight: 500; white-space: nowrap; }
+.store b { display: block; font-size: 23px; line-height: 26px; font-weight: 700; white-space: nowrap; }
+.store.clair { background: #fff; color: #111; }
+.barre-c { position: absolute; display: flex; align-items: center; gap: 26px; padding: 0 34px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; }
+.barre-c .mq { flex: none; display: flex; align-items: center; gap: 10px; max-width: 250px; }
+.barre-c .mq .lg { flex: none; width: 54px; height: 54px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.barre-c .mq b { display: block; font-size: 30px; line-height: 34px; font-weight: 800; white-space: nowrap; }
+.barre-c .mq small { display: block; font-size: 11px; line-height: 14px; white-space: nowrap; letter-spacing: .03em; }
+.barre-c .ct { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 21px; }
+.barre-c .ct span { display: flex; align-items: center; gap: 10px; height: 28px; white-space: nowrap; }
+.barre-c .ct svg { flex: none; width: 26px; height: 26px; }
+.barre-c .ct .fit, .barre-c .tl .fit { flex: 1; }
+.barre-c .tl { flex: none; height: 62px; padding: 0 22px; background: var(--a); display: flex; align-items: center; gap: 12px; font-size: 32px; font-weight: 700; white-space: nowrap; max-width: 330px; }
+.barre-c .tl svg { flex: none; width: 34px; height: 34px; }
+.barre-c .qr { flex: none; width: 108px; height: 108px; background: #fff; padding: 6px; }
+.barre-c .qr img { width: 100%; height: 100%; display: block; }
+{% endmacro %}
+{% macro telephone(src, style, apercu) %}<div class="tel-m" style="{{ style }}">{% if src %}<div class="ec" style="background-image:url('{{ src }}')"></div>{% else %}<div class="ec vide">{% if apercu %}<i style="top:44%"></i><i style="top:55%"></i><i style="top:66%;right:30%"></i><i style="top:77%"></i>{% endif %}</div>{% endif %}<div class="ile"></div></div>{% endmacro %}
+{% macro stores(t, clair=False) %}{% for k in ('store_1', 'store_2') %}{% if t[k] %}<div class="store{% if clair %} clair{% endif %}">{% if loop.index == 1 %}<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="2" width="14" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18.2" r="1.3"/></svg>{% else %}<svg viewBox="0 0 24 24"><path d="M5 3l11 9-11 9z" fill="#34A853"/><path d="M5 3l11 9 4-3.2z" fill="#4285F4"/><path d="M5 21l11-9 4 3.2z" fill="#EA4335"/></svg>{% endif %}<span class="fit" style="min-width:0"><small>Disponible sur</small><b>{{ t[k] }}</b></span></div>{% endif %}{% endfor %}{% endmacro %}
+{% macro barre(t, p, ic, style, accent='#F26B1D') %}<div class="barre-c" style="{{ style }}">
+  {% if p.logo or t.marque %}<div class="mq">{% if p.logo %}<div class="lg" style="background-image:url('{{ p.logo }}')"></div>{% endif %}<div style="min-width:0"><b class="fit">{{ t.marque }}</b>{% if t.marque_slogan %}<small class="fit">{{ t.marque_slogan }}</small>{% endif %}</div></div>{% endif %}
+  <div class="ct">{% if t.email %}<span>{{ ic.mail(accent) }}<span class="fit">{{ t.email }}</span></span>{% endif %}{% if t.site %}<span>{{ ic.web(accent) }}<span class="fit">{{ t.site }}</span></span>{% endif %}</div>
+  {% if t.telephone %}<div class="tl">{{ ic.tel('#fff') }}<span class="fit">{{ t.telephone }}</span></div>{% endif %}
+  {% set q = t.lien|qr %}{% if q %}<div class="qr"><img src="{{ q }}" alt=""></div>{% endif %}
+</div>{% endmacro %}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #f2f2f0; color: #111; }
+{{ k.css_commun() }}
+.hachures { position: absolute; inset: 0; opacity: .25; background: repeating-linear-gradient(115deg, transparent 0 6px, #bbb 6px 7px); }
+.portrait { position: absolute; left: 140px; top: 40px; width: 800px; height: 1040px; background-size: cover; background-position: center top; }
+.portrait.crayon { filter: grayscale(1) contrast(1.45) brightness(1.08); }
+.portrait.crayon::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.0) 0 3px, rgba(255,255,255,.35) 3px 4px); mix-blend-mode: screen; }
+.portrait.vide { background: radial-gradient(ellipse at 50% 32%, #ddd 0 16%, transparent 16.5%), radial-gradient(ellipse at 50% 100%, #d4d4d4 0 42%, transparent 42.5%); }
+.logo { position: absolute; left: 40px; top: 36px; height: 110px; display: flex; align-items: center; gap: 14px; }
+.logo .lg { width: 110px; height: 110px; border-radius: 22px; background: var(--p) center / 78% no-repeat; }
+.logo b { font-family: 'Montserrat'; font-weight: 900; font-size: 28px; line-height: 1; color: var(--p); width: 150px; }
+.reseaux { position: absolute; right: 70px; top: 70px; width: 300px; height: 40px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: var(--p); font-size: 26px; white-space: nowrap; }
+.reseaux svg { flex: none; width: 30px; height: 30px; }
+.carte { position: absolute; left: 140px; top: 572px; width: 200px; height: 232px; border-radius: 22px 22px 22px 4px; background: var(--p); color: var(--a); font-weight: 700; font-size: 20px; line-height: 1.2; text-align: center; display: flex; flex-direction: column; justify-content: center; padding: 14px; box-shadow: 0 12px 24px rgba(0,0,0,.25); }
+.qr-zone { position: absolute; right: 50px; top: 470px; width: 300px; height: 210px; display: flex; gap: 14px; align-items: flex-start; }
+.qr-zone .tx { flex: 1; text-align: center; color: #8B1E1E; font-weight: 800; font-size: 24px; line-height: 1.15; height: 110px; display: flex; align-items: center; }
+.qr-zone .qr { flex: none; width: 116px; height: 116px; background: #fff; padding: 5px; }
+.qr-zone .qr img { width: 100%; height: 100%; display: block; }
+.fl { position: absolute; right: 120px; top: 608px; width: 210px; height: 60px; }
+.bande { position: absolute; left: 200px; right: 140px; top: 886px; height: 136px; display: flex; border-radius: 22px; overflow: hidden; box-shadow: 0 16px 30px rgba(0,0,0,.25); }
+.bande .g { width: 330px; background: var(--p); color: #fff; padding: 12px 26px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.bande .g small { display: flex; align-items: center; gap: 8px; height: 24px; font-size: 18px; white-space: nowrap; }
+.bande .g span { display: flex; align-items: center; gap: 8px; height: 34px; font-weight: 800; font-size: 28px; white-space: nowrap; }
+.bande .g svg { flex: none; width: 22px; height: 22px; }
+.bande .d { flex: 1; background: var(--a); color: var(--p); clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); margin-left: -40px; padding: 14px 24px 14px 70px; display: flex; flex-direction: column; justify-content: center; }
+.bande .d b { display: block; height: 52px; font-family: 'Montserrat'; font-weight: 900; font-size: 46px; line-height: 52px; white-space: nowrap; }
+.bande .d small { display: block; height: 30px; font-weight: 700; font-size: 22px; line-height: 30px; white-space: nowrap; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="hachures"></div>
+  {% if p.portrait %}<div class="portrait{% if (t.effet or 'crayon')|lower != 'normal' %} crayon{% endif %}" style="background-image:url('{{ p.portrait }}')"></div>{% else %}<div class="portrait vide"></div>{% endif %}
+  <div class="logo">{% if p.logo %}<div class="lg" style="background-image:url('{{ p.logo }}')"></div>{% endif %}<b class="fit" style="height:60px">{{ t.marque }}</b></div>
+  {% if t.reseaux %}<div class="reseaux">{{ ev.reseau(c.principale) }}<span class="fit">{{ t.reseaux }}</span></div>{% endif %}
+  {% if t.slogan_carte %}<div class="carte">{% for l in t.slogan_carte.split(';') %}<span>{{ l.strip() }}</span>{% endfor %}</div>{% endif %}
+  {% set num = (t.whatsapp or '')|replace(' ', '')|replace('+', '')|replace('-', '') %}{% set q = ('https://wa.me/' ~ num)|qr if num else '' %}
+  {% if q %}<div class="qr-zone"><div class="tx"><span class="fit" style="max-height:110px">{{ t.qr_texte }}</span></div><div class="qr"><img src="{{ q }}" alt=""></div></div>
+  <svg class="fl" viewBox="0 0 210 60" fill="none" stroke="#8B1E1E" stroke-width="4" stroke-linecap="round"><path d="M8 14C60 58 150 56 196 30"/><path d="M180 18l16 12-18 8"/></svg>{% endif %}
+  <div class="bande">
+    <div class="g">{% if t.reseaux %}<small>{{ ev.reseau('#fff') }}<span class="fit">{{ t.reseaux }}</span></small>{% endif %}<span>{{ ic.tel('#fff') }}<span class="fit">{{ t.telephone }}</span></span>{% if t.telephone_2 %}<span>{{ ic.tel('#fff') }}<span class="fit">{{ t.telephone_2 }}</span></span>{% endif %}</div>
+    <div class="d"><b class="fit">{{ t.marque }}</b>{% if t.accroche %}<small class="fit">{{ t.accroche }}</small>{% endif %}</div>
+  </div>
+</div>
+</body></html>

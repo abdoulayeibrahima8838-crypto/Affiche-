@@ -1,0 +1,136 @@
+{
+  "id": "conference_orateur",
+  "nom": "Conférence – bloc date et orateur",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Conférence, causerie ou panel : titre jaune et question en blanc, bloc date (jour géant, mois, année, heure), carte de l'orateur, lieu et grande photo détourée sur fond quadrillé.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1B1FD8",
+    "accent": "#F2B705"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "L'ÉPARGNE",
+      "max": 16,
+      "aide": "Exemple : « L'ÉPARGNE ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "DES JEUNES :",
+      "max": 16,
+      "aide": "Exemple : « DES JEUNES : ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "question",
+      "label": "Question ou sous-titre",
+      "exemple": "comment commencer avec peu d'argent ?",
+      "max": 60,
+      "aide": "Exemple : « comment commencer avec peu d'argent ? ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "jour",
+      "label": "Jour",
+      "exemple": "14",
+      "max": 2,
+      "aide": "Exemple : « 14 ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "mois",
+      "label": "Mois",
+      "exemple": "Mars",
+      "max": 8,
+      "aide": "Exemple : « Mars ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "annee",
+      "label": "Année",
+      "exemple": "2027",
+      "max": 4,
+      "aide": "Exemple : « 2027 ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "heure",
+      "label": "Heure",
+      "exemple": "*17h* 00 à *19h* 00",
+      "max": 26,
+      "aide": "Les *mots entre astérisques* sont en gras. Exemple : « *17h* 00 à *19h* 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "orateur_label",
+      "label": "Étiquette",
+      "exemple": "Intervenant",
+      "max": 14,
+      "aide": "Exemple : « Intervenant ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "orateur",
+      "label": "Nom de l'orateur",
+      "exemple": "Issa MOUSSA",
+      "max": 24,
+      "aide": "Exemple : « Issa MOUSSA ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "À la Maison des jeunes du Plateau",
+      "max": 60,
+      "aide": "Exemple : « À la Maison des jeunes du Plateau ». Conseillé : 9 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne",
+      "label": "Photo détourée (orateur ou personne illustrant le thème)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le sujet",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "question"
+      ],
+      "photos": [
+        "personne",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Date, orateur, lieu",
+      "champs": [
+        "jour",
+        "mois",
+        "annee",
+        "heure",
+        "orateur_label",
+        "orateur",
+        "lieu"
+      ],
+      "photos": []
+    }
+  ]
+}

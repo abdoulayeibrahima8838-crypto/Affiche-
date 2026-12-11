@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: radial-gradient(circle at 35% 45%, color-mix(in srgb, var(--a) 70%, #fff) 0%, var(--a) 22%, var(--p) 60%); }
+{{ k.css_commun() }}
+.halo { position: absolute; left: 70px; top: 180px; width: 600px; height: 600px; border-radius: 50%; border: 50px solid rgba(255,255,255,.14); box-shadow: 0 0 0 70px rgba(255,255,255,.07); }
+.hash { position: absolute; left: 90px; top: 64px; width: 300px; height: 60px; display: flex; align-items: center; gap: 10px; font-family: 'Montserrat'; font-weight: 900; font-size: 24px; line-height: 1.05; }
+.hash b { font-size: 60px; line-height: 60px; }
+.logo-img { right: 90px; top: 70px; width: 150px; height: 60px; background-position: right center; }
+.t { position: absolute; left: 470px; right: 90px; height: 84px; text-align: right; font-family: 'Montserrat'; font-weight: 900; font-size: 80px; line-height: 84px; letter-spacing: -.03em; white-space: nowrap; text-shadow: 0 5px 0 rgba(0,0,0,.12); }
+.t.j { color: var(--a); -webkit-text-stroke: 2px #fff; paint-order: stroke fill; }
+.t3 { position: absolute; left: 600px; right: 90px; top: 312px; height: 70px; text-align: right; font-family: 'Montserrat'; font-weight: 800; font-size: 58px; line-height: 70px; white-space: nowrap; }
+.produit { position: absolute; left: 70px; top: 210px; width: 560px; height: 560px; background-size: contain; background-repeat: no-repeat; background-position: center; filter: drop-shadow(0 30px 30px rgba(0,0,0,.3)); }
+.prix { position: absolute; left: 640px; right: 90px; height: 112px; display: flex; align-items: center; gap: 16px; text-align: right; }
+.prix span.fit { flex: 1; font-size: 23px; line-height: 1.3; max-height: 92px; }
+.prix span b { font-weight: 800; }
+.prix i { flex: none; font-family: 'Montserrat'; font-weight: 900; font-size: 34px; font-style: normal; }
+.nb { position: absolute; left: 600px; right: 90px; top: 790px; height: 110px; border-radius: 12px; background: rgba(255,210,120,.5); padding: 16px 22px; font-size: 20px; line-height: 1.3; color: #2a1a00; display: flex; align-items: center; }
+.apartir { position: absolute; left: 90px; top: 760px; width: 230px; height: 104px; }
+.apartir small { display: block; width: 180px; height: 34px; border-radius: 17px 17px 0 0; background: var(--a); color: #2a1a00; font-weight: 800; font-size: 19px; line-height: 34px; text-align: center; white-space: nowrap; padding: 0 10px; }
+.apartir b { display: block; height: 66px; border-radius: 0 33px 33px 33px; background: color-mix(in srgb, var(--p) 75%, #e03a00); font-weight: 800; font-style: italic; font-size: 38px; line-height: 66px; text-align: center; white-space: nowrap; padding: 0 16px; }
+.slogan { position: absolute; left: 0; right: 0; top: 914px; height: 50px; background: color-mix(in srgb, var(--p) 80%, #c03000); text-align: center; font-size: 23px; line-height: 50px; letter-spacing: .3em; white-space: nowrap; padding: 0 30px; }
+.pied { position: absolute; left: 0; right: 0; top: 964px; bottom: 0; background: #fff; border-radius: 0 60px 0 0; color: #222; padding: 18px 90px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.pied span { display: flex; align-items: center; gap: 10px; height: 28px; font-size: 21px; white-space: nowrap; max-width: 700px; }
+.pied span b { font-weight: 800; }
+.pied svg { flex: none; width: 24px; height: 24px; }
+.rond { position: absolute; right: 90px; top: 916px; width: 140px; height: 140px; border-radius: 50%; background: #fff center / 70% no-repeat; border: 6px solid var(--p); }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="halo"></div>
+  {% if t.hashtag %}<div class="hash"><span class="fit">{{ t.hashtag }}</span></div>{% endif %}
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  <div class="t j fit" style="top:150px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="t fit" style="top:232px">{{ t.titre_2 }}</div>{% endif %}
+  {% if t.titre_3 %}<div class="t3 fit">{{ t.titre_3 }}</div>{% endif %}
+  {{ k.image(p.produit, 'produit', '', apercu, couleur='rgba(255,255,255,.25)') }}
+  {% for i in range(1, 4) %}{% if t['prix_' ~ i] %}<div class="prix" style="top:{{ 396 + (i - 1) * 124 }}px"><span class="fit">{{ ev.gras(t['prix_' ~ i]) }}</span><i>«</i></div>{% endif %}{% endfor %}
+  {% if t.remarque %}<div class="nb"><span class="fit" style="max-height:80px">{{ ev.gras(t.remarque) }}</span></div>{% endif %}
+  {% if t.apartir %}<div class="apartir"><small class="fit">{{ t.apartir_label }}</small><b class="fit">{{ t.apartir }}</b></div>{% endif %}
+  {% if t.slogan %}<div class="slogan fit">{{ t.slogan }}</div>{% endif %}
+  <div class="pied">
+    {% for k2 in ('contact_1', 'contact_2') %}{% if t[k2] %}<span>{{ ic.wa('#222') }}<span class="fit" style="flex:1">{{ ev.gras(t[k2]) }}</span></span>{% endif %}{% endfor %}
+    {% if t.site %}<span>{{ ic.web('#222') }}<span class="fit" style="flex:1"><b>{{ t.site }}</b></span></span>{% endif %}
+  </div>
+  {% if p.logo %}<div class="rond" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+</div>
+</body></html>

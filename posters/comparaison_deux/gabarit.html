@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/appli.html" as ap %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--p) 85%, #4d7cff), color-mix(in srgb, var(--p) 60%, #000)); }
+{{ k.css_commun() }}
+{{ ap.css() }}
+.sep { position: absolute; left: 540px; top: 230px; width: 1px; height: 640px; background: rgba(255,255,255,.18); }
+.titre { position: absolute; top: 92px; width: 380px; height: 100px; display: flex; gap: 30px; }
+.titre i { flex: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; margin-top: 20px; }
+.titre span { flex: 1; font-family: 'Lilita One'; font-size: 44px; line-height: 1.05; }
+.qui { position: absolute; left: 150px; top: 212px; width: 200px; height: 30px; font-size: 19px; white-space: nowrap; }
+.bulle { position: absolute; left: 116px; top: 244px; width: 386px; height: 92px; border-radius: 46px; background: #fff; color: #111; font-weight: 700; font-size: 23px; line-height: 1.25; padding: 12px 40px; display: flex; align-items: center; box-shadow: 0 10px 24px rgba(0,0,0,.2); }
+.bulle::after { content: ''; position: absolute; left: 30px; bottom: -26px; border: 18px solid transparent; border-top: 30px solid #fff; border-left-width: 8px; transform: rotate(18deg); }
+.p1, .p2 { position: absolute; top: 420px; width: 470px; height: 470px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.p1 { left: 70px; } .p2 { left: 560px; }
+.fond2 { position: absolute; left: 580px; top: 190px; width: 400px; height: 400px; background-size: cover; background-position: center; border-radius: 20px; opacity: .85; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+.note { position: absolute; left: 660px; top: 300px; width: 240px; height: 60px; border-radius: 12px; background: #fff5b8; color: #333; font-style: italic; font-weight: 600; font-size: 20px; line-height: 1.1; padding: 8px 14px; transform: rotate(-4deg); box-shadow: 0 8px 18px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; text-align: center; }
+.emoji { position: absolute; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe97a, #f7b600 70%); box-shadow: 0 10px 20px rgba(0,0,0,.3); }
+.emoji::before, .emoji::after { content: ''; position: absolute; top: 38%; width: 14%; height: 18%; border-radius: 50%; background: #5a3a00; }
+.emoji::before { left: 28%; } .emoji::after { right: 28%; }
+.emoji b { position: absolute; left: 28%; right: 28%; top: 58%; height: 22%; border-radius: 0 0 40px 40px; background: #5a3a00; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="sep"></div>
+  <div class="titre" style="left:110px"><i></i><span class="fit">{{ t.titre_gauche }}</span></div>
+  <div class="titre" style="left:600px"><i></i><span class="fit">{{ t.titre_droite }}</span></div>
+  {% if t.qui %}<div class="qui fit">{{ t.qui }}</div>{% endif %}
+  <div class="bulle"><span class="fit" style="max-height:62px">{{ t.bulle }}</span></div>
+  {% if p.fond_droite %}<div class="fond2" style="background-image:url('{{ p.fond_droite }}')"></div>{% endif %}
+  {% if t.bulle_2 %}<div class="note"><span class="fit" style="max-height:48px">{{ t.bulle_2 }}</span></div>{% endif %}
+  {{ ic.photo(p.personne_1, 'p1', '', apercu, silhouette) }}
+  {{ ic.photo(p.personne_2, 'p2', '', apercu, silhouette) }}
+  <div class="emoji" style="left:58px;top:690px"><b></b></div>
+  <div class="emoji" style="left:900px;top:700px;transform:rotate(14deg)"><b style="top:56%;height:26%"></b></div>
+  {{ ap.barre(t, p, ic, 'left:80px;top:890px;width:920px;height:150px;background:color-mix(in srgb, var(--p) 70%, #000)', c.accent) }}
+</div>
+</body></html>

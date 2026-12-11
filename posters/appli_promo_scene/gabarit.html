@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}{% import "_commun/appli.html" as ap %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fff; color: var(--a); }
+{{ k.css_commun() }}
+{{ ap.css() }}
+.rayures { position: absolute; right: 0; top: 0; width: 500px; height: 800px; opacity: .06; background: repeating-linear-gradient(120deg, transparent 0 18px, #000 18px 20px); -webkit-mask-image: linear-gradient(200deg, #000, transparent 60%); mask-image: linear-gradient(200deg, #000, transparent 60%); }
+.t1 { position: absolute; left: 240px; width: 520px; top: 56px; height: 130px; font-weight: 900; font-style: italic; font-size: 118px; line-height: 130px; color: var(--p); white-space: nowrap; letter-spacing: -.04em; }
+.p1 { position: absolute; left: 780px; top: 100px; width: 180px; height: 66px; font-weight: 800; font-size: 54px; line-height: 66px; white-space: nowrap; }
+.p2 { position: absolute; left: 120px; width: 300px; top: 216px; height: 76px; font-weight: 800; font-style: italic; font-size: 62px; line-height: 76px; color: var(--p); white-space: nowrap; text-align: right; }
+.t2 { position: absolute; left: 430px; width: 600px; top: 192px; height: 112px; font-weight: 900; font-style: italic; font-size: 106px; line-height: 112px; white-space: nowrap; letter-spacing: -.04em; }
+.eclat { position: absolute; left: 790px; top: 40px; width: 90px; height: 90px; }
+.soul { position: absolute; left: 230px; top: 296px; width: 170px; height: 30px; }
+.fl { position: absolute; left: 150px; top: 340px; width: 140px; height: 90px; }
+.phrase { position: absolute; left: 300px; top: 340px; width: 360px; height: 100px; font-style: italic; font-size: 38px; line-height: 1.25; color: color-mix(in srgb, var(--p) 40%, #000); }
+.scene { position: absolute; left: 70px; top: 420px; width: 560px; height: 560px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.ville { position: absolute; left: 60px; right: 60px; top: 700px; height: 230px; opacity: .1; background: linear-gradient(transparent 60%, #999 60%), repeating-linear-gradient(90deg, #999 0 40px, transparent 40px 70px, #999 70px 90px, transparent 90px 150px); -webkit-mask-image: linear-gradient(0deg, #000, transparent); mask-image: linear-gradient(0deg, #000, transparent); }
+.main { position: absolute; left: 600px; top: 390px; width: 480px; height: 560px; }
+.main .doigts { position: absolute; left: 0; top: 110px; width: 360px; height: 470px; border-radius: 120px 60px 0 160px; background: linear-gradient(120deg, #8a5a3c, #5e3a24); }
+.pied { position: absolute; left: 0; right: 0; top: 918px; bottom: 0; background: var(--p); color: #fff; display: flex; align-items: center; gap: 34px; padding: 0 70px; }
+.pied .g { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.pied .mq { display: flex; align-items: center; gap: 12px; height: 56px; font-weight: 700; font-size: 44px; white-space: nowrap; }
+.pied .mq .lg { flex: none; width: 52px; height: 52px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.pied .em { display: flex; align-items: center; gap: 10px; height: 32px; font-size: 24px; white-space: nowrap; }
+.pied .em svg { flex: none; width: 30px; height: 30px; }
+.pied .qr { flex: none; width: 124px; height: 124px; background: #fff; padding: 7px; border: 2px solid rgba(255,255,255,.6); }
+.pied .qr img { width: 100%; height: 100%; display: block; }
+.pied .d { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pied .d small { height: 28px; font-weight: 700; font-size: 20px; line-height: 28px; white-space: nowrap; max-width: 380px; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="rayures"></div>
+  <div class="t1 fit">{{ t.titre_1 }}</div>
+  {% if t.petit_1 %}<div class="p1 fit">{{ t.petit_1 }}</div>{% endif %}
+  <svg class="eclat" viewBox="0 0 90 90" stroke="{{ c.principale }}" stroke-width="6" stroke-linecap="round"><path d="M20 60 10 30M40 50l6-38M58 58l24-26"/></svg>
+  {% if t.petit_2 %}<div class="p2 fit">{{ t.petit_2 }}</div><svg class="soul" viewBox="0 0 170 30" fill="none" stroke="{{ c.accent }}" stroke-width="5" stroke-linecap="round"><path d="M6 20c14-14 20 10 34-4s20 10 34-4 20 10 34-4 20 10 34-4"/></svg>{% endif %}
+  <div class="t2 fit">{{ t.titre_2 }}</div>
+  {% if t.phrase %}<svg class="fl" viewBox="0 0 140 90" fill="none" stroke="{{ c.principale }}" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"><path d="M10 20c40-24 70 6 40 40S70 70 130 40"/><path d="M118 30l14 10-14 10" stroke-dasharray="none"/></svg><div class="phrase fit">{{ t.phrase }}</div>{% endif %}
+  <div class="ville"></div>
+  {{ k.image(p.scene, 'scene', '', apercu, couleur='rgba(0,0,0,.08)') }}
+  <div class="main">{{ ap.telephone(p.capture, 'left:80px;top:0;width:290px;height:560px;transform:rotate(3deg)', apercu) }}</div>
+  <div class="pied">
+    <div class="g"><div class="mq">{% if p.logo %}<span class="lg" style="background-image:url('{{ p.logo }}')"></span>{% endif %}<span class="fit" style="flex:1">{{ t.marque }}</span></div>{% if t.email %}<div class="em">{{ ic.mail('#fff') }}<span class="fit" style="flex:1">{{ t.email }}</span></div>{% endif %}</div>
+    {% set q = t.lien|qr %}{% if q %}<div class="qr"><img src="{{ q }}" alt=""></div>{% endif %}
+    <div class="d">{% if t.magasins %}<small class="fit">{{ t.magasins }}</small>{% endif %}<div class="stores">{{ ap.stores(t) }}</div></div>
+  </div>
+</div>
+</body></html>

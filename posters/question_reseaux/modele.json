@@ -1,0 +1,109 @@
+{
+  "id": "question_reseaux",
+  "nom": "Créateur – question et réseaux",
+  "categorie": "service",
+  "domaine": "Créateurs et marques personnelles",
+  "description": "Faire grandir sa communauté : portrait à gauche, grande question en capitales avec un mot en couleur, texte avec mots en gras, pastille des réseaux et flèche, signature.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E1199B",
+    "accent": "#111111"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "TU VEUX AUSSI",
+      "max": 16,
+      "aide": "Exemple : « TU VEUX AUSSI ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "APPRENDRE LA",
+      "max": 16,
+      "aide": "Exemple : « APPRENDRE LA ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3 (couleur)",
+      "exemple": "PÂTISSERIE ?",
+      "max": 16,
+      "aide": "Exemple : « PÂTISSERIE ? ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Texte (mots en gras entre *astérisques*)",
+      "exemple": "Alors, suis-moi sur mes *réseaux sociaux* pour ne rien manquer de mes *recettes, astuces et vidéos*.",
+      "max": 170,
+      "aide": "Exemple : « Alors, suis-moi sur mes *réseaux sociaux* pour ne rien manquer de mes *recettes, astuces et vidéos*. ». Conseillé : 26 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "reseau_1",
+      "label": "Réseau 1",
+      "exemple": "Facebook",
+      "max": 12,
+      "aide": "Exemple : « Facebook ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "reseau_2",
+      "label": "Réseau 2",
+      "exemple": "TikTok",
+      "max": 12,
+      "aide": "Exemple : « TikTok ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "reseau_3",
+      "label": "Réseau 3",
+      "exemple": "Instagram",
+      "max": 12,
+      "aide": "Exemple : « Instagram ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "signature",
+      "label": "Signature",
+      "exemple": "Mariam Gâteaux",
+      "max": 30,
+      "aide": "Exemple : « Mariam Gâteaux ». Conseillé : 5 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne",
+      "label": "Votre photo (détourée, de profil ou de trois-quarts)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le message",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "texte"
+      ],
+      "photos": [
+        "personne"
+      ]
+    },
+    {
+      "titre": "Réseaux",
+      "champs": [
+        "reseau_1",
+        "reseau_2",
+        "reseau_3",
+        "signature"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}{% import "_commun/appli.html" as ap %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: radial-gradient(ellipse at 75% 30%, color-mix(in srgb, var(--p) 75%, #4da3ff), var(--p) 50%, color-mix(in srgb, var(--p) 70%, #000) 100%); }
+{{ k.css_commun() }}
+{{ ap.css() }}
+.ondes { position: absolute; inset: 0; opacity: .07; background: repeating-linear-gradient(160deg, transparent 0 26px, #fff 26px 28px); }
+.verre { position: absolute; border-radius: 22px; border: 1px solid rgba(255,255,255,.28); background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 12px 30px rgba(0,0,0,.12); }
+.sur { position: absolute; left: 120px; top: 100px; width: 330px; height: 34px; font-size: 26px; line-height: 34px; white-space: nowrap; }
+.tt { position: absolute; left: 116px; width: 310px; height: 84px; font-family: 'Montserrat'; font-weight: 900; font-size: 84px; line-height: 84px; letter-spacing: -.06em; white-space: nowrap; }
+.badge { position: absolute; left: 436px; top: 112px; width: 112px; height: 170px; border-radius: 20px; background: linear-gradient(160deg, color-mix(in srgb, var(--a) 80%, #fff), var(--a)); padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.badge .h { height: 70px; border-radius: 14px; background: #fff; color: var(--p); display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Montserrat'; font-weight: 900; font-style: italic; font-size: 14px; line-height: 1.1; padding: 4px; }
+.badge .b { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Montserrat'; font-weight: 900; font-style: italic; font-size: 22px; line-height: 1; padding: 0 2px; }
+.accroche { position: absolute; left: 120px; top: 296px; width: 430px; height: 30px; font-style: italic; font-weight: 600; font-size: 15px; line-height: 30px; white-space: nowrap; }
+.prog { left: 116px; top: 350px; width: 432px; height: 220px; padding: 16px 22px; }
+.prog h3, .pre h3 { height: 36px; font-family: 'Montserrat'; font-weight: 900; font-style: italic; font-size: 22px; line-height: 32px; white-space: nowrap; border-bottom: 2px solid rgba(255,255,255,.3); margin-bottom: 8px; }
+.prog div { flex: none; display: flex; align-items: center; gap: 10px; height: 26px; font-size: 17px; white-space: nowrap; }
+.prog i, .pre i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #F2411D; box-shadow: 0 0 0 2px #fff inset; }
+.pre { left: 116px; top: 590px; width: 236px; height: 156px; padding: 14px 18px; }
+.pre div { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.2; margin-bottom: 4px; }
+.pre i { margin-top: 4px; }
+.carte { position: absolute; display: flex; align-items: center; gap: 12px; padding: 0 18px; }
+.carte .ic { flex: none; width: 40px; height: 40px; border-radius: 11px; background: #fff; display: flex; align-items: center; justify-content: center; }
+.carte .ic svg { width: 24px; height: 24px; }
+.carte span.fit { flex: 1; font-family: 'Montserrat'; font-weight: 800; font-style: italic; font-size: 21px; line-height: 1.15; max-height: 52px; letter-spacing: -.02em; }
+.prix { position: absolute; left: 364px; top: 676px; width: 184px; height: 70px; border-radius: 22px; background: linear-gradient(90deg, var(--a), color-mix(in srgb, var(--a) 80%, #ffb000)); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 10px; font-family: 'Montserrat'; font-weight: 900; font-style: italic; font-size: 26px; white-space: nowrap; }
+.visuel { position: absolute; left: 570px; top: 120px; width: 470px; height: 560px; background-size: contain; background-repeat: no-repeat; background-position: center; filter: drop-shadow(0 30px 40px rgba(0,0,0,.4)); }
+.appel { position: absolute; left: 600px; top: 704px; width: 420px; height: 40px; font-family: 'Montserrat'; font-weight: 800; font-style: italic; font-size: 22px; line-height: 40px; text-align: center; white-space: nowrap; }
+.blanche { position: absolute; left: 100px; top: 850px; width: 880px; height: 150px; border-radius: 28px; background: #fff; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="ondes"></div>
+  {% if t.surtitre %}<div class="sur fit">{{ t.surtitre }}</div>{% endif %}
+  <div class="tt fit" style="top:140px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="tt fit" style="top:212px">{{ t.titre_2 }}</div>{% endif %}
+  {% if t.badge_1 or t.badge_2 %}<div class="badge"><div class="h"><span class="fit" style="max-height:60px">{{ t.badge_1 }}</span></div><div class="b"><span class="fit" style="max-height:80px">{{ t.badge_2 }}</span></div></div>{% endif %}
+  {% if t.accroche %}<div class="accroche fit">{{ t.accroche }}</div>{% endif %}
+  {% set items = [] %}{% for i in liste('prog_', 6) %}{% if t['prog_' ~ i] %}{% set _ = items.append(t['prog_' ~ i]) %}{% endif %}{% endfor %}
+  <div class="verre prog">{% if t.titre_programme %}<h3 class="fit">{{ t.titre_programme }}</h3>{% endif %}{% for it in items %}<div class="l{{ loop.index }}"><i></i><span class="fit">{{ it }}</span></div>{% endfor %}</div>
+  <div class="verre pre">{% if t.titre_prerequis %}<h3 class="fit">{{ t.titre_prerequis }}</h3>{% endif %}{% for d in (t.prerequis or '').split(';') %}{% if d.strip() %}<div><i></i><span>{{ d.strip() }}</span></div>{% endif %}{% endfor %}</div>
+  <div class="verre carte" style="left:364px;top:590px;width:184px;height:74px">{{ '' }}<span class="ic">{{ ev.cal(c.principale) }}</span><span class="fit">{{ ev.gras(t.dates) }}</span></div>
+  <div class="prix"><span class="fit">{{ t.prix }}</span></div>
+  {% if t.places %}<div class="verre carte" style="left:116px;top:760px;width:236px;height:64px"><span class="ic">{{ ic.suivi(c.principale) if ic.suivi is defined else ev.suivi(c.principale) }}</span><span class="fit">{{ t.places }}</span></div>{% endif %}
+  {% if t.horaires %}<div class="verre carte" style="left:364px;top:760px;width:184px;height:64px"><span class="ic">{{ ev.horloge(c.principale) }}</span><span class="fit">{{ t.horaires }}</span></div>{% endif %}
+  {{ k.image(p.visuel, 'visuel', '', apercu, couleur='rgba(255,255,255,.18)') }}
+  {% if t.appel %}<div class="appel fit">{{ t.appel }}</div>{% endif %}
+  <svg style="position:absolute;left:760px;top:748px;width:60px;height:96px" viewBox="0 0 60 96" fill="none" stroke="{{ c.accent }}" stroke-width="3" stroke-linecap="round"><path d="M44 4C50 40 20 50 12 86"/><path d="M4 74l8 14 12-10"/></svg>
+  <div class="blanche"></div>
+  {{ ap.barre(t, p, ic, 'left:100px;top:850px;width:880px;height:150px;border:0;background:none;color:#111', c.accent) }}
+</div>
+</body></html>

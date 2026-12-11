@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/ev.html" as ev %}{% import "_commun/appli.html" as ap %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: var(--p); background: radial-gradient(ellipse at 60% 40%, #ffffff, #e4e8f0 85%); }
+{{ k.css_commun() }}
+{{ ap.css() }}
+.flou { position: absolute; inset: 0; background: radial-gradient(circle at 10% 20%, rgba(120,150,220,.25), transparent 30%), radial-gradient(circle at 90% 70%, rgba(150,170,210,.3), transparent 35%); filter: blur(10px); }
+.t { position: absolute; left: 110px; width: 520px; height: 140px; font-weight: 700; font-size: 140px; line-height: 140px; letter-spacing: -.06em; white-space: nowrap; }
+.st { position: absolute; left: 112px; top: 330px; width: 480px; height: 60px; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.st small { font-weight: 700; font-size: 21px; }
+.st span.fit { flex: 1; font-weight: 700; font-size: 44px; line-height: 60px; letter-spacing: -.03em; }
+.tab { position: absolute; left: 130px; top: 412px; width: 340px; height: 60px; background: var(--p); color: #fff; font-size: 34px; line-height: 60px; padding: 0 30px; white-space: nowrap; }
+.liste { position: absolute; left: 115px; top: 470px; width: 475px; height: 160px; background: var(--a); color: #fff; padding: 12px 24px; display: flex; flex-direction: column; justify-content: space-evenly; }
+.liste div { flex: none; display: flex; align-items: center; gap: 16px; height: 40px; font-size: 32px; white-space: nowrap; }
+.liste svg { flex: none; width: 22px; height: 22px; }
+.texte { position: absolute; left: 115px; top: 652px; width: 420px; height: 190px; font-size: 25px; line-height: 1.28; }
+.texte b { font-weight: 700; }
+.chev { position: absolute; left: 500px; top: 740px; width: 80px; height: 80px; }
+.objet { position: absolute; left: 540px; top: 150px; width: 520px; height: 700px; background-size: contain; background-repeat: no-repeat; background-position: center; filter: drop-shadow(0 30px 30px rgba(0,0,0,.25)); }
+.pied { position: absolute; left: 0; right: 0; top: 880px; bottom: 0; background: var(--p); border-top: 12px solid var(--a); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 100px; }
+.pied .g { display: flex; flex-direction: column; gap: 10px; }
+.pied small { height: 32px; font-size: 24px; line-height: 32px; white-space: nowrap; max-width: 560px; }
+.pied .mq { display: flex; align-items: center; gap: 12px; max-width: 320px; font-weight: 600; font-size: 40px; white-space: nowrap; }
+.pied .mq .lg { flex: none; width: 60px; height: 60px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="flou"></div>
+  {{ k.image(p.objet, 'objet', '', apercu, couleur='rgba(0,0,0,.1)') }}
+  <div class="t fit" style="top:80px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="t fit" style="top:196px">{{ t.titre_2 }}</div>{% endif %}
+  {% if t.sous_titre %}<div class="st">{% if t.petit %}<small>{{ t.petit }}</small>{% endif %}<span class="fit">{{ t.sous_titre }}</span></div>{% endif %}
+  {% if t.titre_liste %}<div class="tab fit">{{ t.titre_liste }}</div>{% endif %}
+  {% set items = [] %}{% for i in liste('profil_', 3) %}{% if t['profil_' ~ i] %}{% set _ = items.append(t['profil_' ~ i]) %}{% endif %}{% endfor %}
+  <div class="liste" style="height:{{ 40 + items|length * 46 }}px">{% for it in items %}<div class="l{{ loop.index }}">{{ ev.triangle('#fff') }}<span class="fit" style="flex:1">{{ it }}</span></div>{% endfor %}</div>
+  {% if t.texte %}<div class="texte fit" style="top:{{ 500 + items|length * 46 + 30 }}px;height:{{ 300 - items|length * 46 }}px">{{ ev.gras(t.texte) }}</div>{% endif %}
+  <svg class="chev" viewBox="0 0 80 80" fill="{{ c.principale }}"><path d="M40 6 6 40l34 34h14L20 40 54 6zM66 6 32 40l34 34h14L46 40 80 6z"/></svg>
+  <div class="pied">
+    <div class="g">{% if t.store_1 or t.store_2 %}{% if t.magasins %}<small class="fit">{{ t.magasins }}</small>{% endif %}<div class="stores">{{ ap.stores(t, True) }}</div>{% elif t.contact %}<small class="fit" style="font-size:30px;height:44px;line-height:44px">{{ t.contact }}</small>{% endif %}</div>
+    {% if p.logo %}<div class="mq"><span class="lg" style="background-image:url('{{ p.logo }}')"></span></div>{% endif %}
+  </div>
+</div>
+</body></html>

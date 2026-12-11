@@ -1,0 +1,191 @@
+{
+  "id": "portes_ouvertes",
+  "nom": "Journée portes ouvertes",
+  "categorie": "ecole",
+  "domaine": "Écoles",
+  "description": "Portes ouvertes d'une école, université ou entreprise : mot manuscrit + grand titre sur 3 lignes, liste « Découvrez » dans une carte, deux personnes souriantes, date, heure, lieu, entrée libre et contact.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Poppins",
+    "Great Vibes",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#1530C9",
+    "accent": "#FFD400"
+  },
+  "listes": [
+    {
+      "prefixe": "decouvrir_",
+      "suffixes": [
+        ""
+      ],
+      "base": 3,
+      "max": 4
+    }
+  ],
+  "champs": [
+    {
+      "cle": "manuscrit",
+      "label": "Mot manuscrit",
+      "exemple": "Journée",
+      "max": 12,
+      "aide": "Exemple : « Journée ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "portes",
+      "max": 10,
+      "aide": "Exemple : « portes ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2 (couleur)",
+      "exemple": "ouvertes aux",
+      "max": 14,
+      "aide": "Exemple : « ouvertes aux ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "nouveaux élèves",
+      "max": 18,
+      "aide": "Exemple : « nouveaux élèves ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "decouvrir",
+      "label": "Mot manuscrit de la liste",
+      "exemple": "Découvrez",
+      "max": 12,
+      "aide": "Exemple : « Découvrez ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "decouvrir_1",
+      "label": "À découvrir 1",
+      "exemple": "Nos classes et nos enseignants",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Nos classes et nos enseignants ». Conseillé : 8 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "decouvrir_2",
+      "label": "À découvrir 2",
+      "exemple": "Les activités et les clubs",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Les activités et les clubs ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "decouvrir_3",
+      "label": "À découvrir 3",
+      "exemple": "Les salles et les équipements",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Les salles et les équipements ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "date",
+      "label": "Date",
+      "exemple": "Samedi *13 mars 2027*",
+      "max": 26,
+      "aide": "Exemple : « Samedi *13 mars 2027* ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "heure",
+      "label": "Heure",
+      "exemple": "*09h* 00 à *13h* 00",
+      "max": 22,
+      "aide": "Exemple : « *09h* 00 à *13h* 00 ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "entree",
+      "label": "Bandeau",
+      "exemple": "ENTRÉE LIBRE ET GRATUITE",
+      "max": 28,
+      "aide": "Exemple : « ENTRÉE LIBRE ET GRATUITE ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "Complexe scolaire du Fleuve, Niamey",
+      "max": 50,
+      "aide": "Exemple : « Complexe scolaire du Fleuve, Niamey ». Conseillé : 8 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "inscription",
+      "label": "Texte d'inscription",
+      "exemple": "Inscrivez-vous dès maintenant",
+      "max": 40,
+      "aide": "Exemple : « Inscrivez-vous dès maintenant ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "contact",
+      "label": "E-mail ou téléphone",
+      "exemple": "contact@monecole.com",
+      "max": 40,
+      "aide": "Exemple : « contact@monecole.com ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_1",
+      "label": "Personne 1 (devant)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "personne_2",
+      "label": "Personne 2 (derrière, à droite)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "manuscrit",
+        "titre_1",
+        "titre_2",
+        "titre_3"
+      ],
+      "photos": [
+        "logo",
+        "personne_1",
+        "personne_2"
+      ]
+    },
+    {
+      "titre": "À découvrir",
+      "champs": [
+        "decouvrir",
+        "decouvrir_1",
+        "decouvrir_2",
+        "decouvrir_3"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Date et contact",
+      "champs": [
+        "date",
+        "heure",
+        "entree",
+        "lieu",
+        "inscription",
+        "contact"
+      ],
+      "photos": []
+    }
+  ]
+}
