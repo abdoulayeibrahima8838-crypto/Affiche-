@@ -1968,9 +1968,9 @@ function appliquerCouleursLogo() {
 }
 
 /* ---------- éditeur : agrandir, déplacer, recolorer, masquer chaque élément ---------- */
-const ED = { sel: null, retour: 'e-verif', annuler: [], doc: null, glisse: null };
+const ED = { sel: null, retour: 'e-verif', annuler: [], refaire: [], doc: null, glisse: null, doigts: new Map() };
 function ouvrirEditeur(retour, couleurs) {
-  S.retouches = S.retouches || {}; ED.retour = retour; ED.sel = null; ED.annuler = []; ED.couleurs = !!couleurs;
+  S.retouches = S.retouches || {}; ED.retour = retour; ED.sel = null; ED.annuler = []; ED.refaire = []; ED.couleurs = !!couleurs;
   aller('e-editeur'); chargerEditeur();
   relireCouleursLogo().then(c => { if (c.length && !ED.sel) panneauEditeur(); });
 }
@@ -1985,9 +1985,11 @@ async function chargerEditeur(garderSel) {
   cadre.classList.remove('charge');
   const doc = f.contentDocument; ED.doc = doc;
   const st = doc.createElement('style');
-  st.textContent = '#sel-cadre{position:absolute;pointer-events:none;border:4px solid #F4B740;box-shadow:0 0 0 3px rgba(14,18,32,.55);border-radius:6px;z-index:99999;display:none}.sel-multi{position:absolute;pointer-events:none;border:3px dashed #F4B740;border-radius:6px;z-index:99998}#affiche *{cursor:pointer}html,body{touch-action:none;user-select:none;-webkit-user-select:none}';
+  st.textContent = '#sel-cadre{position:absolute;pointer-events:none;border:4px solid #F4B740;box-shadow:0 0 0 3px rgba(14,18,32,.55);border-radius:6px;z-index:99999;display:none}.sel-multi{position:absolute;pointer-events:none;border:3px dashed #F4B740;border-radius:6px;z-index:99998}#affiche *{cursor:pointer}html,body{touch-action:none;user-select:none;-webkit-user-select:none}.sel-poig{position:absolute;z-index:100000;display:none;background:#F4B740;border:3px solid #0E1220;box-shadow:0 2px 6px rgba(0,0,0,.4);touch-action:none}.sel-poig.coin{border-radius:50%}.sel-poig.cote{border-radius:8px}';
   doc.head.append(st);
   const sc = doc.createElement('div'); sc.id = 'sel-cadre'; doc.body.append(sc);
+  ED.k = (cadre.clientWidth || 360) / S.m.largeur;
+  for (const [id, cl] of [['poig-coin', 'coin'], ['poig-l', 'cote'], ['poig-h', 'cote']]) { const p = doc.createElement('div'); p.id = id; p.className = 'sel-poig ' + cl; p.setAttribute('data-poig', id); doc.body.append(p); }
   doc.addEventListener('pointerdown', edDebut); doc.addEventListener('pointermove', edBouge); doc.addEventListener('pointerup', edFin); doc.addEventListener('pointercancel', edFin);
   ED.sel = index !== null ? [...doc.querySelectorAll('[data-ri]')].find(x => x.getAttribute('data-ri') === index) || null : null;
   majSelection(); panneauEditeur();
@@ -2001,7 +2003,10 @@ function retouche(e, creer) {
   if (!S.retouches[i] && creer) S.retouches[i] = {};
   return S.retouches[i] || {};
 }
-function memoriser() { ED.annuler.push(JSON.stringify(S.retouches)); if (ED.annuler.length > 50) ED.annuler.shift(); }
+function memoriser() { ED.annuler.push(JSON.stringify(S.retouches)); if (ED.annuler.length > 50) ED.annuler.shift(); ED.refaire = []; }
+/* bloc de fond (≥ 90 % de l'affiche) : on peut le choisir pour ses couleurs, jamais le déplacer par erreur */
+function estFond(e) { const b = e.getBoundingClientRect(), s = (S.retouches[e.getAttribute('data-ri')] || {}).s || 1; return b.width * b.height / (s * s) >= 0.9 * S.m.largeur * S.m.hauteur; }
+function texteSeul(e) { const w = e.ownerDocument.defaultView, st = w.getComputedStyle(e); return !(e.tagName === 'IMG' || st.backgroundImage.includes('url(')) && !!(e.textContent || '').trim() && !(e instanceof w.SVGElement); }
 function edAppliquer() {
   for (const [k, v] of Object.entries(S.retouches)) if (!Object.keys(v).length) delete S.retouches[k];
   const w = $('apercu-edit').querySelector('iframe').contentWindow;
@@ -2019,23 +2024,49 @@ function majSelection() {
   const autres = ED.multi && ED.multi.length ? membresGroupe(null) : ED.sel ? membresGroupe(ED.sel) : [];
   autres.filter(x => x !== ED.sel).forEach(x => { const b = x.getBoundingClientRect(); const d = ED.doc.createElement('div'); d.className = 'sel-multi';
     Object.assign(d.style, { left: (b.left - 3) + 'px', top: (b.top - 3) + 'px', width: (b.width + 6) + 'px', height: (b.height + 6) + 'px' }); ED.doc.body.append(d); });
+  const poigs = ['poig-coin', 'poig-l', 'poig-h'].map(id => ED.doc.getElementById(id)).filter(Boolean);
+  poigs.forEach(p => { p.style.display = 'none'; });
   if (!ED.sel) { sc.style.display = 'none'; return; }
   const r = ED.sel.getBoundingClientRect();
   Object.assign(sc.style, { display: 'block', left: (r.left - 4) + 'px', top: (r.top - 4) + 'px', width: (r.width + 8) + 'px', height: (r.height + 8) + 'px' });
+  // poignées tactiles : environ 30 px à l'écran quelle que soit la réduction de l'aperçu
+  if (ED.modeMulti || retouche(ED.sel).k || estFond(ED.sel)) return;
+  const t = Math.round(30 / (ED.k || 0.33)), d = t / 2, cote = !texteSeul(ED.sel);
+  const [coin, pl, ph] = poigs;
+  if (coin) Object.assign(coin.style, { display: 'block', width: t + 'px', height: t + 'px', left: (r.right - d + 4) + 'px', top: (r.bottom - d + 4) + 'px' });
+  if (pl && cote && r.height > t * 2.2) Object.assign(pl.style, { display: 'block', width: Math.round(t * .55) + 'px', height: Math.round(t * 1.3) + 'px', left: (r.right + 4 - t * .275) + 'px', top: (r.top + r.height / 2 - t * .65) + 'px' });
+  if (ph && cote && r.width > t * 2.2) Object.assign(ph.style, { display: 'block', width: Math.round(t * 1.3) + 'px', height: Math.round(t * .55) + 'px', left: (r.left + r.width / 2 - t * .65) + 'px', top: (r.bottom + 4 - t * .275) + 'px' });
 }
 function edDebut(ev) {
-  const t = edCible(ev.target);
+  ED.doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+  // deux doigts sur l'élément choisi : pincer pour agrandir ou réduire
+  if (ED.doigts.size === 2 && ED.sel && !retouche(ED.sel).k && !estFond(ED.sel)) {
+    ev.preventDefault(); const [p1, p2] = [...ED.doigts.values()], r0 = retouche(ED.sel);
+    if (!ED.glisse || !ED.glisse.bouge) memoriser();
+    ED.glisse = { pince: true, d0: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, s0: r0.s || 1, bouge: true }; return;
+  }
+  const poig = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-poig');
+  if (poig && ED.sel) {  // poignée : redimensionner en tirant
+    ev.preventDefault(); const r0 = retouche(ED.sel), b = ED.sel.getBoundingClientRect();
+    ED.glisse = { poig, x: ev.clientX, y: ev.clientY, cx: b.left + b.width / 2, cy: b.top + b.height / 2, s0: r0.s || 1, sw0: r0.sw || 1, sh0: r0.sh || 1, w0: b.width, h0: b.height, bouge: false };
+    return;
+  }
+  let t = edCible(ev.target);
   if (!t) { ED.sel = null; majSelection(); panneauEditeur(); return; }
   ev.preventDefault();
+  // un bloc déjà choisi reste choisi quand on touche ce qu'il contient : on peut le faire glisser en entier
+  if (!ED.modeMulti && ED.sel && ED.sel !== t && ED.sel.contains(t)) t = ED.sel;
   if (ED.modeMulti) {  // sélection multiple : toucher ajoute ou retire l'élément
     const k = t.getAttribute('data-ri'); ED.multi = ED.multi || [];
     if (!ED.multi.includes(k)) { ED.multi.push(k); ED.sel = t; ED.glisse = null; majSelection(); panneauEditeur(); return; }
     if (ED.sel !== t) { ED.sel = t; majSelection(); panneauEditeur(); }
-  } else if (ED.sel !== t) { ED.sel = t; majSelection(); panneauEditeur(); }
+  }
+  const dejaChoisi = !ED.modeMulti && ED.sel === t;
+  if (!ED.modeMulti && ED.sel !== t) { ED.sel = t; majSelection(); panneauEditeur(); }
   const r = retouche(t);
-  if (r.k) return;  // élément verrouillé : on peut le sélectionner, pas le déplacer
+  if (r.k || estFond(t)) { ED.glisse = { x: ev.clientX, y: ev.clientY, fixe: true, dejaChoisi, bouge: false }; return; }  // verrouillé ou fond : choisi, pas déplacé
   const membres = membresGroupe(t).filter(x => x !== t && !retouche(x).k);
-  ED.glisse = { x: ev.clientX, y: ev.clientY, ox: r.x || 0, oy: r.y || 0, bouge: false, membres: membres.map(x => ({ e: x, ox: retouche(x).x || 0, oy: retouche(x).y || 0 })) };
+  ED.glisse = { x: ev.clientX, y: ev.clientY, ox: r.x || 0, oy: r.y || 0, bouge: false, dejaChoisi, membres: membres.map(x => ({ e: x, ox: retouche(x).x || 0, oy: retouche(x).y || 0 })) };
 }
 /* Repères magnétiques : l'élément s'aligne tout seul sur le centre, les marges et les autres éléments */
 function lignesReperes(sel) {
@@ -2068,7 +2099,24 @@ function montrerReperes(x, y) {
   }
 }
 function edBouge(ev) {
+  if (ED.doigts.has(ev.pointerId)) ED.doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   const g = ED.glisse; if (!g || !ED.sel) return;
+  if (g.pince) {
+    if (ED.doigts.size < 2) return; const [p1, p2] = [...ED.doigts.values()];
+    let s = g.s0 * Math.hypot(p1.x - p2.x, p1.y - p2.y) / g.d0; if (Math.abs(s - 1) < 0.03) s = 1;
+    const r = retouche(ED.sel, true); s = Math.max(0.2, Math.min(4, Math.round(s * 1000) / 1000)); if (s === 1) delete r.s; else r.s = s; edAppliquer(); return;
+  }
+  if (g.poig) {
+    const dist = (x, y) => Math.hypot(x - g.cx, y - g.cy);
+    if (!g.bouge && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 3) return;
+    if (!g.bouge) { memoriser(); g.bouge = true; }
+    const r = retouche(ED.sel, true), lim = v => Math.max(0.2, Math.min(4, Math.round(v * 1000) / 1000));
+    if (g.poig === 'poig-coin') { let s = lim(g.s0 * dist(ev.clientX, ev.clientY) / (dist(g.x, g.y) || 1)); if (Math.abs(s - 1) < 0.03) s = 1; if (s === 1) delete r.s; else r.s = s; }
+    else if (g.poig === 'poig-l') { let v = lim(g.sw0 * (g.w0 / 2 + (ev.clientX - g.x)) / (g.w0 / 2 || 1)); if (Math.abs(v - 1) < 0.03) v = 1; if (v === 1) delete r.sw; else r.sw = v; }
+    else { let v = lim(g.sh0 * (g.h0 / 2 + (ev.clientY - g.y)) / (g.h0 / 2 || 1)); if (Math.abs(v - 1) < 0.03) v = 1; if (v === 1) delete r.sh; else r.sh = v; }
+    edAppliquer(); return;
+  }
+  if (g.fixe) return;
   let dx = ev.clientX - g.x, dy = ev.clientY - g.y;
   if (!g.bouge && Math.hypot(dx, dy) < 6) return;
   if (!g.bouge) { memoriser(); g.bouge = true; g.rect = ED.sel.getBoundingClientRect(); g.lignes = lignesReperes(ED.sel); }
@@ -2080,7 +2128,18 @@ function edBouge(ev) {
   for (const m of g.membres || []) { const rr = retouche(m.e, true); rr.x = Math.round(m.ox + dx); rr.y = Math.round(m.oy + dy); }
   edAppliquer();
 }
-function edFin() { if (ED.glisse && ED.glisse.bouge) { montrerReperes(null, null); panneauEditeur(); } ED.glisse = null; }
+function edFin(ev) {
+  if (ev && ED.doigts) ED.doigts.delete(ev.pointerId);
+  const g = ED.glisse;
+  if (g && g.pince) { if (ED.doigts.size === 0) { ED.glisse = null; panneauEditeur(); } return; }
+  if (g && g.bouge) { montrerReperes(null, null); panneauEditeur(); }
+  // toucher à nouveau l'élément déjà choisi (sans le bouger) : on passe au bloc qui le contient
+  else if (g && g.dejaChoisi && !g.poig && ED.sel) {
+    const p = ED.sel.parentElement && ED.sel.parentElement.closest('[data-ri]');
+    if (p && p.id !== 'affiche') { ED.sel = p; majSelection(); panneauEditeur(); toast('Bloc entier choisi'); }
+  }
+  ED.glisse = null;
+}
 function regler(k, v, sansMemoire) {
   if (!ED.sel) return;
   if (!sansMemoire) memoriser();
@@ -2113,12 +2172,14 @@ function panneauEditeur() {
   const p = $('edit-panneau'); p.innerHTML = '';
   const nb = Object.keys(S.retouches).length;
   const outilsGlobaux = el('div', { class: 'outils' },
-    el('button', { type: 'button', disabled: ED.annuler.length ? null : 'disabled', onclick: () => { S.retouches = JSON.parse(ED.annuler.pop()); edAppliquer(); panneauEditeur(); } }, '↶ Annuler'),
-    nb ? el('button', { type: 'button', onclick: () => { if (!confirm('Revenir à la mise en page d\'origine ?')) return; memoriser(); S.retouches = {}; edAppliquer(); panneauEditeur(); } }, 'Tout réinitialiser') : null);
+    el('button', { type: 'button', disabled: ED.annuler.length ? null : 'disabled', onclick: () => { ED.refaire.push(JSON.stringify(S.retouches)); S.retouches = JSON.parse(ED.annuler.pop()); edAppliquer(); panneauEditeur(); } }, '↶ Annuler'),
+    el('button', { type: 'button', disabled: ED.refaire.length ? null : 'disabled', onclick: () => { ED.annuler.push(JSON.stringify(S.retouches)); S.retouches = JSON.parse(ED.refaire.pop()); edAppliquer(); panneauEditeur(); } }, '↷ Rétablir'),
+    nb ? el('button', { type: 'button', onclick: () => { if (!confirm('Revenir à la mise en page d\'origine ?')) return; memoriser(); S.retouches = {}; edAppliquer(); panneauEditeur(); } }, 'Tout réinitialiser') : null,
+    Object.values(S.retouches).some(r => r.x || r.y || r.s || r.sw || r.sh) ? el('button', { type: 'button', onclick: () => { memoriser(); for (const [k, r] of Object.entries(S.retouches)) { ['x', 'y', 's', 'sw', 'sh'].forEach(c => delete r[c]); if (!Object.keys(r).length) delete S.retouches[k]; } edAppliquer(); panneauEditeur(); toast('Mise en page d\'origine rétablie (couleurs et styles gardés)'); } }, 'Réinitialiser la mise en page') : null);
   if (ED.modeMulti && typeof panneauMulti === 'function') { panneauMulti(p); p.append(outilsGlobaux); return; }
   if (!ED.sel) {
     p.append(el('h3', {}, 'Touchez un élément de l\'affiche'),
-      el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Puis faites-le glisser pour le déplacer, ou réglez sa taille et ses couleurs ici.'),
+      el('p', { class: 'sous', style: 'font-size:13px;margin:0' }, 'Glissez-le pour le déplacer, tirez la poignée jaune (ou pincez à deux doigts) pour l\'agrandir. Touchez-le une 2e fois pour prendre tout son bloc.'),
       el('h3', { style: 'margin-top:6px' }, 'Couleurs de toute l\'affiche'),
       ...((S.couleursLogo && S.couleursLogo.length) ? [el('div', { class: 'ligne-ed' }, el('span', {}, 'Votre logo'), el('div', { class: 'outils' },
         el('span', { style: 'display:flex;gap:4px;align-items:center' }, ...S.couleursLogo.map(c => el('i', { style: `width:22px;height:22px;border-radius:50%;background:${c};border:2px solid rgba(255,255,255,.25)`, title: c }))),
