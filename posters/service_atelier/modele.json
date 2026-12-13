@@ -15,6 +15,20 @@
   },
   "champs": [
     {
+      "cle": "marque",
+      "label": "Nom de la marque (si pas de logo ou à côté)",
+      "exemple": "AUTO PLUS",
+      "max": 18,
+      "aide": "Exemple : « AUTO PLUS ». Laissez vide si votre logo contient déjà le nom."
+    },
+    {
+      "cle": "marque_sous",
+      "label": "Sous le nom de la marque",
+      "exemple": "Services auto",
+      "max": 26,
+      "aide": "Exemple : « Services auto ». Conseillé : 3 mots environ."
+    },
+    {
       "cle": "titre_1",
       "label": "Titre, ligne 1",
       "exemple": "SERVICE",
@@ -89,6 +103,13 @@
       "exemple": "Partenaire *agréé* de la marque",
       "max": 60,
       "aide": "Une courte mention de partenariat. Les *mots entre astérisques* sont mis en couleur. Laissez vide pour ne pas afficher de badge. Exemple : « Partenaire *agréé* de la marque ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "bouton",
+      "label": "Texte du bouton de contact",
+      "exemple": "Nous contacter",
+      "max": 26,
+      "aide": "Exemple : « Informations de contact »."
     }
   ],
   "photos": [
@@ -127,6 +148,8 @@
     {
       "titre": "Le service",
       "champs": [
+        "marque",
+        "marque_sous",
         "titre_1",
         "titre_2",
         "sous_titre"
@@ -152,6 +175,7 @@
     {
       "titre": "Contact",
       "champs": [
+        "bouton",
         "adresse",
         "telephone",
         "partenaire_texte"
