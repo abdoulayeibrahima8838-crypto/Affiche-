@@ -51,6 +51,7 @@ function sansArc(e){if(e.hasAttribute('data-arc-h')){e.innerHTML=e.getAttribute(
 function appliquer(R){R=R||{};elements().forEach(function(e){
   var i=cle(e);e.setAttribute('data-ri',i);remettre(e);
   e.removeAttribute('data-bg');  var r=R[i];if(!r||!r.arc)sansArc(e);if(!r)return;
+  if(r.bw||r.bh){var W0=e.offsetWidth,H0=e.offsetHeight;if(r.bw&&W0){poser(e,'width',(W0*r.bw)+'px');poser(e,'max-width','none');poser(e,'min-width','0');poser(e,'flex','0 0 auto');}if(r.bh&&H0){poser(e,'height',(H0*r.bh)+'px');poser(e,'max-height','none');}}
   if(r.x||r.y)poser(e,'translate',(r.x||0)+'px '+(r.y||0)+'px');
   var sx=(r.s||1)*(r.sw||1),sy=(r.s||1)*(r.sh||1);if(r.m&&r.m.indexOf('h')>=0)sx=-sx;if(r.m&&r.m.indexOf('v')>=0)sy=-sy;
   if(sx!==1||sy!==1)poser(e,'scale',sx+' '+sy);
@@ -172,7 +173,7 @@ def lire_retouches(brut):
                 v["fd"] = r["fd"]
                 if r.get("fl2"):
                     v["fl2"] = max(10, min(90, round(float(r["fl2"]))))
-            for k, bas, haut in (("bz", 1.0, 4.0), ("bx", 0.0, 1.0), ("by", 0.0, 1.0), ("ra", 0.1, 10.0), ("ls", -0.1, 0.6), ("lh", 0.7, 2.5)):
+            for k, bas, haut in (("bz", 1.0, 4.0), ("bx", 0.0, 1.0), ("by", 0.0, 1.0), ("ra", 0.1, 10.0), ("ls", -0.1, 0.6), ("lh", 0.7, 2.5), ("bw", 0.2, 4.0), ("bh", 0.2, 4.0)):
                 if r.get(k) is not None and r.get(k) != "":
                     v[k] = max(bas, min(haut, round(float(r[k]), 3)))
             if r.get("arc"):
