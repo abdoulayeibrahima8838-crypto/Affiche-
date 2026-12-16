@@ -613,6 +613,8 @@ class Rendeur:
                     page.set_content(html, wait_until="load")
                     page.evaluate("document.fonts.ready")
                     page.evaluate(SCRIPT_AJUSTEMENT)
+                    # logos posés sur un produit : redessinés après l'ajustement, on attend leurs images
+                    page.evaluate("(async()=>{const R=window.__ppR;if(R&&window.__retouches&&Object.values(R).some(r=>r&&r.pp))window.__retouches(R);if(window.__ppPret)await window.__ppPret();})()")
                     jpeg = chemin.endswith(".jpg")
                     page.locator("#affiche").screenshot(
                         path=chemin, type="jpeg" if jpeg else "png", **({"quality": 92} if jpeg else {}))

@@ -15,6 +15,10 @@ import re
 with open(os.path.join(os.path.dirname(__file__), "static", "elements.json"), encoding="utf-8") as _f:
     ELEMENTS_BIBLIO = json.load(_f)
 
+# « Poser sur un produit » : script autonome, inclus dans l'aperçu et dans le rendu final
+with open(os.path.join(os.path.dirname(__file__), "static", "js", "poser_produit.js"), encoding="utf-8") as _f:
+    SCRIPT_PRODUIT = _f.read()
+
 # Polices proposées dans l'éditeur (toutes intégrées au serveur)
 POLICES_EDITEUR = ("Poppins", "Montserrat", "Anton", "Archivo Black", "Playfair Display", "Lilita One", "Caveat", "Great Vibes")
 
@@ -49,8 +53,9 @@ function arc(e,deg){var t=e.getAttribute('data-arc-t')||e.textContent;var cs=get
   e.innerHTML='<svg viewBox="0 0 '+W+' '+h+'" width="'+W+'" height="'+h+'" style="display:block;overflow:visible;margin-top:'+mt+'px"><path id="'+id+'" d="'+d+'" fill="none"/><text fill="currentColor" text-anchor="middle" style="font:inherit;letter-spacing:inherit"><textPath href="#'+id+'" startOffset="50%%">'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textPath></text></svg>';}
 function sansArc(e){if(e.hasAttribute('data-arc-h')){e.innerHTML=e.getAttribute('data-arc-h');['data-arc','data-arc-h','data-arc-t','data-arc-w'].forEach(function(a){e.removeAttribute(a);});}}
 function appliquer(R){R=R||{};elements().forEach(function(e){
-  var i=cle(e);e.setAttribute('data-ri',i);remettre(e);
+  var i=cle(e);e.setAttribute('data-ri',i);remettre(e);e.removeAttribute('data-ppq');
   e.removeAttribute('data-bg');  var r=R[i];if(!r||!r.arc)sansArc(e);if(!r)return;
+  if(r.pp&&e.tagName==='IMG'&&window.__ppPoser){window.__ppPoser(e,r,poser);return;}  /* posé sur un produit : dessiné à part */
   if(r.bw||r.bh){var W0=e.offsetWidth,H0=e.offsetHeight;if(r.bw&&W0){poser(e,'width',(W0*r.bw)+'px');poser(e,'max-width','none');poser(e,'min-width','0');poser(e,'flex','0 0 auto');}if(r.bh&&H0){poser(e,'height',(H0*r.bh)+'px');poser(e,'max-height','none');}}
   if(r.x||r.y)poser(e,'translate',(r.x||0)+'px '+(r.y||0)+'px');
   var sx=(r.s||1)*(r.sw||1),sy=(r.s||1)*(r.sh||1);if(r.m&&r.m.indexOf('h')>=0)sx=-sx;if(r.m&&r.m.indexOf('v')>=0)sy=-sy;
@@ -113,7 +118,7 @@ function pastilles(){document.querySelectorAll('[data-bg]').forEach(function(e){
   if(!img.length)return;poser(e,'background-image',img.join(','));poser(e,'background-position',pos.join(','));poser(e,'background-size',tl.join(','));
   poser(e,'background-color','transparent');poser(e,'background-repeat','no-repeat');poser(e,'overflow','visible');});}
 window.__pastilles=pastilles;
-function tout(R){R=R||{};appliquer(R);fond(R);pastilles();}
+function tout(R){R=R||{};window.__ppR=R;Array.prototype.forEach.call(document.querySelectorAll('[id^="fx-pp-"]'),function(c){c.remove();});appliquer(R);fond(R);pastilles();}
 window.__retouches=tout;tout(%s);})();</script>"""
 
 
@@ -200,6 +205,9 @@ def lire_retouches(brut):
                 v["bg"] = r["bg"]
             if r.get("to") in (1, 2):
                 v["to"] = r["to"]
+            pp = lire_produit(r.get("pp"))
+            if pp:
+                v["pp"] = pp
             td = r.get("td")
             if isinstance(td, list) and len(td) == 2 and all(COULEUR.match(str(x)) for x in td):
                 v["td"] = td
@@ -210,11 +218,31 @@ def lire_retouches(brut):
     return sortie
 
 
+def lire_produit(pp):
+    """« Poser sur un produit » : 4 coins (haut-gauche, haut-droite, bas-droite, bas-gauche, en pixels de l'affiche),
+    forme (p plate, c courbée, t tissu), arrondi, relief, lumière, rendu autocollant."""
+    if not isinstance(pp, dict) or not isinstance(pp.get("q"), list) or len(pp["q"]) != 8:
+        return None
+    try:
+        sortie = {"q": [max(-2000, min(10000, round(float(x)))) for x in pp["q"]], "f": pp.get("f") if pp.get("f") in ("p", "c", "t") else "p"}
+        for k in ("a", "re", "lu"):
+            if pp.get(k) is not None and pp.get(k) != "":
+                sortie[k] = max(0.0, min(1.0, round(float(pp[k]), 2)))
+    except (TypeError, ValueError):
+        return None
+    if pp.get("st") in (1, True):
+        sortie["st"] = 1
+    return sortie
+
+
 def appliquer_retouches(html, retouches, toujours=False):
     """Ajoute le script de retouches. En aperçu (toujours=True) il est mis même vide, pour l'éditeur."""
     if not retouches and not toujours:
         return html
-    return html.replace("</body>", SCRIPT % json.dumps(retouches) + "</body>", 1)
+    pp = ""
+    if toujours or any(isinstance(r, dict) and r.get("pp") for r in retouches.values()):
+        pp = "<script>" + SCRIPT_PRODUIT + "</script>"
+    return html.replace("</body>", pp + SCRIPT % json.dumps(retouches) + "</body>", 1)
 
 
 # ------------------------------------------------------------------ images ajoutées librement (« calques »)

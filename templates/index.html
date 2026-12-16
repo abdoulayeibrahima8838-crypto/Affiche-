@@ -1990,7 +1990,7 @@ async function chargerEditeur(garderSel) {
   const sc = doc.createElement('div'); sc.id = 'sel-cadre'; doc.body.append(sc);
   ED.k = (cadre.clientWidth || 360) / S.m.largeur;
   { const tg = doc.createElement('div'); tg.id = 'poig-tige'; doc.body.append(tg); }
-  for (const [id, cl] of [['poig-coin', 'coin'], ['poig-l', 'cote'], ['poig-h', 'cote'], ['poig-rot', 'rot']]) { const p = doc.createElement('div'); p.id = id; p.className = 'sel-poig ' + cl; p.setAttribute('data-poig', id); doc.body.append(p); }
+  for (const [id, cl] of [['poig-coin', 'coin'], ['poig-l', 'cote'], ['poig-h', 'cote'], ['poig-rot', 'rot'], ['pp-0', 'coin pp'], ['pp-1', 'coin pp'], ['pp-2', 'coin pp'], ['pp-3', 'coin pp']]) { const p = doc.createElement('div'); p.id = id; p.className = 'sel-poig ' + cl; p.setAttribute('data-poig', id); doc.body.append(p); }
   doc.addEventListener('pointerdown', edDebut); doc.addEventListener('pointermove', edBouge); doc.addEventListener('pointerup', edFin); doc.addEventListener('pointercancel', edFin);
   ED.sel = index !== null ? [...doc.querySelectorAll('[data-ri]')].find(x => x.getAttribute('data-ri') === index) || null : null;
   majSelection(); panneauEditeur();
@@ -2032,6 +2032,7 @@ function majSelection() {
     Object.assign(d.style, { left: (b.left - 3) + 'px', top: (b.top - 3) + 'px', width: (b.width + 6) + 'px', height: (b.height + 6) + 'px' }); ED.doc.body.append(d); });
   const poigs = ['poig-coin', 'poig-l', 'poig-h', 'poig-rot', 'poig-tige'].map(id => ED.doc.getElementById(id));
   poigs.forEach(p => { if (p) p.style.display = 'none'; });
+  [0, 1, 2, 3].forEach(i => { const p = ED.doc.getElementById('pp-' + i); if (p) p.style.display = 'none'; });
   if (!ED.sel) { sc.style.display = 'none'; return; }
   const r = ED.sel.getBoundingClientRect();
   Object.assign(sc.style, { display: 'block', left: (r.left - 4) + 'px', top: (r.top - 4) + 'px', width: (r.width + 8) + 'px', height: (r.height + 8) + 'px' });
@@ -2043,6 +2044,11 @@ function majSelection() {
   if (rot) { const cx = r.left + r.width / 2, dessous = r.top - 4 - t * 2 < 0, haut = dessous ? r.bottom + 4 + t * 1.5 : r.top - 4 - t * 1.5; Object.assign(rot.style, { display: 'block', width: t + 'px', height: t + 'px', left: (cx - d) + 'px', top: (haut - d) + 'px' });
     if (tige) Object.assign(tige.style, dessous ? { display: 'block', left: (cx - 1.5) + 'px', top: (r.bottom + 4) + 'px', height: Math.max(0, haut - d - r.bottom - 4) + 'px' } : { display: 'block', left: (cx - 1.5) + 'px', top: (haut + d) + 'px', height: Math.max(0, r.top - 4 - haut - d) + 'px' }); }
   if (coin) Object.assign(coin.style, { display: 'block', width: t + 'px', height: t + 'px', left: (r.right - d + 4) + 'px', top: (r.bottom - d + 4) + 'px' });
+  // posé sur un produit : 4 coins à tirer sur la face du produit (à la place des poignées de taille)
+  const ppq = ED.sel.getAttribute('data-ppq');
+  if (ppq) { const q = JSON.parse(ppq); if (coin) coin.style.display = 'none';
+    [0, 1, 2, 3].forEach(i => { const p = ED.doc.getElementById('pp-' + i); if (p) Object.assign(p.style, { display: 'block', width: t + 'px', height: t + 'px', left: (q[2 * i] - d) + 'px', top: (q[2 * i + 1] - d) + 'px' }); });
+    return; }
   const txt = texteSeul(ED.sel);
   if (pl && cote && r.height > t * 2.2) Object.assign(pl.style, { display: 'block', width: Math.round(t * .55) + 'px', height: Math.round(t * 1.3) + 'px', left: (r.right + 4 - t * .275) + 'px', top: (r.top + r.height / 2 - t * .65) + 'px' });
   else if (pl && txt) Object.assign(pl.style, { display: 'block', width: Math.round(t * .55) + 'px', height: Math.round(t * 1) + 'px', left: (r.right + 4 - t * .275) + 'px', top: (r.top - 4 - t * .9) + 'px' });  // texte bas : poignée de largeur au-dessus du coin droit
@@ -2057,6 +2063,11 @@ function edDebut(ev) {
     ED.glisse = { pince: true, d0: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, s0: r0.s || 1, bouge: true }; return;
   }
   const poig = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-poig');
+  if (poig && poig.startsWith('pp-') && ED.sel) {  // coin du logo posé sur un produit
+    ev.preventDefault(); const r0 = retouche(ED.sel, true), q = JSON.parse(ED.sel.getAttribute('data-ppq') || 'null');
+    if (q && r0.pp) ED.glisse = { pp: +poig.slice(3), q, x: ev.clientX, y: ev.clientY, bouge: false };
+    return;
+  }
   if (poig && ED.sel) {  // poignée : redimensionner en tirant
     ev.preventDefault(); const r0 = retouche(ED.sel), b = ED.sel.getBoundingClientRect();
     ED.glisse = { poig, x: ev.clientX, y: ev.clientY, cx: b.left + b.width / 2, cy: b.top + b.height / 2, s0: r0.s || 1, sw0: r0.sw || 1, sh0: r0.sh || 1, bw0: r0.bw || 1, bh0: r0.bh || 1, rot0: r0.r || 0, texte: texteSeul(ED.sel), w0: b.width, h0: b.height, bouge: false };
@@ -2113,6 +2124,13 @@ function montrerReperes(x, y) {
 function edBouge(ev) {
   if (ED.doigts.has(ev.pointerId)) ED.doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   const g = ED.glisse; if (!g || !ED.sel) return;
+  if (g.pp !== undefined) {
+    if (!g.bouge && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 3) return;
+    const r = retouche(ED.sel, true);
+    // premier mouvement : on fixe la position actuelle (déplacement, taille, rotation) dans les 4 coins
+    if (!g.bouge) { memoriser(); g.bouge = true; r.pp = { ...r.pp, q: g.q.slice() }; ['x', 'y', 's', 'r', 'sw', 'sh'].forEach(c => delete r[c]); }
+    r.pp.q[2 * g.pp] = Math.round(ev.clientX); r.pp.q[2 * g.pp + 1] = Math.round(ev.clientY); edAppliquer(); return;
+  }
   if (g.pince) {
     if (ED.doigts.size < 2) return; const [p1, p2] = [...ED.doigts.values()];
     let s = g.s0 * Math.hypot(p1.x - p2.x, p1.y - p2.y) / g.d0; if (Math.abs(s - 1) < 0.03) s = 1;
@@ -2199,7 +2217,7 @@ function panneauEditeur() {
     el('button', { type: 'button', disabled: ED.annuler.length ? null : 'disabled', onclick: () => { ED.refaire.push(JSON.stringify(S.retouches)); S.retouches = JSON.parse(ED.annuler.pop()); edAppliquer(); panneauEditeur(); } }, '↶ Annuler'),
     el('button', { type: 'button', disabled: ED.refaire.length ? null : 'disabled', onclick: () => { ED.annuler.push(JSON.stringify(S.retouches)); S.retouches = JSON.parse(ED.refaire.pop()); edAppliquer(); panneauEditeur(); } }, '↷ Rétablir'),
     nb ? el('button', { type: 'button', onclick: () => { if (!confirm('Revenir à la mise en page d\'origine ?')) return; memoriser(); S.retouches = {}; edAppliquer(); panneauEditeur(); } }, 'Tout réinitialiser') : null,
-    Object.values(S.retouches).some(r => r.x || r.y || r.s || r.sw || r.sh || r.r || r.bw || r.bh) ? el('button', { type: 'button', onclick: () => { memoriser(); for (const [k, r] of Object.entries(S.retouches)) { ['x', 'y', 's', 'sw', 'sh', 'r', 'bw', 'bh'].forEach(c => delete r[c]); if (!Object.keys(r).length) delete S.retouches[k]; } edAppliquer(); panneauEditeur(); toast('Mise en page d\'origine rétablie (couleurs et styles gardés)'); } }, 'Réinitialiser la mise en page') : null);
+    Object.values(S.retouches).some(r => r.x || r.y || r.s || r.sw || r.sh || r.r || r.bw || r.bh || r.pp) ? el('button', { type: 'button', onclick: () => { memoriser(); for (const [k, r] of Object.entries(S.retouches)) { ['x', 'y', 's', 'sw', 'sh', 'r', 'bw', 'bh', 'pp'].forEach(c => delete r[c]); if (!Object.keys(r).length) delete S.retouches[k]; } edAppliquer(); panneauEditeur(); toast('Mise en page d\'origine rétablie (couleurs et styles gardés)'); } }, 'Réinitialiser la mise en page') : null);
   if (ED.modeMulti && typeof panneauMulti === 'function') { panneauMulti(p); p.append(outilsGlobaux); return; }
   if (!ED.sel) {
     p.append(el('h3', {}, 'Touchez un élément de l\'affiche'),
@@ -2266,6 +2284,7 @@ function panneauEditeur() {
     p.append(el('div', { class: 'outils' },
       el('button', { type: 'button', onclick: () => ouvrirRetouche('calque_' + n, () => chargerEditeur(true), false) }, 'Retoucher l\'image'),
       el('button', { type: 'button', onclick: () => { if (!confirm('Supprimer cette image ?')) return; supprimerCalque(n); ED.sel = null; chargerEditeur(); } }, 'Supprimer l\'image')));
+    sectionProduit(p, e, r, curseur);
   }
   const pas = 10;
   p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Déplacer'), el('div', { class: 'fleches' },
@@ -2319,6 +2338,31 @@ function panneauEditeur() {
     el('button', { type: 'button', onclick: () => regler('h', r.h ? null : 1) }, r.h ? 'Afficher' : 'Masquer'),
     Object.keys(r).length ? el('button', { type: 'button', onclick: () => { memoriser(); delete S.retouches[e.getAttribute('data-ri')]; edAppliquer(); panneauEditeur(); } }, 'Réinitialiser cet élément') : null),
     outilsGlobaux);
+}
+/* « Poser sur un produit » : le logo épouse la face d'un produit d'une photo, avec sa lumière */
+function sectionProduit(p, e, r, curseur) {
+  const pp = r.pp;
+  const majPP = (cle, v) => { memoriser(); const rr = retouche(e, true); rr.pp = { ...rr.pp }; if (v === null) delete rr.pp[cle]; else rr.pp[cle] = v; edAppliquer(); panneauEditeur(); };
+  if (!pp) {
+    p.append(el('button', { class: 'btn', type: 'button', style: 'height:42px;font-size:13.5px', onclick: () => {
+      memoriser(); const b = e.getBoundingClientRect(), rr = retouche(e, true);
+      rr.pp = { q: [b.left, b.top, b.right, b.top, b.right, b.bottom, b.left, b.bottom].map(Math.round), f: 'p', lu: 0.6 };
+      ['x', 'y', 's', 'r', 'sw', 'sh', 'm'].forEach(c => delete rr[c]); edAppliquer(); panneauEditeur();
+      toast('Tirez les 4 coins sur la face du produit');
+    } }, 'Poser sur un produit'));
+    return;
+  }
+  p.append(el('h3', { style: 'margin-top:4px' }, 'Poser sur un produit'));
+  p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Forme'), el('div', { class: 'outils' },
+    ...[['p', 'Plate'], ['c', 'Courbée'], ['t', 'Tissu']].map(([v, t]) => el('button', { type: 'button', class: (pp.f || 'p') === v ? 'on' : '', onclick: () => majPP('f', v) }, t)))));
+  const reglePP = (cle, def) => (rr, v) => { rr.pp = { ...rr.pp, [cle]: v / 100 }; };
+  if (pp.f === 'c') p.append(curseur('Arrondi', 0, 100, 1, Math.round((pp.a ?? 0.5) * 100), v => `Arrondi ${v} %`, reglePP('a')));
+  if (pp.f === 't') p.append(curseur('Relief', 0, 100, 1, Math.round((pp.re ?? 0.5) * 100), v => `Relief ${v} %`, reglePP('re')));
+  p.append(curseur('Lumière', 0, 100, 1, Math.round((pp.lu ?? 0.6) * 100), v => `Lumière ${v} %`, reglePP('lu')));
+  p.append(el('div', { class: 'ligne-ed' }, el('span', {}, 'Rendu'), el('div', { class: 'outils' },
+    el('button', { type: 'button', class: !pp.st ? 'on' : '', onclick: () => majPP('st', null) }, 'Imprimé'),
+    el('button', { type: 'button', class: pp.st ? 'on' : '', onclick: () => majPP('st', 1) }, 'Autocollant'),
+    el('button', { type: 'button', onclick: () => { memoriser(); const rr = retouche(e, true); delete rr.pp; edAppliquer(); panneauEditeur(); } }, 'Retirer'))));
 }
 function terminerEditeur() {
   planifierApercu(0); sauverBrouillon();
