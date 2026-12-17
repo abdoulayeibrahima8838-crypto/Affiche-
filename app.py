@@ -67,6 +67,10 @@ app.register_blueprint(comptes.bp)
 app.before_request(comptes.controler)
 app.after_request(comptes.apres)
 
+# vidéos modèles (voir videos.py)
+import videos  # noqa: E402
+app.register_blueprint(videos.bp)
+
 RACINE = app.root_path
 DOSSIER_MODELES = os.path.join(RACINE, "posters")
 DOSSIER_POLICES = os.path.join(RACINE, "static", "fonts")
