@@ -44,7 +44,7 @@ RANG = {"gratuit": 0, "essentiel": 1, "pro": 2, "entreprise": 3}
 # coût en points de chaque route qui appelle l'IA
 COUTS_IA = {
     "/verifier": 1, "/legende": 1, "/traduire": 1, "/chat_editeur": 1, "/transcrire": 1, "/extraire": 1,
-    "/proposer": 2, "/adapter": 2, "/inspirer": 2,
+    "/proposer": 2, "/adapter": 2, "/inspirer": 2, "/video/proposer": 2,
     "/ia_image": 3,
     "/creer_modele": 5,
 }

@@ -1,12 +1,22 @@
-"""Petite musique d'accompagnement originale (synthèse), libre de droits : 30 s, 110 bpm.
-Usage : python outils/gen_musique_video.py sortie.m4a"""
+"""Petite musique d'accompagnement originale (synthèse), libre de droits.
+Usage : python outils/gen_musique_video.py sortie.m4a [ambiance] [durée]
+Ambiances : lancement (110 bpm, majeur, énergique) ; message (100 bpm, majeur, chaleureux) ;
+guide (92 bpm, doux, sans grosse caisse) ; appli (118 bpm, mineur, moderne) ; explication (96 bpm, mineur, posé)."""
 import subprocess, sys, tempfile, wave
 import numpy as np
 import imageio_ffmpeg
 
+AMBIANCES = {
+    "lancement": dict(bpm=110, accords=[[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]], basses=[36, 31, 33, 29], rythme=1.0, arpege=0.22, graine=7),
+    "message": dict(bpm=100, accords=[[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]], basses=[38, 35, 31, 33], rythme=0.8, arpege=0.2, graine=11),
+    "guide": dict(bpm=92, accords=[[65, 69, 72], [62, 65, 69], [58, 62, 65], [60, 64, 67]], basses=[41, 38, 34, 36], rythme=0.0, arpege=0.24, graine=3),
+    "appli": dict(bpm=118, accords=[[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]], basses=[33, 29, 36, 31], rythme=1.0, arpege=0.18, graine=21),
+    "explication": dict(bpm=96, accords=[[62, 65, 69], [58, 62, 65], [60, 64, 67], [57, 61, 64]], basses=[38, 34, 36, 33], rythme=0.55, arpege=0.2, graine=5),
+}
+AMB = AMBIANCES[sys.argv[2] if len(sys.argv) > 2 else "lancement"]
 SR = 44100
-BPM = 110
-DUREE = 31.0
+BPM = AMB["bpm"]
+DUREE = float(sys.argv[3]) + 1 if len(sys.argv) > 3 else 31.0
 battement = 60 / BPM
 n = int(SR * DUREE)
 t = np.arange(n) / SR
@@ -62,10 +72,10 @@ def charleston(rng):
     return bruit * np.exp(-tt * 70) * 0.25
 
 
-rng = np.random.default_rng(7)
-# I – V – vi – IV en do majeur, 2 mesures par accord
-accords = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]
-basses = [36, 31, 33, 29]
+rng = np.random.default_rng(AMB["graine"])
+# grille de 4 accords, 2 mesures par accord
+accords = AMB["accords"]
+basses = AMB["basses"]
 mesure = 4 * battement
 pos, k = 0.0, 0
 while pos < DUREE:
@@ -77,15 +87,17 @@ while pos < DUREE:
     motif = [a[0] + 12, a[1] + 12, a[2] + 12, a[1] + 12]
     if pos >= 2 * mesure:  # l'arpège entre après l'intro
         for c in range(16):
-            ajouter(pincee(note(motif[c % 4])), pos + c * battement / 2, (-0.5 if c % 2 else 0.5), 0.22)
+            ajouter(pincee(note(motif[c % 4])), pos + c * battement / 2, (-0.5 if c % 2 else 0.5), AMB["arpege"])
     pos += duree
     k += 1
 # rythme : entre après 1 mesure
 for b in range(int(DUREE / battement)):
     tb = b * battement
-    if tb >= mesure:
-        ajouter(grosse_caisse(), tb, 0, 0.55)
-        ajouter(charleston(rng), tb + battement / 2, 0.3, 1.0)
+    if tb >= mesure and AMB["rythme"] > 0:
+        ajouter(grosse_caisse(), tb, 0, 0.55 * AMB["rythme"])
+        ajouter(charleston(rng), tb + battement / 2, 0.3, AMB["rythme"])
+    elif tb >= mesure and b % 2 == 0:  # ambiance douce : simple battement feutré
+        ajouter(charleston(rng), tb + battement / 2, 0.3, 0.35)
 
 mix = np.stack([gauche, droite], 1)
 fondu = np.minimum(1, t / 1.0) * np.minimum(1, (DUREE - t) / 2.5)

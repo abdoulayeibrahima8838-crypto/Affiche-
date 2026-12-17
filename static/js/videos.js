@@ -1,10 +1,12 @@
 /* Vidéos modèles : galerie, formulaire par étapes, aperçu animé en direct, fabrication du MP4. */
-const VID = { liste: [], points: 40, comptes: false, m: null, textes: {}, photos: {}, mini: {}, couleurs: {}, etape: 0, minuteur: null, travail: null };
+const VID = { liste: [], points: 40, comptes: false, m: null, textes: {}, photos: {}, mini: {}, couleurs: {}, options: {}, format: '', etape: 0, minuteur: null, travail: null };
+function vidDims(m, f) { const fs = m.formats || {}; const d = fs[f || VID.format] || fs[m.format] || [m.largeur, m.hauteur]; return { l: d[0], h: d[1] }; }
+function vidSens(d) { return d.l > d.h ? 'horizontal' : d.l === d.h ? 'carré' : 'vertical'; }
 
 function vidStock(id) { try { return JSON.parse(localStorage.getItem('video_' + id) || 'null'); } catch (e) { return null; } }
 function vidGarder() {
   if (!VID.m) return;
-  try { localStorage.setItem('video_' + VID.m.id, JSON.stringify({ textes: VID.textes, couleurs: VID.couleurs })); } catch (e) {}
+  try { localStorage.setItem('video_' + VID.m.id, JSON.stringify({ textes: VID.textes, couleurs: VID.couleurs, options: VID.options, format: VID.format })); } catch (e) {}
 }
 
 async function ouvrirVideos() {
@@ -21,10 +23,11 @@ async function ouvrirVideos() {
   for (const m of VID.liste) {
     const v = el('video', { src: m.apercu_video, muted: '', loop: '', autoplay: '', playsinline: '', preload: 'metadata' });
     v.muted = true;
+    if (vidSens(vidDims(m, m.format)) === 'horizontal') v.style.objectFit = 'contain';
     g.append(el('button', { class: 'vid-carte', type: 'button', onclick: () => choisirVideo(m.id) },
       el('div', { class: 'vid-cadre' }, v),
       el('strong', {}, m.nom),
-      el('span', {}, `${m.duree} s · vertical`)));
+      el('span', {}, `${m.duree} s · ${m.formats ? Object.keys(m.formats).join(' ou ') : vidSens(vidDims(m))}`)));
   }
 }
 
@@ -39,6 +42,8 @@ async function choisirVideo(id) {
   VID.m = m; VID.etape = 0; VID.photos = {}; VID.mini = {};
   VID.textes = {}; for (const c of m.champs) VID.textes[c.cle] = c.exemple;
   VID.couleurs = { ...m.couleurs };
+  VID.options = {}; for (const o of m.options || []) VID.options[o.cle] = o.defaut;
+  VID.format = m.format || Object.keys(m.formats || {})[0] || '';
   // infos enregistrées dans « Mes infos » : numéro, nom, logo, photo, couleurs
   try {
     if (typeof COMPTE !== 'undefined' && COMPTE) {
@@ -48,7 +53,7 @@ async function choisirVideo(id) {
       if (COMPTE.logo && m.photos.some(p => p.cle === 'logo')) { VID.photos.logo = await photoDepuisBlob(COMPTE.logo, 900); VID.mini.logo = VID.photos.logo; }
     }
   } catch (e) {}
-  if (st) { Object.assign(VID.textes, st.textes || {}); Object.assign(VID.couleurs, st.couleurs || {}); }
+  if (st) { Object.assign(VID.textes, st.textes || {}); Object.assign(VID.couleurs, st.couleurs || {}); Object.assign(VID.options, st.options || {}); if (st.format && (m.formats || {})[st.format]) VID.format = st.format; }
   $('vid-nom').textContent = m.nom;
   $('vid-progres').style.display = 'none';
   aller('e-video');
@@ -61,7 +66,16 @@ function dessinerEtapeVideo() {
   const m = VID.m, etapes = m.etapes, e = etapes[VID.etape];
   $('vid-etape').textContent = `Étape ${VID.etape + 1} sur ${etapes.length + 1}`;
   const z = $('vid-form'); z.innerHTML = '';
-  if (!e) {  // dernière étape : couleurs et fabrication
+  if (VID.etape === 0) z.append(vidBoutonIA());
+  if (!e) {  // dernière étape : format, couleurs et fabrication
+    if (m.formats && Object.keys(m.formats).length > 1) {
+      z.append(el('h2', { class: 'vid-h' }, 'Format'));
+      const ligne = el('div', { class: 'deux' });
+      for (const f of Object.keys(m.formats)) {
+        ligne.append(el('button', { class: 'btn' + (VID.format === f ? ' or' : ''), type: 'button', onclick: () => { VID.format = f; vidGarder(); dessinerEtapeVideo(); vidRedimensionner(); apercuVideo(true); } }, f[0].toUpperCase() + f.slice(1)));
+      }
+      z.append(ligne);
+    }
     z.append(el('h2', { class: 'vid-h' }, 'Couleurs'));
     const coul = el('div', { class: 'compte-couleurs' });
     for (const [cle, lib] of [['principale', 'Couleur principale'], ['accent', "Couleur d'accent"]]) {
@@ -72,7 +86,7 @@ function dessinerEtapeVideo() {
     z.append(coul, el('button', { class: 'mini-lien', type: 'button', onclick: () => { VID.couleurs = { ...m.couleurs }; vidGarder(); dessinerEtapeVideo(); apercuVideo(); } }, 'Couleurs d\'origine'));
     const cout = VID.comptes ? ` (${VID.points} points)` : '';
     z.append(el('button', { class: 'btn or plein', type: 'button', id: 'vid-fabriquer', onclick: fabriquerVideo }, 'Fabriquer la vidéo' + cout),
-      el('p', { class: 'sous', style: 'font-size:12.5px;margin:0' }, `${m.duree} secondes, format vertical, avec musique. La fabrication prend quelques minutes : vous pouvez rester sur cette page.`));
+      el('p', { class: 'sous', style: 'font-size:12.5px;margin:0' }, `${m.duree} secondes, format ${vidSens(vidDims(m))}, avec musique. La fabrication prend quelques minutes : vous pouvez rester sur cette page.`));
   } else {
     z.append(el('h2', { class: 'vid-h' }, e.titre));
     for (const cle of e.photos || []) {
@@ -97,6 +111,13 @@ function dessinerEtapeVideo() {
         el('label', { class: 'vid-photo' }, inp, img, etat), retirer,
         el('p', { class: 'aide' }, ph.aide || '')));
     }
+    for (const cle of e.options || []) {
+      const o = (m.options || []).find(x => x.cle === cle); if (!o) continue;
+      const sel = el('select', { id: 'v-' + cle });
+      for (const ch of o.choix) { const op = el('option', { value: ch.valeur }, ch.label); if (VID.options[cle] === ch.valeur) op.selected = true; sel.append(op); }
+      sel.addEventListener('change', () => { VID.options[cle] = sel.value; vidGarder(); apercuVideo(); });
+      z.append(el('div', { class: 'champ' }, el('label', { for: 'v-' + cle }, o.label), sel));
+    }
     for (const cle of e.champs) {
       const c = m.champs.find(x => x.cle === cle); if (!c) continue;
       const id = 'v-' + cle;
@@ -117,7 +138,7 @@ function apercuVideo(tout_de_suite) {
   VID.minuteur = setTimeout(async () => {
     try {
       const r = await fetch('/video/apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: VID.m.id, textes: VID.textes, couleurs: VID.couleurs, photos: VID.mini }) });
+        body: JSON.stringify({ id: VID.m.id, textes: VID.textes, couleurs: VID.couleurs, photos: VID.mini, options: VID.options, format: VID.format }) });
       if (r.ok) $('vid-iframe').srcdoc = await r.text();
     } catch (e) {}
   }, tout_de_suite ? 0 : 700);
@@ -125,7 +146,10 @@ function apercuVideo(tout_de_suite) {
 
 function vidRedimensionner() {
   const c = $('vid-apercu'), f = $('vid-iframe'); if (!c || !f) return;
-  f.style.transform = `scale(${c.clientWidth / 1080})`;
+  const d = VID.m ? vidDims(VID.m) : { l: 1080, h: 1920 };
+  c.style.aspectRatio = `${d.l} / ${d.h}`; c.style.width = d.l > d.h ? 'min(92vw, 460px)' : '';
+  f.style.width = d.l + 'px'; f.style.height = d.h + 'px';
+  f.style.transform = `scale(${c.clientWidth / d.l})`;
 }
 window.addEventListener('resize', vidRedimensionner);
 document.getElementById('vid-iframe')?.addEventListener('load', vidRedimensionner);
@@ -139,7 +163,7 @@ async function fabriquerVideo() {
   $('vid-progres').style.display = ''; $('vid-barre').style.width = '2%'; $('vid-progres-tx').textContent = 'Envoi…';
   try {
     const r = await fetch('/video/fabriquer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: m.id, textes: VID.textes, couleurs: VID.couleurs, photos: VID.photos }) });
+      body: JSON.stringify({ id: m.id, textes: VID.textes, couleurs: VID.couleurs, photos: VID.photos, options: VID.options, format: VID.format }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw new Error(j.error || 'Fabrication impossible.');
     if (typeof rechargerPoints === 'function') rechargerPoints();
@@ -157,7 +181,7 @@ async function fabriquerVideo() {
         const v = $('video-apercu'); v.src = VIDEO.url; v.muted = false; v.play().catch(() => {});
         $('video-dl').href = VIDEO.url; $('video-dl').download = VIDEO.nom;
         $('video-titre').textContent = 'Votre vidéo';
-        $('video-note').textContent = `${m.duree} secondes, format vertical, avec musique.`;
+        $('video-note').textContent = `${m.duree} secondes, format ${vidSens(vidDims(m))}, avec musique.`;
         $('feuille-video').classList.add('ouverte');
         $('vid-progres-tx').textContent = 'Vidéo prête.';
         break;
@@ -165,4 +189,28 @@ async function fabriquerVideo() {
     }
   } catch (e) { toast(e.message || 'Fabrication impossible. Réessayez.'); $('vid-progres').style.display = 'none'; }
   finally { b.disabled = false; }
+}
+
+/* Proposer les textes avec l'IA (consignes cachées du modèle) */
+function vidBoutonIA() {
+  const zone = el('div', { class: 'champ' });
+  const ta = el('textarea', { rows: '2', maxlength: '600', placeholder: 'Ex. : je lance mon livre de cuisine, 5 000 F, au 90 00 00 00' });
+  const b = el('button', { class: 'btn', type: 'button' }, 'Proposer les textes (IA)' + (VID.comptes ? ' · 2 points' : ''));
+  b.addEventListener('click', async () => {
+    const demande = ta.value.trim();
+    if (demande.length < 8) { toast('Décrivez en une phrase ce que la vidéo doit annoncer.'); return; }
+    b.disabled = true; b.textContent = 'Proposition en cours…';
+    try {
+      const r = await fetch('/video/proposer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: VID.m.id, demande, textes: VID.textes }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'Proposition impossible.');
+      Object.assign(VID.textes, j.textes || {});
+      if (typeof rechargerPoints === 'function') rechargerPoints();
+      vidGarder(); dessinerEtapeVideo(); apercuVideo(true);
+      toast('Textes proposés : relisez-les, surtout les prix et numéros.');
+    } catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Proposer les textes (IA)'; }
+  });
+  zone.append(el('label', {}, 'Décrivez votre vidéo en une phrase'), ta, b);
+  return zone;
 }
