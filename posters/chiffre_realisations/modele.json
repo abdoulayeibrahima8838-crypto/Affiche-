@@ -1,0 +1,199 @@
+{
+  "id": "chiffre_realisations",
+  "nom": "Agence – chiffre clé et réalisations",
+  "categorie": "service",
+  "domaine": "Applications et numérique",
+  "description": "Mettre en avant votre expérience : chiffre géant (« +80 ») avec étiquette, texte, liste cochée dans un cadre en verre, capture de votre travail dans un ordinateur et barre de contact avec code QR.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2A55D8",
+    "accent": "#F26B1D"
+  },
+  "listes": [
+    {
+      "prefixe": "type_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 7
+    }
+  ],
+  "champs": [
+    {
+      "cle": "chiffre",
+      "label": "Chiffre clé",
+      "exemple": "+80",
+      "max": 5,
+      "aide": "Exemple : « +80 ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "chiffre_label",
+      "label": "Étiquette du chiffre",
+      "exemple": "CLIENTS",
+      "max": 12,
+      "aide": "Exemple : « CLIENTS ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Depuis quatre ans, nous créons des sites, des logos et des campagnes pour des commerces de toutes tailles.",
+      "max": 160,
+      "aide": "Exemple : « Depuis quatre ans, nous créons des sites, des logos et des campagnes pour des commerces de toutes tailles. ». Conseillé : 25 mots environ."
+    },
+    {
+      "cle": "titre_liste",
+      "label": "Titre de la liste",
+      "exemple": "Nos services ?",
+      "max": 22,
+      "aide": "Exemple : « Nos services ? ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "type_1",
+      "label": "Élément 1",
+      "exemple": "Sites vitrines",
+      "max": 24,
+      "aide": "Une ligne courte. Exemple : « Sites vitrines ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "type_2",
+      "label": "Élément 2",
+      "exemple": "Boutiques en ligne",
+      "max": 24,
+      "aide": "Une ligne courte. Exemple : « Boutiques en ligne ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "type_3",
+      "label": "Élément 3",
+      "exemple": "Logos et chartes",
+      "max": 24,
+      "aide": "Une ligne courte. Exemple : « Logos et chartes ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "type_4",
+      "label": "Élément 4",
+      "exemple": "Publicités réseaux",
+      "max": 24,
+      "aide": "Une ligne courte. Exemple : « Publicités réseaux ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "type_5",
+      "label": "Élément 5",
+      "exemple": "Applications",
+      "max": 24,
+      "aide": "Une ligne courte. Exemple : « Applications ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "type_6",
+      "label": "Élément 6",
+      "exemple": "Etc.",
+      "max": 24,
+      "aide": "Une ligne courte. Exemple : « Etc. ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "marque",
+      "label": "Nom de la marque",
+      "exemple": "MON AGENCE",
+      "max": 18,
+      "aide": "Exemple : « MON AGENCE ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "marque_slogan",
+      "label": "Slogan sous le nom",
+      "exemple": "VOTRE PARTENAIRE DIGITAL",
+      "max": 30,
+      "aide": "Exemple : « VOTRE PARTENAIRE DIGITAL ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@monentreprise.com",
+      "max": 40,
+      "aide": "Exemple : « contact@monentreprise.com ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site web",
+      "exemple": "www.monentreprise.com",
+      "max": 40,
+      "aide": "Exemple : « www.monentreprise.com ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "lien",
+      "label": "Lien du code QR",
+      "exemple": "monappli.com",
+      "max": 40,
+      "aide": "Le code QR mène à cette adresse. Laissez vide pour le retirer. Exemple : « monappli.com ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "capture",
+      "label": "Capture d'écran de votre travail (site, page…)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le chiffre",
+      "champs": [
+        "chiffre",
+        "chiffre_label",
+        "texte"
+      ],
+      "photos": [
+        "capture"
+      ]
+    },
+    {
+      "titre": "La liste",
+      "champs": [
+        "titre_liste",
+        "type_1",
+        "type_2",
+        "type_3",
+        "type_4",
+        "type_5",
+        "type_6"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "marque",
+        "marque_slogan",
+        "email",
+        "site",
+        "telephone",
+        "lien"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

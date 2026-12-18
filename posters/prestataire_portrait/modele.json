@@ -1,0 +1,200 @@
+{
+  "id": "prestataire_portrait",
+  "nom": "Prestataire – portrait et liste",
+  "categorie": "service",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Se présenter comme prestataire (animateur, DJ, photographe, traiteur, MC…) : grand portrait sur fond doré, nom en majuscules, liste de prestations dans une carte, phrase signature manuscrite et contacts.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins",
+    "Great Vibes"
+  ],
+  "couleurs": {
+    "principale": "#C8102E",
+    "accent": "#F6B41A"
+  },
+  "listes": [
+    {
+      "prefixe": "presta_",
+      "suffixes": [
+        ""
+      ],
+      "base": 8,
+      "max": 10
+    }
+  ],
+  "champs": [
+    {
+      "cle": "nom",
+      "label": "Nom ou nom de scène",
+      "exemple": "KADER",
+      "max": 18,
+      "aide": "Exemple : « KADER ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "surnom",
+      "label": "Surnom ou slogan court",
+      "exemple": "LA VOIX DES FÊTES",
+      "max": 30,
+      "aide": "Exemple : « LA VOIX DES FÊTES ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "metier",
+      "label": "Métier",
+      "exemple": "Animateur et maître de cérémonie",
+      "max": 60,
+      "aide": "Exemple : « Animateur et maître de cérémonie ». Conseillé : 9 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_liste",
+      "label": "Titre de la liste",
+      "exemple": "POUR VOS ÉVÉNEMENTS :",
+      "max": 26,
+      "aide": "Exemple : « POUR VOS ÉVÉNEMENTS : ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "presta_1",
+      "label": "Prestation 1",
+      "exemple": "Mariage",
+      "max": 30,
+      "aide": "Une ligne courte. Exemple : « Mariage ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "presta_2",
+      "label": "Prestation 2",
+      "exemple": "Baptême",
+      "max": 30,
+      "aide": "Une ligne courte. Exemple : « Baptême ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "presta_3",
+      "label": "Prestation 3",
+      "exemple": "Conférence",
+      "max": 30,
+      "aide": "Une ligne courte. Exemple : « Conférence ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "presta_4",
+      "label": "Prestation 4",
+      "exemple": "Inauguration",
+      "max": 30,
+      "aide": "Une ligne courte. Exemple : « Inauguration ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "presta_5",
+      "label": "Prestation 5",
+      "exemple": "Soirée d'entreprise",
+      "max": 30,
+      "aide": "Une ligne courte. Exemple : « Soirée d'entreprise ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "presta_6",
+      "label": "Prestation 6",
+      "exemple": "Anniversaire",
+      "max": 30,
+      "aide": "Une ligne courte. Exemple : « Anniversaire ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "presta_7",
+      "label": "Prestation 7",
+      "exemple": "Lancement de produit",
+      "max": 30,
+      "aide": "Une ligne courte. Exemple : « Lancement de produit ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "presta_8",
+      "label": "Prestation 8",
+      "exemple": "Émission radio ou télé",
+      "max": 30,
+      "aide": "Une ligne courte. Exemple : « Émission radio ou télé ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "signature",
+      "label": "Phrase signature (écriture manuscrite)",
+      "exemple": "La voix qui donne vie à vos fêtes",
+      "max": 70,
+      "aide": "Exemple : « La voix qui donne vie à vos fêtes ». Conseillé : 11 mots environ."
+    },
+    {
+      "cle": "cri",
+      "label": "Cri ou mot fétiche (manuscrit)",
+      "exemple": "Allez allez !",
+      "max": 18,
+      "aide": "Exemple : « Allez allez ! ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "CONTACT",
+      "max": 14,
+      "aide": "Exemple : « CONTACT ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "page",
+      "label": "Page Facebook ou compte",
+      "exemple": "Kader Animation",
+      "max": 30,
+      "aide": "Exemple : « Kader Animation ». Conseillé : 5 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne",
+      "label": "Votre portrait (détouré automatiquement)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Vous",
+      "champs": [
+        "nom",
+        "surnom",
+        "metier"
+      ],
+      "photos": [
+        "personne"
+      ]
+    },
+    {
+      "titre": "Vos prestations",
+      "champs": [
+        "titre_liste",
+        "presta_1",
+        "presta_2",
+        "presta_3",
+        "presta_4",
+        "presta_5",
+        "presta_6",
+        "presta_7",
+        "presta_8"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Signature et contact",
+      "champs": [
+        "signature",
+        "cri",
+        "bouton",
+        "telephone",
+        "page"
+      ],
+      "photos": []
+    }
+  ]
+}

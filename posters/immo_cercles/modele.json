@@ -1,0 +1,212 @@
+{
+  "id": "immo_cercles",
+  "nom": "Immobilier – trois photos rondes",
+  "categorie": "service",
+  "domaine": "Immobilier et construction",
+  "description": "Vente ou location d'une maison, d'un appartement ou d'une parcelle : titre fort, carte des atouts cochés, 3 photos rondes du bien et étiquette de prix.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Archivo Black",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#6E1A1A",
+    "accent": "#F26A12"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de l'agence",
+      "exemple": "Immo Sahel",
+      "max": 36,
+      "requis": true,
+      "aide": "Le nom de votre entreprise ou de votre marque. Exemple : « Immo Sahel ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan",
+      "exemple": "Votre maison de rêve",
+      "max": 45,
+      "aide": "Une phrase courte et frappante qui résume votre promesse. Exemple : « Votre maison de rêve ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Trouvez la",
+      "max": 21,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Trouvez la ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "maison",
+      "max": 15,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « maison ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "de vos rêves",
+      "max": 21,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « de vos rêves ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "atouts_titre",
+      "label": "Titre des atouts",
+      "exemple": "Les atouts",
+      "max": 30,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Les atouts ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "atout_1",
+      "label": "Atout 1",
+      "exemple": "4 chambres modernes",
+      "max": 42,
+      "requis": true,
+      "aide": "Un point fort, en 1 à 3 mots (« Qualité », « Livraison rapide »). Exemple : « 4 chambres modernes ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "atout_2",
+      "label": "Atout 2",
+      "exemple": "Cuisine équipée",
+      "max": 42,
+      "aide": "Un point fort, en 1 à 3 mots (« Qualité », « Livraison rapide »). Exemple : « Cuisine équipée ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "atout_3",
+      "label": "Atout 3",
+      "exemple": "Quartier sécurisé",
+      "max": 42,
+      "aide": "Un point fort, en 1 à 3 mots (« Qualité », « Livraison rapide »). Exemple : « Quartier sécurisé ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "atout_4",
+      "label": "Atout 4",
+      "exemple": "Proche des écoles",
+      "max": 42,
+      "aide": "Un point fort, en 1 à 3 mots (« Qualité », « Livraison rapide »). Exemple : « Proche des écoles ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prix_texte",
+      "label": "Texte du prix",
+      "exemple": "À partir de",
+      "max": 24,
+      "aide": "Texte du prix. Exemple : « À partir de ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "prix",
+      "label": "Prix",
+      "exemple": "25 000 000 F",
+      "max": 24,
+      "requis": true,
+      "aide": "Le montant avec la devise, par exemple 5 000 F ou 25 000 FCFA. Exemple : « 25 000 000 F ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "Visitez",
+      "max": 18,
+      "aide": "L'action à faire : « Réservez », « Appelez », « Inscrivez-vous »…. Exemple : « Visitez ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site ou réseau",
+      "exemple": "@immosahel",
+      "max": 42,
+      "aide": "Site web ou compte de réseau social (@nom). Exemple : « @immosahel ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo_1",
+      "label": "Photo 1 (intérieur)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_2",
+      "label": "Photo 2 (façade, la plus grande)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo 3 (pièce)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "marque",
+        "slogan",
+        "titre_1",
+        "titre_2",
+        "titre_3"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Les photos",
+      "champs": [],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3"
+      ]
+    },
+    {
+      "titre": "Les atouts",
+      "champs": [
+        "atouts_titre",
+        "atout_1",
+        "atout_2",
+        "atout_3",
+        "atout_4"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Prix et contact",
+      "champs": [
+        "prix_texte",
+        "prix",
+        "bouton",
+        "telephone",
+        "site"
+      ],
+      "photos": []
+    }
+  ],
+  "listes": [
+    {
+      "prefixe": "atout_",
+      "suffixes": [
+        ""
+      ],
+      "base": 4,
+      "max": 7
+    }
+  ]
+}

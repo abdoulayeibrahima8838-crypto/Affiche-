@@ -1,0 +1,123 @@
+{
+  "id": "cadre_minimal",
+  "nom": "Studio – cadre minimal",
+  "categorie": "service",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Studio photo, vidéaste, salle de sport, atelier ou tout service qui annonce une offre spéciale : grande photo encadrée, titre sobre, offre surlignée, date et lieu.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2B2B2B",
+    "accent": "#F5D90A"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de la marque",
+      "exemple": "Studio Lumière",
+      "max": 39,
+      "requis": true,
+      "aide": "Le nom de votre entreprise ou de votre marque. Exemple : « Studio Lumière ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "surtitre",
+      "label": "Petit titre",
+      "exemple": "Offre spéciale",
+      "max": 33,
+      "aide": "Le petit texte au-dessus du titre : le type d'événement ou d'annonce. Exemple : « Offre spéciale ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Studio",
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Studio ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "photo",
+      "max": 21,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « photo ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "offre",
+      "label": "Offre surlignée",
+      "exemple": "Jusqu'à -50 %",
+      "max": 33,
+      "requis": true,
+      "aide": "Offre surlignée. Exemple : « Jusqu'à -50 % ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "date",
+      "label": "Date et heure",
+      "exemple": "Vendredi 22 juillet · 16 h",
+      "max": 54,
+      "aide": "La date telle qu'elle doit apparaître, par exemple « Samedi 12 avril ». Exemple : « Vendredi 22 juillet · 16 h ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "Quartier, Niamey",
+      "max": 54,
+      "aide": "L'endroit : quartier, salle ou repère connu. Exemple : « Quartier, Niamey ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@studiolumiere",
+      "max": 42,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @studiolumiere ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo",
+      "label": "Grande photo",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Votre marque",
+      "champs": [
+        "marque",
+        "surtitre"
+      ],
+      "photos": [
+        "photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "offre"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Infos",
+      "champs": [
+        "date",
+        "lieu",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

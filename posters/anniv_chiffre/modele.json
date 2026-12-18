@@ -1,0 +1,118 @@
+{
+  "id": "anniv_chiffre",
+  "nom": "Anniversaire – chiffre géant",
+  "categorie": "evenement",
+  "domaine": "Anniversaires et félicitations",
+  "description": "Anniversaire, félicitations, réussite ou promotion d'une personne : grand chiffre en contour derrière la personne, titre élégant, prénom et date.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#0B2A6F",
+    "accent": "#FFFFFF"
+  },
+  "champs": [
+    {
+      "cle": "titre_script",
+      "label": "Titre en écriture",
+      "exemple": "Joyeux",
+      "max": 21,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Joyeux ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "Anniversaire",
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Anniversaire ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "prenom",
+      "label": "Prénom",
+      "exemple": "Esther",
+      "max": 24,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître. Exemple : « Esther ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "nom",
+      "label": "Nom",
+      "exemple": "",
+      "max": 27,
+      "aide": "Le nom tel qu'il doit apparaître sur l'affiche. Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "chiffre",
+      "label": "Chiffre géant (âge ou jour)",
+      "exemple": "19",
+      "max": 3,
+      "requis": true,
+      "aide": "Chiffre géant (âge ou jour). Exemple : « 19 ». Conseillé : 1 mot."
+    },
+    {
+      "cle": "date",
+      "label": "Date",
+      "exemple": "2 janvier",
+      "max": 24,
+      "aide": "La date telle qu'elle doit apparaître, par exemple « Samedi 12 avril ». Exemple : « 2 janvier ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "signature",
+      "label": "Offert par / signature",
+      "exemple": "",
+      "max": 45,
+      "aide": "Offert par / signature. Conseillé : 7 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_photo",
+      "label": "La personne, en pied ou en buste",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG, facultatif)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La personne",
+      "champs": [
+        "prenom",
+        "nom"
+      ],
+      "photos": [
+        "personne_photo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_script",
+        "titre",
+        "chiffre",
+        "date"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Signature",
+      "champs": [
+        "signature"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

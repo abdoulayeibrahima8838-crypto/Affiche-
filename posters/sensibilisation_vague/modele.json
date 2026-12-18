@@ -1,0 +1,79 @@
+{
+  "id": "sensibilisation_vague",
+  "nom": "Sensibilisation – titre et forme ondulée",
+  "categorie": "evenement",
+  "domaine": "Institutions et ONG",
+  "description": "Campagne de sensibilisation ou journée mondiale : titre en relief sur 2 lignes, grande forme ondulée avec le message (mots en gras), personne souriante en bas et symboles discrets.",
+  "largeur": 1080,
+  "hauteur": 1300,
+  "polices": [
+    "Playfair Display",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E8148C",
+    "accent": "#C2185B"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Novembre",
+      "max": 12,
+      "aide": "Exemple : « Novembre ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "BLEU !",
+      "max": 10,
+      "aide": "Exemple : « BLEU ! ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "message",
+      "label": "Message (mots en gras entre *astérisques*)",
+      "exemple": "*Derrière ce sourire,* il y a une vie à protéger. Messieurs : *un dépistage à temps peut tout changer.*",
+      "max": 170,
+      "aide": "Exemple : « *Derrière ce sourire,* il y a une vie à protéger. Messieurs : *un dépistage à temps peut tout changer.* ». Conseillé : 26 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "symbole",
+      "label": "Symbole en filigrane (ruban, cœur, goutte, étoile)",
+      "exemple": "ruban",
+      "max": 8,
+      "aide": "ruban, cœur, goutte ou étoile. Exemple : « ruban ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "signature",
+      "label": "Signature (facultatif)",
+      "exemple": "Association Santé Plus",
+      "max": 40,
+      "aide": "Exemple : « Association Santé Plus ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne",
+      "label": "Personne souriante (détourée)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le message",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "message",
+        "symbole",
+        "signature"
+      ],
+      "photos": [
+        "personne"
+      ]
+    }
+  ]
+}

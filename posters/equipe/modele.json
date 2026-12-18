@@ -1,0 +1,107 @@
+{
+  "id": "equipe",
+  "nom": "Service – équipe au travail",
+  "categorie": "service",
+  "domaine": "Services",
+  "description": "Entreprise de service qui met en avant toute son équipe au travail (pressing, nettoyage, restauration, atelier, entreprise de BTP…), avec un titre rassurant en bas.",
+  "largeur": 1080,
+  "hauteur": 1440,
+  "polices": [
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E6BF0",
+    "accent": "#8BD12A"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Dites adieu",
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Dites adieu ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "aux taches !",
+      "max": 21,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « aux taches ! ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Notre équipe s'occupe de tout,",
+      "max": 60,
+      "aide": "Une phrase qui complète le titre. Exemple : « Notre équipe s'occupe de tout, ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "surligne",
+      "label": "Mots surlignés (fin du sous-titre)",
+      "exemple": "vite et bien",
+      "max": 36,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « vite et bien ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "devise",
+      "label": "Devise",
+      "exemple": "Propre, rapide, soigné",
+      "max": 51,
+      "aide": "Votre devise ou votre promesse, en quelques mots. Exemple : « Propre, rapide, soigné ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau ou téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 39,
+      "requis": true,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « +227 90 00 00 00 ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "equipe_photo",
+      "label": "Photo de l'équipe au travail (fond clair)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La photo d'équipe",
+      "champs": [],
+      "photos": [
+        "equipe_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "sous_titre",
+        "surligne"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "devise",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

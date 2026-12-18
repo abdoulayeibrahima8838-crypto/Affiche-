@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fff; color: #fff; }
+{{ k.css_commun() }}
+.motif { position: absolute; inset: 0; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 40 15 20 30 40 45 20 60 40 75 20 90 40 105 20 120 40' fill='none' stroke='%23123' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); transform: rotate(-12deg) scale(1.4); }
+.flou { position: absolute; width: 190px; height: 170px; border-radius: 34px; background: linear-gradient(135deg, var(--p), color-mix(in srgb, var(--p) 60%, #6cf)); filter: blur(14px); opacity: .85; }
+.ruban { position: absolute; left: 310px; top: 80px; width: 380px; height: 64px; background: var(--a); transform: rotate(-1.5deg); display: flex; align-items: center; justify-content: center; padding: 0 26px; font-family: 'Montserrat'; font-weight: 800; font-size: 48px; line-height: 64px; white-space: nowrap; }
+.logo-img { right: 46px; top: 84px; width: 150px; height: 74px; background-position: right center; }
+.titre { position: absolute; left: 70px; right: 70px; top: 140px; height: 92px; text-align: center; font-family: 'Anton'; font-size: 92px; line-height: 92px; white-space: nowrap; color: var(--p); background: linear-gradient(180deg, color-mix(in srgb, var(--p) 75%, #4a7dff), color-mix(in srgb, var(--p) 75%, #000)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -.005em; }
+.sous { position: absolute; left: 90px; right: 90px; top: 222px; height: 38px; text-align: center; color: var(--a); font-size: 25px; line-height: 38px; white-space: nowrap; }
+.bloc { position: absolute; left: 58px; top: 282px; width: 960px; height: 598px; border-radius: 0 150px 54px 54px; background: linear-gradient(120deg, color-mix(in srgb, var(--p) 70%, #000) 0%, var(--p) 55%, color-mix(in srgb, var(--p) 85%, #7aa6ff) 100%); }
+.onglet { position: absolute; left: 58px; top: 282px; width: 290px; height: 72px; background: var(--a); display: flex; align-items: center; padding: 0 50px; font-size: 38px; font-weight: 500; white-space: nowrap; }
+.prog { position: absolute; left: 88px; top: 384px; width: 420px; max-height: 340px; display: flex; flex-direction: column; gap: 14px; }
+.prog div { flex: none; display: flex; align-items: flex-start; gap: 14px; font-weight: 700; line-height: 1.22; }
+.prog i { flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--a); margin-top: .42em; }
+.trait { position: absolute; left: 88px; top: 742px; width: 300px; height: 2px; background: rgba(255,255,255,.8); }
+.bonus { position: absolute; left: 88px; top: 756px; width: 380px; height: 96px; display: flex; flex-direction: column; justify-content: space-around; font-size: 17px; line-height: 1.2; }
+.bonus span { display: block; white-space: nowrap; height: 21px; }
+.prix { position: absolute; left: 820px; top: 515px; width: 186px; height: 62px; border-left: 3px solid var(--a); padding-left: 14px; }
+.prix small { display: block; font-size: 18px; line-height: 22px; font-weight: 600; white-space: nowrap; }
+.prix b { display: block; font-size: 34px; line-height: 40px; font-weight: 800; white-space: nowrap; height: 40px; }
+.date { position: absolute; left: 806px; top: 636px; width: 196px; }
+.date .l1 { display: flex; align-items: center; gap: 8px; height: 46px; }
+.date .l1 svg { flex: none; width: 30px; height: 30px; }
+.date .l1 b { font-size: 31px; font-weight: 800; white-space: nowrap; flex: 1; height: 46px; line-height: 46px; }
+.date .l2 { display: flex; align-items: center; gap: 8px; height: 30px; font-size: 18px; white-space: nowrap; }
+.date .l2 svg { flex: none; width: 22px; height: 22px; }
+.fleche { position: absolute; left: 732px; top: 640px; width: 80px; height: 60px; }
+.personne { position: absolute; left: 456px; top: 480px; width: 470px; height: 600px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 18px 24px rgba(0,0,0,.25)); }
+.places { position: absolute; left: 86px; top: 905px; width: 400px; height: 42px; display: flex; align-items: center; gap: 12px; color: var(--p); font-size: 27px; white-space: nowrap; }
+.places svg { flex: none; width: 34px; height: 34px; }
+.pied { position: absolute; left: 60px; top: 974px; width: 960px; height: 70px; border-radius: 35px; background: var(--p); display: flex; align-items: center; padding: 0 30px 0 14px; gap: 14px; }
+.pied .ic { flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--a); display: flex; align-items: center; justify-content: center; }
+.pied .ic svg { width: 28px; height: 28px; }
+.pied .t { flex: 1; height: 40px; line-height: 40px; font-size: 22px; white-space: nowrap; min-width: 0; }
+.pied .t b { font-weight: 800; font-size: 25px; }
+.pied .pin { flex: none; width: 40px; height: 48px; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="motif"></div>
+  <div class="flou" style="left:-50px;top:-30px;transform:rotate(-18deg)"></div>
+  <div class="flou" style="right:-70px;bottom:120px;transform:rotate(16deg)"></div>
+  <div class="ruban"><span class="fit">{{ t.ruban }}</span></div>
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  <div class="titre fit">{{ t.titre }}</div>
+  <div class="sous fit">{{ t.sous_titre }}</div>
+  <div class="bloc"></div>
+  {% if t.etiquette_programme %}<div class="onglet"><span class="fit">{{ t.etiquette_programme }}</span></div>{% endif %}
+  {% set items = [] %}{% for i in liste('prog_', 6) %}{% if t['prog_' ~ i] %}{% set _ = items.append(t['prog_' ~ i]) %}{% endif %}{% endfor %}
+  {% set fs = 26 if items|length <= 5 else (24 if items|length <= 6 else 21) %}
+  <div class="prog">{% for it in items %}<div class="l{{ loop.index }}" style="font-size:{{ fs }}px"><i></i><span>{{ it }}</span></div>{% endfor %}</div>
+  {% set bs = [] %}{% for i in range(1, 4) %}{% if t['bonus_' ~ i] %}{% set _ = bs.append(t['bonus_' ~ i]) %}{% endif %}{% endfor %}
+  {% if bs %}<div class="trait"></div><div class="bonus">{% for b in bs %}<span class="fit">{{ b }}</span>{% endfor %}</div>{% endif %}
+  <div class="prix"><small class="fit">{{ t.prix_label }}</small><b class="fit">{{ t.prix }}</b></div>
+  <svg class="fleche" viewBox="0 0 80 60" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 56C10 30 34 18 66 20"/><path d="M56 10l12 10-13 8" stroke-linejoin="round"/></svg>
+  <div class="date"><div class="l1">{{ ev.cal(c.accent) }}<b class="fit">{{ t.dates }}</b></div>{% if t.heure %}<div class="l2">{{ ev.sablier(c.accent) }}<span class="fit">{{ t.heure }}</span></div>{% endif %}</div>
+  {{ ic.photo(p.personne, 'personne', '', apercu, silhouette) }}
+  {% if t.places %}<div class="places">{{ ev.alerte(c.accent) }}<span class="fit">{{ t.places }}</span></div>{% endif %}
+  <div class="pied">
+    <span class="ic">{{ ic.wa('#fff') }}</span><span class="t fit">{{ t.inscription }} <b>{{ t.telephone }}</b></span>
+    <svg class="pin" viewBox="0 0 24 28"><path d="M12 27s9-9.6 9-16.5a9 9 0 0 0-18 0C3 17.4 12 27 12 27z" fill="{{ c.accent }}"/><circle cx="12" cy="10.5" r="3.4" fill="{{ c.principale }}"/></svg>
+    <span class="t fit">{{ ev.gras(t.adresse) }}</span>
+  </div>
+</div>
+</body></html>

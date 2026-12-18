@@ -1,0 +1,166 @@
+{
+  "id": "promo",
+  "nom": "Promo – grand titre en relief",
+  "categorie": "boutique",
+  "description": "Ouverture, inauguration, soldes ou promotion du mois, avec une personne ou un produit au centre.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "couleurs": {
+    "principale": "#0B1E5B",
+    "accent": "#F7A400"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de la boutique",
+      "exemple": "Votre boutique",
+      "max": 39,
+      "requis": true,
+      "aide": "Le nom de votre entreprise ou de votre marque. Exemple : « Votre boutique ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "GRANDE",
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « GRANDE ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "OUVERTURE",
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « OUVERTURE ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "offre_avant",
+      "label": "Avant l'offre",
+      "exemple": "Jusqu'à",
+      "max": 21,
+      "aide": "Avant l'offre. Exemple : « Jusqu'à ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "offre",
+      "label": "Offre (pourcentage ou prix)",
+      "exemple": "-50%",
+      "max": 12,
+      "requis": true,
+      "aide": "Offre (pourcentage ou prix). Exemple : « -50% ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "offre_apres",
+      "label": "Après l'offre",
+      "exemple": "de réduction",
+      "max": 27,
+      "aide": "Après l'offre. Exemple : « de réduction ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "duree",
+      "label": "Durée",
+      "exemple": "Du 15 au 31 décembre",
+      "max": 45,
+      "aide": "Jusqu'à quand l'offre est valable. Exemple : « Du 15 au 31 décembre ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "ligne_1",
+      "label": "Phrase 1",
+      "exemple": "Vêtements, chaussures et accessoires",
+      "max": 60,
+      "aide": "Une phrase courte sur votre offre. Exemple : « Vêtements, chaussures et accessoires ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "ligne_2",
+      "label": "Phrase 2",
+      "exemple": "Nouveaux arrivages chaque semaine",
+      "max": 60,
+      "aide": "Une phrase courte sur votre offre. Exemple : « Nouveaux arrivages chaque semaine ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "ligne_3",
+      "label": "Phrase 3",
+      "exemple": "Livraison possible en ville",
+      "max": 60,
+      "aide": "Une phrase courte sur votre offre. Exemple : « Livraison possible en ville ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, ville",
+      "max": 60,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, ville ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 33,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personnage_photo",
+      "label": "Photo de la personne ou du produit",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Votre boutique",
+      "champs": [
+        "marque"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2"
+      ],
+      "photos": [
+        "personnage_photo"
+      ]
+    },
+    {
+      "titre": "L'offre",
+      "champs": [
+        "offre_avant",
+        "offre",
+        "offre_apres",
+        "duree"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Présentation",
+      "champs": [
+        "ligne_1",
+        "ligne_2",
+        "ligne_3"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "adresse",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ],
+  "domaine": "Commerce et mode"
+}

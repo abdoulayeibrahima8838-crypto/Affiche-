@@ -1,0 +1,125 @@
+{
+  "id": "portrait_qr",
+  "nom": "Marque personnelle – portrait et QR WhatsApp",
+  "categorie": "service",
+  "domaine": "Créateurs et marques personnelles",
+  "description": "Se présenter comme indépendant : grand portrait (effet crayon en option), logo, slogan dans une carte, code QR vers WhatsApp avec flèche, bandeau bicolore avec contacts et phrase d'accroche.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#1E3FC6",
+    "accent": "#F4D21C"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de la marque",
+      "exemple": "STUDIO KARA",
+      "max": 18,
+      "aide": "Exemple : « STUDIO KARA ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "reseaux",
+      "label": "Compte réseaux",
+      "exemple": "studio.kara",
+      "max": 24,
+      "aide": "Exemple : « studio.kara ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "slogan_carte",
+      "label": "Texte de la carte (une ligne par idée, séparées par ;)",
+      "exemple": "Votre idée ; + ; Mon savoir-faire ; = ; Réussite",
+      "max": 70,
+      "aide": "Exemple : « Votre idée ; + ; Mon savoir-faire ; = ; Réussite ». Conseillé : 11 mots environ."
+    },
+    {
+      "cle": "qr_texte",
+      "label": "Texte près du code QR",
+      "exemple": "Scannez pour m'écrire sur WhatsApp",
+      "max": 40,
+      "aide": "Exemple : « Scannez pour m'écrire sur WhatsApp ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "whatsapp",
+      "label": "Numéro WhatsApp du code QR",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "aide": "Le code QR ouvre une discussion WhatsApp avec ce numéro. Exemple : « +227 90 00 00 00 ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "",
+      "max": 20,
+      "aide": "Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "accroche",
+      "label": "Phrase d'accroche",
+      "exemple": "Un projet ? Écrivez-moi !",
+      "max": 40,
+      "aide": "Exemple : « Un projet ? Écrivez-moi ! ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "effet",
+      "label": "Effet du portrait (crayon ou normal)",
+      "exemple": "crayon",
+      "max": 8,
+      "aide": "Écrivez « crayon » pour un effet dessin, « normal » sinon. Exemple : « crayon ». Conseillé : 1 mot environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait",
+      "label": "Votre portrait (photo nette, de face)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Vous",
+      "champs": [
+        "marque",
+        "reseaux",
+        "slogan_carte",
+        "effet"
+      ],
+      "photos": [
+        "portrait",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "qr_texte",
+        "whatsapp",
+        "telephone",
+        "telephone_2",
+        "accroche"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; height: 1080px; }
+#affiche { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #111; background: #fff; }
+{{ k.css_commun() }}
+.photo { position: absolute; left: 520px; top: 0; width: 1400px; height: 1080px; background-size: cover; background-position: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 18%, #000 40%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.6) 18%, #000 40%); }
+.photo.vide { background: linear-gradient(135deg, #CBD5E1, #94A3B8); }
+.voile { position: absolute; left: 0; top: 0; width: 1100px; height: 1080px; background: linear-gradient(90deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.8) 55%, transparent 100%); }
+.citation { position: absolute; left: 125px; top: 150px; width: 640px; height: 560px; color: var(--p); font-weight: 800; font-size: 104px; line-height: 1.0; letter-spacing: -.045em; display: flex; align-items: center; }
+.guillemets { position: absolute; right: 110px; top: 170px; width: 250px; height: 190px; }
+.logo-img { left: 125px; top: 840px; width: 380px; height: 120px; background-position: left center; }
+.services { position: absolute; right: 60px; top: 905px; height: 64px; display: flex; gap: 22px; align-items: center; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.services .s { display: flex; align-items: center; gap: 12px; font-size: 30px; white-space: nowrap; }
+.services .rond { flex: none; width: 54px; height: 54px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+.services .rond svg { width: 30px; height: 30px; }
+.ombre-bas { position: absolute; left: 1100px; right: 0; bottom: 0; height: 280px; background: linear-gradient(0deg, rgba(0,0,0,.45), transparent); }
+</style></head>
+<body>
+<div id="affiche">
+  {% if p.photo %}<div class="photo" style="background-image:url('{{ p.photo }}')"></div>{% else %}<div class="photo vide"></div>{% endif %}
+  <div class="voile"></div>
+  <div class="ombre-bas"></div>
+  <div class="citation fit"><span>{{ k.colorer(t.citation) }}</span></div>
+  <svg class="guillemets" viewBox="0 0 250 190"><path fill="#fff" d="M10 180V95C10 40 40 10 110 6v40c-35 4-50 20-50 49h50v85zM140 180V95c0-55 30-85 100-89v40c-35 4-50 20-50 49h50v85z" style="filter:drop-shadow(0 6px 0 var(--p))"/></svg>
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  <div class="services">{% for i in range(1, 4) %}{% set v = t['service_' ~ i] %}{% if v %}<div class="s"><span class="rond">{{ k.ico(v, '#111') }}</span><span>{{ v }}</span></div>{% endif %}{% endfor %}</div>
+</div>
+</body></html>

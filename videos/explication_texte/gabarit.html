@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --n: color-mix(in srgb, {{ c.principale }} 45%, #050a24); --clair: color-mix(in srgb, {{ c.principale }} 8%, #F4F7FF);
+  --tx: {{ 80 if fmt == 'horizontal' else 92 }}px; --lg: {{ 1560 if fmt == 'horizontal' else 940 }}px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: {{ L }}px; height: {{ H }}px; overflow: hidden; background: #000; }
+#v { position: relative; width: {{ L }}px; height: {{ H }}px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, var(--p) 0%, var(--n) 100%); }
+.clair-fond { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 45%, #fff 0%, var(--clair) 100%); opacity: 0; }
+.courbes { position: absolute; left: -10%; width: 120%; height: 60%; bottom: -8%; opacity: .55; }
+.courbes.haut { top: -30%; bottom: auto; transform: scaleY(-1); }
+.scene { position: absolute; inset: 0; opacity: 0; display: flex; align-items: center; justify-content: center; }
+.phrase { width: var(--lg); text-align: center; font-weight: 600; font-size: var(--tx); line-height: 1.32; letter-spacing: -.01em; }
+.phrase em { font-style: normal; }
+.mot { display: inline-block; }
+.cerne { display: inline; border: 4px solid currentColor; border-radius: 999px; padding: 0 .3em; margin: 0 .04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: 1.5; }
+.sombre .phrase { color: var(--n); }
+.sombre .cerne { color: var(--p); }
+.chip { position: absolute; height: 62px; border-radius: 31px; padding: 0 28px; display: flex; align-items: center; font-weight: 600; font-size: 28px; white-space: nowrap;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(6px); }
+.source { position: absolute; left: 40px; bottom: 34px; height: 52px; border-radius: 26px; padding: 0 22px; display: flex; align-items: center; font-size: 22px; font-weight: 600; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); }
+.coin-logo { position: absolute; right: 40px; top: 34px; width: 150px; height: 70px; border-radius: 14px; background: #fff center / 80% no-repeat; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+/* cartes */
+.ctitre { position: absolute; left: 0; right: 0; text-align: center; font-family: 'Montserrat', sans-serif; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; font-size: 30px; color: var(--a); }
+.carte { position: absolute; width: 520px; padding: 40px 44px; border-radius: 34px; background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.07)); border: 1.5px solid rgba(255,255,255,.4);
+  box-shadow: 0 30px 60px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.4); }
+.carte small { display: block; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: .16em; text-transform: uppercase; opacity: .85; white-space: nowrap; }
+.carte b { display: block; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 96px; letter-spacing: -.02em; margin-top: 8px; white-space: nowrap; }
+.carte .barre { height: 10px; border-radius: 5px; background: rgba(255,255,255,.18); margin-top: 22px; overflow: hidden; }
+.carte .barre i { display: block; height: 100%; width: 0; background: var(--a); border-radius: 5px; }
+/* fin */
+.fcarte { position: absolute; left: 50%; border-radius: 40px; background: #fff; box-shadow: 0 40px 80px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+.fcarte div { width: 80%; height: 76%; background-size: contain; background-position: center; background-repeat: no-repeat; }
+.fcarte span { color: var(--p); font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 80px; }
+.devise { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; font-size: {{ 60 if fmt == 'horizontal' else 66 }}px; }
+.contact { position: absolute; left: 50%; transform: translateX(-50%); }
+/* positions */
+.horizontal .ctitre { top: 150px; } .vertical .ctitre { top: 300px; }
+.horizontal .fcarte { top: 220px; width: 460px; height: 260px; margin-left: -230px; } .vertical .fcarte { top: 560px; width: 560px; height: 320px; margin-left: -280px; }
+.horizontal .devise { top: 560px; } .vertical .devise { top: 1000px; padding: 0 60px; }
+.horizontal .contact { top: 740px; } .vertical .contact { top: 1300px; height: 80px; border-radius: 40px; font-size: 38px; }
+</style></head>
+<body>
+<div id="v" class="{{ fmt }}">
+  <div class="clair-fond" id="clair"></div>
+  {% macro courbes(cls) %}<svg class="courbes {{ cls }}" viewBox="0 0 1600 500" preserveAspectRatio="none">{% for k in range(9) %}<path class="cb" d="M0 {{ 220 + k * 18 }} C 400 {{ 120 + k * 30 }}, 1000 {{ 420 - k * 12 }}, 1600 {{ 200 + k * 22 }}" fill="none" stroke="{{ c.accent }}" stroke-width="{{ 3 if k % 3 == 0 else 1.4 }}" opacity="{{ 0.9 - k * 0.08 }}"/>{% endfor %}</svg>{% endmacro %}
+  {{ courbes('haut') }}{{ courbes('') }}
+
+  <section class="scene" id="sq"><div class="phrase m-cin">{{ colorer(t.question) }}</div>
+    {% if t.cartes_titre %}<div class="chip flot" style="left:12%;top:18%">{{ t.cartes_titre }}</div>{% endif %}
+    {% if t.carte_1_valeur %}<div class="chip flot" style="right:10%;top:{{ 74 if fmt == 'horizontal' else 78 }}%">{{ t.carte_1_valeur }}</div>{% endif %}</section>
+  {% set ph = [] %}{% for i in range(1, 6) %}{% if t['phrase_' ~ i] %}{% set _ = ph.append(i) %}{% endif %}{% endfor %}
+  {% for i in ph %}<section class="scene ph {{ 'sombre' if loop.index % 2 == 0 else '' }}" data-k="{{ loop.index0 }}"><div class="phrase m-cin">{{ colorer(t['phrase_' ~ i]) }}</div></section>{% endfor %}
+
+  <section class="scene" id="scartes">
+    <div class="ctitre" data-fit="{{ 1500 if fmt == 'horizontal' else 960 }}">{{ t.cartes_titre }}</div>
+    {% set cs = [] %}{% for i in range(1, 4) %}{% if t['carte_' ~ i ~ '_valeur'] %}{% set _ = cs.append(i) %}{% endif %}{% endfor %}
+    {% for i in cs %}
+    {% if fmt == 'horizontal' %}{% set x = (1920 - cs|length * 520 - (cs|length - 1) * 50) // 2 + loop.index0 * 570 %}{% set y = 330 + (loop.index0 % 2) * 90 %}
+    {% else %}{% set x = 120 + (loop.index0 % 2) * 320 %}{% set y = 420 + loop.index0 * 420 %}{% endif %}
+    <div class="carte" style="left:{{ x }}px;top:{{ y }}px" data-k="{{ loop.index0 }}"><small data-fit="430">{{ t['carte_' ~ i ~ '_libelle'] }}</small><b data-fit="430" data-valeur="{{ t['carte_' ~ i ~ '_valeur'] }}">{{ t['carte_' ~ i ~ '_valeur'] }}</b><div class="barre"><i style="--w:{{ (loop.index / cs|length * 100)|round }}%"></i></div></div>
+    {% endfor %}
+  </section>
+
+  <section class="scene" id="sconc"><div class="phrase m-cin" style="font-size:calc(var(--tx) * 1.35)">{{ colorer(t.conclusion) }}</div></section>
+
+  <section class="scene" id="sfin">
+    <div class="fcarte">{% if p.logo %}<div style="background-image:url('{{ p.logo }}')"></div>{% else %}<span>✓</span>{% endif %}</div>
+    {% if t.devise %}<div class="devise m-cin">{{ colorer(t.devise) }}</div>{% endif %}
+    {% if t.contact %}<div class="chip contact">{{ t.contact }}</div>{% endif %}
+  </section>
+
+  {% if t.source %}<div class="source" id="source">{{ t.source }}</div>{% endif %}
+  {% if p.logo %}<div class="coin-logo" id="coinlogo" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+</div>
+<script>
+window.__duree = {{ duree }};
+{% include "_commun/moteur.js" %}
+window.__scenario = function ({ anim, ease, p, lerp }) {
+  const D = window.__duree, Q = [0, 4], CART = [D - 14, D - 6], CONC = [D - 6, D - 3], FIN = D - 3;
+  const phs = [...document.querySelectorAll('.ph')], n = phs.length || 1, pas = (CART[0] - Q[1]) / n;
+  // texte cinétique : chaque mot devient un bloc ; les mots clés (*…*) sont cernés
+  document.querySelectorAll('.m-cin').forEach(el => {
+    const nds = [...el.childNodes]; el.textContent = '';
+    nds.forEach(nd => {
+      const cle = nd.nodeType === 1;
+      const mots = (nd.textContent || '').split(/[ \t\n]+/).filter(Boolean);
+      if (cle) { const s = document.createElement('span'); s.className = 'mot cerne'; s.textContent = mots.join(' '); el.append(s, ' '); return; }
+      mots.forEach(w => { const s = document.createElement('span'); s.className = 'mot'; s.textContent = w; el.append(s, ' '); });
+    });
+  });
+  window.__moteur.ajuster();
+  // fond
+  anim('.cb', (t, i) => ({ y: Math.sin(t * 0.5 + i * 0.4) * 14, x: Math.sin(t * 0.3 + i) * 30 }));
+  const clairs = phs.filter(s => s.classList.contains('sombre')).map(s => +s.dataset.k);
+  anim('#clair', t => { let o = 0; clairs.forEach(k => { const a = Q[1] + k * pas; o = Math.max(o, p(t, a - 0.3, a + 0.2) * (1 - p(t, a + pas - 0.3, a + pas + 0.1))); }); return { o }; });
+  const cinetique = (racine, a, b) => {
+    const mots = [...racine.querySelectorAll('.m-cin .mot')], dur = Math.min(0.22, (b - a) * 0.45 / Math.max(1, mots.length));
+    mots.forEach((mo, i) => anim(mo, t => { const d = a + 0.15 + i * dur; const e = ease.out(p(t, d, d + 0.45)); return { o: p(t, d, d + 0.25), flou: 16 * (1 - e), x: lerp(50, 0, e), s: mo.classList.contains('cerne') ? lerp(1.3, 1, ease.back(p(t, d, d + 0.5))) : 1 }; }));
+  };
+  const scene = (el, a, b) => anim(el, t => (t < a - 0.3 || t > b + 0.3) ? { o: 0 } : { o: p(t, a - 0.2, a + 0.15) * (1 - p(t, b - 0.25, b + 0.05)), s: 1 + 0.03 * p(t, a, b), flou: 12 * p(t, b - 0.25, b + 0.05) });
+  scene(document.getElementById('sq'), Q[0] - 1, Q[1]); cinetique(document.getElementById('sq'), Q[0], Q[1]);
+  anim('#sq .flot', (t, i) => ({ o: 0.35 + 0.35 * p(t, 0.8 + i * 0.4, 1.4 + i * 0.4), y: Math.sin(t * 0.9 + i * 2) * 14, flou: 4 + 2 * Math.sin(t + i) }));
+  phs.forEach((sc, k) => { const a = Q[1] + k * pas; scene(sc, a, a + pas); cinetique(sc, a, a + pas); });
+  // cartes chiffrées : apparaissent en flottant, chaque valeur est comptée
+  scene(document.getElementById('scartes'), CART[0], CART[1]);
+  anim('#scartes .ctitre', t => ({ o: p(t, CART[0] + 0.1, CART[0] + 0.5), prop: { 'letter-spacing': lerp(0.6, 0.3, ease.out(p(t, CART[0], CART[0] + 1.2))) + 'em' } }));
+  anim('#scartes .carte', (t, i) => { const d = CART[0] + 0.4 + i * 0.8, e = ease.out(p(t, d, d + 0.7)); return { o: p(t, d, d + 0.3), y: lerp(140, 0, e) + Math.sin(t * 1.2 + i * 2) * 10, flou: 10 * (1 - e), s: 1 + 0.04 * p(t, d + 2, d + 2.3) * (1 - p(t, d + 3, d + 3.3)) }; });
+  anim('#scartes .carte b', (t, i, el) => {
+    const v = el.dataset.valeur, m = v.match(/^(\D*)([\d\s.,  ]+)(.*)$/), d = CART[0] + 0.5 + i * 0.8, k = ease.out(p(t, d, d + 1.4));
+    let texte = v;
+    if (m) { const nb = parseFloat(m[2].replace(/[\s  ]/g, '').replace(',', '.')); const dec = (m[2].split(/[.,]/)[1] || '').length; const fin = (m[2].match(/[\s  ]+$/) || [''])[0]; if (!isNaN(nb)) texte = m[1] + (nb * k).toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + fin + m[3]; }
+    return { texte };
+  });
+  anim('#scartes .barre i', (t, i, el) => ({ prop: { width: `calc(${el.style.getPropertyValue('--w')} * ${ease.out(p(t, CART[0] + 0.8 + i * 0.8, CART[0] + 2 + i * 0.8)).toFixed(3)})` } }));
+  // conclusion
+  scene(document.getElementById('sconc'), CONC[0], CONC[1]); cinetique(document.getElementById('sconc'), CONC[0], CONC[1]);
+  // fin
+  anim('#sfin', t => ({ o: t > FIN - 0.3 ? p(t, FIN - 0.2, FIN + 0.2) : 0 }));
+  anim('#sfin .fcarte', t => ({ s: lerp(0.6, 1, ease.back(p(t, FIN - 0.1, FIN + 0.6))), r: lerp(-6, 0, ease.out(p(t, FIN - 0.1, FIN + 0.8))) }));
+  cinetique(document.getElementById('sfin'), FIN + 0.3, D);
+  anim('#sfin .contact', t => ({ o: p(t, FIN + 1.2, FIN + 1.6), prop: { transform: 'translateX(-50%)' } }));
+  anim('#source', t => ({ o: p(t, Q[1], Q[1] + 0.5) * (1 - p(t, FIN - 0.5, FIN)) }));
+  anim('#coinlogo', t => ({ o: p(t, 0.3, 0.8) * (1 - p(t, FIN - 0.5, FIN)) }));
+};
+</script>
+</body></html>

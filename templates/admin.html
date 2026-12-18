@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiche+ · Administration</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --fond: #0E1220; --surface: #171C2E; --surface-2: #1F2640; --ligne: #2A3252; --texte: #F2F4FA; --doux: #A9B0C6; --or: #F4B740; --vert: #2FBF71; --rouge: #FF6B5A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 18px 16px 60px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: 22px; margin: 0; } h2 { font-size: 17px; margin: 8px 0 0; }
+  a { color: var(--or); }
+  .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .chiffres div { background: var(--surface); border: 1px solid var(--ligne); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; }
+  .chiffres strong { font-size: 22px; color: var(--or); } .chiffres span { color: var(--doux); font-size: 13px; }
+  .carte { background: var(--surface); border: 1px solid var(--ligne); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .carte .ligne { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .carte small { color: var(--doux); }
+  .ref { font-family: ui-monospace, monospace; font-size: 15px; background: var(--surface-2); padding: 4px 8px; border-radius: 8px; word-break: break-all; }
+  .boutons { display: flex; gap: 8px; margin-top: 4px; }
+  button { min-height: 44px; border-radius: 12px; border: 1px solid var(--ligne); background: var(--surface-2); color: var(--texte); font: inherit; font-weight: 600; padding: 0 16px; cursor: pointer; }
+  button.ok { background: var(--vert); border-color: var(--vert); color: #06140C; } button.non { color: var(--rouge); }
+  button:disabled { opacity: .5; }
+  input { height: 44px; border-radius: 12px; border: 1px solid var(--ligne); background: var(--surface-2); color: var(--texte); font: inherit; padding: 0 12px; width: 100%; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } form input[name=motif] { grid-column: 1 / -1; } form button { grid-column: 1 / -1; }
+  .note { background: #3a2a0c; border: 1px solid var(--or); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+  .vide { color: var(--doux); }
+  .statut-valide { color: var(--vert); } .statut-refuse { color: var(--rouge); }
+</style>
+</head>
+<body>
+<main>
+  <div class="ligne" style="display:flex;justify-content:space-between;align-items:center"><h1>Administration Affiche+</h1><a href="/">← Le site</a></div>
+  <div id="contenu"><p class="vide">Chargement…</p></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const jeton = (() => { try { return localStorage.getItem('affiche-jeton') || ''; } catch (e) { return ''; } })();
+const api = (url, corps) => fetch(url, { method: corps ? 'POST' : 'GET', headers: { 'Authorization': 'Bearer ' + jeton, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined }).then(r => r.json());
+const fcfa = n => Number(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' F';
+const date = t => new Date(t * 1000).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+async function charger() {
+  const z = $('contenu');
+  const d = await api('/admin/donnees').catch(() => ({ ok: false, error: 'Serveur injoignable.' }));
+  if (!d.ok) { z.innerHTML = `<p class="note">${esc(d.error || 'Accès refusé.')} Connectez-vous sur le site avec le numéro administrateur, puis revenez ici.</p>`; return; }
+  let h = '';
+  if (!d.base_durable) h += `<p class="note">Attention : les comptes sont gardés dans un fichier temporaire. Sur Render gratuit, ils sont effacés à chaque mise à jour du site. Ajoutez une base PostgreSQL (DATABASE_URL) avant de vendre.</p>`;
+  h += `<div class="chiffres"><div><strong>${d.attente.length}</strong><span>paiement(s) à vérifier</span></div><div><strong>${fcfa(d.chiffre_mois)}</strong><span>validé ce mois-ci</span></div><div><strong>${d.comptes}</strong><span>comptes clients</span></div></div>`;
+  h += `<h2>À vérifier</h2>`;
+  h += d.attente.length ? d.attente.map(p => `<div class="carte">
+      <div class="ligne"><strong>Pack ${esc(d.packs[p.pack] ? d.packs[p.pack].nom : p.pack)} · ${fcfa(p.montant)}</strong><small>${date(p.quand)}</small></div>
+      <div>${esc(p.nom || 'Sans nom')} · +${esc(p.telephone)} · ${esc(p.operateur)}</div>
+      <div>Référence : <span class="ref">${esc(p.reference)}</span></div>
+      <small>Vérifiez dans votre historique ${esc(p.operateur)} que ${fcfa(p.montant)} sont bien arrivés avec cette référence.</small>
+      <div class="boutons"><button class="ok" onclick="traiter(${p.id}, 'valider', this)">Valider : créditer ${d.packs[p.pack] ? d.packs[p.pack].points : ''} points</button><button class="non" onclick="traiter(${p.id}, 'refuser', this)">Refuser</button></div>
+    </div>`).join('') : '<p class="vide">Aucun paiement en attente.</p>';
+  h += `<h2>Ajouter ou retirer des points</h2>
+    <form onsubmit="crediter(event)"><input name="telephone" inputmode="tel" placeholder="Téléphone du client" required><input name="points" inputmode="numeric" placeholder="Points (ex. 20 ou -20)" required>
+    <input name="motif" placeholder="Motif (ex. geste commercial)"><button type="submit">Appliquer</button></form><p id="cr-msg" class="vide"></p>`;
+  h += `<h2>Derniers paiements traités</h2>` + (d.recents.length ? d.recents.map(p => `<div class="carte"><div class="ligne"><span>+${esc(p.telephone)} · Pack ${esc(d.packs[p.pack] ? d.packs[p.pack].nom : p.pack)} · ${fcfa(p.montant)}</span><strong class="statut-${p.statut}">${p.statut === 'valide' ? 'Validé' : 'Refusé'}</strong></div><small>${esc(p.operateur)} · réf. ${esc(p.reference)} · ${date(p.quand)}</small></div>`).join('') : '<p class="vide">Rien pour le moment.</p>');
+  z.innerHTML = h;
+}
+async function traiter(id, action, b) {
+  if (action === 'refuser' && !confirm('Refuser ce paiement ?')) return;
+  b.disabled = true;
+  const r = await api('/admin/paiement/' + id, { action });
+  if (!r.ok) alert(r.error);
+  charger();
+}
+async function crediter(ev) {
+  ev.preventDefault(); const f = ev.target;
+  const r = await api('/admin/crediter', { telephone: f.telephone.value, points: f.points.value, motif: f.motif.value });
+  $('cr-msg').textContent = r.ok ? `Fait. Nouveau solde de +${r.compte.telephone} : ${r.compte.points} points.` : r.error;
+  if (r.ok) { f.reset(); }
+}
+charger();
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+{
+  "id": "masterclass",
+  "nom": "Masterclass – 2 intervenants",
+  "categorie": "evenement",
+  "description": "Conférence, masterclass ou formation avec un orateur principal et un invité spécial.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "couleurs": {
+    "principale": "#1F5FD0",
+    "accent": "#F26A21"
+  },
+  "champs": [
+    {
+      "cle": "mot_titre",
+      "label": "Type d'événement (mot géant)",
+      "exemple": "MASTERCLASS",
+      "max": 18,
+      "requis": true,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « MASTERCLASS ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "sujet",
+      "label": "Sujet (bandeau)",
+      "exemple": "Fiscalité des PME",
+      "max": 48,
+      "requis": true,
+      "aide": "Sujet (bandeau). Exemple : « Fiscalité des PME ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "edition",
+      "label": "Édition",
+      "exemple": "2e édition",
+      "max": 36,
+      "aide": "Édition. Exemple : « 2e édition ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "theme",
+      "label": "Thème",
+      "exemple": "Déclarer ses impôts sans pénalité",
+      "max": 90,
+      "requis": true,
+      "aide": "Le thème de l'événement en une phrase. Exemple : « Déclarer ses impôts sans pénalité ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "benefice",
+      "label": "Ce que le participant gagne",
+      "exemple": "Repartez avec une méthode simple et vos modèles de déclaration.",
+      "max": 135,
+      "aide": "Ce que le participant gagne en venant. Exemple : « Repartez avec une méthode simple et vos modèles de déclaration. ». Conseillé : 21 mots environ."
+    },
+    {
+      "cle": "orateur_nom",
+      "label": "Orateur principal : nom",
+      "exemple": "Nom Prénom",
+      "max": 42,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître. Exemple : « Nom Prénom ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "orateur_fonction",
+      "label": "Orateur principal : fonction",
+      "exemple": "Expert-comptable",
+      "max": 60,
+      "aide": "Orateur principal : fonction. Exemple : « Expert-comptable ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "invite_nom",
+      "label": "Invité spécial : nom",
+      "exemple": "Nom Prénom",
+      "max": 42,
+      "aide": "Le nom tel qu'il doit apparaître. Exemple : « Nom Prénom ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "invite_fonction",
+      "label": "Invité spécial : fonction",
+      "exemple": "Inspecteur des impôts",
+      "max": 60,
+      "aide": "Invité spécial : fonction. Exemple : « Inspecteur des impôts ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "date",
+      "label": "Jour et date",
+      "exemple": "Samedi 19 décembre 2026",
+      "max": 45,
+      "requis": true,
+      "aide": "La date telle qu'elle doit apparaître, par exemple « Samedi 12 avril ». Exemple : « Samedi 19 décembre 2026 ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "horaires",
+      "label": "Horaires",
+      "exemple": "9 h – 13 h",
+      "max": 30,
+      "aide": "Les horaires, par exemple 9 h – 13 h. Exemple : « 9 h – 13 h ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "Salle de conférence, Niamey",
+      "max": 68,
+      "requis": true,
+      "aide": "L'endroit : quartier, salle ou repère connu. Exemple : « Salle de conférence, Niamey ». Conseillé : 10 mots environ."
+    },
+    {
+      "cle": "prix",
+      "label": "Participation",
+      "exemple": "10 000 FCFA",
+      "max": 30,
+      "aide": "Le montant avec la devise, par exemple 5 000 F ou 25 000 FCFA. Exemple : « 10 000 FCFA ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Numéro de réservation",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "organisateurs",
+      "label": "Organisateurs",
+      "exemple": "Votre structure",
+      "max": 60,
+      "aide": "Les organisateurs, séparés par une virgule. Exemple : « Votre structure ». Conseillé : 9 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "orateur_photo",
+      "label": "Photo de l'orateur principal",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "invite_photo",
+      "label": "Photo de l'invité spécial",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "fond_photo",
+      "label": "Photo du lieu (fond)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "L'événement",
+      "champs": [
+        "mot_titre",
+        "sujet",
+        "edition"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Le thème",
+      "champs": [
+        "theme",
+        "benefice"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les intervenants",
+      "champs": [
+        "orateur_nom",
+        "orateur_fonction",
+        "invite_nom",
+        "invite_fonction"
+      ],
+      "photos": [
+        "orateur_photo",
+        "invite_photo"
+      ]
+    },
+    {
+      "titre": "Infos pratiques",
+      "champs": [
+        "date",
+        "horaires",
+        "lieu",
+        "prix"
+      ],
+      "photos": [
+        "fond_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "organisateurs"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ],
+  "domaine": "Formations et événements pro"
+}

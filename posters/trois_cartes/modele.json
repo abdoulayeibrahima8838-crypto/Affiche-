@@ -1,0 +1,174 @@
+{
+  "id": "trois_cartes",
+  "nom": "Services – trois cartes photo",
+  "categorie": "service",
+  "domaine": "Beauté et cosmétiques",
+  "description": "Spa, institut, clinique, salle de sport ou tout service qui présente 3 prestations avec une photo chacune : grand portrait, titre élégant et coordonnées.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Anton",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#3A3532",
+    "accent": "#F2B544"
+  },
+  "champs": [
+    {
+      "cle": "titre_script",
+      "label": "Titre en écriture",
+      "exemple": "Luxe",
+      "max": 18,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Luxe ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Institut",
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Institut ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "Beauté",
+      "max": 18,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Beauté ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "carte_1_titre",
+      "label": "Carte 1 : titre",
+      "exemple": "Maquillage",
+      "max": 27,
+      "requis": true,
+      "aide": "Le titre de la carte, en 1 à 3 mots. Exemple : « Maquillage ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "carte_1_texte",
+      "label": "Carte 1 : texte",
+      "exemple": "Mariage, soirée, shooting photo",
+      "max": 90,
+      "aide": "Une phrase courte qui détaille. Exemple : « Mariage, soirée, shooting photo ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "carte_2_titre",
+      "label": "Carte 2 : titre",
+      "exemple": "Soins du visage",
+      "max": 27,
+      "requis": true,
+      "aide": "Le titre de la carte, en 1 à 3 mots. Exemple : « Soins du visage ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "carte_2_texte",
+      "label": "Carte 2 : texte",
+      "exemple": "Nettoyage, gommage et hydratation",
+      "max": 90,
+      "aide": "Une phrase courte qui détaille. Exemple : « Nettoyage, gommage et hydratation ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "carte_3_titre",
+      "label": "Carte 3 : titre",
+      "exemple": "Massage",
+      "max": 27,
+      "requis": true,
+      "aide": "Le titre de la carte, en 1 à 3 mots. Exemple : « Massage ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "carte_3_texte",
+      "label": "Carte 3 : texte",
+      "exemple": "Détente et bien-être en cabine",
+      "max": 90,
+      "aide": "Une phrase courte qui détaille. Exemple : « Détente et bien-être en cabine ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@votreinstitut.com",
+      "max": 51,
+      "aide": "Adresse e-mail ou site web. Exemple : « contact@votreinstitut.com ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 51,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 8 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Grand portrait",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "photo_1",
+      "label": "Photo carte 1",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_2",
+      "label": "Photo carte 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo carte 3",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_script",
+        "titre_1",
+        "titre_2"
+      ],
+      "photos": [
+        "portrait_photo"
+      ]
+    },
+    {
+      "titre": "Les 3 cartes",
+      "champs": [
+        "carte_1_titre",
+        "carte_1_texte",
+        "carte_2_titre",
+        "carte_2_texte",
+        "carte_3_titre",
+        "carte_3_texte"
+      ],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "email",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "mai_outils",
+  "nom": "Fête du travail – outils et casque",
+  "categorie": "evenement",
+  "domaine": "Fêtes et vœux",
+  "description": "Vœux pour la fête du travail (1er mai) ou une journée professionnelle, au format statut WhatsApp : titre fort, date sur un bandeau, message et outils du métier.",
+  "largeur": 1080,
+  "hauteur": 1920,
+  "polices": [
+    "Archivo Black",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2B2B2B",
+    "accent": "#FFC21A"
+  },
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Petit titre",
+      "exemple": "Bonne fête du",
+      "max": 33,
+      "aide": "Le petit texte au-dessus du titre : le type d'événement ou d'annonce. Exemple : « Bonne fête du ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Travail",
+      "max": 15,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Travail ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "date_mot",
+      "label": "Date (bandeau rouge)",
+      "exemple": "1er",
+      "max": 8,
+      "requis": true,
+      "aide": "Date (bandeau rouge). Exemple : « 1er ». Conseillé : 1 mot."
+    },
+    {
+      "cle": "date_suite",
+      "label": "Date (suite)",
+      "exemple": "mai 2027",
+      "max": 24,
+      "requis": true,
+      "aide": "Date (suite). Exemple : « mai 2027 ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "phrase",
+      "label": "Phrase",
+      "exemple": "Célébrons ensemble !",
+      "max": 45,
+      "aide": "Phrase. Exemple : « Célébrons ensemble ! ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "message",
+      "label": "Message",
+      "exemple": "À tous les travailleurs : que votre courage et votre engagement soient reconnus. Bonne fête du travail !",
+      "max": 270,
+      "aide": "Votre message en une ou deux phrases simples. Exemple : « À tous les travailleurs : que votre courage et votre engagement soient reconnus. Bonne fête du travail ! ». Conseillé : 42 mots environ."
+    },
+    {
+      "cle": "signature",
+      "label": "Signature (entreprise)",
+      "exemple": "Votre entreprise",
+      "max": 45,
+      "requis": true,
+      "aide": "Signature (entreprise). Exemple : « Votre entreprise ». Conseillé : 7 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "outils_photo",
+      "label": "Outils ou casque de votre métier (fond uni)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre_1",
+        "date_mot",
+        "date_suite"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Le message",
+      "champs": [
+        "phrase",
+        "message"
+      ],
+      "photos": [
+        "outils_photo"
+      ]
+    },
+    {
+      "titre": "Signature",
+      "champs": [
+        "signature"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

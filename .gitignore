@@ -1,0 +1,5 @@
+static/generated/
+__pycache__/
+.env
+static/ortlocal/
+donnees/

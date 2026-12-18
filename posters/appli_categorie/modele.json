@@ -1,0 +1,107 @@
+{
+  "id": "appli_categorie",
+  "nom": "Application – rayon et photo d'ambiance",
+  "categorie": "boutique",
+  "domaine": "Applications et numérique",
+  "description": "Mettre en avant un rayon de votre boutique ou application : photo d'ambiance, titre en relief sur 2 lignes avec trait ondulé, texte dans un cadre, vague de couleur, téléphone avec la capture du rayon et boutons de téléchargement.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2D5BD0",
+    "accent": "#5C8BFF"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "RENTRÉE",
+      "max": 10,
+      "aide": "Exemple : « RENTRÉE ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "SCOLAIRE",
+      "max": 10,
+      "aide": "Exemple : « SCOLAIRE ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Texte (mots en gras entre *astérisques*)",
+      "exemple": "Cahiers, sacs, uniformes : trouvez tout pour vos enfants *sans faire la queue au marché*.",
+      "max": 150,
+      "aide": "Exemple : « Cahiers, sacs, uniformes : trouvez tout pour vos enfants *sans faire la queue au marché*. ». Conseillé : 23 mots environ."
+    },
+    {
+      "cle": "magasins",
+      "label": "Texte au-dessus des boutons de téléchargement",
+      "exemple": "Disponible dès maintenant !",
+      "max": 40,
+      "aide": "Exemple : « Disponible dès maintenant ! ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "store_1",
+      "label": "Bouton 1",
+      "exemple": "App Store",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « App Store ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "store_2",
+      "label": "Bouton 2",
+      "exemple": "Google Play",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « Google Play ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "badge",
+      "label": "Petit badge (ex. Fait au Niger)",
+      "exemple": "Fait au Niger",
+      "max": 16,
+      "aide": "Exemple : « Fait au Niger ». Conseillé : 2 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "fond",
+      "label": "Photo d'ambiance (en haut)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "capture",
+      "label": "Capture d'écran de l'application ou du site",
+      "detourer": false,
+      "aide": "Capture d'écran prise sur le téléphone : elle est placée dans le téléphone de l'affiche."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le rayon",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "texte"
+      ],
+      "photos": [
+        "fond",
+        "capture"
+      ]
+    },
+    {
+      "titre": "Téléchargement",
+      "champs": [
+        "magasins",
+        "store_1",
+        "store_2",
+        "badge"
+      ],
+      "photos": []
+    }
+  ]
+}

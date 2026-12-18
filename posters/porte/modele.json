@@ -1,0 +1,142 @@
+{
+  "id": "porte",
+  "nom": "École – porte entrouverte",
+  "categorie": "evenement",
+  "domaine": "Écoles",
+  "description": "Retour en classe, rentrée ou reprise après les vacances : une porte qui s'ouvre sur le ciel, des élèves qui passent la tête, une note punaisée avec le message.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Lilita One",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#0E4A3C",
+    "accent": "#F0B323"
+  },
+  "champs": [
+    {
+      "cle": "badge_1",
+      "label": "Badge, mot 1",
+      "exemple": "Bon",
+      "max": 15,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « Bon ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "badge_2",
+      "label": "Badge, mot 2",
+      "exemple": "retour !",
+      "max": 15,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « retour ! ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "C'est la",
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « C'est la ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "rentrée !",
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « rentrée ! ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "message",
+      "label": "Message",
+      "exemple": "Nos portes sont ouvertes : élèves et enseignants se retrouvent pour une nouvelle année pleine de réussites.",
+      "max": 195,
+      "aide": "Votre message en une ou deux phrases simples. Exemple : « Nos portes sont ouvertes : élèves et enseignants se retrouvent pour une nouvelle année pleine de réussites. ». Conseillé : 30 mots environ."
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'école",
+      "exemple": "Groupe scolaire Votre École",
+      "max": 54,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître sur l'affiche. Exemple : « Groupe scolaire Votre École ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Réseau social",
+      "exemple": "@votreecole",
+      "max": 42,
+      "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @votreecole ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "+227 96 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 96 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 66,
+      "requis": true,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 10 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "eleves_photo",
+      "label": "Élèves qui passent la tête (accord des parents)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Écusson de l'école (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le message",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "message",
+        "badge_1",
+        "badge_2"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les élèves",
+      "champs": [],
+      "photos": [
+        "eleves_photo"
+      ]
+    },
+    {
+      "titre": "Votre école",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "id": "main_objet",
+  "nom": "Produit – main qui le présente",
+  "categorie": "service",
+  "description": "Mettre en avant un produit qu'on tient en main (carte, téléphone, flacon, ticket) : titre sur 3 lignes, 3 avantages encadrés, fond clair flouté et bande de contact arrondie.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "CARTE",
+      "max": 14,
+      "aide": "Exemple : « CARTE ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "FIDÉLITÉ",
+      "max": 14,
+      "aide": "Exemple : « FIDÉLITÉ ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "",
+      "max": 14,
+      "aide": "Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Cumulez des points à chaque achat et profitez de remises.",
+      "max": 80,
+      "aide": "Exemple : « Cumulez des points à chaque achat et profitez de remises. ». Conseillé : 12 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "avantage_1",
+      "label": "Avantage 1",
+      "exemple": "Points à chaque achat",
+      "max": 44,
+      "aide": "Un avantage. Une précision entre parenthèses s'écrit en petit. Exemple : « Points à chaque achat ». Conseillé : 7 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "avantage_2",
+      "label": "Avantage 2",
+      "exemple": "Remises réservées",
+      "max": 44,
+      "aide": "Un avantage. Une précision entre parenthèses s'écrit en petit. Exemple : « Remises réservées ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "avantage_3",
+      "label": "Avantage 3",
+      "exemple": "Pour tous (particuliers et entreprises)",
+      "max": 44,
+      "aide": "Un avantage. Une précision entre parenthèses s'écrit en petit. Exemple : « Pour tous (particuliers et entreprises) ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, Quartier",
+      "max": 40,
+      "aide": "Quartier et ville, ou un repère connu. Exemple : « Niamey, Quartier ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "partenaire_texte",
+      "label": "Badge partenaire",
+      "exemple": "Partenaire *agréé* de la marque",
+      "max": 60,
+      "aide": "Une courte mention de partenariat. Les *mots entre astérisques* sont mis en couleur. Laissez vide pour ne pas afficher de badge. Exemple : « Partenaire *agréé* de la marque ». Conseillé : 9 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "main",
+      "label": "Main qui tient le produit",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "fond",
+      "label": "Photo du lieu en fond (sera floutée)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "partenaire_logo",
+      "label": "Logo du partenaire (si vous êtes autorisé à l'utiliser)",
+      "detourer": false,
+      "aide": "Le logo de la marque que vous distribuez, seulement si vous avez son accord. Laissez vide sinon."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le produit",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "sous_titre"
+      ],
+      "photos": [
+        "logo",
+        "main",
+        "fond"
+      ]
+    },
+    {
+      "titre": "Les avantages",
+      "champs": [
+        "avantage_1",
+        "avantage_2",
+        "avantage_3"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "adresse",
+        "partenaire_texte"
+      ],
+      "photos": [
+        "partenaire_logo"
+      ]
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1200px; }
+#affiche { position: relative; width: 1080px; height: 1200px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fff; color: #fff; }
+{{ k.css_commun() }}
+.haut { position: absolute; left: 0; top: 0; width: 1080px; height: 640px; background: radial-gradient(ellipse at 60% 40%, #fff, #eef1f6 70%); }
+.haut .ph { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(16px); opacity: .45; }
+.bulle { position: absolute; border-radius: 50%; background: color-mix(in srgb, var(--p) 14%, #fff); filter: blur(3px); }
+.logo-img { right: 60px; top: 70px; width: 170px; height: 74px; background-position: right center; }
+.ruban { position: absolute; left: 0; top: 190px; width: 330px; height: 52px; border-radius: 0 26px 26px 0; background: var(--a); padding-left: 76px; font-size: 42px; line-height: 52px; font-weight: 500; white-space: nowrap; }
+.titre { position: absolute; left: 72px; width: 430px; height: 78px; font-weight: 800; font-size: 66px; line-height: 78px; color: var(--p); white-space: nowrap; letter-spacing: -.02em; text-shadow: 3px 4px 0 rgba(0,0,0,.16); }
+.p1 { position: absolute; left: 40px; top: 120px; width: 520px; height: 520px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.p2 { position: absolute; left: 520px; top: 70px; width: 520px; height: 570px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(-8px 10px 18px rgba(0,0,0,.18)); }
+.texte { position: absolute; left: 396px; top: 370px; width: 420px; height: 96px; background: color-mix(in srgb, var(--p) 72%, transparent); padding: 10px 18px; font-size: 17px; line-height: 1.35; }
+.bloc { position: absolute; left: 0; top: 590px; width: 1080px; height: 500px; background: var(--p); }
+.vague { position: absolute; left: -40px; top: 1010px; width: 1160px; height: 240px; background: #fff; border-radius: 50% 50% 0 0 / 60px 60px 0 0; }
+.onglet { position: absolute; left: 72px; top: 570px; width: 260px; height: 44px; border-radius: 22px; background: var(--a); font-size: 25px; line-height: 44px; text-align: center; white-space: nowrap; padding: 0 16px; }
+.prog { position: absolute; left: 72px; top: 640px; width: 560px; display: flex; flex-direction: column; gap: 14px; }
+.prog div { flex: none; display: flex; gap: 18px; align-items: flex-start; line-height: 1.2; }
+.prog i { flex: none; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: -3px 0 0 var(--a); margin-top: .4em; }
+.infos { position: absolute; left: 650px; top: 560px; width: 360px; height: 330px; background: rgba(255,255,255,.55); padding: 28px 24px; color: var(--p); }
+.infos .d { display: flex; gap: 14px; }
+.infos .d svg { flex: none; width: 60px; height: 60px; }
+.infos .d div { flex: 1; min-width: 0; }
+.infos .d span { display: block; height: 34px; line-height: 34px; font-size: 24px; white-space: nowrap; }
+.infos .d span:first-child { font-size: 27px; }
+.infos hr { border: 0; height: 2px; background: #fff; margin: 22px 30px; }
+.infos .pr { display: block; height: 40px; line-height: 40px; font-size: 26px; white-space: nowrap; }
+.boite { position: absolute; top: 965px; height: 76px; border-radius: 16px; background: var(--a); box-shadow: 0 16px 24px rgba(0,0,0,.14); color: #fff; font-size: 20px; line-height: 1.25; padding: 10px 22px; display: flex; align-items: center; }
+.boite .et { position: absolute; left: 70px; top: -15px; height: 30px; padding: 0 18px; border-radius: 15px; background: color-mix(in srgb, var(--a) 70%, #fff); font-size: 15px; line-height: 30px; }
+.pied { position: absolute; top: 1090px; height: 80px; display: flex; align-items: center; gap: 14px; color: var(--p); }
+.pied .bul { flex: none; width: 66px; height: 66px; border-radius: 50% 50% 50% 10%; background: var(--a); display: flex; align-items: center; justify-content: center; }
+.pied .bul svg { width: 34px; height: 34px; }
+.pied small { display: block; font-size: 21px; line-height: 28px; white-space: nowrap; }
+.pied b { display: block; font-size: 28px; line-height: 36px; white-space: nowrap; height: 36px; font-weight: 500; }
+.pied b b { display: inline; font-weight: 800; }
+.mid { position: absolute; left: 420px; top: 1100px; width: 240px; height: 60px; font-size: 15px; color: #444; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.mid span { display: flex; align-items: center; gap: 6px; white-space: nowrap; height: 22px; }
+.mid svg { width: 18px; height: 18px; flex: none; }
+.adr { position: absolute; left: 700px; right: 50px; top: 1084px; height: 92px; display: flex; gap: 10px; align-items: center; color: var(--p); }
+.adr svg { flex: none; width: 44px; height: 56px; }
+.adr span { flex: 1; font-size: 26px; line-height: 1.15; max-height: 92px; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="haut">{% if p.fond %}<div class="ph" style="background-image:url('{{ p.fond }}')"></div>{% endif %}
+    <div class="bulle" style="left:470px;top:110px;width:170px;height:170px"></div><div class="bulle" style="left:250px;top:250px;width:120px;height:120px"></div><div class="bulle" style="left:900px;top:380px;width:150px;height:150px"></div></div>
+  {{ ic.photo(p.personne_1, 'p1', '', apercu, silhouette) }}
+  {{ ic.photo(p.personne_2, 'p2', '', apercu, silhouette) }}
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  <div class="ruban"><span class="fit">{{ t.ruban }}</span></div>
+  <div class="titre fit" style="top:252px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="titre fit" style="top:326px">{{ t.titre_2 }}</div>{% endif %}
+  {% if t.texte %}<div class="texte fit">{{ t.texte }}</div>{% endif %}
+  <div class="bloc"></div>
+  <div class="vague"></div>
+  {% if t.etiquette_programme %}<div class="onglet fit">{{ t.etiquette_programme }}</div>{% endif %}
+  {% set items = [] %}{% for i in liste('prog_', 6) %}{% if t['prog_' ~ i] %}{% set _ = items.append(t['prog_' ~ i]) %}{% endif %}{% endfor %}
+  {% set fs = 29 if items|length <= 5 else (26 if items|length <= 6 else 23) %}
+  <div class="prog">{% for it in items %}<div class="l{{ loop.index }}" style="font-size:{{ fs }}px"><i></i><span>{{ it }}</span></div>{% endfor %}</div>
+  <div class="infos">
+    <div class="d">{{ ev.cal(c.accent) }}<div><span class="fit">{{ ev.gras(t.dates) }}</span>{% if t.heure %}<span class="fit">{{ t.heure }}</span>{% endif %}{% if t.jours %}<span class="fit">{{ t.jours }}</span>{% endif %}</div></div>
+    {% if t.prix_1 or t.prix_2 %}<hr>{% endif %}
+    {% if t.prix_1 %}<span class="pr fit">{{ ev.gras(t.prix_1) }}</span>{% endif %}
+    {% if t.prix_2 %}<span class="pr fit">{{ ev.gras(t.prix_2) }}</span>{% endif %}
+  </div>
+  {% if t.places %}<div class="boite fit" style="left:72px;width:330px">{{ t.places }}</div>{% endif %}
+  {% if t.avantages %}<div class="boite" style="left:540px;width:470px">{% if t.etiquette_avantages %}<span class="et">{{ t.etiquette_avantages }}</span>{% endif %}<span class="fit" style="max-height:52px">{{ t.avantages }}</span></div>{% endif %}
+  <div class="pied" style="left:72px;width:330px"><span class="bul">{{ ic.tel('#fff') }}</span><div style="min-width:0;flex:1"><small class="fit">{{ t.inscription }}</small><b class="fit">{{ t.telephone }}</b></div></div>
+  {% if t.reseaux or t.site %}<div class="mid">{% if t.reseaux %}<span>{{ ev.reseau(c.principale) }}<span class="fit">{{ t.reseaux }}</span></span>{% endif %}{% if t.site %}<span>{{ ic.web(c.principale) }}<span class="fit">{{ t.site }}</span></span>{% endif %}</div>{% endif %}
+  <div class="adr"><svg viewBox="0 0 24 28"><path d="M12 27s9-9.6 9-16.5a9 9 0 0 0-18 0C3 17.4 12 27 12 27z" fill="{{ c.accent }}"/><circle cx="12" cy="10.5" r="3.4" fill="#fff"/></svg><span class="fit">{{ ev.gras(t.adresse) }}</span></div>
+</div>
+</body></html>

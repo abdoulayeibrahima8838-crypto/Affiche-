@@ -1,0 +1,93 @@
+{
+  "id": "tuto_etape",
+  "nom": "Application – étape d'un tutoriel",
+  "categorie": "service",
+  "domaine": "Applications et numérique",
+  "description": "Expliquer votre application étape par étape (série de publications) : numéro, titre avec mots en couleur, explication, capture d'écran dans un téléphone, zoom sur un bouton et logo.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#1E5BD8",
+    "accent": "#1E5BD8"
+  },
+  "champs": [
+    {
+      "cle": "numero",
+      "label": "Numéro de l'étape",
+      "exemple": "3",
+      "max": 2,
+      "aide": "Exemple : « 3 ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre",
+      "label": "Titre (mots en couleur entre *astérisques*)",
+      "exemple": "Choisissez *votre mode de paiement* avant de *valider*",
+      "max": 70,
+      "aide": "Exemple : « Choisissez *votre mode de paiement* avant de *valider* ». Conseillé : 11 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "texte",
+      "label": "Explication (mots en gras entre *astérisques*)",
+      "exemple": "Après avoir rempli votre adresse, sélectionnez *Mobile Money ou espèces* puis confirmez la commande.",
+      "max": 160,
+      "aide": "Exemple : « Après avoir rempli votre adresse, sélectionnez *Mobile Money ou espèces* puis confirmez la commande. ». Conseillé : 25 mots environ."
+    },
+    {
+      "cle": "zoom_texte",
+      "label": "Texte sous l'image zoomée",
+      "exemple": "Le bouton *Paiement* se trouve en bas de l'écran du panier",
+      "max": 90,
+      "aide": "Exemple : « Le bouton *Paiement* se trouve en bas de l'écran du panier ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "marque",
+      "label": "Nom de l'application",
+      "exemple": "MonAppli",
+      "max": 18,
+      "aide": "Exemple : « MonAppli ». Conseillé : 3 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "capture",
+      "label": "Capture d'écran de l'application ou du site",
+      "detourer": false,
+      "aide": "Capture d'écran prise sur le téléphone : elle est placée dans le téléphone de l'affiche."
+    },
+    {
+      "cle": "zoom",
+      "label": "Image zoomée (bouton, icône…)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "L'étape",
+      "champs": [
+        "numero",
+        "titre",
+        "texte",
+        "zoom_texte",
+        "marque"
+      ],
+      "photos": [
+        "capture",
+        "zoom",
+        "logo"
+      ]
+    }
+  ]
+}

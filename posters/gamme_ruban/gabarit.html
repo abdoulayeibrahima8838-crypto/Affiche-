@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/ondes.html" as o %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --f: color-mix(in srgb, {{ c.principale }} 78%, #000); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fff; color: #111; }
+{{ k.css_commun() }}
+.logo-img { left: 110px; top: 105px; width: 300px; height: 110px; background-position: left center; }
+.tiret { position: absolute; height: 4px; background: var(--p); border-radius: 2px; }
+.ruban { position: absolute; left: 118px; top: 240px; width: 520px; height: 160px; background: linear-gradient(100deg, var(--p), color-mix(in srgb, var(--p) 85%, #fff)); clip-path: polygon(0 12%, 100% 0, 97% 100%, 3% 92%); box-shadow: 0 18px 30px rgba(0,0,0,.18); }
+.queue { position: absolute; left: 150px; top: 380px; width: 0; height: 0; border-left: 12px solid transparent; border-right: 40px solid transparent; border-top: 46px solid var(--f); }
+.t1 { position: absolute; left: 172px; top: 262px; width: 430px; height: 62px; color: #fff; font-weight: 500; font-size: 54px; line-height: 62px; white-space: nowrap; letter-spacing: -.02em; }
+.t2 { position: absolute; left: 172px; top: 322px; width: 440px; height: 64px; color: #fff; font-weight: 800; font-size: 56px; line-height: 64px; white-space: nowrap; letter-spacing: -.03em; text-transform: uppercase; }
+.visuel { position: absolute; left: 560px; top: 70px; width: 470px; height: 360px; background-size: contain; background-repeat: no-repeat; background-position: center; filter: drop-shadow(0 20px 22px rgba(0,0,0,.22)); }
+.rang { position: absolute; left: 80px; right: 80px; display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
+.prod { flex: 0 1 205px; height: 170px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 10px 12px rgba(0,0,0,.18)); }
+.valeurs { left: 80px; right: 80px; top: 820px; height: 56px; }
+.valeurs .v { font-size: 33px; color: var(--p); }
+.valeurs .v svg { width: 34px; height: 34px; }
+.bande { position: absolute; left: 0; right: 0; top: 905px; bottom: 0; background: var(--p); }
+.contact { position: absolute; left: 100px; top: 945px; width: 520px; height: 100px; display: flex; align-items: center; gap: 24px; color: #fff; }
+.contact .rond { flex: none; width: 76px; height: 76px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+.contact .rond svg { width: 36px; height: 36px; }
+.contact .tx { flex: 1; min-width: 0; }
+.contact .a { height: 40px; font-size: 30px; font-weight: 400; white-space: nowrap; }
+.contact .n { height: 46px; font-size: 38px; font-weight: 800; white-space: nowrap; }
+.partenaire { right: 60px; top: 925px; width: 330px; height: 132px; border-radius: 0; }
+</style></head>
+<body>
+<div id="affiche">
+  {{ o.ondes(0.035, 520, True) }}
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  <div class="tiret" style="left:300px;top:215px;width:230px"></div><div class="tiret" style="left:560px;top:212px;width:180px"></div>
+  <div class="tiret" style="left:118px;top:228px;width:20px"></div>
+  <div class="ruban"></div><div class="queue"></div>
+  <div class="tiret" style="left:250px;top:418px;width:150px"></div><div class="tiret" style="left:420px;top:422px;width:230px"></div>
+  <div class="t1 fit">{{ t.titre_1 }}</div>
+  <div class="t2 fit">{{ t.titre_2 }}</div>
+  {{ k.image(p.visuel, 'visuel', '', apercu) }}
+
+  {% set produits = [] %}{% for i in range(1, 9) %}{% if p['produit_' ~ i] %}{% set _ = produits.append(p['produit_' ~ i]) %}{% endif %}{% endfor %}
+  {% if not produits and apercu %}{% set vides = 7 %}{% else %}{% set vides = 0 %}{% endif %}
+  {% set n = produits|length if produits else vides %}
+  {% set haut = 4 if n > 4 else n %}
+  <div class="rang" style="top:{{ 440 if n > 4 else 520 }}px">
+    {% for i in range(haut) %}{% if produits %}<div class="prod" style="background-image:url('{{ produits[i] }}')"></div>{% else %}{{ k.objet_vide('prod') }}{% endif %}{% endfor %}
+  </div>
+  {% if n > 4 %}<div class="rang" style="top:625px">
+    {% for i in range(4, n) %}{% if produits %}<div class="prod" style="background-image:url('{{ produits[i] }}')"></div>{% else %}{{ k.objet_vide('prod') }}{% endif %}{% endfor %}
+  </div>{% endif %}
+
+  {{ k.valeurs(t) }}
+
+  <div class="bande"></div>
+  <div class="contact">
+    <span class="rond"><svg viewBox="0 0 24 24" fill="#111"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
+    <div class="tx"><div class="a fit">{{ t.adresse }}</div><div class="n fit">{{ t.telephone }}</div></div>
+  </div>
+  {{ k.partenaire(t.partenaire_texte, p.partenaire_logo) }}
+</div>
+</body></html>

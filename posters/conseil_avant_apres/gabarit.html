@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; color: var(--a); background: linear-gradient(135deg, #f6f6f4, #ebebe8); }
+{{ k.css_commun() }}
+.plus { position: absolute; inset: 0; opacity: .5; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath d='M45 37v16M37 45h16' stroke='%23c9c9c4' stroke-width='1.6'/%3E%3C/svg%3E"); background-position: -45px -45px; }
+.prog { position: absolute; left: 90px; top: 118px; display: flex; gap: 8px; }
+.prog i { width: 56px; height: 8px; background: var(--a); }
+.prog i:last-child { background: var(--p); }
+.logo-img { right: 80px; top: 86px; width: 110px; height: 80px; background-position: right center; }
+.num { position: absolute; left: 76px; top: 170px; width: 270px; height: 210px; font-family: 'Montserrat'; font-weight: 900; font-size: 210px; line-height: 210px; color: var(--p); letter-spacing: -.04em; white-space: nowrap; }
+.etq { position: absolute; left: 362px; top: 172px; height: 38px; padding: 0 24px; background: var(--a); color: #fff; font-weight: 600; font-size: 20px; line-height: 38px; transform: skewX(-14deg); white-space: nowrap; }
+.etq span { display: inline-block; transform: skewX(14deg); }
+.t1, .t2 { position: absolute; left: 358px; width: 660px; height: 80px; font-family: 'Montserrat'; font-size: 70px; line-height: 80px; white-space: nowrap; letter-spacing: -.03em; }
+.t1 { top: 216px; font-weight: 500; }
+.t2 { top: 286px; font-weight: 700; color: var(--p); }
+.texte { position: absolute; left: 90px; top: 380px; width: 650px; height: 92px; font-size: 28px; line-height: 1.4; color: #444; font-weight: 300; }
+.lab { position: absolute; top: 498px; height: 38px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 27px; white-space: nowrap; }
+.lab i { flex: none; width: 36px; height: 36px; border-radius: 5px; display: flex; align-items: center; justify-content: center; }
+.lab svg { width: 22px; height: 22px; }
+.tel { position: absolute; left: 190px; top: 556px; width: 250px; height: 504px; border-radius: 44px; border: 11px solid #1b1b1b; background: #fff; overflow: hidden; box-shadow: 0 30px 40px rgba(0,0,0,.12); }
+.tel .ph, .carte .ph { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.tel .ile { position: absolute; left: 50%; top: 12px; width: 70px; height: 20px; margin-left: -35px; border-radius: 10px; background: #1b1b1b; }
+.vide { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, #f1f1ef 0 46px, #fff 46px 92px); }
+.bulle { position: absolute; left: 336px; top: 612px; width: 190px; height: 48px; background: var(--p); color: #fff; border-radius: 6px; box-shadow: 0 10px 18px rgba(0,0,0,.18); font-weight: 600; font-size: 21px; line-height: 48px; text-align: center; white-space: nowrap; padding: 0 12px; }
+.carte { position: absolute; left: 565px; top: 556px; width: 400px; height: 504px; background: #fff; border-radius: 16px; box-shadow: 0 30px 50px rgba(0,0,0,.08); overflow: hidden; }
+.bandeau { position: absolute; left: 222px; top: 1084px; width: 636px; height: 62px; background: var(--a); display: flex; align-items: center; gap: 18px; padding: 0 18px 0 10px; color: #fff; font-size: 25px; }
+.bandeau i { flex: none; width: 44px; height: 44px; background: var(--p); display: flex; align-items: center; justify-content: center; }
+.bandeau i svg { width: 24px; height: 24px; }
+.bandeau span { flex: 1; height: 62px; line-height: 62px; white-space: nowrap; min-width: 0; }
+.auteur { position: absolute; left: 90px; top: 1190px; width: 500px; height: 40px; font-family: 'Montserrat'; font-weight: 700; font-size: 31px; line-height: 40px; white-space: nowrap; }
+.metier { position: absolute; left: 90px; top: 1232px; width: 500px; height: 30px; font-size: 20px; line-height: 30px; color: #777; white-space: nowrap; }
+.page { position: absolute; right: 165px; top: 1210px; width: 160px; height: 40px; text-align: right; font-family: 'Montserrat'; font-weight: 700; font-size: 26px; line-height: 40px; white-space: nowrap; }
+.fleche { position: absolute; right: 90px; top: 1192px; width: 64px; height: 64px; background: var(--p); display: flex; align-items: center; justify-content: center; }
+.fleche svg { width: 36px; height: 36px; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="plus"></div>
+  <div class="prog"><i></i><i></i><i></i><i></i><i></i></div>
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  <div class="num fit">{{ t.numero }}</div>
+  {% if t.etiquette %}<div class="etq"><span>{{ t.etiquette }}</span></div>{% endif %}
+  <div class="t1 fit">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="t2 fit">{{ t.titre_2 }}</div>{% endif %}
+  {% if t.texte %}<div class="texte fit">{{ t.texte }}</div>{% endif %}
+  <div class="lab" style="left:255px"><i style="background:var(--p)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></i>{{ t.avant }}</div>
+  <div class="lab" style="left:705px"><i style="background:var(--a)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></i>{{ t.apres }}</div>
+  <div class="tel">{% if p.image_avant %}<div class="ph" style="background-image:url('{{ p.image_avant }}')"></div>{% else %}<div class="vide"></div>{% endif %}<div class="ile"></div></div>
+  {% if t.bulle %}<div class="bulle"><span class="fit">{{ t.bulle }}</span></div>{% endif %}
+  <div class="carte">{% if p.image_apres %}<div class="ph" style="background-image:url('{{ p.image_apres }}')"></div>{% else %}<div class="vide" style="background:repeating-linear-gradient(0deg,#fff 0 60px,#f6f6f4 60px 120px)"></div>{% endif %}</div>
+  <div class="bandeau"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></i><span class="fit">{{ t.conseil }}</span></div>
+  {% if t.auteur %}<div class="auteur fit">{{ t.auteur }}</div>{% endif %}
+  {% if t.metier %}<div class="metier fit">{{ t.metier }}</div>{% endif %}
+  {% if t.page %}<div class="page fit">{{ t.page }}</div>{% endif %}
+  <div class="fleche"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+</div>
+</body></html>

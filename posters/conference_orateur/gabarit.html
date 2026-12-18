@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --r: #B30C0C; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--p) 80%, #3b6bff), color-mix(in srgb, var(--p) 60%, #000) 90%); }
+{{ k.css_commun() }}
+.grille { position: absolute; inset: 0; opacity: .16; background-image: linear-gradient(#7fb0ff 1.5px, transparent 1.5px), linear-gradient(90deg, #7fb0ff 1.5px, transparent 1.5px); background-size: 108px 108px; -webkit-mask-image: radial-gradient(ellipse at 55% 45%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at 55% 45%, #000 30%, transparent 75%); }
+.logo-img { right: 70px; top: 80px; width: 220px; height: 60px; background-position: right center; }
+.t { position: absolute; left: 120px; right: 120px; height: 104px; text-align: center; font-family: 'Montserrat'; font-weight: 800; font-size: 100px; line-height: 104px; color: var(--a); letter-spacing: -.04em; white-space: nowrap; }
+.q { position: absolute; left: 160px; right: 160px; top: 320px; height: 130px; text-align: center; font-size: 52px; line-height: 1.22; letter-spacing: -.02em; }
+.personne { position: absolute; left: 400px; top: 380px; width: 680px; height: 700px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.date { position: absolute; left: 72px; top: 494px; width: 332px; height: 284px; border-radius: 30px; background: var(--r); padding: 30px 30px 0; }
+.date .j { position: absolute; left: 46px; top: 30px; width: 130px; height: 120px; font-family: 'Montserrat'; font-weight: 900; font-style: italic; font-size: 120px; line-height: 120px; color: var(--a); letter-spacing: -.06em; white-space: nowrap; }
+.date .m { position: absolute; left: 190px; top: 40px; width: 120px; height: 40px; border-radius: 6px; background: #fff; color: #222; font-size: 25px; line-height: 40px; text-align: center; white-space: nowrap; padding: 0 8px; }
+.date .a { position: absolute; left: 190px; top: 86px; width: 130px; height: 54px; font-family: 'Montserrat'; font-weight: 800; font-size: 46px; line-height: 54px; white-space: nowrap; }
+.date hr { position: absolute; left: 46px; right: 46px; top: 162px; border: 0; height: 1px; background: rgba(255,255,255,.5); }
+.date .h { position: absolute; left: 28px; right: 20px; top: 176px; height: 96px; display: flex; align-items: center; gap: 14px; }
+.date .h svg { flex: none; width: 48px; height: 48px; }
+.date .h span.fit { flex: 1; font-size: 36px; line-height: 1.15; max-height: 96px; }
+.orateur { position: absolute; left: 72px; top: 794px; width: 332px; height: 100px; border-radius: 16px; background: #fff; text-align: center; padding: 8px 14px; }
+.orateur small { display: block; height: 34px; color: #222; font-size: 27px; line-height: 34px; white-space: nowrap; }
+.orateur b { display: block; height: 46px; color: var(--r); font-family: 'Montserrat'; font-weight: 800; font-size: 38px; line-height: 46px; letter-spacing: -.03em; white-space: nowrap; }
+.lieu { position: absolute; left: 72px; top: 906px; width: 350px; height: 140px; display: flex; gap: 16px; align-items: center; }
+.lieu svg { flex: none; width: 54px; height: 54px; }
+.lieu span.fit { flex: 1; font-style: italic; font-size: 26px; line-height: 1.15; text-transform: uppercase; max-height: 124px; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="grille"></div>
+  {% if p.logo %}<div class="logo-img" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+  {{ ic.photo(p.personne, 'personne', '', apercu, silhouette) }}
+  <div class="t fit" style="top:150px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="t fit" style="top:236px">{{ t.titre_2 }}</div>{% endif %}
+  {% if t.question %}<div class="q fit" style="top:{{ 334 if t.titre_2 else 260 }}px">{{ t.question }}</div>{% endif %}
+  <div class="date"><span class="j fit">{{ t.jour }}</span><span class="m fit">{{ t.mois }}</span>{% if t.annee %}<span class="a fit">{{ t.annee }}</span>{% endif %}<hr>
+    <div class="h">{{ ev.horloge(c.accent) }}<span class="fit">{{ ev.gras(t.heure) }}</span></div></div>
+  <div class="orateur"><small class="fit">{{ t.orateur_label }}</small><b class="fit">{{ t.orateur }}</b></div>
+  <div class="lieu">{{ ic.pin(c.accent) }}<span class="fit">{{ t.lieu }}</span></div>
+</div>
+</body></html>

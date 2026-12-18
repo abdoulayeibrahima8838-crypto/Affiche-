@@ -1,0 +1,179 @@
+{
+  "id": "food",
+  "nom": "Promo restaurant – gros plan",
+  "categorie": "boutique",
+  "domaine": "Restauration et alimentation",
+  "description": "Promotion d'un restaurant, d'un snack ou d'un produit alimentaire : un plat ou un produit à prix réduit (nouveau prix et ancien prix), avec une photo appétissante.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Archivo Black",
+    "Caveat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#F28C00",
+    "accent": "#1E9E3A"
+  },
+  "champs": [
+    {
+      "cle": "restaurant",
+      "label": "Nom du restaurant",
+      "exemple": "Votre restaurant",
+      "max": 36,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître. Exemple : « Votre restaurant ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "mot_manuscrit",
+      "label": "Mot manuscrit",
+      "exemple": "Spécial",
+      "max": 18,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « Spécial ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "mot_1",
+      "label": "Mot géant 1",
+      "exemple": "PROMO",
+      "max": 12,
+      "requis": true,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « PROMO ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "liaison",
+      "label": "Mot de liaison",
+      "exemple": "du",
+      "max": 12,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « du ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "mot_2",
+      "label": "Mot géant 2",
+      "exemple": "WEEK-END",
+      "max": 14,
+      "requis": true,
+      "aide": "Un seul mot, affiché en très grand. Exemple : « WEEK-END ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "produit",
+      "label": "Produit",
+      "exemple": "Le menu burger",
+      "max": 39,
+      "requis": true,
+      "aide": "Un produit ou une catégorie de produits que vous vendez. Exemple : « Le menu burger ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "nouveau_prix",
+      "label": "Nouveau prix",
+      "exemple": "2 500 FCFA",
+      "max": 18,
+      "requis": true,
+      "aide": "Le prix en promotion, avec la devise. Exemple : « 2 500 FCFA ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "ancien_prix",
+      "label": "Ancien prix",
+      "exemple": "3 500 FCFA",
+      "max": 18,
+      "aide": "L'ancien prix, plus élevé que le nouveau. Exemple : « 3 500 FCFA ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "duree",
+      "label": "Durée de l'offre",
+      "exemple": "Samedi et dimanche seulement",
+      "max": 51,
+      "aide": "Jusqu'à quand l'offre est valable. Exemple : « Samedi et dimanche seulement ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse ou repère",
+      "exemple": "Face au grand marché, Niamey",
+      "max": 69,
+      "requis": true,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Face au grand marché, Niamey ». Conseillé : 11 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "gros_plan_photo",
+      "label": "Gros plan : quelqu'un qui savoure le plat",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "produit_photo",
+      "label": "Le produit seul",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produit_photo_2",
+      "label": "Le produit, 2e vue",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Votre restaurant",
+      "champs": [
+        "restaurant"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le titre",
+      "champs": [
+        "mot_manuscrit",
+        "mot_1",
+        "liaison",
+        "mot_2"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "L'offre",
+      "champs": [
+        "produit",
+        "nouveau_prix",
+        "ancien_prix",
+        "duree"
+      ],
+      "photos": [
+        "produit_photo",
+        "produit_photo_2"
+      ]
+    },
+    {
+      "titre": "La photo",
+      "champs": [],
+      "photos": [
+        "gros_plan_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

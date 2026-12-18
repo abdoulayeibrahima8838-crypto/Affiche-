@@ -1,0 +1,249 @@
+{
+  "id": "evenement_cercle",
+  "nom": "Événement – « J'y serai » et pass",
+  "categorie": "evenement",
+  "domaine": "Fêtes et vœux",
+  "description": "Inviter à une soirée, un gala ou une journée : grand titre jaune, portrait de l'invité dans un cercle avec « J'y serai » manuscrit, programme, dates, trois pass avec prix et contacts.",
+  "largeur": 1080,
+  "hauteur": 1120,
+  "polices": [
+    "Anton",
+    "Poppins",
+    "Great Vibes"
+  ],
+  "couleurs": {
+    "principale": "#0F3B2A",
+    "accent": "#F7E11B",
+    "accent2": "#E1141E"
+  },
+  "listes": [
+    {
+      "prefixe": "prog_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 7
+    }
+  ],
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "NUIT DES",
+      "max": 12,
+      "aide": "Exemple : « NUIT DES ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "TALENTS !",
+      "max": 12,
+      "aide": "Exemple : « TALENTS ! ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Soirée de rencontres entre jeunes entrepreneurs et artistes",
+      "max": 90,
+      "aide": "Exemple : « Soirée de rencontres entre jeunes entrepreneurs et artistes ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "manuscrit",
+      "label": "Phrase manuscrite sous le portrait",
+      "exemple": "J'y serai",
+      "max": 18,
+      "aide": "Exemple : « J'y serai ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_programme",
+      "label": "Titre du programme",
+      "exemple": "Au programme :",
+      "max": 18,
+      "aide": "Exemple : « Au programme : ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "prog_1",
+      "label": "Point du programme 1",
+      "exemple": "Accueil et jeux",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Accueil et jeux ». Conseillé : 8 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prog_2",
+      "label": "Point du programme 2",
+      "exemple": "Tournoi de pétanque",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Tournoi de pétanque ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "prog_3",
+      "label": "Point du programme 3",
+      "exemple": "Tapis rouge et dîner",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Tapis rouge et dîner ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "prog_4",
+      "label": "Point du programme 4",
+      "exemple": "Témoignages inspirants",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Témoignages inspirants ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "prog_5",
+      "label": "Point du programme 5",
+      "exemple": "Remise de prix",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Remise de prix ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "prog_6",
+      "label": "Point du programme 6",
+      "exemple": "Concert et piste de danse",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Concert et piste de danse ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "dates",
+      "label": "Dates",
+      "exemple": "14 Fév. 2027",
+      "max": 30,
+      "aide": "Exemple : « 14 Fév. 2027 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "pass_1_nom",
+      "label": "Pass 1",
+      "exemple": "Pass *Simple*",
+      "max": 18,
+      "aide": "Les *mots entre astérisques* sont en gras. Exemple : « Pass *Simple* ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "pass_1_prix",
+      "label": "Prix du pass 1",
+      "exemple": "10.000f",
+      "max": 12,
+      "aide": "Exemple : « 10.000f ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "pass_2_nom",
+      "label": "Pass 2",
+      "exemple": "Pass *Duo*",
+      "max": 18,
+      "aide": "Exemple : « Pass *Duo* ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "pass_2_prix",
+      "label": "Prix du pass 2",
+      "exemple": "18.000f",
+      "max": 12,
+      "aide": "Exemple : « 18.000f ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "pass_3_nom",
+      "label": "Pass 3",
+      "exemple": "Pass *VIP*",
+      "max": 18,
+      "aide": "Exemple : « Pass *VIP* ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "pass_3_prix",
+      "label": "Prix du pass 3",
+      "exemple": "40.000f",
+      "max": 12,
+      "aide": "Exemple : « 40.000f ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan",
+      "exemple": "Une soirée pour se rencontrer",
+      "max": 40,
+      "aide": "Exemple : « Une soirée pour se rencontrer ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "note",
+      "label": "Remarque",
+      "exemple": "*Réservation* au plus tard le 10 février",
+      "max": 70,
+      "aide": "Exemple : « *Réservation* au plus tard le 10 février ». Conseillé : 11 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "fond",
+      "label": "Photo d'ambiance en haut (salle, public)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "portrait",
+      "label": "Portrait de l'invité (dans le cercle)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "sous_titre",
+        "manuscrit"
+      ],
+      "photos": [
+        "fond",
+        "portrait",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Programme et date",
+      "champs": [
+        "titre_programme",
+        "prog_1",
+        "prog_2",
+        "prog_3",
+        "prog_4",
+        "prog_5",
+        "prog_6",
+        "dates"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Pass et contact",
+      "champs": [
+        "pass_1_nom",
+        "pass_1_prix",
+        "pass_2_nom",
+        "pass_2_prix",
+        "pass_3_nom",
+        "pass_3_prix",
+        "slogan",
+        "note",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ]
+}

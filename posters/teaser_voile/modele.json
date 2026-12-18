@@ -1,0 +1,125 @@
+{
+  "id": "teaser_voile",
+  "nom": "Bientôt – photo et voile de couleur",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Teaser « bientôt » pour une masterclass, une nouvelle édition ou un lancement : grande photo, la moitié droite voilée de votre couleur, titre en grand, mots surlignés et code QR.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1F4FB4",
+    "accent": "#EE6A2C"
+  },
+  "champs": [
+    {
+      "cle": "annonce",
+      "label": "Premier mot",
+      "exemple": "Bientôt",
+      "max": 14,
+      "aide": "Exemple : « Bientôt ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "edition",
+      "label": "Étiquette",
+      "exemple": "La 3e édition",
+      "max": 22,
+      "aide": "Exemple : « La 3e édition ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "Atelier photo",
+      "max": 26,
+      "aide": "Exemple : « Atelier photo ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "liaison",
+      "label": "Petit mot de liaison",
+      "exemple": "sur",
+      "max": 10,
+      "aide": "Exemple : « sur ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "sujet_1",
+      "label": "Sujet surligné, ligne 1",
+      "exemple": "LE PORTRAIT",
+      "max": 20,
+      "aide": "Exemple : « LE PORTRAIT ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "sujet_2",
+      "label": "Sujet surligné, ligne 2",
+      "exemple": "AU TÉLÉPHONE",
+      "max": 20,
+      "aide": "Exemple : « AU TÉLÉPHONE ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "message",
+      "label": "Message",
+      "exemple": "Dans quelques jours, préparez-vous !",
+      "max": 50,
+      "aide": "Exemple : « Dans quelques jours, préparez-vous ! ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "reseaux",
+      "label": "Réseaux sociaux",
+      "exemple": "Mon Entreprise",
+      "max": 28,
+      "aide": "Exemple : « Mon Entreprise ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site ou lien (code QR)",
+      "exemple": "monentreprise.com",
+      "max": 40,
+      "aide": "Le code QR mène à cette adresse. Exemple : « monentreprise.com ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo",
+      "label": "Grande photo (personne, lieu…)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "L'annonce",
+      "champs": [
+        "annonce",
+        "edition",
+        "titre",
+        "liaison",
+        "sujet_1",
+        "sujet_2",
+        "message"
+      ],
+      "photos": [
+        "photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "reseaux",
+        "site"
+      ],
+      "photos": []
+    }
+  ]
+}

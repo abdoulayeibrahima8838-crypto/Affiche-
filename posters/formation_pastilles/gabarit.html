@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --o: #EF9A17; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fcf9f7; color: #222; }
+{{ k.css_commun() }}
+.motif { position: absolute; left: 0; right: 0; top: 0; height: 842px; opacity: .45; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cpath d='M10 20h40v40h-20v-20M70 20h30v60M120 20h30v30h-30M10 80h60v30M90 100h60' fill='none' stroke='%23f1ebe6' stroke-width='12'/%3E%3C/svg%3E"); }
+.bas { position: absolute; left: 0; right: 0; top: 842px; bottom: 0; background: var(--p); }
+.surtitre { position: absolute; left: 160px; right: 160px; top: 116px; height: 40px; display: flex; align-items: center; justify-content: center; gap: 22px; font-size: 25px; white-space: nowrap; }
+.surtitre i { flex: none; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff 0 18%, var(--p) 20%); }
+.titre { position: absolute; left: 60px; right: 60px; top: 186px; height: 160px; text-align: center; font-weight: 800; font-size: 160px; line-height: 160px; color: var(--p); letter-spacing: -.04em; white-space: nowrap; }
+.pastille { position: absolute; left: 183px; width: 714px; top: 308px; height: 74px; border-radius: 37px 37px 37px 10px; background: var(--a); color: #fff; text-align: center; font-weight: 800; font-size: 62px; line-height: 70px; letter-spacing: -.03em; white-space: nowrap; padding: 0 30px; }
+.manus { position: absolute; left: 300px; right: 300px; top: 400px; height: 70px; text-align: center; font-family: 'Great Vibes'; font-size: 62px; line-height: 70px; color: var(--a); white-space: nowrap; }
+.pills { position: absolute; left: 110px; right: 110px; top: 470px; height: 170px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px 18px; }
+.pills span { height: 42px; padding: 0 26px 0 22px; border-radius: 21px; color: #fff; font-weight: 600; font-size: 24px; line-height: 42px; white-space: nowrap; display: flex; align-items: center; gap: 12px; }
+.pills span::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: #fff; flex: none; }
+.carte { position: absolute; left: 126px; top: 676px; width: 828px; height: 362px; border-radius: 52px; background: var(--o); }
+.places { position: absolute; left: 330px; top: 703px; width: 510px; height: 116px; border-radius: 18px; background: var(--p); color: #fff; display: flex; align-items: center; padding-left: 40px; gap: 18px; }
+.nombre { position: absolute; left: 256px; top: 690px; width: 120px; height: 150px; text-align: center; font-weight: 900; font-size: 150px; line-height: 150px; color: #fff; white-space: nowrap; }
+.places .np { flex: none; width: 165px; font-family: 'Montserrat'; font-weight: 900; font-size: 34px; line-height: 1; letter-spacing: -.03em; height: 72px; }
+.places hr { flex: none; border: 0; width: 1.5px; height: 76px; background: rgba(255,255,255,.7); }
+.places .pr { flex: 1; font-size: 19px; line-height: 1.3; height: 60px; padding-right: 20px; }
+.tirets { position: absolute; left: 195px; right: 195px; top: 852px; border-top: 2px dashed rgba(255,255,255,.85); }
+.date { position: absolute; left: 295px; width: 490px; top: 882px; height: 48px; border-radius: 24px; border: 2px solid #fff; color: #fff; font-weight: 700; font-size: 31px; line-height: 44px; text-align: center; white-space: nowrap; padding: 0 20px; }
+.heure { position: absolute; left: 300px; right: 300px; top: 944px; height: 86px; display: flex; align-items: center; justify-content: center; gap: 22px; color: #fff; font-weight: 800; font-size: 80px; white-space: nowrap; }
+.heure i { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--p); border: 4px solid #fff; display: flex; align-items: center; justify-content: center; }
+.heure i svg { width: 34px; height: 34px; }
+.ligne-t { position: absolute; top: 1122px; width: 285px; border-top: 2px dashed rgba(255,255,255,.85); }
+.org { position: absolute; left: 126px; top: 1158px; width: 420px; height: 70px; display: flex; align-items: center; gap: 14px; color: #fff; }
+.org .lg { flex: none; width: 150px; height: 64px; background-size: contain; background-repeat: no-repeat; background-position: left center; }
+.org span { flex: 1; font-weight: 600; font-size: 22px; line-height: 1.15; max-height: 60px; }
+.cond { position: absolute; right: 126px; top: 1158px; width: 420px; height: 70px; text-align: right; color: #fff; font-size: 22px; line-height: 1.3; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="motif"></div>
+  <div class="bas"></div>
+  {% if t.surtitre %}<div class="surtitre"><i></i><span class="fit">{{ t.surtitre }}</span><i style="background:radial-gradient(circle at 35% 35%,#fff 0 18%,var(--a) 20%)"></i></div>{% endif %}
+  <div class="titre fit">{{ t.titre }}</div>
+  <div class="pastille fit">{{ t.sous_titre }}</div>
+  {% if t.programme %}<div class="manus fit">{{ t.programme }}</div>{% endif %}
+  {% set items = [] %}{% for i in liste('prog_', 5) %}{% if t['prog_' ~ i] %}{% set _ = items.append(t['prog_' ~ i]) %}{% endif %}{% endfor %}
+  <div class="pills">{% for it in items %}<span class="l{{ loop.index }}" style="background:{{ 'var(--a)' if loop.index in (1, 4, 5) else 'var(--p)' }}">{{ it }}</span>{% endfor %}</div>
+  <div class="carte"></div>
+  <div class="places"><span class="np fit">{{ t.nombre_texte }}</span>{% if t.precision %}<hr><span class="pr fit">{{ t.precision }}</span>{% endif %}</div>
+  <div class="nombre fit">{{ t.nombre }}</div>
+  <div class="tirets"></div>
+  <div class="date"><span class="fit">{{ t.date }}</span></div>
+  <div class="heure"><i>{{ ev.horloge('#fff') }}</i><span class="fit">{{ t.heure }}</span></div>
+  <div class="ligne-t" style="left:126px"></div><div class="ligne-t" style="right:126px"></div>
+  <div class="org">{% if p.logo %}<div class="lg" style="background-image:url('{{ p.logo }}')"></div>{% endif %}<span class="fit">{{ t.organisateur }}</span></div>
+  {% if t.condition %}<div class="cond fit">{{ t.condition }}</div>{% endif %}
+</div>
+</body></html>

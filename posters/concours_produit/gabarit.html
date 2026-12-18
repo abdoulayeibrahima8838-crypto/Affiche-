@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --j: #FFE81A; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1300px; }
+#affiche { position: relative; width: 1080px; height: 1300px; overflow: hidden; font-family: 'Montserrat', sans-serif; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--a) 40%, var(--p)) 0%, var(--p) 55%, color-mix(in srgb, var(--p) 70%, var(--a)) 100%); }
+{{ k.css_commun() }}
+.fond { position: absolute; left: 0; right: 0; top: 0; height: 900px; background-size: cover; background-position: center top; }
+.voile { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--p) 35%, transparent) 0%, color-mix(in srgb, var(--p) 45%, transparent) 30%, var(--p) 62%, color-mix(in srgb, var(--p) 70%, var(--a)) 100%), linear-gradient(90deg, transparent 50%, color-mix(in srgb, var(--a) 30%, transparent)); }
+.ville { position: absolute; right: 50px; top: 80px; width: 290px; height: 90px; display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 30px; line-height: 1.1; }
+.ville svg { flex: none; width: 76px; height: 76px; }
+.manus { position: absolute; left: 60px; top: 40px; width: 560px; height: 190px; font-family: 'Great Vibes'; font-size: 170px; line-height: 190px; white-space: nowrap; transform: rotate(-6deg); text-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.t1 { position: absolute; left: 60px; top: 188px; width: 960px; height: 132px; font-weight: 900; font-size: 128px; line-height: 132px; white-space: nowrap; color: var(--a); -webkit-text-stroke: 3px #fff; paint-order: stroke fill; letter-spacing: -.01em; text-shadow: 0 6px 0 rgba(0,0,0,.2); }
+.t2 { position: absolute; left: 60px; top: 316px; width: 960px; height: 132px; font-weight: 900; font-size: 124px; line-height: 132px; white-space: nowrap; color: var(--j); letter-spacing: -.01em; text-shadow: 0 6px 0 rgba(0,0,0,.2); }
+.etq { position: absolute; left: 84px; top: 520px; height: 62px; max-width: 480px; background: color-mix(in srgb, var(--a) 85%, #fff); padding: 0 18px; font-weight: 800; font-size: 38px; line-height: 62px; white-space: nowrap; }
+.sujet { position: absolute; left: 84px; top: 610px; width: 470px; height: 200px; font-weight: 800; font-size: 66px; line-height: 1.05; letter-spacing: -.02em; }
+.produit { position: absolute; left: 545px; top: 540px; width: 490px; height: 600px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 26px 26px rgba(0,0,0,.4)); }
+.gain { position: absolute; left: 84px; top: 836px; width: 380px; height: 130px; border-radius: 8px; background: #fde8f2; box-shadow: 0 10px 20px rgba(0,0,0,.2); display: flex; flex-direction: column; align-items: center; padding: 26px 16px 10px; color: #1b1b3a; }
+.gain .tag { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); height: 34px; padding: 0 14px; border-radius: 6px; background: #E8193C; color: #fff; font-weight: 800; font-size: 19px; line-height: 34px; white-space: nowrap; max-width: 300px; }
+.gain .mt { height: 42px; padding: 0 14px; background: color-mix(in srgb, var(--p) 80%, #000); color: #fff; font-weight: 900; font-size: 30px; line-height: 42px; white-space: nowrap; max-width: 340px; }
+.gain small { display: block; margin-top: 6px; height: 40px; font-weight: 700; font-size: 13.5px; line-height: 1.3; text-align: center; text-transform: uppercase; }
+.cond { position: absolute; left: 84px; top: 1012px; width: 920px; height: 164px; border-radius: 22px; background: #fde8f2; color: #1b1b3a; padding: 26px 330px 18px 40px; display: flex; flex-direction: column; justify-content: space-evenly; }
+.cond .tag { position: absolute; left: 50px; top: -44px; width: 260px; height: 74px; background: #8E1243; color: #fff; padding: 6px 14px; font-weight: 800; font-size: 21px; line-height: 1.2; text-align: center; display: flex; align-items: center; justify-content: center; }
+.cond div { flex: none; display: flex; gap: 10px; align-items: flex-start; font-weight: 800; font-size: 16px; line-height: 1.25; text-transform: uppercase; }
+.cond svg { flex: none; width: 22px; height: 22px; }
+.ptag { position: absolute; left: 720px; top: 1110px; width: 230px; height: 76px; border-radius: 4px; background: linear-gradient(90deg, #F7A21B, #E8193C); color: #3a0c0c; text-align: center; padding: 8px; box-shadow: 0 10px 18px rgba(0,0,0,.25); }
+.ptag small { display: block; font-size: 17px; height: 24px; line-height: 24px; font-weight: 600; white-space: nowrap; }
+.ptag b { display: block; font-size: 27px; height: 34px; line-height: 34px; font-weight: 900; white-space: nowrap; }
+.pied { position: absolute; left: 60px; right: 60px; top: 1200px; height: 84px; display: flex; align-items: center; justify-content: center; gap: 22px; }
+.pied .r { flex: none; width: 50px; height: 50px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+.pied .r svg { width: 28px; height: 28px; }
+.pied .num { display: flex; flex-direction: column; font-size: 31px; line-height: 38px; white-space: nowrap; font-weight: 400; }
+.pied .num b { font-weight: 800; }
+.pied .sep { flex: none; width: 2px; height: 72px; background: #fff; }
+.pied .wa small { display: block; font-size: 26px; line-height: 30px; }
+.pied .wa b { display: block; font-size: 30px; line-height: 36px; font-weight: 800; white-space: nowrap; }
+</style></head>
+<body>
+<div id="affiche">
+  {% if p.fond %}<div class="fond" style="background-image:url('{{ p.fond }}')"></div>{% endif %}
+  <div class="voile"></div>
+  {% if t.ville %}<div class="ville">{{ ev.cal('#fff') }}<span class="fit" style="height:76px">{{ t.ville }}</span></div>{% endif %}
+  {% if t.mot_manuscrit %}<div class="manus fit">{{ t.mot_manuscrit }}</div>{% endif %}
+  <div class="t1 fit">{{ t.titre_1 }}</div>
+  <div class="t2 fit">{{ t.titre_2 }}</div>
+  {% if t.etiquette %}<div class="etq"><span class="fit">{{ t.etiquette }}</span></div>{% endif %}
+  <div class="sujet fit">{{ t.sujet }}</div>
+  {{ k.image(p.produit, 'produit', '', apercu, couleur='rgba(255,255,255,.2)') }}
+  <div class="gain">{% if t.prix_label %}<span class="tag fit">✔ {{ t.prix_label }}</span>{% endif %}<span class="mt fit">{{ t.prix }}</span>{% if t.prix_detail %}<small class="fit">{{ t.prix_detail }}</small>{% endif %}</div>
+  {% set items = [] %}{% for i in liste('condition_', 3) %}{% if t['condition_' ~ i] %}{% set _ = items.append(t['condition_' ~ i]) %}{% endif %}{% endfor %}
+  <div class="cond">{% if t.titre_conditions %}<span class="tag"><span class="fit" style="max-height:62px">{{ t.titre_conditions }}</span></span>{% endif %}{% for it in items %}<div class="l{{ loop.index }}">{{ ev.coche(c.principale) }}<span>{{ it }}</span></div>{% endfor %}</div>
+  {% if t.produit_prix %}<div class="ptag"><small class="fit">{{ t.produit_prix_label }}</small><b class="fit">{{ t.produit_prix }}</b></div>{% endif %}
+  <div class="pied">
+    <span class="r">{{ ic.tel(c.principale) }}</span><span class="num"><span class="fit">{{ t.telephone }}</span>{% if t.telephone_2 %}<span class="fit">{{ t.telephone_2 }}</span>{% endif %}</span>
+    {% if t.whatsapp %}<span class="sep"></span><span class="r">{{ ic.wa(c.principale) }}</span><span class="wa"><small class="fit">{{ t.whatsapp_label }}</small><b class="fit">{{ t.whatsapp }}</b></span>{% endif %}
+  </div>
+</div>
+</body></html>

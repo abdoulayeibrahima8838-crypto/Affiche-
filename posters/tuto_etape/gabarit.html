@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/ev.html" as ev %}{% import "_commun/appli.html" as ap %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; background: #fff; color: #111; }
+{{ k.css_commun() }}
+{{ ap.css() }}
+.motif { position: absolute; inset: 0 0 520px; opacity: .05; background: repeating-radial-gradient(circle at 100% 0%, transparent 0 60px, var(--p) 60px 100px); }
+.bleu { position: absolute; left: 0; right: 0; top: 558px; bottom: 0; background: var(--p); }
+.num { position: absolute; left: 102px; top: 104px; width: 64px; height: 64px; border-radius: 50%; background: var(--p); color: #fff; font-family: 'Montserrat'; font-weight: 900; font-size: 40px; line-height: 64px; text-align: center; }
+.titre { position: absolute; left: 180px; right: 100px; top: 96px; height: 130px; font-weight: 600; font-size: 52px; line-height: 1.22; letter-spacing: -.03em; }
+.titre b { color: var(--p); font-weight: 600; }
+.texte { position: absolute; left: 104px; right: 100px; top: 236px; height: 70px; font-size: 25px; line-height: 1.35; }
+.texte b { font-weight: 700; }
+.zoom { position: absolute; left: 718px; top: 660px; width: 160px; height: 130px; border-radius: 16px; background: #fff center / 70% no-repeat; box-shadow: 0 10px 20px rgba(0,0,0,.15); }
+.zoom.vide { display: flex; align-items: center; justify-content: center; }
+.zoom.vide svg { width: 70px; height: 70px; }
+.zt { position: absolute; left: 718px; top: 814px; width: 300px; height: 120px; color: #fff; font-size: 23px; line-height: 1.3; }
+.zt b { font-weight: 700; }
+.fl { position: absolute; left: 900px; top: 660px; width: 70px; height: 70px; }
+.marque { position: absolute; left: 718px; top: 950px; width: 300px; height: 50px; display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 600; font-size: 26px; white-space: nowrap; }
+.marque .lg { flex: none; width: 44px; height: 44px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="motif"></div>
+  <div class="bleu"></div>
+  <div class="num fit">{{ t.numero }}</div>
+  <div class="titre fit">{{ ev.gras(t.titre) }}</div>
+  {% if t.texte %}<div class="texte fit">{{ ev.gras(t.texte) }}</div>{% endif %}
+  {{ ap.telephone(p.capture, 'left:110px;top:400px;width:520px;height:1000px;transform:rotate(-2deg)', apercu) }}
+  {% if p.zoom %}<div class="zoom" style="background-image:url('{{ p.zoom }}')"></div>{% else %}<div class="zoom vide"><svg viewBox="0 0 24 24" fill="none" stroke="{{ c.principale }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l3 12h11l2-8H6"/></svg></div>{% endif %}
+  <svg class="fl" viewBox="0 0 70 70" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M62 6C60 34 42 52 14 58"/><path d="M24 46 12 58l16 6"/></svg>
+  {% if t.zoom_texte %}<div class="zt fit">{{ ev.gras(t.zoom_texte) }}</div>{% endif %}
+  {% if t.marque or p.logo %}<div class="marque">{% if p.logo %}<span class="lg" style="background-image:url('{{ p.logo }}')"></span>{% endif %}<span class="fit" style="flex:1">{{ t.marque }}</span></div>{% endif %}
+</div>
+</body></html>

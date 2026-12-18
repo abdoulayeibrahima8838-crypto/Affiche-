@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --n: {{ c.accent }}; }
+#affiche { background: #fff; color: var(--n); }
+.maison { position: absolute; left: 0; top: 0; width: 1080px; height: 830px; background-size: cover; background-position: center; background-color: #cfd8e3; }
+.maison::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, #fff 100%); }
+.bloc { position: absolute; left: 70px; top: 90px; width: 500px; height: 640px; border-radius: 40px; background: color-mix(in srgb, var(--p) 88%, transparent); color: #fff; padding: 40px 34px; box-shadow: 0 20px 40px rgba(0,0,0,.2); }
+.bloc b { display: block; height: 76px; font-family: 'Montserrat'; font-weight: 900; font-size: 72px; line-height: 1.02; text-transform: uppercase; white-space: nowrap; letter-spacing: -0.02em; }
+.bloc p { height: 300px; margin-top: 10px; font-family: 'Montserrat'; font-weight: 400; font-size: 58px; line-height: 1.08; }
+.perso { position: absolute; left: 520px; top: 180px; width: 560px; height: 700px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.25)); }
+.logo { position: absolute; left: 440px; top: 880px; width: 200px; height: 170px; display: flex; align-items: center; justify-content: center; }
+.logo img { max-width: 200px; max-height: 170px; }
+.marque { position: absolute; left: 90px; width: 900px; text-align: center; white-space: nowrap; }
+.nom { top: 1050px; height: 90px; font-family: 'Montserrat'; font-weight: 700; font-size: 80px; }
+.act { top: 1140px; height: 34px; font-family: 'Montserrat'; font-size: 24px; letter-spacing: .35em; text-transform: uppercase; color: #6b7b8f; }
+.info { left: 60px; width: 960px; height: 34px; font-size: 24px; color: #333; }
+.tel { left: 60px; width: 960px; top: 1290px; height: 44px; font-family: 'Montserrat'; font-weight: 800; font-size: 32px; }
+
+</style></head><body><div id="affiche">
+<div class="maison" {% if p.maison_photo %}style="background-image:url('{{ p.maison_photo }}')"{% endif %}></div>
+{{ ic.photo(p.personne_photo,'perso contain','',apercu,silhouette) }}
+<div class="bloc">{% for i in range(1,5) %}{% if t['verbe_' ~ i] %}<b class="fit">{{ t['verbe_' ~ i] }}</b>{% endif %}{% endfor %}<p class="fit">{{ t.suite }}</p></div>
+{% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
+<div class="marque nom fit" style="{% if not p.logo %}top:930px{% endif %}">{{ t.nom }}</div>
+{% if t.activite %}<div class="marque act fit" style="{% if not p.logo %}top:1030px{% endif %}">{{ t.activite }}</div>{% endif %}
+{% if t.adresse %}<div class="marque info fit" style="top:1200px">{{ t.adresse }}</div>{% endif %}
+{% if t.email %}<div class="marque info fit" style="top:1240px">{{ t.email }}</div>{% endif %}
+<div class="marque tel fit">{{ t.telephone }}</div>
+</div></body></html>

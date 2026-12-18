@@ -1,0 +1,157 @@
+{
+  "id": "comparaison_deux",
+  "nom": "Comparaison – « ce qu'il dit / ce qu'il veut »",
+  "categorie": "service",
+  "domaine": "Applications et numérique",
+  "description": "Publication humoristique ou pédagogique en deux colonnes : deux titres, une bulle de discussion, deux photos de la même personne (contente / perplexe) et une barre de contact.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Lilita One",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2A55D8",
+    "accent": "#F26B1D"
+  },
+  "champs": [
+    {
+      "cle": "titre_gauche",
+      "label": "Titre de gauche",
+      "exemple": "Ce que le client demande",
+      "max": 30,
+      "aide": "Exemple : « Ce que le client demande ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_droite",
+      "label": "Titre de droite",
+      "exemple": "Ce qu'il attend vraiment",
+      "max": 30,
+      "aide": "Exemple : « Ce qu'il attend vraiment ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "qui",
+      "label": "Qui parle",
+      "exemple": "Client",
+      "max": 14,
+      "aide": "Exemple : « Client ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "bulle",
+      "label": "Bulle de discussion",
+      "exemple": "Fais un petit logo simple, rien de compliqué.",
+      "max": 70,
+      "aide": "Exemple : « Fais un petit logo simple, rien de compliqué. ». Conseillé : 11 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "bulle_2",
+      "label": "Petite note à droite (facultatif)",
+      "exemple": "Et un peu comme celui-là…",
+      "max": 30,
+      "aide": "Exemple : « Et un peu comme celui-là… ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "marque",
+      "label": "Nom de la marque",
+      "exemple": "MON AGENCE",
+      "max": 18,
+      "aide": "Exemple : « MON AGENCE ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "marque_slogan",
+      "label": "Slogan sous le nom",
+      "exemple": "VOTRE PARTENAIRE DIGITAL",
+      "max": 30,
+      "aide": "Exemple : « VOTRE PARTENAIRE DIGITAL ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@monentreprise.com",
+      "max": 40,
+      "aide": "Exemple : « contact@monentreprise.com ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site web",
+      "exemple": "www.monentreprise.com",
+      "max": 40,
+      "aide": "Exemple : « www.monentreprise.com ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "lien",
+      "label": "Lien du code QR",
+      "exemple": "monappli.com",
+      "max": 40,
+      "aide": "Le code QR mène à cette adresse. Laissez vide pour le retirer. Exemple : « monappli.com ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne_1",
+      "label": "Photo de gauche (contente)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "personne_2",
+      "label": "Photo de droite (perplexe)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "fond_droite",
+      "label": "Image derrière la photo de droite (facultatif)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Les deux colonnes",
+      "champs": [
+        "titre_gauche",
+        "titre_droite",
+        "qui",
+        "bulle",
+        "bulle_2"
+      ],
+      "photos": [
+        "personne_1",
+        "personne_2",
+        "fond_droite"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "marque",
+        "marque_slogan",
+        "email",
+        "site",
+        "telephone",
+        "lien"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --r: {{ c.principale }}; --rose: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #111; background: var(--rose); }
+.fit { overflow: hidden; min-width: 0; }
+.salle { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(12px); }
+.voile { position: absolute; inset: 0; background: color-mix(in srgb, var(--rose) 72%, transparent); }
+.rayons { position: absolute; left: -200px; top: -300px; width: 1500px; height: 1500px; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.22) 0 5deg, transparent 5deg 15deg); -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 62%); mask-image: radial-gradient(circle, #000 0%, transparent 62%); }
+.halo { position: absolute; left: 600px; top: 330px; width: 480px; height: 560px; border-radius: 50%; background: #fff; filter: blur(70px); opacity: .85; }
+.devise { position: absolute; left: 80px; top: 44px; width: 920px; height: 90px; text-align: center; font-family: 'Montserrat'; font-weight: 900; font-size: 32px; line-height: 1.35; text-transform: uppercase; letter-spacing: .04em; }
+.logo { position: absolute; left: 50px; top: 160px; width: 220px; height: 170px; border-radius: 26px; background: #fff; box-shadow: 0 14px 30px rgba(120,0,10,.18); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.logo img { max-width: 190px; max-height: 140px; }
+.valeur { position: absolute; left: 30px; top: 330px; width: 600px; height: 190px; padding: 0 20px; font-family: 'Great Vibes'; font-size: 150px; line-height: 1.2; color: #111; -webkit-text-stroke: 8px #fff; paint-order: stroke fill; white-space: nowrap; }
+.fleche { position: absolute; left: 300px; top: 500px; width: 240px; height: 110px; fill: none; stroke: var(--r); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.reveil { position: absolute; left: 50px; top: 620px; width: 140px; height: 150px; }
+.titre { position: absolute; left: 210px; width: 430px; height: 84px; font-family: 'Montserrat'; font-weight: 900; font-size: 72px; line-height: 1.12; color: var(--r); white-space: nowrap; text-shadow: 0 4px 10px rgba(120,0,10,.18); }
+.msg { position: absolute; left: 60px; top: 840px; width: 580px; height: 200px; font-family: 'Montserrat'; font-weight: 800; font-size: 32px; line-height: 1.45; }
+.msg .pastille { display: inline-block; margin-left: 6px; padding: 4px 22px; border-radius: 999px; background: var(--r); color: #fff; font-style: italic; font-weight: 900; box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--r); white-space: nowrap; }
+.personne { position: absolute; left: 560px; top: 230px; width: 520px; height: 870px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent); mask-image: linear-gradient(180deg, #000 80%, transparent); }
+.rouge { position: absolute; left: 0; top: 1100px; width: 1080px; height: 96px; background: var(--r); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0 50px; font-family: 'Montserrat'; font-weight: 800; font-size: 30px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.gris { position: absolute; left: 0; top: 1196px; width: 1080px; height: 154px; background: #E6E8EA; display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; padding: 0 50px; gap: 30px; }
+.gris div { display: flex; align-items: center; gap: 14px; min-width: 0; font-size: 26px; font-weight: 700; line-height: 1.3; }
+.gris svg { flex: none; width: 42px; height: 42px; fill: none; stroke: var(--r); stroke-width: 2.2; }
+.gris span { max-height: 110px; }
+</style></head>
+<body>
+<div id="affiche">
+  {% if p.salle_photo %}<div class="salle" style="background-image:url('{{ p.salle_photo }}')"></div>{% endif %}
+  <div class="voile"></div>
+  <div class="rayons"></div>
+  <div class="halo"></div>
+  {% if t.devise %}<div class="devise fit">{{ t.devise }}</div>{% endif %}
+  {% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
+  {% if p.personne_photo or apercu %}<div class="personne" style="background-image:url('{{ p.personne_photo or silhouette }}'){% if not p.personne_photo %};opacity:.6;filter:brightness(.7){% endif %}"></div>{% endif %}
+  <div class="valeur fit">{{ t.mot_valeur }}</div>
+  <svg class="fleche" viewBox="0 0 240 110"><path d="M10 20 C 60 100, 160 100, 210 50"/><path d="M180 40 214 46 206 80"/></svg>
+  <svg class="reveil" viewBox="0 0 140 150" aria-hidden="true"><circle cx="30" cy="24" r="18" fill="var(--r)"/><circle cx="110" cy="24" r="18" fill="var(--r)"/><circle cx="70" cy="82" r="58" fill="var(--r)"/><circle cx="70" cy="82" r="44" fill="#fff"/><path d="M70 50v32l18 12" stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M34 136l12-16M106 136l-12-16" stroke="var(--r)" stroke-width="10" stroke-linecap="round"/><g font-family="Montserrat" font-weight="800" font-size="13" fill="#111" text-anchor="middle"><text x="70" y="50">12</text><text x="104" y="87">3</text><text x="70" y="124">6</text><text x="36" y="87">9</text></g></svg>
+  <div class="titre fit" style="top:{{ 650 if t.titre_2 else 690 }}px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="titre fit" style="top:732px">{{ t.titre_2 }}</div>{% endif %}
+  <div class="msg fit">{{ t.message }} <span class="pastille">{{ t.mois }}</span></div>
+  <div class="rouge"><span class="fit">{{ t.adresse }}</span></div>
+  <div class="gris">
+    {% if t.whatsapp %}<div><svg viewBox="0 0 24 24"><path d="M3 21l1.6-5A9 9 0 1 1 8 19.4z"/><path d="M9 9c0 3 3 6 6 6l1.5-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg><span class="fit">{{ t.whatsapp }}</span></div>{% else %}<div></div>{% endif %}
+    {% if t.telephone %}<div><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="fit">{{ t.telephone }}{% if t.telephone_2 %} · {{ t.telephone_2 }}{% endif %}</span></div>{% endif %}
+  </div>
+</div>
+</body></html>

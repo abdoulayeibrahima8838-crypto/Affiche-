@@ -1,0 +1,213 @@
+{
+  "id": "promo_carte_objet",
+  "nom": "Promo – carte d'offre et objet",
+  "categorie": "boutique",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Promotion sur un service ou un matériel : titre en trois lignes sur fond sombre flouté, carte blanche avec la liste de l'offre, badge de réduction, grand objet détouré et bouton de commande.",
+  "largeur": 1080,
+  "hauteur": 1200,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#1E40A8",
+    "accent": "#EE4A1C"
+  },
+  "listes": [
+    {
+      "prefixe": "offre_",
+      "suffixes": [
+        ""
+      ],
+      "base": 5,
+      "max": 6
+    }
+  ],
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne fine",
+      "exemple": "Promo",
+      "max": 14,
+      "aide": "Exemple : « Promo ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne grasse 1",
+      "exemple": "Pack mariage",
+      "max": 18,
+      "aide": "Exemple : « Pack mariage ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne grasse 2",
+      "exemple": "photo et vidéo",
+      "max": 20,
+      "aide": "Exemple : « photo et vidéo ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Gardez le meilleur de votre grand jour.",
+      "max": 60,
+      "aide": "Exemple : « Gardez le meilleur de votre grand jour. ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan sous le logo",
+      "exemple": "Vos souvenirs en grand",
+      "max": 30,
+      "aide": "Exemple : « Vos souvenirs en grand ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "titre_offre",
+      "label": "Titre de l'offre",
+      "exemple": "L'offre comprend :",
+      "max": 22,
+      "aide": "Exemple : « L'offre comprend : ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "offre_1",
+      "label": "Élément de l'offre 1",
+      "exemple": "Reportage photo complet",
+      "max": 36,
+      "aide": "Une ligne courte. Exemple : « Reportage photo complet ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "offre_2",
+      "label": "Élément de l'offre 2",
+      "exemple": "Film de la cérémonie",
+      "max": 36,
+      "aide": "Une ligne courte. Exemple : « Film de la cérémonie ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "offre_3",
+      "label": "Élément de l'offre 3",
+      "exemple": "Album imprimé",
+      "max": 36,
+      "aide": "Une ligne courte. Exemple : « Album imprimé ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "offre_4",
+      "label": "Élément de l'offre 4",
+      "exemple": "Clip souvenir d'une minute",
+      "max": 36,
+      "aide": "Une ligne courte. Exemple : « Clip souvenir d'une minute ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "offre_5",
+      "label": "Élément de l'offre 5",
+      "exemple": "Et plus selon vos envies",
+      "max": 36,
+      "aide": "Une ligne courte. Exemple : « Et plus selon vos envies ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "reduction",
+      "label": "Badge de réduction",
+      "exemple": "-20%",
+      "max": 8,
+      "aide": "Exemple : « -20% ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "commande",
+      "label": "Texte du bouton",
+      "exemple": "Réservez ici",
+      "max": 16,
+      "aide": "Exemple : « Réservez ici ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "validite",
+      "label": "Durée de l'offre",
+      "exemple": "Offre valable jusqu'au 31 mars",
+      "max": 44,
+      "aide": "Exemple : « Offre valable jusqu'au 31 mars ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site web",
+      "exemple": "www.monentreprise.com",
+      "max": 34,
+      "aide": "Exemple : « www.monentreprise.com ». Conseillé : 5 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    },
+    {
+      "cle": "objet",
+      "label": "Objet principal (détouré)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "objet_2",
+      "label": "Petit objet en bas à gauche (facultatif)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "fond",
+      "label": "Photo de fond floutée (facultatif)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "sous_titre",
+        "slogan"
+      ],
+      "photos": [
+        "logo",
+        "objet",
+        "objet_2",
+        "fond"
+      ]
+    },
+    {
+      "titre": "L'offre",
+      "champs": [
+        "titre_offre",
+        "offre_1",
+        "offre_2",
+        "offre_3",
+        "offre_4",
+        "offre_5",
+        "reduction"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Commander",
+      "champs": [
+        "commande",
+        "telephone",
+        "validite",
+        "site"
+      ],
+      "photos": []
+    }
+  ]
+}

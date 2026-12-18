@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+#affiche { background: var(--p); color: #fff; }
+.deco { position: absolute; }
+.dots { position: absolute; width: 140px; height: 80px; background-image: radial-gradient(rgba(255,255,255,.5) 3px, transparent 3.5px); background-size: 22px 22px; }
+.bloc { position: absolute; background: var(--a); }
+.marque { position: absolute; left: 240px; top: 50px; width: 600px; height: 70px; display: flex; align-items: center; justify-content: center; gap: 14px; font-family: 'Montserrat'; font-weight: 800; font-size: 32px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.marque img { max-height: 64px; max-width: 120px; }
+.photo { position: absolute; left: 160px; top: 170px; width: 760px; height: 500px; background-size: cover; background-position: center; background-color: #555; filter: grayscale(1) contrast(1.05); }
+.coin { position: absolute; width: 60px; height: 60px; border-color: #fff; border-style: solid; }
+.sur { position: absolute; left: 140px; top: 720px; width: 800px; height: 54px; text-align: center; font-family: 'Montserrat'; font-weight: 500; font-size: 42px; color: var(--a); white-space: nowrap; }
+.t1 { position: absolute; left: 100px; top: 786px; width: 880px; height: 110px; text-align: center; font-family: 'Montserrat'; font-weight: 800; font-size: 104px; text-transform: uppercase; white-space: nowrap; }
+.t2 { position: absolute; left: 100px; top: 892px; width: 880px; height: 86px; text-align: center; font-family: 'Montserrat'; font-weight: 500; font-size: 78px; white-space: nowrap; }
+.offre { position: absolute; left: 290px; top: 1000px; width: 500px; height: 70px; background: var(--a); color: var(--p); display: flex; align-items: center; justify-content: center; font-family: 'Montserrat'; font-weight: 800; font-size: 44px; text-transform: uppercase; white-space: nowrap; padding: 0 20px; }
+.info { position: absolute; left: 140px; width: 800px; height: 44px; text-align: center; font-size: 32px; white-space: nowrap; }
+.social { position: absolute; left: 240px; top: 1250px; width: 600px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 28px; white-space: nowrap; }
+.social svg { flex: none; width: 34px; height: 34px; }
+
+</style></head><body><div id="affiche">
+<div class="bloc" style="left:100px;top:110px;width:200px;height:300px"></div>
+<div class="bloc" style="left:780px;top:540px;width:200px;height:180px"></div>
+<div class="bloc" style="left:960px;top:40px;width:120px;height:110px"></div>
+<div class="bloc" style="left:0;top:1200px;width:130px;height:150px"></div>
+<div class="dots" style="left:880px;top:70px"></div><div class="dots" style="left:40px;top:1210px"></div><div class="dots" style="left:880px;top:1230px"></div>
+<svg class="deco" style="left:20px;top:820px;width:110px;height:220px" viewBox="0 0 110 220" fill="none" stroke="#fff" stroke-width="3" opacity=".6"><path d="M10 10a100 100 0 0 1 0 200M30 40a70 70 0 0 1 0 140M50 70a40 40 0 0 1 0 80"/></svg>
+<svg class="deco" style="left:880px;top:960px;width:160px;height:160px" viewBox="0 0 160 160" fill="none" stroke="#fff" stroke-width="3" opacity=".6"><path d="M20 140a60 60 0 0 1 120 0M45 140a35 35 0 0 1 70 0"/></svg>
+<div class="marque">{% if p.logo %}<img src="{{ p.logo }}">{% endif %}<span class="fit">{{ t.marque }}</span></div>
+<div class="photo" {% if p.photo %}style="background-image:url('{{ p.photo }}')"{% endif %}></div>
+<div class="coin" style="left:140px;top:150px;border-width:4px 0 0 4px"></div><div class="coin" style="left:880px;top:630px;border-width:0 4px 4px 0"></div>
+{% if t.surtitre %}<div class="sur fit">{{ t.surtitre }}</div>{% endif %}
+<div class="t1 fit">{{ t.titre_1 }}</div>
+{% if t.titre_2 %}<div class="t2 fit">{{ t.titre_2 }}</div>{% endif %}
+<div class="offre"><span class="fit">{{ t.offre }}</span></div>
+{% if t.date %}<div class="info fit" style="top:1100px">{{ t.date }}</div>{% endif %}
+{% if t.lieu %}<div class="info fit" style="top:1150px;color:var(--a)">{{ t.lieu }}</div>{% endif %}
+{% if t.reseau %}<div class="social">{{ ic.insta() }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}
+</div></body></html>

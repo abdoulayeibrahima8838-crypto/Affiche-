@@ -1,0 +1,180 @@
+{
+  "id": "celebration_cercle",
+  "nom": "Célébration – groupe en cercle",
+  "categorie": "evenement",
+  "domaine": "Institutions et ONG",
+  "description": "Journée d'honneur, culte, cérémonie ou assemblée : grand titre en dégradé, ruban, thème, texte d'invitation, photo de groupe dans un grand cercle, barre date / heure / lieu.",
+  "largeur": 1080,
+  "hauteur": 1260,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E8740E",
+    "accent": "#7A0F1C"
+  },
+  "champs": [
+    {
+      "cle": "organisation",
+      "label": "Organisation",
+      "exemple": "ASSOCIATION DES JEUNES DU QUARTIER",
+      "max": 40,
+      "aide": "Exemple : « ASSOCIATION DES JEUNES DU QUARTIER ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "badge",
+      "label": "Badge",
+      "exemple": "VENEZ !",
+      "max": 10,
+      "aide": "Exemple : « VENEZ ! ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "JOURNÉE",
+      "max": 12,
+      "aide": "Exemple : « JOURNÉE ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "DES BÉNÉVOLES",
+      "max": 16,
+      "aide": "Exemple : « DES BÉNÉVOLES ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "2027",
+      "max": 12,
+      "aide": "Exemple : « 2027 ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "ruban",
+      "label": "Ruban",
+      "exemple": "Grande cérémonie de remerciements",
+      "max": 50,
+      "aide": "Exemple : « Grande cérémonie de remerciements ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "theme_label",
+      "label": "Étiquette verticale",
+      "exemple": "THÈME",
+      "max": 8,
+      "aide": "Exemple : « THÈME ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "theme",
+      "label": "Thème",
+      "exemple": "Servir sans compter",
+      "max": 40,
+      "aide": "Exemple : « Servir sans compter ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "reference",
+      "label": "Référence ou sous-thème",
+      "exemple": "Merci pour votre engagement",
+      "max": 40,
+      "aide": "Exemple : « Merci pour votre engagement ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Texte d'invitation",
+      "exemple": "Venons remercier ensemble celles et ceux qui donnent leur temps toute l'année pour notre quartier.",
+      "max": 160,
+      "aide": "Exemple : « Venons remercier ensemble celles et ceux qui donnent leur temps toute l'année pour notre quartier. ». Conseillé : 25 mots environ."
+    },
+    {
+      "cle": "cercle_texte",
+      "label": "Texte dans le cercle",
+      "exemple": "MERCI !",
+      "max": 20,
+      "aide": "Exemple : « MERCI ! ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "date",
+      "label": "Date",
+      "exemple": "DIMANCHE 7 mars 2027",
+      "max": 30,
+      "aide": "Exemple : « DIMANCHE 7 mars 2027 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "heure",
+      "label": "Heure",
+      "exemple": "9:00",
+      "max": 8,
+      "aide": "Exemple : « 9:00 ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "Maison des jeunes",
+      "max": 30,
+      "aide": "Exemple : « Maison des jeunes ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "pied",
+      "label": "Pied de page",
+      "exemple": "Organisé par le bureau de l'association",
+      "max": 50,
+      "aide": "Exemple : « Organisé par le bureau de l'association ». Conseillé : 8 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "groupe",
+      "label": "Photo de groupe (vue d'en haut ou en cercle)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "organisation",
+        "badge",
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "ruban"
+      ],
+      "photos": [
+        "logo",
+        "groupe"
+      ]
+    },
+    {
+      "titre": "Thème et texte",
+      "champs": [
+        "theme_label",
+        "theme",
+        "reference",
+        "texte",
+        "cercle_texte"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Date et lieu",
+      "champs": [
+        "date",
+        "heure",
+        "lieu",
+        "pied"
+      ],
+      "photos": []
+    }
+  ]
+}

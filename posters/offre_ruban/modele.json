@@ -1,0 +1,177 @@
+{
+  "id": "offre_ruban",
+  "nom": "Service – offre limitée et ruban",
+  "categorie": "service",
+  "domaine": "Beauté et cosmétiques",
+  "description": "Salon, institut, clinique ou tout service qui annonce une offre limitée : titre en écriture, ruban « Offre limitée », carte de services cochés et grand portrait.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Great Vibes",
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#7A1F12",
+    "accent": "#F2B705"
+  },
+  "champs": [
+    {
+      "cle": "titre_script",
+      "label": "Titre en écriture",
+      "exemple": "Beauté",
+      "max": 21,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Beauté ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "Salon",
+      "max": 15,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Salon ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "offre",
+      "label": "Texte du ruban",
+      "exemple": "Offre limitée",
+      "max": 33,
+      "requis": true,
+      "aide": "Texte du ruban. Exemple : « Offre limitée ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Profitez de -20 % sur tous nos soins jusqu'au 31 décembre. Places limitées, réservez vite.",
+      "max": 195,
+      "aide": "Une ou deux phrases qui présentent votre offre. Exemple : « Profitez de -20 % sur tous nos soins jusqu'au 31 décembre. Places limitées, réservez vite. ». Conseillé : 30 mots environ."
+    },
+    {
+      "cle": "services_titre",
+      "label": "Titre de la carte",
+      "exemple": "Services",
+      "max": 24,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Services ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "service_1",
+      "label": "Service 1",
+      "exemple": "Soins du visage",
+      "max": 36,
+      "requis": true,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Soins du visage ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_2",
+      "label": "Service 2",
+      "exemple": "Manucure",
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Manucure ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_3",
+      "label": "Service 3",
+      "exemple": "Pédicure",
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Pédicure ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_4",
+      "label": "Service 4",
+      "exemple": "Maquillage",
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Maquillage ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_5",
+      "label": "Service 5",
+      "exemple": "Épilation",
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Épilation ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_6",
+      "label": "Service 6",
+      "exemple": "Et plus encore",
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Et plus encore ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@votresalon.com",
+      "max": 51,
+      "aide": "Adresse e-mail ou site web. Exemple : « contact@votresalon.com ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 54,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 8 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Portrait souriant",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_script",
+        "titre",
+        "offre",
+        "texte"
+      ],
+      "photos": [
+        "portrait_photo"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "services_titre",
+        "service_1",
+        "service_2",
+        "service_3",
+        "service_4",
+        "service_5",
+        "service_6"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "email",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ],
+  "listes": [
+    {
+      "prefixe": "service_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 10
+    }
+  ]
+}

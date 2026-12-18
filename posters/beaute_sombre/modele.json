@@ -1,0 +1,188 @@
+{
+  "id": "beaute_sombre",
+  "nom": "Beauté – fond sombre et produits",
+  "categorie": "boutique",
+  "domaine": "Beauté et cosmétiques",
+  "description": "Salon de coiffure, vente de mèches, perruques ou cosmétiques : fond sombre, portrait à droite, liste « Nous offrons » et produits en premier plan.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E81CC6",
+    "accent": "#7A0F6B"
+  },
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Petit titre",
+      "exemple": "Salon de",
+      "max": 21,
+      "aide": "Le petit texte au-dessus du titre : le type d'événement ou d'annonce. Exemple : « Salon de ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "Beauté",
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Beauté ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "liste_titre",
+      "label": "Titre de la liste",
+      "exemple": "Nous offrons :",
+      "max": 30,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Nous offrons : ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "offre_1",
+      "label": "Offre 1",
+      "exemple": "Mèches et cheveux naturels",
+      "max": 54,
+      "requis": true,
+      "aide": "Une offre ou un service, en quelques mots. Exemple : « Mèches et cheveux naturels ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "offre_2",
+      "label": "Offre 2",
+      "exemple": "Pose de perruques",
+      "max": 54,
+      "aide": "Une offre ou un service, en quelques mots. Exemple : « Pose de perruques ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "offre_3",
+      "label": "Offre 3",
+      "exemple": "Accessoires de coiffure",
+      "max": 54,
+      "aide": "Une offre ou un service, en quelques mots. Exemple : « Accessoires de coiffure ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "offre_4",
+      "label": "Offre 4",
+      "exemple": "Produits capillaires",
+      "max": 54,
+      "aide": "Une offre ou un service, en quelques mots. Exemple : « Produits capillaires ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "offre_5",
+      "label": "Offre 5",
+      "exemple": "Défrisage et soins",
+      "max": 54,
+      "aide": "Une offre ou un service, en quelques mots. Exemple : « Défrisage et soins ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "offre_6",
+      "label": "Offre 6",
+      "exemple": "",
+      "max": 54,
+      "aide": "Une offre ou un service, en quelques mots. Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "Contactez-nous",
+      "max": 27,
+      "aide": "L'action à faire : « Réservez », « Appelez », « Inscrivez-vous »…. Exemple : « Contactez-nous ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "nom",
+      "label": "Nom du salon",
+      "exemple": "Salon Belle Vue",
+      "max": 42,
+      "requis": true,
+      "aide": "Le nom tel qu'il doit apparaître sur l'affiche. Exemple : « Salon Belle Vue ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 54,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Portrait (grand, à droite)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produits_photo",
+      "label": "Vos produits (fond uni)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "photo_2",
+      "label": "Deuxième photo (coiffure)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre"
+      ],
+      "photos": [
+        "portrait_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Vos offres",
+      "champs": [
+        "liste_titre",
+        "offre_1",
+        "offre_2",
+        "offre_3",
+        "offre_4",
+        "offre_5",
+        "offre_6"
+      ],
+      "photos": [
+        "produits_photo",
+        "photo_2"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "bouton",
+        "nom",
+        "adresse",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ],
+  "listes": [
+    {
+      "prefixe": "offre_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 10
+    }
+  ]
+}
