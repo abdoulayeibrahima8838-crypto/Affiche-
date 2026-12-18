@@ -1841,6 +1841,308 @@ def montage_sans_mention():
     return jsonify({"ok": True})
 
 
+# ------------------------------------------------------------------ montage : assistant, sous-titres IA, voix de synthèse
+MONTAGE_PAR_JOUR = int(os.environ.get("MONTAGE_IA_PAR_JOUR", "40"))
+_quota_montage = {}
+MT_TRANSITIONS = ["aucune", "fondu", "glisse", "pousse", "zoom", "volet", "flou"]
+MT_AMBIANCES = ["lancement", "message", "guide", "appli", "explication"]
+MT_FORMATS = ["9:16", "1:1", "4:5", "16:9"]
+MT_STYLES_ST = ["simple", "bande", "pastille", "surligne"]
+MT_FILTRES = ["aucun", "eclat", "chaud", "froid", "nb", "vintage", "cinema"]
+MT_ACTIONS = ["supprimer_silences", "couper", "garder_intervalles", "ordonner", "ajouter_texte", "ajouter_transition", "musique",
+              "volume", "format", "vitesse", "sous_titres_style", "mots_importants", "filtre", "aller_a", "version_courte",
+              "bandeau", "titre_intro", "recadrer_sujet", "scinder_plans", "creer_sous_titres"]
+
+
+def _quota_montage_ok():
+    cle_q = _appareil_du_jour()
+    if _quota_montage.get(cle_q, 0) >= MONTAGE_PAR_JOUR:
+        return None
+    return cle_q
+
+
+def _nombre(v, mini, maxi, defaut=None):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return defaut
+    if x != x:
+        return defaut
+    return max(mini, min(maxi, x))
+
+
+def nettoyer_actions(brutes, duree, ids_clips, ids_segments):
+    """Ne garde que des actions connues, avec des paramètres bornés : le navigateur les applique ensuite (annulables)."""
+    out = []
+    for a in (brutes or [])[:40]:
+        if not isinstance(a, dict):
+            continue
+        t = a.get("type")
+        if t not in MT_ACTIONS:
+            continue
+        r = {"type": t}
+        if t == "supprimer_silences":
+            r["seuil_db"] = _nombre(a.get("seuil_db"), -60, -20, -38)
+            r["duree_min"] = _nombre(a.get("duree_min"), 0.2, 5, 0.6)
+        elif t == "couper":
+            d, f = _nombre(a.get("debut"), 0, duree), _nombre(a.get("fin"), 0, duree)
+            if d is None or f is None or f - d < 0.05:
+                continue
+            r.update(debut=d, fin=f)
+        elif t == "garder_intervalles":
+            iv = []
+            for x in (a.get("intervalles") or [])[:60]:
+                if isinstance(x, (list, tuple)) and len(x) == 2:
+                    d, f = _nombre(x[0], 0, duree), _nombre(x[1], 0, duree)
+                    if d is not None and f is not None and f - d >= 0.2:
+                        iv.append([d, f])
+            if not iv:
+                continue
+            r["intervalles"] = iv
+        elif t == "ordonner":
+            ordre = [i for i in (a.get("ordre") or []) if i in ids_clips]
+            if len(set(ordre)) != len(ids_clips):
+                continue
+            r["ordre"] = ordre
+        elif t in ("ajouter_texte", "bandeau", "titre_intro"):
+            texte = str(a.get("texte") or a.get("titre") or "").strip()[:120]
+            if not texte:
+                continue
+            r["texte"] = texte
+            r["sous"] = str(a.get("sous") or "").strip()[:80]
+            r["debut"] = _nombre(a.get("debut"), 0, duree, 0)
+            r["fin"] = _nombre(a.get("fin"), 0, duree + 10, min(duree, (r["debut"] or 0) + 3))
+            if r["fin"] - r["debut"] < 0.4:
+                r["fin"] = r["debut"] + 2.5
+            r["duree"] = _nombre(a.get("duree"), 1, 8, 3)
+            r["position"] = a.get("position") if a.get("position") in ("haut", "centre", "bas") else "centre"
+            r["style"] = a.get("style") if a.get("style") in ("titre", "sous", "mot") else "titre"
+        elif t == "ajouter_transition":
+            r["transition"] = a.get("transition") if a.get("transition") in MT_TRANSITIONS else "fondu"
+            r["duree"] = _nombre(a.get("duree"), 0.2, 1.5, 0.4)
+        elif t == "musique":
+            r["ambiance"] = a.get("ambiance") if a.get("ambiance") in MT_AMBIANCES else "message"
+            r["volume"] = _nombre(a.get("volume"), 0.05, 1.5, 0.5)
+            r["attenuation"] = bool(a.get("attenuation", True))
+        elif t == "volume":
+            r["cible"] = a.get("cible") if a.get("cible") in ("clips", "musique", "voix", "effet", "incrustations") else "musique"
+            r["valeur"] = _nombre(a.get("valeur"), 0, 2, 1)
+        elif t == "format":
+            if a.get("format") not in MT_FORMATS:
+                continue
+            r["format"] = a["format"]
+        elif t == "vitesse":
+            r["clip"] = a.get("clip") if a.get("clip") in ids_clips else None
+            r["valeur"] = _nombre(a.get("valeur"), 0.5, 2, 1)
+        elif t == "sous_titres_style":
+            if a.get("style") not in MT_STYLES_ST:
+                continue
+            r["style"] = a["style"]
+        elif t == "mots_importants":
+            m = {}
+            for k, v in (a.get("mots") or {}).items() if isinstance(a.get("mots"), dict) else []:
+                if k in ids_segments and isinstance(v, list):
+                    m[k] = [int(i) for i in v if isinstance(i, (int, float)) and 0 <= i < 40][:6]
+            if not m:
+                continue
+            r["mots"] = m
+        elif t == "filtre":
+            r["nom"] = a.get("nom") if a.get("nom") in MT_FILTRES else "eclat"
+            r["partout"] = bool(a.get("partout", True))
+        elif t == "aller_a":
+            r["temps"] = _nombre(a.get("temps"), 0, duree, 0)
+            r["raison"] = str(a.get("raison") or "")[:200]
+        elif t == "version_courte":
+            r["duree"] = _nombre(a.get("duree"), 5, 600, 60)
+        elif t == "recadrer_sujet":
+            r["clip"] = a.get("clip") if a.get("clip") in ids_clips else None
+        out.append(r)
+    return out
+
+
+ACTIONS_SCHEMA = {"type": "object", "properties": {
+    "type": {"type": "string", "enum": MT_ACTIONS},
+    "seuil_db": {"type": "number"}, "duree_min": {"type": "number"},
+    "debut": {"type": "number", "description": "secondes sur la frise"}, "fin": {"type": "number"},
+    "intervalles": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "passages [début, fin] à garder, dans l'ordre"},
+    "ordre": {"type": "array", "items": {"type": "string"}, "description": "tous les identifiants de clips, dans le nouvel ordre"},
+    "texte": {"type": "string"}, "sous": {"type": "string"}, "duree": {"type": "number"},
+    "position": {"type": "string", "enum": ["haut", "centre", "bas"]}, "style": {"type": "string"},
+    "transition": {"type": "string", "enum": MT_TRANSITIONS}, "ambiance": {"type": "string", "enum": MT_AMBIANCES},
+    "volume": {"type": "number"}, "attenuation": {"type": "boolean"},
+    "cible": {"type": "string", "enum": ["clips", "musique", "voix", "effet", "incrustations"]}, "valeur": {"type": "number"},
+    "format": {"type": "string", "enum": MT_FORMATS}, "clip": {"type": "string"},
+    "mots": {"type": "object", "description": "identifiant de sous-titre → positions (0 = premier mot) des mots importants"},
+    "nom": {"type": "string", "enum": MT_FILTRES}, "partout": {"type": "boolean"},
+    "temps": {"type": "number"}, "raison": {"type": "string"}},
+    "required": ["type"]}
+
+
+@app.route("/montage/assistant", methods=["POST"])
+def montage_assistant():
+    """Assistant de montage : la demande + un résumé du projet → des actions JSON contrôlées (jamais une vidéo figée)."""
+    d = request.get_json(silent=True) or {}
+    if not claude_disponible():
+        return jsonify({"ok": False, "error": "L'assistant n'est pas activé sur ce serveur."}), 503
+    mode = d.get("mode") if d.get("mode") in ("commande", "auto", "serie") else "commande"
+    demande = str(d.get("demande", "")).strip()[:1200]
+    if mode == "commande" and len(demande) < 3:
+        return jsonify({"ok": False, "error": "Dites ce que vous voulez changer."}), 400
+    resume = d.get("resume") or {}
+    try:
+        duree = float(resume.get("duree") or 0)
+    except (TypeError, ValueError):
+        duree = 0
+    clips = [c for c in (resume.get("clips") or []) if isinstance(c, dict)][:80]
+    segments = [s for s in (resume.get("segments") or []) if isinstance(s, dict)][:400]
+    ids_clips = [str(c.get("id")) for c in clips]
+    ids_segments = {str(s.get("id")) for s in segments}
+    cle_q = _quota_montage_ok()
+    if not cle_q:
+        return jsonify({"ok": False, "error": "Limite de demandes atteinte pour aujourd'hui. Réessayez demain."}), 429
+    projet = json.dumps({"format": resume.get("format"), "duree": round(duree, 2), "clips": clips,
+                         "transcription": [{"id": s.get("id"), "debut": s.get("debut"), "fin": s.get("fin"), "texte": str(s.get("texte", ""))[:160]} for s in segments],
+                         "textes": (resume.get("textes") or [])[:30], "musique": bool(resume.get("musique")),
+                         "objectif": resume.get("objectif")}, ensure_ascii=False)[:60000]
+    try:
+        if mode == "serie":
+            outil = {"name": "declinaisons", "description": "Passages à extraire et texte de publication.", "input_schema": {"type": "object", "properties": {
+                "extraits": {"type": "array", "description": "3 passages [début, fin] d'environ 30 s, les plus forts, sans couper une phrase", "items": {"type": "array", "items": {"type": "number"}}},
+                "version_60": {"type": "array", "description": "passages [début, fin] à garder, dans l'ordre, pour une version d'environ 60 s", "items": {"type": "array", "items": {"type": "number"}}},
+                "titre_miniature": {"type": "string", "description": "3 à 6 mots accrocheurs pour la miniature"},
+                "texte_publication": {"type": "string", "description": "texte de publication (4 à 6 lignes, 3 hashtags)"}},
+                "required": ["extraits", "titre_miniature", "texte_publication"]}}
+            consignes = ("Tu prépares les déclinaisons d'une vidéo pour les réseaux sociaux au Niger. Choisis dans la transcription horodatée "
+                         "les passages les plus forts. Utilise uniquement les temps et les mots fournis ; n'invente ni chiffre ni nom ni contact.")
+            r = appeler_claude(consignes, projet, outil, max_tokens=1200)
+            iv = lambda l: [[_nombre(x[0], 0, duree), _nombre(x[1], 0, duree)] for x in (l or []) if isinstance(x, (list, tuple)) and len(x) == 2]
+            ext = [x for x in iv(r.get("extraits")) if None not in x and x[1] - x[0] >= 3][:3]
+            v60 = [x for x in iv(r.get("version_60")) if None not in x and x[1] - x[0] >= 0.5][:40]
+            _quota_montage[cle_q] = _quota_montage.get(cle_q, 0) + 1
+            return jsonify({"ok": True, "extraits": ext, "version_60": v60, "titre_miniature": str(r.get("titre_miniature", ""))[:60],
+                            "texte_publication": str(r.get("texte_publication", ""))[:1200]})
+        outil = {"name": "montage", "description": "Actions de montage à appliquer sur la frise.", "input_schema": {"type": "object", "properties": {
+            "message": {"type": "string", "description": "Ce que tu proposes, en une ou deux phrases simples, en vouvoyant."},
+            "actions": {"type": "array", "items": ACTIONS_SCHEMA}}, "required": ["message", "actions"]}}
+        consignes = (
+            "Tu es l'assistant de montage vidéo d'Affiche+ (commerçants, formateurs, institutions au Niger). Tu reçois un résumé du projet "
+            "(clips sur la frise avec leurs temps en secondes, transcription horodatée si elle existe) et une demande. Réponds par des actions "
+            "de la liste, appliquées dans l'ordre, que l'utilisateur pourra annuler. Règles : n'utilise que les identifiants et les temps fournis ; "
+            "n'invente jamais de prix, de numéro, de nom ou de chiffre ; textes courts en français ; pour garder des passages, utilise "
+            "garder_intervalles (temps de la frise) ; pour une version courte sans transcription, utilise version_courte ; pour retrouver un passage, "
+            "utilise aller_a ; pour mettre en valeur des mots, mots_importants (identifiants de sous-titres) puis sous_titres_style « surligne » si utile ; "
+            "s'il n'y a pas de transcription et qu'il en faut une, ajoute creer_sous_titres. Reste sobre : pas d'effets excessifs.")
+        if mode == "auto":
+            demande = (demande + "\n" if demande else "") + ("Fais une première version complète du montage en suivant l'objectif donné "
+                                                            "(structure, durée visée, rythme, textes d'accroche et d'appel à l'action, transitions, musique).")
+        r = appeler_claude(consignes, f"Projet : {projet}\n\nDemande : {demande}", outil, max_tokens=1800)
+        actions = nettoyer_actions(r.get("actions"), duree, ids_clips, ids_segments)
+        _quota_montage[cle_q] = _quota_montage.get(cle_q, 0) + 1
+        journal(f"assistant de montage ({mode}) : {demande[:60]!r} → {len(actions)} actions")
+        return jsonify({"ok": True, "message": str(r.get("message", ""))[:400], "actions": actions})
+    except Exception:
+        app.logger.exception("Échec de l'assistant de montage")
+        return jsonify({"ok": False, "error": "L'assistant n'a pas pu répondre. Réessayez dans un instant."}), 500
+
+
+ST_LANGUES = {"fr": "français", "en": "anglais", "ha": "haoussa (hausa)", "ar": "arabe"}
+
+
+@app.route("/montage/sous_titres_ia", methods=["POST"])
+def montage_sous_titres_ia():
+    """Sous-titres : traduction, correction orthographique ou mots importants (texte seulement, segments gardés)."""
+    d = request.get_json(silent=True) or {}
+    if not claude_disponible():
+        return jsonify({"ok": False, "error": "Cette fonction n'est pas activée sur ce serveur."}), 503
+    mode = d.get("mode") if d.get("mode") in ("traduire", "corriger", "importants") else None
+    langue = d.get("langue") if d.get("langue") in ST_LANGUES else "fr"
+    segs = [{"id": str(s.get("id")), "texte": str(s.get("texte", ""))[:200]} for s in (d.get("segments") or []) if isinstance(s, dict)][:300]
+    if not mode or not segs:
+        return jsonify({"ok": False, "error": "Rien à traiter."}), 400
+    cle_q = _quota_montage_ok()
+    if not cle_q:
+        return jsonify({"ok": False, "error": "Limite atteinte pour aujourd'hui. Réessayez demain."}), 429
+    if mode == "importants":
+        outil = {"name": "mots", "description": "Mots importants de chaque sous-titre.", "input_schema": {"type": "object", "properties": {
+            "mots": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "positions": {"type": "array", "items": {"type": "integer"}}}, "required": ["id", "positions"]}}},
+            "required": ["mots"]}}
+        consignes = "Pour chaque sous-titre, donne la position (0 = premier mot, mots séparés par des espaces) d'un ou deux mots clés au plus. Saute les sous-titres sans mot clé."
+    else:
+        outil = {"name": "textes", "description": "Sous-titres réécrits.", "input_schema": {"type": "object", "properties": {
+            "segments": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "texte": {"type": "string"}}, "required": ["id", "texte"]}}},
+            "required": ["segments"]}}
+        consignes = (f"Traduis chaque sous-titre en {ST_LANGUES[langue]}, court et naturel, même sens, sans rien ajouter. Garde les noms propres, chiffres et numéros."
+                     if mode == "traduire" else
+                     "Corrige l'orthographe, la grammaire et la ponctuation de chaque sous-titre sans changer le sens ni le style oral. Ne rajoute rien.")
+    try:
+        r = appeler_claude(consignes, json.dumps(segs, ensure_ascii=False), outil, max_tokens=4000)
+        _quota_montage[cle_q] = _quota_montage.get(cle_q, 0) + 1
+        ids = {s["id"] for s in segs}
+        if mode == "importants":
+            mots = {str(x.get("id")): [int(p) for p in (x.get("positions") or []) if isinstance(p, (int, float))][:3]
+                    for x in (r.get("mots") or []) if isinstance(x, dict) and str(x.get("id")) in ids}
+            return jsonify({"ok": True, "mots": mots})
+        res = {str(x.get("id")): str(x.get("texte", ""))[:220] for x in (r.get("segments") or []) if isinstance(x, dict) and str(x.get("id")) in ids}
+        return jsonify({"ok": True, "textes": res, "langue": langue,
+                        "avertissement": "Relisez attentivement : la traduction en haoussa et en arabe n'est pas garantie." if langue in ("ha", "ar") and mode == "traduire" else ""})
+    except Exception:
+        app.logger.exception("Échec sous-titres IA")
+        return jsonify({"ok": False, "error": "Traitement impossible pour le moment. Réessayez dans un instant."}), 500
+
+
+GEMINI_TTS = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+VOIX_TTS = ["Kore", "Aoede", "Charon", "Puck"]
+
+
+@app.route("/montage/voix_synthese", methods=["POST"])
+def montage_voix_synthese():
+    """Voix off de synthèse (texte → WAV). Pas de clonage de voix."""
+    import urllib.request
+    d = request.get_json(silent=True) or {}
+    if not GEMINI_CLE:
+        return jsonify({"ok": False, "error": "La voix de synthèse n'est pas activée sur ce serveur."}), 503
+    texte = str(d.get("texte", "")).strip()[:900]
+    voix = d.get("voix") if d.get("voix") in VOIX_TTS else "Kore"
+    if len(texte) < 2:
+        return jsonify({"ok": False, "error": "Écrivez le texte à lire."}), 400
+    cle_q = _quota_montage_ok()
+    if not cle_q:
+        return jsonify({"ok": False, "error": "Limite atteinte pour aujourd'hui. Réessayez demain."}), 429
+    corps = {"contents": [{"parts": [{"text": texte}]}],
+             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voix}}}}}
+    try:
+        req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TTS}:generateContent",
+                                     data=json.dumps(corps).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_CLE})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            rep = json.loads(r.read())
+        part = next((p for c in rep.get("candidates", []) for p in (c.get("content") or {}).get("parts", []) if p.get("inlineData") or p.get("inline_data")), None)
+        if not part:
+            raise ValueError("pas d'audio")
+        inl = part.get("inlineData") or part.get("inline_data")
+        pcm = base64.b64decode(inl.get("data", ""))
+        m = re.search(r"rate=(\d+)", inl.get("mimeType") or inl.get("mime_type") or "")
+        taux = int(m.group(1)) if m else 24000
+        import struct
+        entete = b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, taux, taux * 2, 2, 16) + b"data" + struct.pack("<I", len(pcm))
+        _quota_montage[cle_q] = _quota_montage.get(cle_q, 0) + 1
+        journal(f"voix de synthèse ({voix}, {len(texte)} caractères)")
+        from flask import Response
+        return Response(entete + pcm, mimetype="audio/wav")
+    except Exception:
+        app.logger.exception("Échec voix de synthèse")
+        return jsonify({"ok": False, "error": "La voix n'a pas pu être créée. Réessayez, ou enregistrez-vous au micro."}), 500
+
+
+@app.route("/sw.js")
+def service_worker():
+    """Service worker à la racine : le montage s'ouvre même sans connexion."""
+    from flask import send_from_directory
+    rep = send_from_directory(os.path.join(app.root_path, "static"), "sw.js", mimetype="application/javascript")
+    rep.headers["Service-Worker-Allowed"] = "/"
+    rep.headers["Cache-Control"] = "no-cache"
+    return rep
+
+
 @app.route("/legende", methods=["POST"])
 def legende():
     """Texte prêt à coller sous l'affiche sur WhatsApp ou Facebook."""
