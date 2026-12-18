@@ -1544,7 +1544,7 @@ OUTILS = [
      "ajouter_texte (texte, taille en px, police, couleur, graisse 400-900, fond), ajouter_forme (forme de la bibliothèque, largeur, couleur), "
      "ajouter_image (photo : adresse https ou identifiant ph…, largeur, retirer_fond), ajouter_drapeau (pays : code ISO, largeur) — "
      "pour les ajouts, x/y = centre de l'élément en px (centre de l'affiche par défaut) ; supprimer_ajout (element calque:N). "
-     f"Clés des éléments : liste « elements » de creer_affiche, etat_affiche ou decrire_modele. Polices : Poppins, Montserrat, Anton, "
+     "Clés des éléments : liste « elements » de creer_affiche, etat_affiche ou decrire_modele. Polices : Poppins, Montserrat, Anton, "
      "Archivo Black, Playfair Display, Lilita One, Caveat, Great Vibes. 12 ajouts au plus.",
      {"type": "object", "properties": {
          "id_affiche": {"type": "string"},
