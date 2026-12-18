@@ -661,7 +661,7 @@ async function mtPanneauExport() {
   z.push(el('strong', { style: 'font-size:13px' }, 'Pour'), profils);
   const reso = el('div'), ips = el('div'), deb = el('div'), cod = el('div');
   const dessiner = () => {
-    reso.replaceChildren(mtPuces({ 480: '480p', 720: '720p (rapide)', 1080: '1080p (net)' }, String(o.hauteur), k => { o.hauteur = +k; }));
+    reso.replaceChildren(mtPuces(typeof mtResolutions === 'function' ? mtResolutions() : { 480: '480p', 720: '720p (rapide)', 1080: '1080p (net)' }, String(o.hauteur), k => { o.hauteur = +k; }));
     ips.replaceChildren(mtPuces({ 24: '24 i/s', 25: '25 i/s', 30: '30 i/s', 60: '60 i/s' }, String(o.ips), k => { o.ips = +k; }));
     deb.replaceChildren(mtCurseurLibre('Débit', 1, 20, 0.5, o.debit || 0, v => v ? v.toFixed(1) + ' Mb/s' : 'Auto', v => { o.debit = v; }));
   };

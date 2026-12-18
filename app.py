@@ -33,6 +33,7 @@ import base64
 from types import SimpleNamespace
 import re
 import io
+import subprocess
 import json
 import os
 import queue
@@ -69,6 +70,7 @@ app.after_request(comptes.apres)
 
 # vidéos modèles (voir videos.py)
 import videos  # noqa: E402
+import renforce  # noqa: E402  (traitements lourds : seulement sur un serveur renforcé)
 app.register_blueprint(videos.bp)
 
 RACINE = app.root_path
@@ -662,6 +664,7 @@ def rendre_png(html, largeur, hauteur, chemin, echelle=2):
 if os.environ.get("PRECHAUFFAGE", "1") == "1" and "--apercus" not in sys.argv:
     _rendeur["r"] = Rendeur()
     _rendeur["r"].prechauffer()
+    renforce.prechauffer()
 
 
 def _version_appli():
@@ -946,7 +949,8 @@ def convertir():
 @app.route("/capacites")
 def capacites():
     return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": bool(GEMINI_CLE), "ia_par_jour": IA_IMAGES_PAR_JOUR,
-                    "dictee_langues": bool(GEMINI_CLE), "claude": claude_disponible(), "prix_ia": PRIX_IA})
+                    "dictee_langues": bool(GEMINI_CLE), "claude": claude_disponible(), "prix_ia": PRIX_IA,
+                    "serveur": renforce.capacites()})
 
 
 @app.route("/retoucher", methods=["POST"])
@@ -1865,6 +1869,70 @@ def segments_sous_titres(texte, duree):
 def montage_regles():
     """Le montage est gratuit avec la mention « Fait avec Affiche+ » ; sans mention, 20 points (si les comptes sont actifs)."""
     return jsonify({"ok": True, "comptes": bool(comptes.BASE_OK), "cout_sans_mention": comptes.COUTS_EXPORT["/montage/sans_mention"]})
+
+
+@app.route("/montage/mots", methods=["POST"])
+def montage_mots():
+    """Serveur renforcé : un morceau de son (WAV 16 kHz mono, 90 s au plus) → sous-titres avec l'heure de chaque mot,
+    hésitations (euh, hum) et répétitions. Le son est effacé aussitôt."""
+    f = request.files.get("audio")
+    if not f:
+        return jsonify({"ok": False, "error": "Aucun son reçu."}), 400
+    duree = _nombre(request.form.get("duree"), 0.5, 95, 90.0)
+    with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
+        f.save(tmp.name)
+        try:
+            r = renforce.transcrire_mots(tmp.name, request.form.get("langue", "fr"), duree)
+        except renforce.Indisponible as e:
+            return jsonify({"ok": False, "code": "renforce", "error": str(e)}), 503
+        except renforce.Occupe as e:
+            return jsonify({"ok": False, "code": "occupe", "error": str(e)}), 503
+        except Exception:
+            app.logger.exception("Échec des mots exacts")
+            return jsonify({"ok": False, "error": "Je n'ai pas pu écouter ce passage. Réessayez."}), 500
+    journal(f"mots exacts : {len(r['segments'])} lignes en {r['secondes']} s")
+    return jsonify({"ok": True, **r})
+
+
+def _traitement_fichier(champ, suffixe, sortie_suffixe, traiter, mime, nom):
+    f = request.files.get(champ)
+    if not f:
+        return jsonify({"ok": False, "error": "Aucun fichier reçu."}), 400
+    with tempfile.TemporaryDirectory() as dossier:
+        entree, sortie = os.path.join(dossier, "entree" + suffixe), os.path.join(dossier, "sortie" + sortie_suffixe)
+        f.save(entree)
+        try:
+            info = traiter(entree, sortie)
+        except (renforce.Indisponible, renforce.Occupe) as e:
+            return jsonify({"ok": False, "code": "renforce" if isinstance(e, renforce.Indisponible) else "occupe", "error": str(e)}), 503
+        except subprocess.TimeoutExpired:
+            return jsonify({"ok": False, "error": "Passage trop long pour ce serveur : coupez-le en morceaux plus courts."}), 413
+        except Exception:
+            app.logger.exception("Échec du traitement " + nom)
+            return jsonify({"ok": False, "error": "Traitement impossible sur ce fichier."}), 500
+        donnees = open(sortie, "rb").read()
+    journal(f"{nom} : {len(donnees) // 1000} Ko en {info.get('secondes')} s")
+    rep = Response(donnees, mimetype=mime)
+    rep.headers["X-Traitement"] = json.dumps(info)
+    return rep
+
+
+@app.route("/montage/stabiliser", methods=["POST"])
+def montage_stabiliser():
+    """Serveur renforcé : stabilise un passage vidéo (720p, 60 s au plus) et le renvoie en MP4."""
+    debut = _nombre(request.form.get("debut"), 0, 36000, 0.0)
+    fin = _nombre(request.form.get("fin"), 0, 36000, None)
+    if fin is not None and fin - debut > 61:
+        return jsonify({"ok": False, "error": "Stabilisez un passage de 60 s au plus : scindez d'abord le clip."}), 400
+    force = request.form.get("force", "normale")
+    return _traitement_fichier("video", ".mp4", ".mp4", lambda e, s: renforce.stabiliser(e, s, force, debut, fin), "video/mp4", "stabilisation")
+
+
+@app.route("/montage/debruiter", methods=["POST"])
+def montage_debruiter():
+    """Serveur renforcé : nettoie la voix d'un passage (WAV, 2 min au plus) et la renvoie en WAV 48 kHz."""
+    force = request.form.get("force", "normale")
+    return _traitement_fichier("audio", ".wav", ".wav", lambda e, s: renforce.debruiter(e, s, force), "audio/wav", "débruitage")
 
 
 @app.route("/montage/sans_mention", methods=["POST"])

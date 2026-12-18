@@ -49,6 +49,8 @@ COUTS_IA = {
     "/creer_modele": 5,
     "/sous_titres": 1,
     "/montage/assistant": 2, "/montage/sous_titres_ia": 1, "/montage/voix_synthese": 1,
+    # serveur renforcé : 1 point par tranche de 90 s de son, 1 par voix nettoyée (2 min), 2 par passage stabilisé (60 s)
+    "/montage/mots": 1, "/montage/debruiter": 1, "/montage/stabiliser": 2,
 }
 # exports payés en points hors IA (montage sans la mention « Fait avec Affiche+ »)
 COUTS_EXPORT = {"/montage/sans_mention": 20}

@@ -119,3 +119,13 @@ body:has(#e-montage.actif) .toast { z-index: 80; bottom: 230px; }
 .mt-scope { width: 100%; max-width: 320px; border-radius: 8px; align-self: center; }
 .mt-piste { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--ligne); }
 .mt-piste strong { flex: 1 1 110px; font-size: 13px; }
+
+/* montage par les mots (serveur renforcé) */
+.mt-mots{display:flex;flex-wrap:wrap;gap:4px;max-height:38vh;overflow:auto;padding:6px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03)}
+.mt-mot{border:0;background:rgba(255,255,255,.06);color:inherit;border-radius:6px;padding:4px 6px;font:inherit;font-size:14px;line-height:1.2;cursor:pointer}
+.mt-mot.doute{opacity:.55}
+.mt-mot.hesite{text-decoration:underline wavy #F4B740;text-underline-offset:3px}
+.mt-mot.on{background:#c0392b;color:#fff;text-decoration:line-through}
+/* panneaux longs : le contenu défile au lieu d'écraser les boutons */
+.mt-panneau > * { flex-shrink: 0; }
+.mt-panneau > .btn, .mt-panneau > .btn.or { flex: 0 0 auto; }

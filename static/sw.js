@@ -8,7 +8,7 @@
    Chaque déploiement change la version : les anciennes copies sont effacées. */
 const VERSION = '__VERSION__';
 const CACHE = 'affiche-plus-' + VERSION;
-const SCRIPTS = ['etat', 'kf', 'rendu', 'graphismes', 'audio', 'audio_pro', 'lecture', 'export', 'sous_titres', 'analyse', 'assistant', 'projets', 'ui', 'ui2', 'couleur', 'anim', 'pro', 'ui3'];
+const SCRIPTS = ['etat', 'kf', 'rendu', 'graphismes', 'audio', 'audio_pro', 'lecture', 'export', 'sous_titres', 'analyse', 'assistant', 'projets', 'ui', 'ui2', 'couleur', 'anim', 'pro', 'ui3', 'serveur'];
 const ESSENTIELS = [
   '/', '/static/manifest.webmanifest', '/static/elements.json',
   '/static/js/rapide.js?v=' + VERSION, '/static/js/videos.js?v=' + VERSION,
