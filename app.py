@@ -125,6 +125,58 @@ SILHOUETTE = "data:image/svg+xml;base64," + base64.b64encode(
 # Réduit la taille du texte jusqu'à ce qu'il tienne dans sa zone : aucun texte coupé.
 SCRIPT_AJUSTEMENT = """
 () => {
+  // Zones facultatives laissées vides : leur icône, leur cadre et leur séparateur disparaissent aussi
+  (function masquerVides() {
+    const A = document.getElementById('affiche');
+    if (!A) return;
+    A.querySelectorAll('[data-vide]').forEach(e => { e.style.removeProperty('display'); e.removeAttribute('data-vide'); });
+    A.querySelectorAll('[data-vide-b]').forEach(e => { e.style.removeProperty('border-left-width'); e.style.removeProperty('border-right-width'); e.removeAttribute('data-vide-b'); });
+    const LW = A.clientWidth || 1080;
+    const sepTexte = /^[\\s\\u00a0|·•\\-–—:,/]*$/;
+    const aImage = e => !!e.querySelector('img,canvas,video') || [e, ...e.querySelectorAll('*')].some(x => (getComputedStyle(x).backgroundImage || '').indexOf('url(') >= 0 && x.offsetWidth > 60);
+    const plein = e => !sepTexte.test(e.textContent || '') || aImage(e);
+    const cacher = e => { e.style.setProperty('display', 'none', 'important'); e.setAttribute('data-vide', ''); };
+    const icone = e => e && !e.hasAttribute('data-vide') && !plein(e) && (e.tagName.toLowerCase() === 'svg' || !!e.querySelector('svg')) && e.offsetWidth <= 110 && e.offsetHeight <= 110;
+    const touches = new Set();
+    A.querySelectorAll('.fit').forEach(el => {
+      if (el.hasAttribute('data-vide') || plein(el) || el.closest('[data-vide]') || el.closest('[data-calque]')) return;
+      let x = el;
+      for (let p = x.parentElement; p && p !== A; p = p.parentElement) {
+        const r = p.getBoundingClientRect();
+        if (plein(p) || r.width > LW * 0.9 || r.height > 280) break;
+        x = p;
+      }
+      // l'icône posée juste avant le texte vide part avec lui
+      if (x === el && icone(el.previousElementSibling)) cacher(el.previousElementSibling);
+      cacher(x);
+      if (x.parentElement) touches.add(x.parentElement);
+    });
+    // séparateurs devenus inutiles (en tête, en fin, ou deux à la suite)
+    const classe = e => e.getAttribute('class') || '';
+    const separateur = e => !plein(e) && !e.querySelector('svg') && e.tagName.toLowerCase() !== 'svg' &&
+      (/(^|[-_\\s])(sep|separ|trait|barre|filet|divi)/i.test(classe(e)) ||
+       (e.offsetWidth > 0 && e.offsetWidth <= 8) || (e.offsetHeight > 0 && e.offsetHeight <= 8 && e.offsetWidth < LW * 0.6));
+    const visible = c => !c.hasAttribute('data-vide') && getComputedStyle(c).display !== 'none' && getComputedStyle(c).position !== 'absolute';
+    touches.forEach(p => {
+      let vus = [...p.children].filter(visible);
+      for (let k = 0; k < 3; k++) {
+        vus.forEach((c, i) => {
+          if (!separateur(c)) return;
+          const avant = vus.slice(0, i).filter(v => visible(v) && !separateur(v));
+          const apres = vus.slice(i + 1).filter(v => visible(v) && !separateur(v));
+          const suivant = vus.slice(i + 1).find(visible);
+          if (!avant.length || !apres.length || (suivant && separateur(suivant))) cacher(c);
+        });
+        vus = vus.filter(visible);
+      }
+      // bordure de séparation du premier ou du dernier élément restant
+      if (vus.length) {
+        const prem = vus[0], der = vus[vus.length - 1];
+        if (prem.previousElementSibling && parseFloat(getComputedStyle(prem).borderLeftWidth) > 0) { prem.style.setProperty('border-left-width', '0', 'important'); prem.setAttribute('data-vide-b', ''); }
+        if (der.nextElementSibling && parseFloat(getComputedStyle(der).borderRightWidth) > 0) { der.style.setProperty('border-right-width', '0', 'important'); der.setAttribute('data-vide-b', ''); }
+      }
+    });
+  })();
   // Listes allongées (« Ajouter une ligne ») : les lignes se resserrent pour tenir dans la place prévue
   for (const li of (window.__listes || [])) {
     const groupes = [];
@@ -539,6 +591,57 @@ def css_polices_url(familles):
     return "\n".join(css)
 
 
+def _melange(c1, c2, t):
+    """Couleur #RRGGBB : t de c1 et (1 - t) de c2."""
+    try:
+        a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+        b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    except (TypeError, ValueError):
+        return c1
+    return "#" + "".join(f"{round(x * t + y * (1 - t)):02X}" for x, y in zip(a, b))
+
+
+def motif_repli(couleurs, genre, cle=""):
+    """Image de remplacement quand une photo manque : « motif » (fond plein aux couleurs de l'affiche)
+    ou « decor » (anneaux et points transparents, pour les emplacements de photo détourée)."""
+    p = couleurs.get("principale", "#1E3A8A")
+    a = couleurs.get("accent", "#F2B01E")
+    n = sum(ord(ch) for ch in cle) % 4
+    if genre == "decor":
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">'
+               f'<circle cx="500" cy="540" r="330" fill="{a}" fill-opacity=".16"/>'
+               f'<circle cx="500" cy="540" r="250" fill="none" stroke="{a}" stroke-width="18" stroke-opacity=".6"/>'
+               f'<circle cx="500" cy="540" r="410" fill="none" stroke="{a}" stroke-width="7" stroke-opacity=".45" stroke-dasharray="2 26" stroke-linecap="round"/>'
+               + "".join(f'<path transform="translate({x} {y}) scale({k})" d="M0 -40 C6 -8 8 -6 40 0 C8 6 6 8 0 40 C-6 8 -8 6 -40 0 C-8 -6 -6 -8 0 -40Z" fill="{a}" fill-opacity=".85"/>'
+                         for x, y, k in ((230, 260, 1), (790, 330, .7), (760, 800, .9), (250, 820, .55)))
+               + '</svg>')
+    else:
+        x1, y1, x2, y2 = ((0, 0, 1, 1), (1, 0, 0, 1), (0, 1, 1, 0), (0, 0, 0, 1))[n]
+        cx, cy = ((780, 200), (220, 220), (760, 760), (240, 780))[n]
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">'
+               f'<defs><linearGradient id="g" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"><stop offset="0" stop-color="{p}"/>'
+               f'<stop offset="1" stop-color="{_melange(a, p, .7)}"/></linearGradient>'
+               f'<pattern id="t" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.4" fill="#fff" fill-opacity=".2"/></pattern></defs>'
+               f'<rect width="1000" height="1000" fill="{p}"/><rect width="1000" height="1000" fill="url(#g)"/>'
+               f'<circle cx="{cx}" cy="{cy}" r="320" fill="#fff" fill-opacity=".1"/>'
+               f'<circle cx="{1000 - cx}" cy="{1000 - cy}" r="380" fill="#000" fill-opacity=".09"/>'
+               f'<circle cx="500" cy="500" r="220" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="16"/>'
+               f'<circle cx="500" cy="500" r="320" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="6"/>'
+               f'<rect width="1000" height="1000" fill="url(#t)"/></svg>')
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
+def photos_avec_repli(modele, photos, couleurs):
+    """Complète les emplacements prévus avec un repli (« repli » dans modele.json) quand la photo manque."""
+    manquent = [ph for ph in modele.get("photos", []) if ph.get("repli") and not photos.get(ph["cle"])]
+    if not manquent:
+        return photos
+    photos = dict(photos)
+    for ph in manquent:
+        photos[ph["cle"]] = motif_repli(couleurs or modele.get("couleurs") or {}, ph["repli"], ph["cle"])
+    return photos
+
+
 def html_affiche(modele, textes, photos, couleurs, apercu=False, polices_par_url=False):
     if modele.get("perso"):
         gabarit = gabarits_perso.from_string(modele["gabarit"])
@@ -555,6 +658,7 @@ def html_affiche(modele, textes, photos, couleurs, apercu=False, polices_par_url
         """Numéros à afficher pour une liste : ceux du modèle, plus les lignes ajoutées."""
         return range(1, max(n, _numero_max(textes, prefixe, [suffixe])) + 1)
 
+    photos = photos_avec_repli(modele, photos, couleurs)
     html = gabarit.render(
         t=textes, p=photos, c=couleurs, liste=liste,
         polices=css_polices_url(familles) if polices_par_url else css_polices(familles),

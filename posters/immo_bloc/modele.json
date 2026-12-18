@@ -95,7 +95,8 @@
       "cle": "maison_photo",
       "label": "Photo d'une maison ou d'un bien",
       "detourer": false,
-      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher.",
+      "repli": "motif"
     },
     {
       "cle": "personne_photo",

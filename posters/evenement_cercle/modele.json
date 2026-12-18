@@ -192,7 +192,8 @@
       "cle": "portrait",
       "label": "Portrait de l'invité (dans le cercle)",
       "detourer": true,
-      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire.",
+      "repli": "decor"
     },
     {
       "cle": "logo",

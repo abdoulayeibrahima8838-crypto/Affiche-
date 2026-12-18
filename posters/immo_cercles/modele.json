@@ -132,19 +132,22 @@
       "cle": "photo_1",
       "label": "Photo 1 (intérieur)",
       "detourer": false,
-      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher.",
+      "repli": "motif"
     },
     {
       "cle": "photo_2",
       "label": "Photo 2 (façade, la plus grande)",
       "detourer": false,
-      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher.",
+      "repli": "motif"
     },
     {
       "cle": "photo_3",
       "label": "Photo 3 (pièce)",
       "detourer": false,
-      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher.",
+      "repli": "motif"
     },
     {
       "cle": "logo",

@@ -124,19 +124,22 @@
       "cle": "photo_1",
       "label": "Portrait 1",
       "detourer": false,
-      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher.",
+      "repli": "motif"
     },
     {
       "cle": "photo_2",
       "label": "Portrait 2",
       "detourer": false,
-      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher.",
+      "repli": "motif"
     },
     {
       "cle": "photo_3",
       "label": "Photo de l'activité (colonne du milieu)",
       "detourer": false,
-      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher.",
+      "repli": "motif"
     },
     {
       "cle": "logo",

@@ -79,13 +79,15 @@
       "cle": "objet_photo",
       "label": "Votre produit ou objet (fond uni)",
       "detourer": true,
-      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement.",
+      "repli": "decor"
     },
     {
       "cle": "photo",
       "label": "Photo souvenir",
       "detourer": false,
-      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher.",
+      "repli": "motif"
     },
     {
       "cle": "logo",

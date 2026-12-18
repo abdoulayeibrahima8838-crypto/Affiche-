@@ -36,8 +36,9 @@ body { width: 1080px; height: 1350px; }
 
   {% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
 
-  <div class="mat"></div>
-  <svg class="drapeau" viewBox="0 0 400 340" aria-hidden="true">
+  {% set seul = not p.groupe_photo and not apercu %}
+  <div class="mat"{% if seul %} style="left:250px;top:700px;height:490px;width:14px"{% endif %}></div>
+  <svg class="drapeau" viewBox="0 0 400 340" aria-hidden="true"{% if seul %} style="left:128px;top:722px;width:480px;height:408px"{% endif %}>
     <defs>
       <clipPath id="vague"><path d="M0 20 C 70 -10, 140 50, 210 20 S 340 -10, 400 22 L 400 320 C 340 290, 270 350, 200 320 S 70 290, 0 320 Z"/></clipPath>
       <linearGradient id="ombre" x1="0" x2="1" y1="0" y2="0">
@@ -54,7 +55,9 @@ body { width: 1080px; height: 1350px; }
     </g>
   </svg>
   {% if p.groupe_photo or apercu %}<div class="groupe" style="background-image:url('{{ p.groupe_photo or silhouette }}'){% if not p.groupe_photo %};opacity:.55{% endif %}"></div>{% endif %}
-  {% if not p.groupe_photo %}<div class="butte"></div>{% endif %}
+  {% if not p.groupe_photo %}<div class="butte"{% if seul %} style="left:30px;width:600px"{% endif %}></div>{% endif %}
+  {% if seul %}{% for x, y, c, r in [(70,700,'#0DB02B',25),(560,760,'#fff',-15),(40,900,'#E05206',50),(600,980,'#0DB02B',-35),(330,660,'#E05206',10),(470,1040,'#fff',70)] %}
+  <div class="confetti" style="left:{{x}}px;top:{{y}}px;background:{{c}};transform:rotate({{r}}deg)"></div>{% endfor %}{% endif %}
 
   <div class="num fit">{{ t.jour_num }}</div>
   <svg class="ruban" viewBox="0 0 240 220" aria-hidden="true"><defs><linearGradient id="or" x1="0" x2="1"><stop offset="0" stop-color="{{ c.accent }}"/><stop offset=".5" stop-color="#FFE48A"/><stop offset="1" stop-color="{{ c.accent }}"/></linearGradient></defs>

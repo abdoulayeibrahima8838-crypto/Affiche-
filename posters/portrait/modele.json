@@ -81,7 +81,8 @@
       "cle": "portrait_photo",
       "label": "Portrait au travail, fond uni de préférence",
       "detourer": false,
-      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher.",
+      "repli": "motif"
     },
     {
       "cle": "logo",

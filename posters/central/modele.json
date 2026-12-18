@@ -118,7 +118,8 @@
       "cle": "personne_photo",
       "label": "Vous, de face, qui tenez le résultat",
       "detourer": true,
-      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement.",
+      "repli": "decor"
     },
     {
       "cle": "equipement_photo",

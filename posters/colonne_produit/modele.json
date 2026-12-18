@@ -74,7 +74,8 @@
       "cle": "produit_photo",
       "label": "Le produit (fond uni)",
       "detourer": true,
-      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement.",
+      "repli": "decor"
     },
     {
       "cle": "logo",
