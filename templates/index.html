@@ -523,8 +523,11 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <div class="mt-formats">
     <button type="button" onclick="mtCreer('9:16')"><i style="width:22px;height:38px"></i>9:16<br>Statut, TikTok</button>
     <button type="button" onclick="mtCreer('1:1')"><i style="width:32px;height:32px"></i>1:1<br>Carré</button>
+    <button type="button" onclick="mtCreer('4:5')"><i style="width:28px;height:35px"></i>4:5<br>Instagram</button>
     <button type="button" onclick="mtCreer('16:9')"><i style="width:40px;height:23px"></i>16:9<br>YouTube</button>
   </div>
+  <button class="mini-lien" type="button" onclick="document.getElementById('mt-fichier-projet-l').click()">Ouvrir un projet reçu (.affplus)</button>
+  <input type="file" id="mt-fichier-projet-l" accept=".affplus,application/zip" class="sr" onchange="const f=this.files[0];this.value='';if(f){mtConstruire();mtImporterProjetUI(f);}">
   <h2 style="margin:6px 0 0;font-size:17px">Mes montages</h2>
   <div class="mt-liste" id="mt-liste"></div>
 </section>
@@ -2636,14 +2639,22 @@ chargerModeles();
 </script>
 <script src="/static/js/rapide.js?v=16"></script>
 <script src="/static/js/videos.js?v=1"></script>
-<link rel="stylesheet" href="/static/js/montage/montage.css?v=1">
+<link rel="stylesheet" href="/static/js/montage/montage.css?v=2">
+<script src="/static/js/vendor/fflate.min.js"></script>
 <script src="/static/js/vendor/mp4-muxer.js"></script>
-<script src="/static/js/montage/etat.js?v=1"></script>
-<script src="/static/js/montage/rendu.js?v=1"></script>
-<script src="/static/js/montage/audio.js?v=1"></script>
-<script src="/static/js/montage/lecture.js?v=1"></script>
-<script src="/static/js/montage/export.js?v=1"></script>
-<script src="/static/js/montage/sous_titres.js?v=1"></script>
-<script src="/static/js/montage/ui.js?v=1"></script>
+<script src="/static/js/montage/etat.js?v=2"></script>
+<script src="/static/js/montage/kf.js?v=2"></script>
+<script src="/static/js/montage/rendu.js?v=2"></script>
+<script src="/static/js/montage/graphismes.js?v=2"></script>
+<script src="/static/js/montage/audio.js?v=2"></script>
+<script src="/static/js/montage/audio_pro.js?v=2"></script>
+<script src="/static/js/montage/lecture.js?v=2"></script>
+<script src="/static/js/montage/export.js?v=2"></script>
+<script src="/static/js/montage/sous_titres.js?v=2"></script>
+<script src="/static/js/montage/analyse.js?v=2"></script>
+<script src="/static/js/montage/assistant.js?v=2"></script>
+<script src="/static/js/montage/projets.js?v=2"></script>
+<script src="/static/js/montage/ui.js?v=2"></script>
+<script src="/static/js/montage/ui2.js?v=2"></script>
 </body>
 </html>

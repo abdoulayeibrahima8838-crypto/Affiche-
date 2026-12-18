@@ -33,6 +33,7 @@ function mtFiltre(c) {
 
 /* dessine un clip (source = vidéo ou image) dans le cadre L×H, au temps local u (0..1 du clip) */
 function mtDessinerClip(ctx, L, H, c, src, u) {
+  if (c.type === 'fond') { if (typeof mtDessinerFond === 'function') mtDessinerFond(ctx, L, H, c, u * mtDureeClip(c)); return; }
   if (!src) return;
   const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
   if (!sw || !sh) return;
@@ -44,7 +45,8 @@ function mtDessinerClip(ctx, L, H, c, src, u) {
   const poser = (echelle, flou) => {
     ctx.save();
     ctx.translate(L / 2 + (c.dx || 0) * L, H / 2 + (c.dy || 0) * H);
-    ctx.rotate(rot * Math.PI / 180);
+    ctx.rotate((rot + (flou ? 0 : (c.angle || 0))) * Math.PI / 180);
+    if (!flou && (c.opacite ?? 1) < 1) ctx.globalAlpha *= Math.max(0, c.opacite);
     const w = sw * echelle, h = sh * echelle;
     ctx.filter = flou ? `blur(${Math.round(Math.max(L, H) / 40)}px) brightness(.65) ${filtre === 'none' ? '' : filtre}` : filtre;
     ctx.drawImage(src, -w / 2, -h / 2, w, h);
@@ -59,8 +61,10 @@ function mtDessinerClip(ctx, L, H, c, src, u) {
   ctx.filter = 'none';
 }
 
-function mtDessinerTransition(ctx, L, H, type, p, dessinerA, dessinerB) {
-  p = Math.max(0, Math.min(1, p)); const e = p * p * (3 - 2 * p);
+function mtDessinerTransition(ctx, L, H, type, p, dessinerA, dessinerB, courbe) {
+  p = Math.max(0, Math.min(1, p)); const e = typeof mtCourbe === 'function' ? mtCourbe(courbe || 'douce', p) : p * p * (3 - 2 * p);
+  if (type === 'pousse') { ctx.save(); ctx.translate(-L * e, 0); dessinerA(); ctx.restore(); ctx.save(); ctx.translate(L * (1 - e), 0); dessinerB(); ctx.restore(); return; }
+  if (type === 'flou') { ctx.save(); ctx.filter = `blur(${Math.round(e * L / 60)}px)`; dessinerA(); ctx.restore(); ctx.save(); ctx.globalAlpha = e; ctx.filter = `blur(${Math.round((1 - e) * L / 60)}px)`; dessinerB(); ctx.restore(); ctx.filter = 'none'; return; }
   dessinerA();
   ctx.save();
   if (type === 'fondu') { ctx.globalAlpha = e; dessinerB(); }
@@ -88,6 +92,7 @@ function mtPolice(x, px) { return `${x.police === 'Montserrat' ? 800 : 400} ${px
 
 function mtDessinerTexte(ctx, L, H, x, t, boites) {
   const d = x.fin - x.debut; if (t < x.debut || t > x.fin) return;
+  x = mtAvecKf(x, t - x.debut, 'texte');
   const ti = t - x.debut, to = x.fin - t, DA = Math.min(0.45, d / 3);
   let alpha = 1, dy = 0, ech = 1, nb = Infinity;
   const ain = x.anim_in || 'fondu', aout = x.anim_out || 'fondu';
@@ -106,7 +111,7 @@ function mtDessinerTexte(ctx, L, H, x, t, boites) {
   const largeur = Math.max(10, ...mtLignes(ctx, String(x.texte || ''), L * 0.88).map(l => ctx.measureText(l).width));
   const hauteur = lh * Math.max(1, mtLignes(ctx, String(x.texte || ''), L * 0.88).length);
   ctx.translate(cx, cy); ctx.rotate((x.rotation || 0) * Math.PI / 180); ctx.scale(ech, ech);
-  ctx.globalAlpha = Math.max(0, alpha);
+  ctx.globalAlpha = Math.max(0, alpha) * (x.opacite ?? 1);
   if (x.pastille) {
     ctx.fillStyle = x.pastilleCouleur || '#000000';
     const pad = px * 0.35; mtRond(ctx, -largeur / 2 - pad, -hauteur / 2 - pad * 0.6, largeur + 2 * pad, hauteur + pad * 1.2, px * 0.4); ctx.fill();
@@ -124,6 +129,7 @@ function mtRond(ctx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPa
 
 function mtDessinerElement(ctx, L, H, e, t, boites) {
   if (t < e.debut || t > e.fin) return;
+  e = mtAvecKf(e, t - e.debut, 'element');
   const src = e.elem ? mtElemCache.get(e.elem + (e.couleur || '#FFFFFF')) : (MT.medias.get(e.media) || {}).img;
   if (!src) return;
   const w = (e.taille || 0.3) * L, h = w * src.height / src.width;
@@ -137,13 +143,30 @@ function mtDessinerElement(ctx, L, H, e, t, boites) {
 
 const MT_STYLES_ST = { simple: 'Simple', bande: 'Bande', pastille: 'Pastille', surligne: 'Mot surligné' };
 function mtDessinerSousTitres(ctx, L, H, t) {
-  const st = MT.proj.sous_titres; if (!st || !st.segments.length) return;
-  const s = st.segments.find(x => t >= x.debut && t < x.fin); if (!s) return;
+  const st = MT.proj.sous_titres; if (!st) return;
+  const segs = (st.langue && st.versions && st.versions[st.langue]) || st.segments; if (!segs || !segs.length) return;
+  const s = segs.find(x => t >= x.debut && t < x.fin); if (!s) return;
+  const rtl = st.langue === 'ar'; const imp = new Set(s.importants || []);
   const px = Math.round(Math.min(L, H) * 0.052), style = st.style || 'simple';
   ctx.save(); ctx.font = `800 ${px}px "mt-Montserrat", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (rtl) ctx.direction = 'rtl';
   const lignes = mtLignes(ctx, s.texte, L * 0.84), lh = px * 1.25, y0 = H * (st.y || 0.8) - (lignes.length - 1) * lh / 2;
   const mots = s.texte.split(/\s+/), actif = Math.min(mots.length - 1, Math.floor((t - s.debut) / (s.fin - s.debut) * mots.length));
   let k = 0;
+  if (imp.size && style !== 'surligne' && !rtl) { // mots importants en couleur
+    lignes.forEach((l, i) => {
+      const y = y0 + i * lh, w = ctx.measureText(l).width; let x = L / 2 - w / 2; ctx.textAlign = 'left';
+      if (style === 'bande') { ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(L / 2 - w / 2 - px * 0.4, y - lh / 2, w + px * 0.8, lh); }
+      if (style === 'pastille') { ctx.fillStyle = '#FFFFFF'; mtRond(ctx, L / 2 - w / 2 - px * 0.45, y - lh / 2 + 2, w + px * 0.9, lh - 4, px * 0.35); ctx.fill(); }
+      for (const mot of l.split(' ')) {
+        const mw = ctx.measureText(mot).width;
+        if (style === 'simple' || style === 'bande') { ctx.lineWidth = px * 0.16; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; if (style === 'simple') ctx.strokeText(mot, x, y); }
+        ctx.fillStyle = imp.has(k) ? (st.couleur || '#F4B740') : (style === 'pastille' ? '#111111' : '#FFFFFF'); ctx.fillText(mot, x, y);
+        x += mw + ctx.measureText(' ').width; k++;
+      }
+    });
+    ctx.restore(); return;
+  }
   lignes.forEach((l, i) => {
     const y = y0 + i * lh, w = ctx.measureText(l).width;
     if (style === 'bande') { ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(L / 2 - w / 2 - px * 0.4, y - lh / 2, w + px * 0.8, lh); }
@@ -177,13 +200,16 @@ function mtDessiner(ctx, L, H, t, source, opts = {}) {
   ctx.save(); ctx.fillStyle = MT.proj.fond || '#000'; ctx.fillRect(0, 0, L, H); ctx.restore();
   const P = mtPlacement();
   const actifs = P.filter(x => t >= x.debut && t < x.fin + (x === P[P.length - 1] ? 0.001 : 0));
-  const dessinerP = x => () => mtDessinerClip(ctx, L, H, x.c, source(x.c), (t - x.debut) / Math.max(0.01, x.fin - x.debut));
+  const dessinerP = x => () => mtDessinerClip(ctx, L, H, mtAvecKf(x.c, t - x.debut, 'clip'), source(x.c), (t - x.debut) / Math.max(0.01, x.fin - x.debut));
   if (actifs.length >= 2) {
     const A = actifs[0], B = actifs[1];
-    mtDessinerTransition(ctx, L, H, (A.c.transition || {}).type, (t - B.debut) / Math.max(0.01, A.fin - B.debut), dessinerP(A), dessinerP(B));
+    mtDessinerTransition(ctx, L, H, (A.c.transition || {}).type, (t - B.debut) / Math.max(0.01, A.fin - B.debut), dessinerP(A), dessinerP(B), (A.c.transition || {}).courbe);
   } else if (actifs.length === 1) dessinerP(actifs[0])();
   const boites = opts.boites || null;
+  if (opts.boitesClips && boites) for (const x of actifs) boites.push({ type: 'clip', id: x.c.id, fond: true });
+  for (const x of MT.proj.incrustations || []) if (typeof mtDessinerIncrustation === 'function') mtDessinerIncrustation(ctx, L, H, x, t, (opts.sourceIncr || (() => null))(x), boites);
   for (const e of MT.proj.elements) mtDessinerElement(ctx, L, H, e, t, boites);
+  for (const g of MT.proj.graphismes || []) if (typeof mtDessinerGraphisme === 'function') mtDessinerGraphisme(ctx, L, H, g, t, boites);
   for (const x of MT.proj.textes) mtDessinerTexte(ctx, L, H, x, t, boites);
   mtDessinerSousTitres(ctx, L, H, t);
   if (opts.mention) mtDessinerMention(ctx, L, H);

@@ -7,7 +7,11 @@ const MT_IC = {
   filtre: '<circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/>', reglage: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
   cadrage: '<path d="M7 3v14h14"/><path d="M3 7h14v14"/>', dupliquer: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', supprimer: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   gauche: '<path d="m15 18-6-6 6-6"/>', droite: '<path d="m9 18 6-6-6-6"/>', modifier: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', anim: '<path d="M4 12h3l3-7 4 14 3-7h3"/>',
-  duree: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', fondu: '<path d="M3 20 21 4"/><path d="M3 20h18"/>', transition: '<rect x="3" y="6" width="8" height="12" rx="1"/><rect x="13" y="6" width="8" height="12" rx="1"/>',
+  duree: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', cle: '<path d="m12 3 7 9-7 9-7-9z"/>', assistant: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/>',
+  incrust: '<rect x="3" y="4" width="18" height="14" rx="2"/><rect x="12" y="10" width="7" height="6" rx="1"/>', graphisme: '<path d="M4 18h16M4 14h10M4 10h14"/><path d="m17 6 3-3"/>',
+  ia: '<path d="M4 7h4M6 5v4M15 3l1.5 3.5L20 8l-3.5 1.5L15 13l-1.5-3.5L10 8l3.5-1.5z"/><path d="M5 15l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>', objectif: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  projet: '<path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>', fond: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/>',
+  studio: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>', effet: '<path d="M3 12h3l3-8 4 16 3-8h5"/>', chroma: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v9h9"/>', kit: '<path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/>', fondu: '<path d="M3 20 21 4"/><path d="M3 20h18"/>', transition: '<rect x="3" y="6" width="8" height="12" rx="1"/><rect x="13" y="6" width="8" height="12" rx="1"/>',
 };
 const mtIco = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${MT_IC[n] || ''}</svg>`;
 const MT_COULEURS = ['#FFFFFF', '#111111', '#F4B740', '#FF7657', '#E3141F', '#3DD68C', '#1F6BFF', '#8B5CF6', '#FF4FA3', '#0B2DA6'];
@@ -32,7 +36,7 @@ async function ouvrirMontages() {
 async function mtCreer(format) { await mtOuvrir(mtNouveauProjet(format)); mtSauver(true); }
 
 async function mtOuvrir(p) {
-  MT.proj = JSON.parse(JSON.stringify(p)); MT.t = 0; MT.sel = null; MT.histo = []; MT.futur = [];
+  MT.proj = mtCompleterProjet(JSON.parse(JSON.stringify(p))); MT.t = 0; MT.sel = null; MT.histo = []; MT.futur = [];
   mtConstruire();
   aller('e-montage');
   await mtChargerPolices();
@@ -49,8 +53,11 @@ function mtConstruire() {
     <input id="mt-nom" aria-label="Nom du montage" maxlength="60">
     <button class="mt-b" id="mt-annuler" type="button" aria-label="Annuler" onclick="mtAnnuler()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="mt-b" id="mt-retablir" type="button" aria-label="Rétablir" onclick="mtRetablir()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button class="mt-b" id="mt-mode" type="button" onclick="mtBasculerMode()" aria-label="Mode">Simple</button>
+    <button class="mt-b" type="button" aria-label="Projet" onclick="mtPanneauProjet()">${mtIco('projet')}</button>
     <button class="mt-b or" type="button" onclick="mtPanneauExport()">Exporter</button>
   </div>
+  <div class="mt-horsligne" id="mt-horsligne">Hors connexion : le montage marche, les fonctions IA attendent Internet.</div>
   <div class="mt-scene" id="mt-scene"><canvas id="mt-canvas" width="304" height="540"></canvas><div class="mt-vide" id="mt-vide">Touchez « Ajouter » pour mettre vos vidéos et vos photos.</div></div>
   <div class="mt-transport"><span id="mt-temps">0:00.0 / 0:00.0</span>
     <button id="mt-lire" type="button" aria-label="Lecture" onclick="mtLire()"><svg class="play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><svg class="pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></button>
@@ -60,7 +67,12 @@ function mtConstruire() {
   <div class="mt-panneau" id="mt-panneau"></div>
   <input type="file" id="mt-fichier" accept="video/*,image/*" multiple class="sr">
   <input type="file" id="mt-fichier-son" accept="audio/*" class="sr">
-  <input type="file" id="mt-fichier-img" accept="image/*" class="sr">`;
+  <input type="file" id="mt-fichier-img" accept="image/*" class="sr">
+  <input type="file" id="mt-fichier-incr" accept="video/*,image/*" class="sr">
+  <input type="file" id="mt-fichier-projet" accept=".affplus,application/zip" class="sr">`;
+  $('mt-fichier-incr').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) mtAjouterIncrustation(f); });
+  $('mt-fichier-projet').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) mtImporterProjetUI(f); });
+  window.addEventListener('online', mtEtatReseau); window.addEventListener('offline', mtEtatReseau);
   $('mt-nom').addEventListener('change', ev => { mtMemo(); MT.proj.nom = ev.target.value.trim() || MT.proj.nom; mtSauver(); });
   $('mt-fichier').addEventListener('change', ev => mtImporterFichiers([...ev.target.files]).finally(() => { ev.target.value = ''; }));
   $('mt-fichier-son').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) mtAjouterSon(f, f.name, 'musique'); });
@@ -97,7 +109,7 @@ function mtRafraichir() {
 }
 
 /* ---------------------------------------------------------------- frise */
-const MT_RANGS = { regle: 0, clips: 22, textes: 82, elements: 110, st: 138, audios: 162 };
+const MT_RANGS = { regle: 0, clips: 22, incrustations: 80, textes: 104, elements: 128, graphismes: 152, st: 176, musique: 198, voix: 222, effet: 246 };
 function mtDessinerFrise() {
   const fr = $('mt-frise'), int = $('mt-int'); if (!fr) return;
   const W = fr.clientWidth || 360, demi = W / 2, D = mtDuree(), pps = MT.pps;
@@ -130,10 +142,20 @@ function mtDessinerFrise() {
     if (mtEstSel(type, o.id)) mtPoignees(d, type, o);
     int.append(d);
   };
+  for (const x of MT.proj.incrustations || []) barre('incrustation', x, MT_RANGS.incrustations, (x.chroma && x.chroma.actif ? '◐ ' : '▣ ') + (((MT.medias.get(x.media) || {}).nom) || 'Incrustation'));
   for (const x of MT.proj.textes) barre('texte', x, MT_RANGS.textes, 'T  ' + x.texte.replace(/\n/g, ' '));
   for (const e of MT.proj.elements) barre('element', e, MT_RANGS.elements, e.elem ? '★ ' + ((MT_ELEMENTS || {})[e.elem] || {}).nom : '▣ Image');
-  for (const s of MT.proj.sous_titres.segments) barre('st', s, MT_RANGS.st, s.texte);
-  for (const a of MT.proj.audios) barre('audio', { ...a, fin: a.debut + (a.src_fin - a.src_debut) }, MT_RANGS.audios, (a.genre === 'voix' ? '🎙 ' : '♪ ') + (a.nom || 'Son'), a.genre === 'voix' ? 'voix' : '');
+  for (const g of MT.proj.graphismes || []) barre('graphisme', g, MT_RANGS.graphismes, '◆ ' + ((MT_GRAPHISMES[g.genre] || {}).nom || g.genre) + (g.titre ? ' · ' + g.titre : ''));
+  const segsAff = (MT.proj.sous_titres.langue && MT.proj.sous_titres.versions && MT.proj.sous_titres.versions[MT.proj.sous_titres.langue]) || MT.proj.sous_titres.segments;
+  for (const s of segsAff) barre('st', s, MT_RANGS.st, s.texte);
+  for (const a of MT.proj.audios) barre('audio', { ...a, fin: a.debut + (a.src_fin - a.src_debut) }, MT_RANGS[a.genre] ?? MT_RANGS.musique, (a.genre === 'voix' ? '🎙 ' : a.genre === 'effet' ? '✦ ' : '♪ ') + (a.nom || 'Son'), a.genre || '');
+  // clés de l'objet choisi et commentaires
+  const o = mtObjetSel();
+  if (o && MT.sel.type !== 'audio' && MT.sel.type !== 'st') {
+    const d0 = mtDebutObjet(MT.sel.type, o), rang = MT.sel.type === 'clip' ? MT_RANGS.clips + 40 : (MT_RANGS[MT.sel.type + 's'] ?? MT_RANGS.textes) + 6;
+    for (const tl of mtTempsCles(o)) { const k = el('span', { class: 'mt-cle' }); k.style.left = X(d0 + tl) + 'px'; k.style.top = rang + 'px'; int.append(k); }
+  }
+  for (const c of MT.proj.commentaires || []) { const k = el('button', { class: 'mt-com' + (c.fait ? ' fait' : ''), type: 'button', 'aria-label': 'Commentaire', title: c.texte, onclick: ev => { ev.stopPropagation(); MT.t = c.t; mtSuivreFrise(); mtCaler(); mtPanneauCommentaires(); } }, '💬'); k.style.left = X(c.t) + 'px'; int.append(k); }
   mtMajTemps();
 }
 async function mtVignette(m) {
@@ -153,16 +175,21 @@ function mtPoignees(d, type, o) {
   d.append(el('div', { class: 'mt-poignee g', 'data-bord': 'g' }), el('div', { class: 'mt-poignee d', 'data-bord': 'd' }));
 }
 function mtEstSel(type, id) { return MT.sel && MT.sel.type === type && MT.sel.id === id; }
+function mtListe(type) {
+  const p = MT.proj, st = p.sous_titres;
+  return { clip: p.clips, texte: p.textes, element: p.elements, audio: p.audios, incrustation: p.incrustations, graphisme: p.graphismes,
+           st: (st.langue && st.versions && st.versions[st.langue]) || st.segments }[type];
+}
 function mtObjetSel() {
-  if (!MT.sel) return null; const s = MT.sel, p = MT.proj;
-  const liste = { clip: p.clips, texte: p.textes, element: p.elements, audio: p.audios, st: p.sous_titres.segments }[s.type];
+  if (!MT.sel) return null; const s = MT.sel;
+  const liste = mtListe(s.type);
   return liste ? liste.find(x => x.id === s.id) : null;
 }
 function mtSelectionner(type, id) { MT.sel = type ? { type, id } : null; mtFermerPanneau(); mtDessinerFrise(); mtOutils(); mtDessinerApercu(); }
 
 /* points d'aimantation : tête de lecture, bords des clips, début */
 function mtAimanter(t, sauf) {
-  const pts = [0, MT.t, ...mtPlacement().flatMap(x => [x.debut, x.fin]), ...MT.proj.textes.concat(MT.proj.elements).filter(o => o.id !== sauf).flatMap(o => [o.debut, o.fin])];
+  const pts = [0, MT.t, ...mtPlacement().flatMap(x => [x.debut, x.fin]), ...MT.proj.textes.concat(MT.proj.elements, MT.proj.incrustations || [], MT.proj.graphismes || []).filter(o => o.id !== sauf).flatMap(o => [o.debut, o.fin])];
   const seuil = 10 / MT.pps; let best = t, d = seuil;
   for (const p of pts) if (Math.abs(p - t) < d) { d = Math.abs(p - t); best = p; }
   return best;
@@ -207,7 +234,8 @@ function mtGestesFrise(fr) {
       else if (geste.bord === 'd') o.src_fin = Math.min(m.duree || o0.src_fin, Math.max(o.src_debut + 0.2, o0.src_fin + dt));
       else o.debut = Math.max(0, mtAimanter(o0.debut + dt, o.id));
     } else {
-      if (geste.bord === 'g') o.debut = Math.max(0, Math.min(o.fin - 0.2, mtAimanter(o0.debut + dt, o.id)));
+      if (geste.bord === 'g' && geste.type === 'incrustation') { const n = Math.max(0, Math.min(o.fin - 0.2, mtAimanter(o0.debut + dt, o.id))); o.src_debut = Math.max(0, (o0.src_debut || 0) + (n - o0.debut)); o.debut = n; }
+      else if (geste.bord === 'g') o.debut = Math.max(0, Math.min(o.fin - 0.2, mtAimanter(o0.debut + dt, o.id)));
       else if (geste.bord === 'd') o.fin = Math.max(o.debut + 0.2, mtAimanter(o0.fin + dt, o.id));
       else { const n = Math.max(0, mtAimanter(o0.debut + dt, o.id)); o.fin = n + (o0.fin - o0.debut); o.debut = n; }
     }
@@ -233,27 +261,27 @@ function mtGestesFrise(fr) {
   // toucher le vide de la frise : désélectionner
   fr.addEventListener('click', ev => { if (!ev.target.closest('.mt-clip, .mt-barre, .mt-trans') && MT.sel) mtSelectionner(null); });
 }
-function mtTrouver(type, id) {
-  const p = MT.proj; return ({ clip: p.clips, texte: p.textes, element: p.elements, audio: p.audios, st: p.sous_titres.segments }[type] || []).find(x => x.id === id);
-}
+function mtTrouver(type, id) { return (mtListe(type) || []).find(x => x.id === id); }
 
 /* ---------------------------------------------------------------- gestes sur l'aperçu */
+function mtGenre(type) { return type; }
 function mtGestesScene(cv) {
   const doigts = new Map(); let g = null;
   const pos = ev => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width * cv.width, y: (ev.clientY - r.top) / r.height * cv.height }; };
+  const vueDe = (type, o) => { const tl = MT.t - mtDebutObjet(type, o); return JSON.parse(JSON.stringify(mtAvecKf(o, tl, type))); };
   cv.addEventListener('pointerdown', ev => {
     cv.setPointerCapture(ev.pointerId); doigts.set(ev.pointerId, pos(ev));
     if (MT.lecture) mtPause();
     if (doigts.size === 1) {
-      const p = pos(ev), b = [...(MT.boites || [])].reverse().find(b => Math.abs(p.x - b.cx) < b.l / 2 && Math.abs(p.y - b.cy) < b.h / 2);
+      const p = pos(ev), b = [...(MT.boites || [])].reverse().find(b => !b.fond && Math.abs(p.x - b.cx) < b.l / 2 && Math.abs(p.y - b.cy) < b.h / 2);
       let cible = b ? { type: b.type, id: b.id } : null;
       if (!cible) { const a = mtClipsA(MT.t); if (MT.sel && MT.sel.type === 'clip' && a.some(x => x.c.id === MT.sel.id)) cible = MT.sel; }
       if (cible && !mtEstSel(cible.type, cible.id)) mtSelectionner(cible.type, cible.id);
       if (!cible && MT.sel && MT.sel.type !== 'clip') mtSelectionner(null);
       const o = cible ? mtTrouver(cible.type, cible.id) : null;
-      g = o ? { cible, p0: p, o0: JSON.parse(JSON.stringify(o)), memo: false } : null;
+      g = o ? { cible, p0: p, o0: vueDe(cible.type, o), memo: false } : null;
     } else if (g && doigts.size === 2) {
-      const [a, b] = [...doigts.values()]; g.d0 = Math.hypot(a.x - b.x, a.y - b.y); g.o0 = JSON.parse(JSON.stringify(mtTrouver(g.cible.type, g.cible.id)));
+      const [a, b] = [...doigts.values()]; g.d0 = Math.hypot(a.x - b.x, a.y - b.y); g.o0 = vueDe(g.cible.type, mtTrouver(g.cible.type, g.cible.id));
     }
   });
   cv.addEventListener('pointermove', ev => {
@@ -261,52 +289,70 @@ function mtGestesScene(cv) {
     doigts.set(ev.pointerId, pos(ev));
     const o = mtTrouver(g.cible.type, g.cible.id); if (!o) return;
     if (!g.memo) { mtMemo(); g.memo = true; }
-    const L = cv.width, H = cv.height;
+    const L = cv.width, H = cv.height, t = g.cible.type;
+    // valeurs visées (calculées depuis ce qui était affiché au début du geste)
+    const v = {};
     if (doigts.size >= 2 && g.d0) {
       const [a, b] = [...doigts.values()], k = Math.hypot(a.x - b.x, a.y - b.y) / g.d0;
-      if (g.cible.type === 'clip') o.zoom = Math.max(0.3, Math.min(5, (g.o0.zoom || 1) * k));
-      else if (g.cible.type === 'texte') o.taille = Math.max(0.02, Math.min(0.3, (g.o0.taille || 0.06) * k));
-      else o.taille = Math.max(0.05, Math.min(1.5, (g.o0.taille || 0.3) * k));
+      if (t === 'clip') v.zoom = Math.max(0.3, Math.min(5, (g.o0.zoom || 1) * k));
+      else if (t === 'texte') v.taille = Math.max(0.02, Math.min(0.3, (g.o0.taille || 0.06) * k));
+      else v.taille = Math.max(0.05, Math.min(1.5, (g.o0.taille || 0.3) * k));
     } else {
       const p = pos(ev), dx = (p.x - g.p0.x) / L, dy = (p.y - g.p0.y) / H;
-      if (g.cible.type === 'clip') { o.dx = (g.o0.dx || 0) + dx; o.dy = (g.o0.dy || 0) + dy; }
-      else { let x = (g.o0.x ?? 0.5) + dx, y = (g.o0.y ?? 0.5) + dy; if (Math.abs(x - 0.5) < 0.02) x = 0.5; if (Math.abs(y - 0.5) < 0.02) y = 0.5; o.x = x; o.y = y; }
+      if (t === 'clip') { v.dx = (g.o0.dx || 0) + dx; v.dy = (g.o0.dy || 0) + dy; }
+      else { let x = (g.o0.x ?? 0.5) + dx, y = (g.o0.y ?? 0.5) + dy; if (Math.abs(x - 0.5) < 0.02) x = 0.5; if (Math.abs(y - 0.5) < 0.02) y = 0.5; v.x = x; v.y = y; }
     }
+    if (mtAKf(o)) mtPoserCle(t, o, { ...vueDe(t, o), ...v }); // animé : on règle la clé à la tête de lecture
+    else Object.assign(o, v);
     mtDessinerApercu();
   });
-  const fin = ev => { doigts.delete(ev.pointerId); if (!doigts.size) { if (g && g.memo) mtSauver(); g = null; mtOutils(); } else if (g) g.d0 = 0; };
+  const fin = ev => { doigts.delete(ev.pointerId); if (!doigts.size) { if (g && g.memo) { mtSauver(); mtDessinerFrise(); } g = null; mtOutils(); } else if (g) g.d0 = 0; };
   cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
 }
 function mtCadreSelection(cv) {
-  if (!MT.sel || !['texte', 'element'].includes(MT.sel.type)) return;
+  if (!MT.sel || !['texte', 'element', 'incrustation', 'graphisme'].includes(MT.sel.type)) return;
   const b = (MT.boites || []).find(b => b.id === MT.sel.id); if (!b) return;
   const ctx = cv.getContext('2d'); ctx.save(); ctx.strokeStyle = '#F4B740'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
   ctx.strokeRect(b.cx - b.l / 2, b.cy - b.h / 2, b.l, b.h); ctx.restore();
 }
 
 /* ---------------------------------------------------------------- barre d'outils */
+function mtPro() { return MT.mode === 'pro'; }
 function mtOutils() {
   const z = $('mt-outils'); if (!z) return; z.innerHTML = '';
   const b = (ic, txt, fn, cls = '') => z.append(el('button', { class: 'mt-outil ' + cls, type: 'button', onclick: fn, html: mtIco(ic) + `<span>${txt}</span>` }));
-  const o = mtObjetSel(), s = MT.sel;
+  const o = mtObjetSel(), s = MT.sel, pro = mtPro();
+  const cle = type => { if (!pro) return; b('cle', mtCleIci(type, o) ? 'Clé ✓' : 'Clé', () => mtPanneauCles(type, o), mtAKf(o) ? 'on' : ''); };
   if (!o) {
-    b('ajouter', 'Ajouter', mtPanneauAjouter); b('texte', 'Texte', mtAjouterTexte); b('element', 'Élément', mtPanneauElements);
-    b('musique', 'Musique', mtPanneauMusique); b('micro', 'Voix off', mtPanneauVoix); b('st', 'Sous-titres', mtPanneauSousTitres); b('format', 'Format', mtPanneauFormat);
+    b('ajouter', 'Ajouter', mtPanneauAjouter); b('assistant', 'Assistant', mtPanneauAssistant); b('texte', 'Texte', mtAjouterTexte); b('graphisme', 'Titres', mtPanneauGraphismes);
+    b('element', 'Élément', mtPanneauElements); if (pro) b('incrust', 'Incrustation', () => $('mt-fichier-incr').click());
+    b('musique', 'Musique', mtPanneauMusique); b('effet', 'Effets', mtPanneauEffets); b('micro', 'Voix off', mtPanneauVoix); b('st', 'Sous-titres', mtPanneauSousTitres);
+    b('ia', 'Outils IA', mtPanneauOutilsIA); b('objectif', 'Objectif', mtPanneauObjectif); if (pro) b('studio', 'Studio son', mtPanneauStudio);
+    b('fond', 'Fonds', mtPanneauFonds); b('kit', 'Ma marque', mtPanneauKit); b('format', 'Format', mtPanneauFormat);
     return;
   }
   if (s.type === 'clip') {
     b('gauche', 'Retour', () => mtSelectionner(null));
     if (o.type === 'video') { b('scinder', 'Scinder', mtScinder); b('vitesse', 'Vitesse', () => mtPanneauVitesse(o)); b('volume', 'Volume', () => mtPanneauVolume(o)); }
     else { b('scinder', 'Scinder', mtScinder); b('duree', 'Durée', () => mtPanneauDureePhoto(o)); }
-    b('filtre', 'Filtres', () => mtPanneauFiltres(o)); b('reglage', 'Réglages', () => mtPanneauReglages(o)); b('cadrage', 'Cadrage', () => mtPanneauCadrage(o));
+    if (o.type === 'fond') b('fond', 'Fond', () => mtPanneauFond(o));
+    else { b('filtre', 'Filtres', () => mtPanneauFiltres(o)); b('reglage', 'Réglages', () => mtPanneauReglages(o)); b('cadrage', 'Cadrage', () => mtPanneauCadrage(o)); }
+    cle('clip');
     b('transition', 'Transition', () => mtPanneauTransition(o)); b('dupliquer', 'Dupliquer', () => mtDupliquer('clip'));
     b('gauche', 'Avancer', () => mtDeplacerClip(-1)); b('droite', 'Reculer', () => mtDeplacerClip(1)); b('supprimer', 'Supprimer', mtSupprimerSel, 'danger');
   } else if (s.type === 'texte') {
-    b('gauche', 'Retour', () => mtSelectionner(null)); b('modifier', 'Modifier', () => mtPanneauTexte(o)); b('anim', 'Animation', () => mtPanneauAnimTexte(o));
+    b('gauche', 'Retour', () => mtSelectionner(null)); b('modifier', 'Modifier', () => mtPanneauTexte(o)); b('anim', 'Animation', () => mtPanneauAnimTexte(o)); cle('texte');
     b('duree', 'Ici', () => mtCalerSurTete(o)); b('dupliquer', 'Dupliquer', () => mtDupliquer('texte')); b('supprimer', 'Supprimer', mtSupprimerSel, 'danger');
   } else if (s.type === 'element') {
-    b('gauche', 'Retour', () => mtSelectionner(null)); b('reglage', 'Opacité', () => mtPanneauElementReglages(o)); b('duree', 'Ici', () => mtCalerSurTete(o));
+    b('gauche', 'Retour', () => mtSelectionner(null)); b('reglage', 'Opacité', () => mtPanneauElementReglages(o)); cle('element'); b('duree', 'Ici', () => mtCalerSurTete(o));
     b('dupliquer', 'Dupliquer', () => mtDupliquer('element')); b('supprimer', 'Supprimer', mtSupprimerSel, 'danger');
+  } else if (s.type === 'incrustation') {
+    b('gauche', 'Retour', () => mtSelectionner(null)); b('incrust', 'Cadre', () => mtPanneauIncrustation(o)); b('chroma', 'Fond vert', () => mtPanneauChroma(o));
+    if (o.type === 'video') b('volume', 'Volume', () => mtPanneauVolume(o)); cle('incrustation'); b('duree', 'Ici', () => mtCalerSurTete(o));
+    b('dupliquer', 'Dupliquer', () => mtDupliquer('incrustation')); b('supprimer', 'Supprimer', mtSupprimerSel, 'danger');
+  } else if (s.type === 'graphisme') {
+    b('gauche', 'Retour', () => mtSelectionner(null)); b('modifier', 'Modifier', () => mtPanneauGraphisme(o)); cle('graphisme'); b('duree', 'Ici', () => mtCalerSurTete(o));
+    b('dupliquer', 'Dupliquer', () => mtDupliquer('graphisme')); b('supprimer', 'Supprimer', mtSupprimerSel, 'danger');
   } else if (s.type === 'audio') {
     b('gauche', 'Retour', () => mtSelectionner(null)); b('volume', 'Volume', () => mtPanneauSon(o)); b('fondu', 'Fondus', () => mtPanneauSon(o));
     b('duree', 'Ici', () => { mtMemo(); o.debut = MT.t; mtApresChangement(); }); b('supprimer', 'Supprimer', mtSupprimerSel, 'danger');
@@ -357,7 +403,7 @@ function mtDupliquer(type) {
   const o = mtObjetSel(); if (!o) return; mtMemo();
   const n = JSON.parse(JSON.stringify(o)); n.id = mtId();
   if (type === 'clip') MT.proj.clips.splice(MT.proj.clips.indexOf(o) + 1, 0, n);
-  else { const d = o.fin - o.debut; n.debut = o.fin; n.fin = o.fin + d; (type === 'texte' ? MT.proj.textes : MT.proj.elements).push(n); }
+  else { const d = o.fin - o.debut; n.debut = o.fin; n.fin = o.fin + d; mtListe(type).push(n); }
   MT.sel = { type, id: n.id }; mtApresChangement();
 }
 function mtDeplacerClip(sens) {
@@ -366,7 +412,7 @@ function mtDeplacerClip(sens) {
 }
 function mtSupprimerSel() {
   const s = MT.sel; if (!s) return; mtMemo();
-  const p = MT.proj, liste = { clip: p.clips, texte: p.textes, element: p.elements, audio: p.audios, st: p.sous_titres.segments }[s.type];
+  const liste = mtListe(s.type);
   const i = liste.findIndex(x => x.id === s.id); if (i >= 0) liste.splice(i, 1);
   MT.sel = null; mtFermerPanneau(); mtApresChangement();
 }
@@ -438,8 +484,13 @@ function mtPanneauAjouter() {
   mtPanneau('Ajouter', ...z);
 }
 function mtPanneauFormat() {
-  mtPanneau('Format', mtPuces({ '9:16': '9:16 Statut, TikTok', '1:1': '1:1 Carré', '16:9': '16:9 YouTube' }, MT.proj.format, k => { MT.proj.format = k; }),
-    el('div', { class: 'mt-ligne' }, el('label', {}, 'Fond'), mtNuancier(MT.proj.fond, c => { MT.proj.fond = c; })));
+  mtPanneau('Format', mtPuces({ '9:16': '9:16 Statut, TikTok', '1:1': '1:1 Carré', '4:5': '4:5 Instagram', '16:9': '16:9 YouTube' }, MT.proj.format, k => { MT.proj.format = k; }),
+    el('div', { class: 'mt-ligne' }, el('label', {}, 'Fond'), mtNuancier(MT.proj.fond, c => { MT.proj.fond = c; })),
+    el('button', { class: 'btn', type: 'button', onclick: async ev => { const btn = ev.currentTarget; btn.disabled = true; btn.textContent = 'Recherche du sujet…';
+      try { mtMemo(); let n = 0, meth = 'contraste'; for (const c of MT.proj.clips) if (c.type !== 'fond') { const r = await mtRecadrerSujet(c); if (r) { n++; if (r.methode === 'visage') meth = 'visage'; } }
+        mtApresChangement(); toast(`${n} clip${n > 1 ? 's' : ''} recadré${n > 1 ? 's' : ''} (${meth === 'visage' ? 'visages détectés' : 'zone la plus marquante'}). Corrigez avec les clés si besoin.`); }
+      catch (e) { toast('Recadrage impossible : ' + e.message); } finally { btn.disabled = false; btn.textContent = 'Recadrer sur le sujet'; } } }, 'Recadrer sur le sujet'),
+    el('p', { class: 'mt-note' }, 'Recadrer suit le visage (ou la zone la plus marquante) de chaque clip pour le nouveau format.'));
 }
 function mtPanneauVitesse(c) {
   mtPanneau('Vitesse', mtCurseur('Vitesse', 0.5, 2, 0.05, c.vitesse || 1, v => v.toFixed(2) + '×', v => { c.vitesse = v; }),
@@ -475,6 +526,7 @@ function mtPanneauTransition(c) {
   c.transition = c.transition || { type: 'aucune', duree: 0.5 };
   mtPanneau('Transition vers le clip suivant', mtPuces(MT_TRANSITIONS, c.transition.type, k => { c.transition.type = k; }),
     mtCurseur('Durée', 0.2, 1.5, 0.05, c.transition.duree, v => v.toFixed(2) + ' s', v => { c.transition.duree = v; }),
+    el('strong', { style: 'font-size:13px' }, 'Mouvement'), mtPuces(MT_COURBES, c.transition.courbe || 'douce', k => { c.transition.courbe = k; }),
     el('button', { class: 'mini-lien', type: 'button', onclick: () => { mtMemo(); for (const x of MT.proj.clips) x.transition = { ...c.transition }; mtApresChangement(); toast('Appliqué à tous les clips.'); } }, 'Appliquer partout'));
 }
 function mtPanneauTexte(x) {
@@ -573,11 +625,17 @@ function mtPanneauSousTitres() {
 }
 
 /* ---------------------------------------------------------------- export */
-function mtPanneauExport() {
+const MT_PROFILS = {
+  tiktok: { nom: 'TikTok', format: '9:16', hauteur: 1080, ips: 30, debit: 8 }, reels: { nom: 'Reels', format: '9:16', hauteur: 1080, ips: 30, debit: 8 },
+  shorts: { nom: 'Shorts', format: '9:16', hauteur: 1080, ips: 30, debit: 10 }, youtube: { nom: 'YouTube', format: '16:9', hauteur: 1080, ips: 30, debit: 12 },
+  facebook: { nom: 'Facebook', format: '1:1', hauteur: 1080, ips: 30, debit: 8 }, instagram: { nom: 'Instagram', format: '4:5', hauteur: 1080, ips: 30, debit: 8 },
+  whatsapp: { nom: 'Statut WhatsApp', format: '9:16', hauteur: 720, ips: 30, debit: 3 },
+};
+async function mtPanneauExport() {
   mtPause();
   if (!MT.proj.clips.length) { toast('Ajoutez d\'abord une vidéo ou une photo.'); return; }
-  let hauteur = 720, sansMention = false;
-  const comptes = MT.regles && MT.regles.comptes;
+  const o = { hauteur: 720, ips: 30, debit: 0, codec: 'h264' }; let sansMention = false;
+  const comptes = MT.regles && MT.regles.comptes, pro = mtPro();
   const barre = el('div', { class: 'mt-progres' }, el('div', {})), etat = el('p', { class: 'mt-note' }, `Durée : ${mtFmt(mtDuree())}. La vidéo est fabriquée dans votre téléphone : gardez cet écran ouvert.`);
   const go = el('button', { class: 'btn or', type: 'button' }, 'Fabriquer la vidéo');
   let annule = false;
@@ -588,15 +646,44 @@ function mtPanneauExport() {
     }
     go.dataset.encours = '1'; go.textContent = 'Annuler'; annule = false;
     try {
-      const res = await mtExporter({ hauteur, mention: comptes && !sansMention, annule: () => annule, progres: (p, t) => { barre.firstChild.style.width = Math.round(p * 100) + '%'; etat.textContent = t; } });
+      const res = await mtExporter({ ...o, mention: comptes && !sansMention, annule: () => annule, progres: (p, t) => { barre.firstChild.style.width = Math.round(p * 100) + '%'; etat.textContent = t; } });
       mtMontrerResultat(res);
-      etat.textContent = res.type === 'video/webm' ? 'Vidéo WebM (téléphone sans encodeur MP4).' : `MP4 prêt (${(res.blob.size / 1e6).toFixed(1)} Mo).`;
+      etat.textContent = res.type === 'video/webm' ? 'Vidéo WebM (téléphone sans encodeur MP4).' : `MP4 ${(res.codec || 'h264').toUpperCase()} prêt (${(res.blob.size / 1e6).toFixed(1)} Mo, ${res.L}×${res.H}, ${res.ips} i/s).`;
     } catch (e) { etat.textContent = e.message === 'annulé' ? 'Fabrication annulée.' : 'Échec : ' + e.message; console.error(e); }
     finally { delete go.dataset.encours; go.textContent = 'Fabriquer la vidéo'; }
   };
-  const z = [mtPuces({ 720: '720p (rapide)', 1080: '1080p (net)' }, String(hauteur), k => { hauteur = +k; })];
+  const z = [];
+  const profils = el('div', { class: 'mt-puces' });
+  for (const [k, p] of Object.entries(MT_PROFILS)) profils.append(el('button', { class: 'mt-puce', type: 'button', onclick: () => {
+    if (MT.proj.format !== p.format && confirm(`${p.nom} : passer le montage au format ${p.format} ?`)) { mtMemo(); MT.proj.format = p.format; mtApresChangement(); }
+    Object.assign(o, { hauteur: p.hauteur, ips: p.ips, debit: p.debit }); mtPanneauExport.reglages && mtPanneauExport.reglages(); toast(`Réglages ${p.nom} appliqués.`);
+  } }, p.nom));
+  z.push(el('strong', { style: 'font-size:13px' }, 'Pour'), profils);
+  const reso = el('div'), ips = el('div'), deb = el('div'), cod = el('div');
+  const dessiner = () => {
+    reso.replaceChildren(mtPuces({ 480: '480p', 720: '720p (rapide)', 1080: '1080p (net)' }, String(o.hauteur), k => { o.hauteur = +k; }));
+    ips.replaceChildren(mtPuces({ 24: '24 i/s', 25: '25 i/s', 30: '30 i/s', 60: '60 i/s' }, String(o.ips), k => { o.ips = +k; }));
+    deb.replaceChildren(mtCurseurLibre('Débit', 1, 20, 0.5, o.debit || 0, v => v ? v.toFixed(1) + ' Mb/s' : 'Auto', v => { o.debit = v; }));
+  };
+  mtPanneauExport.reglages = dessiner; dessiner();
+  z.push(reso);
+  if (pro) {
+    z.push(ips, deb, cod);
+    mtCodecsDisponibles().then(d => cod.replaceChildren(mtPuces(Object.fromEntries([['h264', 'H.264 (partout)'], ...(d.h265 ? [['h265', 'H.265']] : []), ...(d.av1 ? [['av1', 'AV1']] : [])]), o.codec, k => { o.codec = k; }),
+      el('p', { class: 'mt-note' }, `Format : MP4. ${d.h265 || d.av1 ? '' : 'H.265 et AV1 ne sont pas disponibles sur ce téléphone. '}Le MOV n'est pas proposé : il ne se fabrique pas dans le navigateur ; le MP4 se lit partout.`)));
+  }
   if (comptes) { const i = el('input', { type: 'checkbox' }); i.onchange = () => { sansMention = i.checked; }; z.push(el('label', { class: 'mt-ligne', style: 'gap:10px' }, i, `Sans la mention « Fait avec Affiche+ » (${MT.regles.cout_sans_mention} points)`)); }
-  mtPanneau('Exporter', ...z, go, barre, etat);
+  const st = MT.proj.sous_titres, segs = (st.langue && st.versions && st.versions[st.langue]) || st.segments;
+  const extra = segs.length ? [el('div', { class: 'mt-puces' },
+    el('button', { class: 'mt-puce', type: 'button', onclick: () => mtTelecharger(new Blob([mtSrt(segs)], { type: 'text/plain' }), `${MT.proj.nom}.srt`) }, 'Sous-titres SRT'),
+    el('button', { class: 'mt-puce', type: 'button', onclick: () => mtTelecharger(new Blob([mtSrt(segs, true)], { type: 'text/vtt' }), `${MT.proj.nom}.vtt`) }, 'Sous-titres VTT'))] : [];
+  mtPanneau('Exporter', ...z, go, barre, etat, ...extra,
+    el('button', { class: 'mini-lien', type: 'button', onclick: mtPanneauSerie }, 'Déclinaisons en série (60 s, extraits, sous-titres, miniature…)'));
+}
+function mtCurseurLibre(label, min, max, pas, val, fmt, surChange) { // sans annuler/rétablir (réglage d'export)
+  const out = el('output', {}, fmt(val)); const i = el('input', { type: 'range', min, max, step: pas, value: val });
+  i.addEventListener('input', () => { out.textContent = fmt(+i.value); surChange(+i.value); });
+  return el('div', { class: 'mt-ligne' }, el('label', {}, label), i, out);
 }
 function mtMontrerResultat(res) {
   VIDEO = { blob: res.blob, url: URL.createObjectURL(res.blob), nom: res.nom };

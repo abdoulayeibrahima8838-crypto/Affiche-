@@ -10,8 +10,8 @@ const MT = {
   histo: [], futur: [],
   regles: null,
 };
-const MT_FORMATS = { '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080] };
-const MT_TRANSITIONS = { aucune: 'Aucune', fondu: 'Fondu', glisse: 'Glissé', zoom: 'Zoom', volet: 'Volet' };
+const MT_FORMATS = { '9:16': [1080, 1920], '1:1': [1080, 1080], '4:5': [1080, 1350], '16:9': [1920, 1080] };
+const MT_TRANSITIONS = { aucune: 'Aucune', fondu: 'Fondu', glisse: 'Glissé', pousse: 'Poussée', zoom: 'Zoom', volet: 'Volet', flou: 'Flou' };
 const MT_FILTRES = {
   aucun: { nom: 'Aucun', r: {} },
   eclat: { nom: 'Éclat', r: { lum: 8, con: 12, sat: 25 } },
@@ -74,11 +74,21 @@ async function mtSupprimerProjet(id) {
   const restants = await mtLireProjets(); const utiles = new Set(restants.flatMap(mtMediasDe));
   for (const m of mtMediasDe(p)) if (!utiles.has(m)) await mtStore('medias', 'readwrite', s => s.delete(m));
 }
-function mtMediasDe(p) { return [...p.clips.map(c => c.media), ...p.elements.filter(e => e.media).map(e => e.media), ...p.audios.map(a => a.media)]; }
+function mtMediasDe(p) { return [...p.clips.filter(c => c.media).map(c => c.media), ...p.elements.filter(e => e.media).map(e => e.media), ...p.audios.map(a => a.media), ...(p.incrustations || []).map(x => x.media), ...(p.graphismes || []).filter(g => g.media).map(g => g.media)]; }
 
 function mtNouveauProjet(format) {
   return { id: mtId(), nom: 'Montage du ' + new Date().toLocaleDateString('fr-FR'), format, cree: Date.now(), modifie: Date.now(),
-           clips: [], textes: [], elements: [], audios: [], sous_titres: { style: 'simple', segments: [] }, attenuation: true, fond: '#000000' };
+           clips: [], textes: [], elements: [], audios: [], sous_titres: { style: 'simple', segments: [] }, attenuation: true, fond: '#000000',
+           incrustations: [], graphismes: [], pistes: { clips: 1, incrustations: 1, musique: 1, voix: 1, effet: 1 },
+           son: { preset: 'aucun', passe_haut: 0, debruit: 0, eq: { bas: 0, med: 0, aigu: 0 }, compresseur: false, normaliser: true },
+           versions: [], commentaires: [], statut: 'brouillon' };
+}
+/* projets créés avant la v2 : champs manquants */
+function mtCompleterProjet(p) {
+  const n = mtNouveauProjet(p.format || '9:16');
+  for (const k of ['incrustations', 'graphismes', 'pistes', 'son', 'versions', 'commentaires', 'statut']) if (p[k] === undefined) p[k] = n[k];
+  p.pistes = { ...n.pistes, ...p.pistes }; p.son = { ...n.son, ...p.son, eq: { ...n.son.eq, ...(p.son || {}).eq } };
+  return p;
 }
 
 /* ---------- annuler / rétablir ---------- */
@@ -90,7 +100,7 @@ function mtRetablir() { if (!MT.futur.length) return; MT.histo.push(JSON.stringi
 function mtApresChangement() { mtSauver(); if (typeof mtRafraichir === 'function') mtRafraichir(); }
 
 /* ---------- temps ---------- */
-function mtDureeClip(c) { return c.type === 'image' ? c.duree : Math.max(0.1, (c.fin - c.debut) / (c.vitesse || 1)); }
+function mtDureeClip(c) { return c.type === 'image' || c.type === 'fond' ? c.duree : Math.max(0.1, (c.fin - c.debut) / (c.vitesse || 1)); }
 function mtDureeTransition(c, suivant) {
   if (!suivant || !c.transition || c.transition.type === 'aucune') return 0;
   return Math.min(c.transition.duree || 0.5, mtDureeClip(c) / 2, mtDureeClip(suivant) / 2);
@@ -103,7 +113,7 @@ function mtPlacement() {
 }
 function mtDuree() {
   const P = mtPlacement(); let d = P.length ? P[P.length - 1].fin : 0;
-  for (const x of [...MT.proj.textes, ...MT.proj.elements]) d = Math.max(d, x.fin);
+  for (const x of [...MT.proj.textes, ...MT.proj.elements, ...(MT.proj.incrustations || []), ...(MT.proj.graphismes || [])]) d = Math.max(d, x.fin);
   return Math.max(d, 0);
 }
 function mtFmt(t) { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; }
@@ -112,6 +122,7 @@ function mtFmt(t) { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m 
 async function mtPreparerMedia(rec) { // rec : { id, type, blob, nom }
   if (MT.medias.has(rec.id)) return MT.medias.get(rec.id);
   const m = { ...rec, url: URL.createObjectURL(rec.blob) };
+  if (rec.proxy) m.urlProxy = URL.createObjectURL(rec.proxy);
   if (m.type === 'image') {
     m.img = await createImageBitmap(rec.blob); m.l = m.img.width; m.h = m.img.height; m.duree = 0;
   } else if (m.type === 'video') {
