@@ -1768,6 +1768,79 @@ def transcrire():
         return jsonify({"ok": False, "error": "Je n'ai pas pu comprendre l'enregistrement. Parlez plus près du téléphone, ou écrivez votre message."}), 500
 
 
+@app.route("/sous_titres", methods=["POST"])
+def sous_titres():
+    """Sous-titres d'un montage : un morceau d'audio (WAV 16 kHz mono, 90 s au plus) → segments horodatés.
+    Le montage reste sur le téléphone : seul ce son est envoyé, puis oublié."""
+    import urllib.request
+    if not GEMINI_CLE:
+        return jsonify({"ok": False, "error": "Les sous-titres automatiques ne sont pas activés sur ce serveur."}), 503
+    f = request.files.get("audio")
+    if not f:
+        return jsonify({"ok": False, "error": "Aucun son reçu."}), 400
+    donnees = f.read()
+    if len(donnees) > 6_000_000:
+        return jsonify({"ok": False, "error": "Morceau trop long."}), 400
+    try:
+        duree = max(0.5, min(120.0, float(request.form.get("duree", "60"))))
+    except ValueError:
+        duree = 60.0
+    consigne = ("Transcris fidèlement ce qui est dit dans cet audio (français, ou haoussa/zarma traduits en français), en sous-titres courts. "
+                f"L'audio dure {duree:.1f} secondes. Réponds UNIQUEMENT par un tableau JSON : "
+                '[{"debut": secondes, "fin": secondes, "texte": "..."}], 3 à 8 mots par segment, horodatages en secondes depuis le début, '
+                "dans l'ordre, sans chevauchement. N'invente rien ; si personne ne parle, réponds [].")
+    corps = {"contents": [{"parts": [{"text": consigne}, {"inline_data": {"mime_type": "audio/wav", "data": base64.b64encode(donnees).decode()}}]}],
+             "generationConfig": {"responseMimeType": "application/json"}}
+    try:
+        req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TEXTE}:generateContent",
+                                     data=json.dumps(corps).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_CLE})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            rep = json.loads(r.read())
+        texte = "".join(p.get("text", "") for c in rep.get("candidates", []) for p in (c.get("content") or {}).get("parts", [])).strip()
+        return jsonify({"ok": True, "segments": segments_sous_titres(texte, duree)})
+    except Exception:
+        app.logger.exception("Échec des sous-titres")
+        return jsonify({"ok": False, "error": "Je n'ai pas pu écouter ce passage. Réessayez, ou écrivez les sous-titres à la main."}), 500
+
+
+def segments_sous_titres(texte, duree):
+    """Nettoie la réponse : segments horodatés valides ; sinon texte réparti selon la durée."""
+    texte = (texte or "").strip()
+    if texte.startswith("```"):
+        texte = texte.strip("`").split("\n", 1)[-1]
+    segs = []
+    try:
+        brut = json.loads(texte)
+        if isinstance(brut, dict):
+            brut = brut.get("segments", [])
+        for s in brut if isinstance(brut, list) else []:
+            t = str(s.get("texte", "")).strip()[:160]
+            d, f = float(s.get("debut", 0)), float(s.get("fin", 0))
+            if t and 0 <= d < f <= duree + 1:
+                segs.append({"debut": round(d, 2), "fin": round(min(f, duree), 2), "texte": t})
+    except Exception:
+        mots = [m for m in re.split(r"\s+", texte) if m][:600]
+        if mots:
+            pas = duree / max(1, (len(mots) + 5) // 6)
+            for i in range(0, len(mots), 6):
+                k = i // 6
+                segs.append({"debut": round(k * pas, 2), "fin": round(min(duree, (k + 1) * pas), 2), "texte": " ".join(mots[i:i + 6]), "estime": True})
+    segs.sort(key=lambda s: s["debut"])
+    return segs[:400]
+
+
+@app.route("/montage/regles")
+def montage_regles():
+    """Le montage est gratuit avec la mention « Fait avec Affiche+ » ; sans mention, 20 points (si les comptes sont actifs)."""
+    return jsonify({"ok": True, "comptes": bool(comptes.BASE_OK), "cout_sans_mention": comptes.COUTS_EXPORT["/montage/sans_mention"]})
+
+
+@app.route("/montage/sans_mention", methods=["POST"])
+def montage_sans_mention():
+    """Le débit éventuel est fait par comptes.controler / comptes.apres."""
+    return jsonify({"ok": True})
+
+
 @app.route("/legende", methods=["POST"])
 def legende():
     """Texte prêt à coller sous l'affiche sur WhatsApp ou Facebook."""

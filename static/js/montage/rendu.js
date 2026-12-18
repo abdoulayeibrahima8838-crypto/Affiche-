@@ -1,0 +1,194 @@
+/* Montage vidéo — dessin d'une image du montage à l'instant t (même code pour l'aperçu et l'export). */
+const mtElemCache = new Map();
+let MT_ELEMENTS = null;
+async function mtElements() {
+  if (!MT_ELEMENTS) { try { MT_ELEMENTS = await (await fetch('/static/elements.json')).json(); } catch (e) { MT_ELEMENTS = {}; } }
+  return MT_ELEMENTS;
+}
+async function mtImageElement(cle, couleur) {
+  const k = cle + couleur; if (mtElemCache.has(k)) return mtElemCache.get(k);
+  const d = (await mtElements())[cle]; if (!d) return null;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${d.vb}" width="600" height="600" style="color:${couleur}">${d.svg.replace(/currentColor/g, couleur)}</svg>`;
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await img.decode().catch(() => {});
+  const bmp = await createImageBitmap(img).catch(() => null);
+  mtElemCache.set(k, bmp); return bmp;
+}
+async function mtPreparerElements() {
+  for (const e of MT.proj.elements) if (e.elem) await mtImageElement(e.elem, e.couleur || '#FFFFFF');
+}
+
+function mtFiltre(c) {
+  const r = { lum: 0, con: 0, sat: 0, cha: 0 };
+  const f = (MT_FILTRES[c.filtre || 'aucun'] || MT_FILTRES.aucun).r;
+  for (const k in r) r[k] = (f[k] || 0) + ((c.reglages || {})[k] || 0);
+  const parts = [];
+  if (r.lum) parts.push(`brightness(${1 + r.lum / 100})`);
+  if (r.con) parts.push(`contrast(${1 + r.con / 100})`);
+  if (r.sat) parts.push(`saturate(${Math.max(0, 1 + r.sat / 100)})`);
+  if (r.cha > 0) parts.push(`sepia(${r.cha / 160})`, `saturate(${1 + r.cha / 300})`);
+  if (r.cha < 0) parts.push(`hue-rotate(${r.cha / 4}deg)`, `saturate(${1 + r.cha / 400})`);
+  return parts.join(' ') || 'none';
+}
+
+/* dessine un clip (source = vidéo ou image) dans le cadre L×H, au temps local u (0..1 du clip) */
+function mtDessinerClip(ctx, L, H, c, src, u) {
+  if (!src) return;
+  const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height;
+  if (!sw || !sh) return;
+  const rot = ((c.rotation || 0) % 360 + 360) % 360, tourne = rot === 90 || rot === 270;
+  const w0 = tourne ? sh : sw, h0 = tourne ? sw : sh;
+  let zoom = c.zoom || 1;
+  if (c.type === 'image' && c.kenburns) zoom *= 1 + 0.12 * u;
+  const filtre = mtFiltre(c);
+  const poser = (echelle, flou) => {
+    ctx.save();
+    ctx.translate(L / 2 + (c.dx || 0) * L, H / 2 + (c.dy || 0) * H);
+    ctx.rotate(rot * Math.PI / 180);
+    const w = sw * echelle, h = sh * echelle;
+    ctx.filter = flou ? `blur(${Math.round(Math.max(L, H) / 40)}px) brightness(.65) ${filtre === 'none' ? '' : filtre}` : filtre;
+    ctx.drawImage(src, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  };
+  const couvre = Math.max(L / w0, H / h0), contient = Math.min(L / w0, H / h0);
+  if ((c.cadrage || 'remplir') === 'adapter') {
+    ctx.save(); const sauve = { dx: c.dx, dy: c.dy }; // le fond flouté reste centré
+    c.dx = 0; c.dy = 0; poser(couvre * 1.08, true); c.dx = sauve.dx; c.dy = sauve.dy; ctx.restore();
+    poser(contient * zoom, false);
+  } else poser(couvre * zoom, false);
+  ctx.filter = 'none';
+}
+
+function mtDessinerTransition(ctx, L, H, type, p, dessinerA, dessinerB) {
+  p = Math.max(0, Math.min(1, p)); const e = p * p * (3 - 2 * p);
+  dessinerA();
+  ctx.save();
+  if (type === 'fondu') { ctx.globalAlpha = e; dessinerB(); }
+  else if (type === 'glisse') { ctx.translate(L * (1 - e), 0); dessinerB(); }
+  else if (type === 'zoom') { ctx.globalAlpha = e; ctx.translate(L / 2, H / 2); ctx.scale(1.35 - 0.35 * e, 1.35 - 0.35 * e); ctx.translate(-L / 2, -H / 2); dessinerB(); }
+  else if (type === 'volet') { ctx.beginPath(); ctx.rect(0, 0, L * e, H); ctx.clip(); dessinerB(); }
+  else { if (p >= 0.5) dessinerB(); }
+  ctx.restore();
+}
+
+/* lignes d'un texte, coupées à la largeur max */
+function mtLignes(ctx, texte, max) {
+  const out = [];
+  for (const par of String(texte || '').split('\n')) {
+    let l = '';
+    for (const mot of par.split(/\s+/)) {
+      const essai = l ? l + ' ' + mot : mot;
+      if (ctx.measureText(essai).width > max && l) { out.push(l); l = mot; } else l = essai;
+    }
+    out.push(l);
+  }
+  return out;
+}
+function mtPolice(x, px) { return `${x.police === 'Montserrat' ? 800 : 400} ${px}px "mt-${x.police || 'Poppins'}", sans-serif`; }
+
+function mtDessinerTexte(ctx, L, H, x, t, boites) {
+  const d = x.fin - x.debut; if (t < x.debut || t > x.fin) return;
+  const ti = t - x.debut, to = x.fin - t, DA = Math.min(0.45, d / 3);
+  let alpha = 1, dy = 0, ech = 1, nb = Infinity;
+  const ain = x.anim_in || 'fondu', aout = x.anim_out || 'fondu';
+  if (ti < DA) { const p = ti / DA, e = 1 - Math.pow(1 - p, 3);
+    if (ain === 'fondu') alpha = p; else if (ain === 'glisse') { alpha = p; dy = (1 - e) * H * 0.05; }
+    else if (ain === 'pop') { const s = p < 0.7 ? 1.15 * (p / 0.7) : 1.15 - 0.15 * ((p - 0.7) / 0.3); ech = Math.max(0.01, s); alpha = Math.min(1, p * 2); } }
+  if (ain === 'machine') nb = Math.floor(String(x.texte).length * Math.min(1, ti / Math.min(d * 0.6, 0.06 * String(x.texte).length + 0.2)));
+  if (to < DA) { const p = to / DA;
+    if (aout === 'fondu') alpha = Math.min(alpha, p); else if (aout === 'glisse') { alpha = Math.min(alpha, p); dy -= (1 - p) * H * 0.05; } }
+  const px = Math.round((x.taille || 0.06) * H);
+  ctx.save();
+  ctx.font = mtPolice(x, px); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const texte = String(x.texte || '').slice(0, nb);
+  const lignes = mtLignes(ctx, texte, L * 0.88), lh = px * 1.18;
+  const cx = (x.x ?? 0.5) * L, cy = (x.y ?? 0.5) * H + dy;
+  const largeur = Math.max(10, ...mtLignes(ctx, String(x.texte || ''), L * 0.88).map(l => ctx.measureText(l).width));
+  const hauteur = lh * Math.max(1, mtLignes(ctx, String(x.texte || ''), L * 0.88).length);
+  ctx.translate(cx, cy); ctx.rotate((x.rotation || 0) * Math.PI / 180); ctx.scale(ech, ech);
+  ctx.globalAlpha = Math.max(0, alpha);
+  if (x.pastille) {
+    ctx.fillStyle = x.pastilleCouleur || '#000000';
+    const pad = px * 0.35; mtRond(ctx, -largeur / 2 - pad, -hauteur / 2 - pad * 0.6, largeur + 2 * pad, hauteur + pad * 1.2, px * 0.4); ctx.fill();
+  }
+  lignes.forEach((l, i) => {
+    const y = -hauteur / 2 + lh * (i + 0.5);
+    if (x.ombre) { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = px * 0.25; ctx.shadowOffsetY = px * 0.06; }
+    if (x.contour) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, px * 0.14); ctx.strokeStyle = x.contourCouleur || '#000000'; ctx.strokeText(l, 0, y); ctx.shadowColor = 'transparent'; }
+    ctx.fillStyle = x.couleur || '#FFFFFF'; ctx.fillText(l, 0, y);
+  });
+  ctx.restore();
+  if (boites) boites.push({ type: 'texte', id: x.id, cx, cy, l: largeur + px * 0.7, h: hauteur + px * 0.5 });
+}
+function mtRond(ctx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+function mtDessinerElement(ctx, L, H, e, t, boites) {
+  if (t < e.debut || t > e.fin) return;
+  const src = e.elem ? mtElemCache.get(e.elem + (e.couleur || '#FFFFFF')) : (MT.medias.get(e.media) || {}).img;
+  if (!src) return;
+  const w = (e.taille || 0.3) * L, h = w * src.height / src.width;
+  const cx = (e.x ?? 0.5) * L, cy = (e.y ?? 0.5) * H;
+  const ti = t - e.debut, to = e.fin - t;
+  ctx.save(); ctx.globalAlpha = Math.min(1, ti / 0.3, to / 0.3, e.opacite ?? 1);
+  ctx.translate(cx, cy); ctx.rotate((e.rotation || 0) * Math.PI / 180);
+  ctx.drawImage(src, -w / 2, -h / 2, w, h); ctx.restore();
+  if (boites) boites.push({ type: 'element', id: e.id, cx, cy, l: w, h });
+}
+
+const MT_STYLES_ST = { simple: 'Simple', bande: 'Bande', pastille: 'Pastille', surligne: 'Mot surligné' };
+function mtDessinerSousTitres(ctx, L, H, t) {
+  const st = MT.proj.sous_titres; if (!st || !st.segments.length) return;
+  const s = st.segments.find(x => t >= x.debut && t < x.fin); if (!s) return;
+  const px = Math.round(Math.min(L, H) * 0.052), style = st.style || 'simple';
+  ctx.save(); ctx.font = `800 ${px}px "mt-Montserrat", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const lignes = mtLignes(ctx, s.texte, L * 0.84), lh = px * 1.25, y0 = H * (st.y || 0.8) - (lignes.length - 1) * lh / 2;
+  const mots = s.texte.split(/\s+/), actif = Math.min(mots.length - 1, Math.floor((t - s.debut) / (s.fin - s.debut) * mots.length));
+  let k = 0;
+  lignes.forEach((l, i) => {
+    const y = y0 + i * lh, w = ctx.measureText(l).width;
+    if (style === 'bande') { ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(L / 2 - w / 2 - px * 0.4, y - lh / 2, w + px * 0.8, lh); }
+    if (style === 'pastille') { ctx.fillStyle = '#FFFFFF'; mtRond(ctx, L / 2 - w / 2 - px * 0.45, y - lh / 2 + 2, w + px * 0.9, lh - 4, px * 0.35); ctx.fill(); }
+    if (style === 'surligne') {
+      let x = L / 2 - w / 2; ctx.textAlign = 'left';
+      for (const mot of l.split(' ')) {
+        const mw = ctx.measureText(mot).width;
+        if (k === actif) { ctx.fillStyle = st.couleur || '#F4B740'; mtRond(ctx, x - px * 0.15, y - lh / 2 + 3, mw + px * 0.3, lh - 6, px * 0.2); ctx.fill(); }
+        ctx.lineWidth = px * 0.16; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; if (k !== actif) ctx.strokeText(mot, x, y);
+        ctx.fillStyle = k === actif ? '#111111' : '#FFFFFF'; ctx.fillText(mot, x, y);
+        x += mw + ctx.measureText(' ').width; k++;
+      }
+      ctx.textAlign = 'center'; return;
+    }
+    if (style === 'simple') { ctx.lineWidth = px * 0.16; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.strokeText(l, L / 2, y); }
+    ctx.fillStyle = style === 'pastille' ? '#111111' : '#FFFFFF'; ctx.fillText(l, L / 2, y);
+  });
+  ctx.restore();
+}
+
+function mtDessinerMention(ctx, L, H) {
+  const px = Math.round(Math.min(L, H) * 0.026);
+  ctx.save(); ctx.font = `700 ${px}px "mt-Poppins", sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = px * 0.4;
+  ctx.fillText('Fait avec Affiche+', L - px, H - px * 0.8); ctx.restore();
+}
+
+/* image complète à t. source(clip) → élément vidéo (déjà au bon instant) ou image. */
+function mtDessiner(ctx, L, H, t, source, opts = {}) {
+  ctx.save(); ctx.fillStyle = MT.proj.fond || '#000'; ctx.fillRect(0, 0, L, H); ctx.restore();
+  const P = mtPlacement();
+  const actifs = P.filter(x => t >= x.debut && t < x.fin + (x === P[P.length - 1] ? 0.001 : 0));
+  const dessinerP = x => () => mtDessinerClip(ctx, L, H, x.c, source(x.c), (t - x.debut) / Math.max(0.01, x.fin - x.debut));
+  if (actifs.length >= 2) {
+    const A = actifs[0], B = actifs[1];
+    mtDessinerTransition(ctx, L, H, (A.c.transition || {}).type, (t - B.debut) / Math.max(0.01, A.fin - B.debut), dessinerP(A), dessinerP(B));
+  } else if (actifs.length === 1) dessinerP(actifs[0])();
+  const boites = opts.boites || null;
+  for (const e of MT.proj.elements) mtDessinerElement(ctx, L, H, e, t, boites);
+  for (const x of MT.proj.textes) mtDessinerTexte(ctx, L, H, x, t, boites);
+  mtDessinerSousTitres(ctx, L, H, t);
+  if (opts.mention) mtDessinerMention(ctx, L, H);
+}
+/* clips (avec temps local dans la source) visibles à t */
+function mtClipsA(t) {
+  return mtPlacement().filter(x => t >= x.debut && t <= x.fin).map(x => ({ c: x.c, local: x.c.type === 'image' ? 0 : x.c.debut + (t - x.debut) * (x.c.vitesse || 1) }));
+}

@@ -488,6 +488,11 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <span class="tx"><strong>Vidéos animées</strong><span>Choisissez une vidéo, donnez vos infos : on la fabrique avec vos textes, vos photos et vos couleurs.</span></span>
     <svg class="fl" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
   </button>
+  <button class="bandeau-inspi bandeau-video" type="button" onclick="ouvrirMontages()">
+    <span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span>
+    <span class="tx"><strong>Montage vidéo</strong><span>Coupez, assemblez, ajoutez textes, musique et sous-titres. Tout se fait dans votre téléphone.</span></span>
+    <svg class="fl" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
   <label class="recherche">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <span class="sr">Rechercher un modèle</span>
@@ -510,6 +515,20 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <div class="vid-progres" id="vid-progres" style="display:none"><div class="piste"><div id="vid-barre"></div></div><span id="vid-progres-tx"></span></div>
   <div id="vid-form"></div>
 </section>
+
+<!-- MONTAGE -->
+<section class="ecran" id="e-montages" aria-label="Montage vidéo">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Montage</span><span style="width:44px"></span></div>
+  <div class="titre-bloc"><h1>Montage vidéo</h1><p class="sous">Nouveau montage : choisissez le format.</p></div>
+  <div class="mt-formats">
+    <button type="button" onclick="mtCreer('9:16')"><i style="width:22px;height:38px"></i>9:16<br>Statut, TikTok</button>
+    <button type="button" onclick="mtCreer('1:1')"><i style="width:32px;height:32px"></i>1:1<br>Carré</button>
+    <button type="button" onclick="mtCreer('16:9')"><i style="width:40px;height:23px"></i>16:9<br>YouTube</button>
+  </div>
+  <h2 style="margin:6px 0 0;font-size:17px">Mes montages</h2>
+  <div class="mt-liste" id="mt-liste"></div>
+</section>
+<section class="ecran" id="e-montage" aria-label="Montage en cours"></section>
 
 <!-- 2. MODE -->
 <section class="ecran" id="e-mode" aria-label="Choisir comment remplir">
@@ -2617,5 +2636,14 @@ chargerModeles();
 </script>
 <script src="/static/js/rapide.js?v=16"></script>
 <script src="/static/js/videos.js?v=1"></script>
+<link rel="stylesheet" href="/static/js/montage/montage.css?v=1">
+<script src="/static/js/vendor/mp4-muxer.js"></script>
+<script src="/static/js/montage/etat.js?v=1"></script>
+<script src="/static/js/montage/rendu.js?v=1"></script>
+<script src="/static/js/montage/audio.js?v=1"></script>
+<script src="/static/js/montage/lecture.js?v=1"></script>
+<script src="/static/js/montage/export.js?v=1"></script>
+<script src="/static/js/montage/sous_titres.js?v=1"></script>
+<script src="/static/js/montage/ui.js?v=1"></script>
 </body>
 </html>

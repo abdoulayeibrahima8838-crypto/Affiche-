@@ -47,7 +47,10 @@ COUTS_IA = {
     "/proposer": 2, "/adapter": 2, "/inspirer": 2, "/video/proposer": 2,
     "/ia_image": 3,
     "/creer_modele": 5,
+    "/sous_titres": 1,
 }
+# exports payés en points hors IA (montage sans la mention « Fait avec Affiche+ »)
+COUTS_EXPORT = {"/montage/sans_mention": 20}
 # fonctions réservées à une formule
 FORMULE_REQUISE = {"/decliner": "essentiel", "/animer": "pro", "/imprimeur": "pro"}
 NOMS_FONCTIONS = {"/decliner": "Les autres formats", "/animer": "La vidéo de statut", "/imprimeur": "Le PDF pour l'imprimeur"}
@@ -274,6 +277,16 @@ def controler():
         if c["points"] < cout:
             return erreur("points", f"Il vous faut {cout} point{'s' if cout > 1 else ''} pour cette action ; votre solde est de {c['points']}.", 402)
         g.a_debiter = (cout, "IA : " + chemin.strip("/"))
+    elif chemin in COUTS_EXPORT and request.method == "POST":
+        if not BASE_OK:
+            return None
+        c = compte_courant()
+        cout = COUTS_EXPORT[chemin]
+        if not c:
+            return erreur("connexion", "Connectez-vous pour exporter sans la mention : 10 points vous sont offerts à l'inscription.", 401)
+        if c["points"] < cout:
+            return erreur("points", f"Il vous faut {cout} points pour exporter sans la mention ; votre solde est de {c['points']}.", 402)
+        g.a_debiter = (cout, "Montage sans mention")
     elif chemin in FORMULE_REQUISE and request.method == "POST" and BASE_OK:
         c = compte_courant()
         besoin = FORMULE_REQUISE[chemin]
