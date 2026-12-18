@@ -42,5 +42,5 @@ body { width: 1080px; height: 1080px; }
 <div class="liste">{% for i in liste('service_', 5, '') %}{% if t['service_' ~ i] %}<div><i></i><span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div>
 {% if t.appel %}<div class="appel fit">{{ t.appel }}</div>{% endif %}
 <div class="tel">{{ ic.tel(c.accent) }}<span class="fit">{{ t.telephone }}</span></div>
-{% if t.reseau %}<div class="reseau">{{ ic.web(c.accent) }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}
+{% if t.reseau %}<div class="reseau">{{ icone_contact(t.reseau, c.accent) }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}
 </div></body></html>

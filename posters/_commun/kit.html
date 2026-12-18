@@ -1,7 +1,9 @@
 {# Petits éléments partagés par les modèles « marque » (gamme, quiz, réseau…) #}
 
 {# Texte où les *mots entre astérisques* prennent la couleur d'accent #}
-{% macro colorer(texte, cls='acc') %}{% for morceau in (texte or '').split('*') %}{% if loop.index is even %}<span class="{{ cls }}">{{ morceau }}</span>{% else %}{{ morceau }}{% endif %}{% endfor %}{% endmacro %}
+{% macro colorer(texte, cls='acc') %}{% for morceau in texte|mev %}{% if loop.index is even %}<span class="{{ cls }}">{{ morceau }}</span>{% else %}{{ morceau }}{% endif %}{% endfor %}{% endmacro %}
+{# Ligne déjà en couleur d'accent : avec des *mots en valeur*, le reste passe dans la couleur de base et les mots gardent l'accent #}
+{% macro ligne_accent(texte, base_cls, cls='acc') %}{% if '*' in (texte or '') %}<span class="{{ base_cls }}">{{ colorer(texte, cls) }}</span>{% else %}{{ texte }}{% endif %}{% endmacro %}
 
 {# Pictogrammes choisis d'après le mot : carburant, lavage, vidange, livraison… #}
 {% macro ico(mot, c='currentColor') %}{% set m = (mot or '')|lower %}<svg viewBox="0 0 24 24" fill="none" stroke="{{ c }}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">

@@ -44,5 +44,5 @@ body { width: 1080px; height: 1350px; }
 <div class="corps">{% for i in liste('service_', 5, '') %}{% if t['service_' ~ i] %}<div><i></i><span class="fit">{{ t['service_' ~ i] }}</span></div>{% endif %}{% endfor %}</div></div>
 <div class="wa">{{ ic.wa('#fff') }}<span style="min-width:0"><small>Écrivez-nous sur WhatsApp</small><b class="fit">{{ t.telephone }}</b></span></div>
 {% if t.slogan %}<div class="slogan fit">{{ t.slogan }}</div>{% endif %}
-{% if t.reseau %}<div class="social"><small>Suivez-nous</small><div>{{ ic.insta() }}<span class="fit">{{ t.reseau }}</span></div></div>{% endif %}
+{% if t.reseau %}<div class="social"><small>Suivez-nous</small><div>{{ icone_contact(t.reseau) }}<span class="fit">{{ t.reseau }}</span></div></div>{% endif %}
 </div></body></html>

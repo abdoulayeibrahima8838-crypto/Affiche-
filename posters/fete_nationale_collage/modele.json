@@ -3,7 +3,7 @@
   "nom": "Fête nationale – collage de photos",
   "categorie": "evenement",
   "domaine": "Fêtes et vœux",
-  "description": "Date géante, drapeau du pays et mosaïque de 4 à 7 photos (défilé, cérémonie, équipe) pour une fête nationale. La mise en page s'adapte au nombre de photos.",
+  "description": "Date géante, drapeau du pays et mosaïque de 1 à 10 photos (défilé, cérémonie, équipe) pour une fête nationale. La mise en page s'adapte au nombre de photos.",
   "largeur": 1080,
   "hauteur": 1350,
   "polices": [
@@ -77,6 +77,13 @@
       "aide": "Facultatif. Exemple : « @votreentreprise »."
     },
     {
+      "cle": "site",
+      "label": "Site web",
+      "exemple": "",
+      "max": 40,
+      "aide": "Facultatif. Exemple : « www.votresite.com ». Laissez vide pour ne pas l'afficher."
+    },
+    {
       "cle": "telephone",
       "label": "Téléphone",
       "exemple": "+227 90 00 00 00",
@@ -141,6 +148,24 @@
       "label": "Photo 7",
       "detourer": false,
       "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_8",
+      "label": "Photo 8",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_9",
+      "label": "Photo 9",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_10",
+      "label": "Photo 10",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
     }
   ],
   "etapes": [
@@ -172,7 +197,10 @@
         "photo_4",
         "photo_5",
         "photo_6",
-        "photo_7"
+        "photo_7",
+        "photo_8",
+        "photo_9",
+        "photo_10"
       ]
     },
     {
@@ -180,6 +208,7 @@
       "champs": [
         "nom",
         "reseau",
+        "site",
         "telephone",
         "telephone_2",
         "adresse"

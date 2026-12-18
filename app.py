@@ -115,6 +115,8 @@ def qr_svg(texte, couleur="#111"):
 
 
 gabarits.filters["qr"] = qr_svg
+gabarits.filters["mev"] = creation.segments_mev  # découpage des *mots en valeur*
+gabarits.globals["icone_contact"] = creation.icone_contact  # globe, téléphone, réseau… selon le contenu
 gabarits.globals["drapeau"] = lambda code: drapeau_uri(code)  # drapeau d'un pays, pour les modèles (lu à l'appel)
 
 SILHOUETTE = "data:image/svg+xml;base64," + base64.b64encode(
@@ -658,7 +660,7 @@ def photos_avec_repli(modele, photos, couleurs):
     return photos
 
 
-_RE_MEV = re.compile(r"(?:colorer|gras)\(\s*t(?:\.(\w+)|\[\s*'(\w+)'\s*(~)?|\[\s*(\w+)\s*\])")
+_RE_MEV = re.compile(r"(?:colorer|gras|ligne_accent)\(\s*t(?:\.(\w+)|\[\s*'(\w+)'\s*(~\s*\w+\s*(?:~\s*'(\w*)')?)?|\[\s*(\w+)\s*\])")
 _RE_POUR = re.compile(r"for\s+(\w+)\s+in\s+\(([^)]*)\)")
 _RE_COMMUN = re.compile(r"""(?:include|import)\s+["'](_commun/[\w.]+)["']""")
 _RE_MACRO = re.compile(r"{%-?\s*macro\s+(\w+)\(([^)]*)\)\s*-?%}(.*?){%-?\s*endmacro", re.S)
@@ -676,11 +678,14 @@ def _cles_mev_source(source):
     tout = source + communs
     cles, prefixes = set(), set()
     pour = {v: re.findall(r"'(\w+)'", liste) for v, liste in _RE_POUR.findall(tout)}
-    for cle, cle2, tilde, var in _RE_MEV.findall(tout):
+    for cle, cle2, tilde, suffixe, var in _RE_MEV.findall(tout):
         if cle:
             cles.add(cle)
         elif cle2:
-            (prefixes if tilde else cles).add(cle2)
+            if tilde:
+                prefixes.add((cle2, suffixe))  # ex. t['pass_' ~ i ~ '_nom'] → (« pass_ », « _nom »)
+            else:
+                cles.add(cle2)
         elif var:
             cles.update(pour.get(var, []))
     # macros communes qui mettent en valeur leur premier paramètre (ex. k.partenaire(t.partenaire, …))
@@ -703,7 +708,7 @@ def cles_mise_en_valeur(modele):
 
 def zone_mise_en_valeur(modele, cle):
     cles, prefixes = cles_mise_en_valeur(modele)
-    return cle in cles or any(cle.startswith(p) for p in prefixes)
+    return cle in cles or any(cle.startswith(p) and cle.endswith(sfx) for p, sfx in prefixes)
 
 
 def sans_asterisques_inutiles(modele, textes):

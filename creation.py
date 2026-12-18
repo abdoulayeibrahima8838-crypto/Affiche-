@@ -163,9 +163,22 @@ def valider_fiche(brut, polices_dispo):
     }
 
 
+def segments_mev(texte):
+    """Découpe un texte autour des *mots en valeur* : les morceaux de rang pair sont à mettre en valeur.
+    « ** » compte comme « * » ; un astérisque resté seul est retiré (il ne colore pas la fin du texte)."""
+    s = str(texte or "").replace("**", "*")
+    if s.count("*") % 2:
+        i = s.rfind("*")
+        s = s[:i] + s[i + 1:]
+    return s.split("*")
+
+
 def environnement(dossier_modeles):
     """Jinja en bac à sable : un gabarit écrit par l'IA ne peut rien faire d'autre que remplir l'affiche."""
-    return SandboxedEnvironment(loader=FileSystemLoader(dossier_modeles), autoescape=select_autoescape(["html"]))
+    env = SandboxedEnvironment(loader=FileSystemLoader(dossier_modeles), autoescape=select_autoescape(["html"]))
+    env.filters["mev"] = segments_mev
+    env.globals["icone_contact"] = icone_contact
+    return env
 
 
 def valider_modele_client(m, polices_dispo):
@@ -189,3 +202,51 @@ def exemples(modele):
 
 def json_court(m):
     return json.dumps({k: m[k] for k in ("nom", "largeur", "hauteur", "champs", "photos")}, ensure_ascii=False)
+
+# ---------------------------------------------------------------------------
+# Icône d'un contact d'après son contenu : site web, compte de réseau, téléphone, e-mail…
+_ICONES_CONTACT = {
+    "web": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>',
+    "facebook": '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M15.5 7.5h-1.8A1.7 1.7 0 0 0 12 9.2V21M9 12.5h6"/>',
+    "tiktok": '<path d="M13.5 3v11.6a3.6 3.6 0 1 1-3.6-3.6"/><path d="M13.5 3c.4 2.7 2.4 4.7 5.2 5"/>',
+    "youtube": '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z"/>',
+    "whatsapp": '<path d="M3 21l1.6-5A9 9 0 1 1 8 19.4z"/><path d="M9 9c0 3 3 6 6 6l1.5-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>',
+    "tel": '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    "reseau": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+    "boutique": '<path d="M3.5 9.5 5 4h14l1.5 5.5M4.5 9.5V20h15V9.5M3.5 9.5h17M9.5 20v-5.5h5V20"/>',
+}
+_RE_DOMAINE = re.compile(r"^(?:https?://)?(?:www\.)?[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:[/?#]\S*)?$")
+_RE_MAIL = re.compile(r"^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$")
+
+
+def type_contact(texte, defaut="reseau"):
+    """« web », « instagram », « facebook », « tiktok », « youtube », « whatsapp », « tel », « mail » ou « reseau »."""
+    t = str(texte or "").strip().lower()
+    if not t:
+        return "boutique"
+    for cle, mots in (("facebook", ("facebook", "fb.com", "fb.me")), ("tiktok", ("tiktok",)), ("youtube", ("youtube", "youtu.be")),
+                      ("whatsapp", ("whatsapp", "wa.me")), ("instagram", ("instagram", "insta ", "instagr.am"))):
+        if any(m in t for m in mots):
+            return cle
+    if re.match(r"^ig\s*[:/]", t):
+        return "instagram"
+    premier = re.split(r"\s+[|·•/]\s+|\s{2,}", t)[0].strip()
+    if _RE_MAIL.match(premier):
+        return "mail"
+    chiffres = re.sub(r"\D", "", premier)
+    if len(chiffres) >= 8 and re.fullmatch(r"[+\d\s().-]+", premier):
+        return "tel"
+    if premier.startswith(("http://", "https://", "www.")) or _RE_DOMAINE.match(premier):
+        return "web"
+    return defaut
+
+
+def icone_contact(texte, c="currentColor", defaut="reseau", taille=None):
+    """Pictogramme SVG adapté au contenu (globe pour un site, téléphone pour un numéro…)."""
+    from markupsafe import Markup
+    genre = type_contact(texte, defaut)
+    dim = ' width="%d" height="%d"' % (int(taille), int(taille)) if taille else ""
+    return Markup('<svg%s viewBox="0 0 24 24" fill="none" stroke="%s" stroke-width="2.2" stroke-linecap="round" '
+                  'stroke-linejoin="round" data-contact="%s">%s</svg>' % (dim, Markup.escape(c), genre, _ICONES_CONTACT[genre]))

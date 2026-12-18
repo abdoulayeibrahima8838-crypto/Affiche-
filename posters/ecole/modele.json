@@ -77,6 +77,13 @@
       "aide": "Votre page ou compte : @nom, nom de la page Facebook ou numéro WhatsApp. Exemple : « @votreecole ». Conseillé : 6 mots environ."
     },
     {
+      "cle": "site",
+      "label": "Site web",
+      "exemple": "",
+      "max": 40,
+      "aide": "Facultatif. Exemple : « www.votresite.com ». Laissez vide pour ne pas l'afficher."
+    },
+    {
       "cle": "telephone",
       "label": "Téléphone",
       "exemple": "+227 90 00 00 00",
@@ -152,6 +159,7 @@
       "champs": [
         "nom",
         "reseau",
+        "site",
         "telephone",
         "telephone_2",
         "adresse"

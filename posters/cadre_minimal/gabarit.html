@@ -43,5 +43,5 @@ body { width: 1080px; height: 1350px; }
 <div class="offre"><span class="fit">{{ t.offre }}</span></div>
 {% if t.date %}<div class="info fit" style="top:1100px">{{ t.date }}</div>{% endif %}
 {% if t.lieu %}<div class="info fit" style="top:1150px;color:var(--a)">{{ t.lieu }}</div>{% endif %}
-{% if t.reseau %}<div class="social">{{ ic.insta() }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}
+{% if t.reseau %}<div class="social">{{ icone_contact(t.reseau) }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}
 </div></body></html>

@@ -72,7 +72,7 @@ body { width: 1080px; height: 1200px; }
   {% if t.places %}<div class="boite fit" style="left:72px;width:330px">{{ t.places }}</div>{% endif %}
   {% if t.avantages %}<div class="boite" style="left:540px;width:470px">{% if t.etiquette_avantages %}<span class="et">{{ t.etiquette_avantages }}</span>{% endif %}<span class="fit" style="max-height:52px">{{ t.avantages }}</span></div>{% endif %}
   <div class="pied" style="left:72px;width:330px"><span class="bul">{{ ic.tel('#fff') }}</span><div style="min-width:0;flex:1"><small class="fit">{{ t.inscription }}</small><b class="fit">{{ t.telephone }}</b></div></div>
-  {% if t.reseaux or t.site %}<div class="mid">{% if t.reseaux %}<span>{{ ev.reseau(c.principale) }}<span class="fit">{{ t.reseaux }}</span></span>{% endif %}{% if t.site %}<span>{{ ic.web(c.principale) }}<span class="fit">{{ t.site }}</span></span>{% endif %}</div>{% endif %}
+  {% if t.reseaux or t.site %}<div class="mid">{% if t.reseaux %}<span>{{ icone_contact(t.reseaux, c.principale) }}<span class="fit">{{ t.reseaux }}</span></span>{% endif %}{% if t.site %}<span>{{ ic.web(c.principale) }}<span class="fit">{{ t.site }}</span></span>{% endif %}</div>{% endif %}
   <div class="adr"><svg viewBox="0 0 24 28"><path d="M12 27s9-9.6 9-16.5a9 9 0 0 0-18 0C3 17.4 12 27 12 27z" fill="{{ c.accent }}"/><circle cx="12" cy="10.5" r="3.4" fill="#fff"/></svg><span class="fit">{{ ev.gras(t.adresse) }}</span></div>
 </div>
 </body></html>

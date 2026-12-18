@@ -38,13 +38,13 @@ body { width: 1080px; height: 1080px; }
   <div class="hachures"></div>
   {% if p.portrait %}<div class="portrait{% if (t.effet or 'crayon')|lower != 'normal' %} crayon{% endif %}" style="background-image:url('{{ p.portrait }}')"></div>{% else %}<div class="portrait vide"></div>{% endif %}
   <div class="logo">{% if p.logo %}<div class="lg" style="background-image:url('{{ p.logo }}')"></div>{% endif %}<b class="fit" style="height:60px">{{ t.marque }}</b></div>
-  {% if t.reseaux %}<div class="reseaux">{{ ev.reseau(c.principale) }}<span class="fit">{{ t.reseaux }}</span></div>{% endif %}
+  {% if t.reseaux %}<div class="reseaux">{{ icone_contact(t.reseaux, c.principale) }}<span class="fit">{{ t.reseaux }}</span></div>{% endif %}
   {% if t.slogan_carte %}<div class="carte">{% for l in t.slogan_carte.split(';') %}<span>{{ l.strip() }}</span>{% endfor %}</div>{% endif %}
   {% set num = (t.whatsapp or '')|replace(' ', '')|replace('+', '')|replace('-', '') %}{% set q = ('https://wa.me/' ~ num)|qr if num else '' %}
   {% if q %}<div class="qr-zone"><div class="tx"><span class="fit" style="max-height:110px">{{ t.qr_texte }}</span></div><div class="qr"><img src="{{ q }}" alt=""></div></div>
   <svg class="fl" viewBox="0 0 210 60" fill="none" stroke="#8B1E1E" stroke-width="4" stroke-linecap="round"><path d="M8 14C60 58 150 56 196 30"/><path d="M180 18l16 12-18 8"/></svg>{% endif %}
   <div class="bande">
-    <div class="g">{% if t.reseaux %}<small>{{ ev.reseau('#fff') }}<span class="fit">{{ t.reseaux }}</span></small>{% endif %}<span>{{ ic.tel('#fff') }}<span class="fit">{{ t.telephone }}</span></span>{% if t.telephone_2 %}<span>{{ ic.tel('#fff') }}<span class="fit">{{ t.telephone_2 }}</span></span>{% endif %}</div>
+    <div class="g">{% if t.reseaux %}<small>{{ icone_contact(t.reseaux, '#fff') }}<span class="fit">{{ t.reseaux }}</span></small>{% endif %}<span>{{ ic.tel('#fff') }}<span class="fit">{{ t.telephone }}</span></span>{% if t.telephone_2 %}<span>{{ ic.tel('#fff') }}<span class="fit">{{ t.telephone_2 }}</span></span>{% endif %}</div>
     <div class="d"><b class="fit">{{ t.marque }}</b>{% if t.accroche %}<small class="fit">{{ t.accroche }}</small>{% endif %}</div>
   </div>
 </div>

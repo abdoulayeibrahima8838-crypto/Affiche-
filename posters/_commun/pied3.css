@@ -5,3 +5,10 @@
 .pied .col:last-child { border-right: 0; }
 .pied .col svg { flex: none; width: 34px; height: 34px; fill: none; stroke: #F0B323; stroke-width: 2; }
 .pied .col span { max-height: 90px; }
+/* Pied compact : 2 informations ou moins (ex. nom + site) — bande plus basse, textes plus grands */
+.pied.compact { height: 118px; }
+.pied.compact .cols { height: 106px; padding: 16px 40px 0; gap: 34px; }
+.pied.compact .col { flex: 0 1 auto; max-width: 62%; height: 84px; font-size: 30px; line-height: 1.25; padding-right: 30px; }
+.pied.compact .col:last-child { padding-right: 0; }
+.pied.compact .col svg { width: 42px; height: 42px; }
+.pied.compact .col span { max-height: 84px; }

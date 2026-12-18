@@ -52,7 +52,7 @@ body { width: 1080px; height: 1350px; }
     {% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
     <div class="etab fit">{{ t.etablissement }}</div>
   </div>
-  {% if t.reseau %}<div class="reseau"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg><span class="fit">{{ t.reseau }}</span></div>{% endif %}
+  {% if t.reseau %}<div class="reseau">{{ icone_contact(t.reseau, taille=24) }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}
 
   <div class="titre mot"><span class="fit">{{ t.titre_mot }}</span></div>
   <div class="titre l2 fit">{{ t.titre_2 }}</div>

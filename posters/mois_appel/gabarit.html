@@ -44,6 +44,6 @@ body { width: 1080px; height: 1350px; }
   {% if t.liaison %}<div class="liaison">{{ t.liaison }}</div>{% endif %}
   <div class="mois fit">{{ t.mois }}</div>
   {{ ic.photo(p.personne, 'personne', '', apercu, silhouette) }}
-  <div class="pied"><span><i>{{ ic.wa(c.principale) }}</i><span class="fit">{{ t.telephone }}</span></span>{% if t.reseau %}<span><i>{{ ev.reseau(c.principale) }}</i><span class="fit">{{ t.reseau }}</span></span>{% endif %}</div>
+  <div class="pied"><span><i>{{ ic.wa(c.principale) }}</i><span class="fit">{{ t.telephone }}</span></span>{% if t.reseau %}<span><i>{{ icone_contact(t.reseau, c.principale) }}</i><span class="fit">{{ t.reseau }}</span></span>{% endif %}</div>
 </div>
 </body></html>

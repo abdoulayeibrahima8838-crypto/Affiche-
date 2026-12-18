@@ -26,9 +26,10 @@ body { width: 1080px; height: 1350px; }
   <div class="cadre"></div>
   {% if t.surtitre %}<div class="surtitre fit">{{ k.colorer(t.surtitre, 'acc2') }}</div>{% endif %}
   <div class="titre fit" style="top:96px">{{ k.colorer(t.titre_1, 'acc') }}</div>
-  {% if t.titre_2 %}<div class="titre fit" style="top:192px;color:{{ c.accent }};font-style:italic">{{ k.colorer(t.titre_2, 'acc2') }}</div>{% endif %}
+  {% if t.titre_2 %}<div class="titre fit" style="top:192px;color:{{ c.accent }};font-style:italic">{{ k.ligne_accent(t.titre_2, 'acc2') }}</div>{% endif %}
   {% if t.sous_titre %}<div class="sous fit">{{ k.colorer(t.sous_titre, 'acc') }}</div>{% endif %}
-  {{ mosaique(p, ['photo_1','photo_2','photo_3','photo_4','photo_5','photo_6','photo_7'], 50, 362, 980, 776, 16) }}
+  {% set pied_compact = ((1 if (t.nom or t.reseau or t.site) else 0) + (1 if (t.telephone or t.telephone_2) else 0) + (1 if t.adresse else 0)) <= 2 %}
+  {{ mosaique(p, ['photo_1','photo_2','photo_3','photo_4','photo_5','photo_6','photo_7'], 50, 362, 980, 776 + (44 if pied_compact else 0), 16) }}
   {% include "_commun/pied3.html" %}
 </div>
 </body></html>

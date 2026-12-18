@@ -18,14 +18,16 @@ body { width: 1080px; height: 1350px; }
 .tuile { border-radius: 24px; border: 6px solid rgba(255,255,255,.92); box-shadow: 0 20px 44px rgba(0,0,0,.38); }
 .acc { color: {{ c.accent }}; }
 .acc2 { color: #fff; }
+.acc3 { font-weight: 900; text-decoration: underline 3px; text-underline-offset: 5px; }
 </style></head>
 <body>
 <div id="affiche">
-  {% if t.surtitre %}<div class="surtitre fit">{{ k.colorer(t.surtitre, 'acc2') }}</div>{% endif %}
+  {% if t.surtitre %}<div class="surtitre fit">{{ k.colorer(t.surtitre, 'acc3') }}</div>{% endif %}
   <div class="titre fit" style="top:122px">{{ k.colorer(t.titre_1, 'acc') }}</div>
-  {% if t.titre_2 %}<div class="titre fit" style="top:218px;color:{{ c.accent }}">{{ k.colorer(t.titre_2, 'acc2') }}</div>{% endif %}
+  {% if t.titre_2 %}<div class="titre fit" style="top:218px;color:{{ c.accent }}">{{ k.ligne_accent(t.titre_2, 'acc2') }}</div>{% endif %}
   {% if t.sous_titre %}<div class="sous fit">{{ k.colorer(t.sous_titre, 'acc') }}</div>{% endif %}
-  {{ mosaique(p, ['photo_1','photo_2','photo_3'], 44, 392, 992, 780, 22) }}
+  {% set pied_compact = ((1 if (t.nom or t.reseau or t.site) else 0) + (1 if (t.telephone or t.telephone_2) else 0) + (1 if t.adresse else 0)) <= 2 %}
+  {{ mosaique(p, ['photo_1','photo_2','photo_3'], 44, 392, 992, 780 + (44 if pied_compact else 0), 22) }}
   {% include "_commun/pied3.html" %}
 </div>
 </body></html>

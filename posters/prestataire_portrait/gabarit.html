@@ -43,7 +43,7 @@ body { width: 1080px; height: 1080px; }
   {% if t.signature %}<div class="signature fit">{{ t.signature }}</div>{% endif %}
   {% if t.bouton %}<div class="bouton"><span class="f">{{ ev.fleche(c.principale) }}</span><span class="fit">{{ t.bouton }}</span></div>{% endif %}
   <div class="tel fit">{{ t.telephone }}</div>
-  {% if t.page %}<div class="page"><span class="r">{{ ev.reseau('#fff') }}</span><span class="fit">{{ t.page }}</span></div>{% endif %}
+  {% if t.page %}<div class="page"><span class="r">{{ icone_contact(t.page, '#fff') }}</span><span class="fit">{{ t.page }}</span></div>{% endif %}
   {% if t.cri %}<div class="cri"><span class="fit">{{ t.cri }}</span></div>{% endif %}
 </div>
 </body></html>

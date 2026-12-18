@@ -42,5 +42,5 @@ body { width: 1080px; height: 1350px; }
 <div class="col" style="left:700px;width:340px"><h3 class="fit">{{ t.titre_droite or "À propos" }}</h3><p class="fit">{{ t.presentation }}</p></div>
 <div class="medaillon">{% if p.logo %}<img src="{{ p.logo }}">{% else %}<span class="script" style="font-size:44px">{{ t.titre_caps[:12] }}</span>{% endif %}</div>
 <div class="pied"><div class="g"><div class="script fit">{{ t.appel or "Prenez rendez-vous :" }}</div><b class="fit">{{ t.telephone }}</b></div>
-<div class="d">{% if t.reseau %}<div>{{ ic.insta() }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}{% if t.adresse %}<div>{{ ic.pin() }}<span class="fit">{{ t.adresse }}</span></div>{% endif %}</div></div>
+<div class="d">{% if t.reseau %}<div>{{ icone_contact(t.reseau) }}<span class="fit">{{ t.reseau }}</span></div>{% endif %}{% if t.adresse %}<div>{{ ic.pin() }}<span class="fit">{{ t.adresse }}</span></div>{% endif %}</div></div>
 </div></body></html>
