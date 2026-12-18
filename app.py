@@ -658,7 +658,64 @@ def photos_avec_repli(modele, photos, couleurs):
     return photos
 
 
+_RE_MEV = re.compile(r"(?:colorer|gras)\(\s*t(?:\.(\w+)|\[\s*'(\w+)'\s*(~)?|\[\s*(\w+)\s*\])")
+_RE_POUR = re.compile(r"for\s+(\w+)\s+in\s+\(([^)]*)\)")
+_RE_COMMUN = re.compile(r"""(?:include|import)\s+["'](_commun/[\w.]+)["']""")
+_RE_MACRO = re.compile(r"{%-?\s*macro\s+(\w+)\(([^)]*)\)\s*-?%}(.*?){%-?\s*endmacro", re.S)
+
+
+@lru_cache(maxsize=512)
+def _cles_mev_source(source):
+    """Zones dont le *texte entre astérisques* est mis en valeur dans ce gabarit : (clés, préfixes de clés)."""
+    communs = ""
+    for chemin in sorted(set(_RE_COMMUN.findall(source))):
+        try:
+            communs += open(os.path.join(DOSSIER_MODELES, chemin), encoding="utf-8").read()
+        except OSError:
+            pass
+    tout = source + communs
+    cles, prefixes = set(), set()
+    pour = {v: re.findall(r"'(\w+)'", liste) for v, liste in _RE_POUR.findall(tout)}
+    for cle, cle2, tilde, var in _RE_MEV.findall(tout):
+        if cle:
+            cles.add(cle)
+        elif cle2:
+            (prefixes if tilde else cles).add(cle2)
+        elif var:
+            cles.update(pour.get(var, []))
+    # macros communes qui mettent en valeur leur premier paramètre (ex. k.partenaire(t.partenaire, …))
+    for nom, params, corps in _RE_MACRO.findall(communs):
+        premier = (params.split(",")[0].split("=")[0]).strip()
+        if premier and re.search(r"(?:colorer|gras)\(\s*%s\b" % re.escape(premier), corps):
+            for cle, cle2 in re.findall(r"\b%s\(\s*t(?:\.(\w+)|\[\s*'(\w+)')" % re.escape(nom), source):
+                cles.add(cle or cle2)
+    return frozenset(cles), frozenset(prefixes)
+
+
+def cles_mise_en_valeur(modele):
+    try:
+        source = modele["gabarit"] if modele.get("perso") else \
+            gabarits.loader.get_source(gabarits, f"{modele['id']}/gabarit.html")[0]
+    except Exception:
+        return frozenset(), frozenset()
+    return _cles_mev_source(source)
+
+
+def zone_mise_en_valeur(modele, cle):
+    cles, prefixes = cles_mise_en_valeur(modele)
+    return cle in cles or any(cle.startswith(p) for p in prefixes)
+
+
+def sans_asterisques_inutiles(modele, textes):
+    """Retire les * des zones qui ne savent pas les mettre en valeur (sinon ils s'affichent tels quels)."""
+    if not any(isinstance(v, str) and "*" in v for v in textes.values()):
+        return textes
+    return {k: (v.replace("*", "") if isinstance(v, str) and "*" in v and not zone_mise_en_valeur(modele, k) else v)
+            for k, v in textes.items()}
+
+
 def html_affiche(modele, textes, photos, couleurs, apercu=False, polices_par_url=False):
+    textes = sans_asterisques_inutiles(modele, textes)
     if modele.get("perso"):
         gabarit = gabarits_perso.from_string(modele["gabarit"])
     else:

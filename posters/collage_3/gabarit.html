@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
-{% from "_commun/mosaique.html" import mosaique %}
+{% from "_commun/mosaique.html" import mosaique %}{% import "_commun/kit.html" as k %}
 <style>
 {{ polices|safe }}
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -16,13 +16,15 @@ body { width: 1080px; height: 1350px; }
 .titre { position: absolute; left: 56px; width: 970px; height: 100px; font-family: 'Montserrat'; font-weight: 900; font-size: 88px; line-height: 100px; text-transform: uppercase; white-space: nowrap; letter-spacing: -.01em; }
 .sous { position: absolute; left: 60px; top: 330px; width: 900px; height: 40px; font-size: 26px; line-height: 40px; color: rgba(255,255,255,.82); white-space: nowrap; }
 .tuile { border-radius: 24px; border: 6px solid rgba(255,255,255,.92); box-shadow: 0 20px 44px rgba(0,0,0,.38); }
+.acc { color: {{ c.accent }}; }
+.acc2 { color: #fff; }
 </style></head>
 <body>
 <div id="affiche">
-  {% if t.surtitre %}<div class="surtitre fit">{{ t.surtitre }}</div>{% endif %}
-  <div class="titre fit" style="top:122px">{{ t.titre_1 }}</div>
-  {% if t.titre_2 %}<div class="titre fit" style="top:218px;color:{{ c.accent }}">{{ t.titre_2 }}</div>{% endif %}
-  {% if t.sous_titre %}<div class="sous fit">{{ t.sous_titre }}</div>{% endif %}
+  {% if t.surtitre %}<div class="surtitre fit">{{ k.colorer(t.surtitre, 'acc2') }}</div>{% endif %}
+  <div class="titre fit" style="top:122px">{{ k.colorer(t.titre_1, 'acc') }}</div>
+  {% if t.titre_2 %}<div class="titre fit" style="top:218px;color:{{ c.accent }}">{{ k.colorer(t.titre_2, 'acc2') }}</div>{% endif %}
+  {% if t.sous_titre %}<div class="sous fit">{{ k.colorer(t.sous_titre, 'acc') }}</div>{% endif %}
   {{ mosaique(p, ['photo_1','photo_2','photo_3'], 44, 392, 992, 780, 22) }}
   {% include "_commun/pied3.html" %}
 </div>

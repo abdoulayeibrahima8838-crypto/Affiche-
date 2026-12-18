@@ -433,11 +433,13 @@ def _textes(m, source):
     absents = [f"{ch['cle']} ({ch['label']}, ex. « {ch.get('exemple', '')} »)" for ch in me["champs"] if ch.get("requis") and not textes[ch["cle"]]]
     if absents:
         raise ErreurOutil("Zones obligatoires vides : " + " ; ".join(absents) + ". Remplissez-les (sans inventer de prix, numéro ou date) et réessayez.")
-    refuses = [f"{k} ({len(v)} caractères ; {connues[k]['max']} conseillés, {int(connues[k]['max'] * 1.5)} au plus)"
-               for k, v in textes.items() if v and len(v) > connues[k]["max"] * 1.5]
+    def lg(v):  # les astérisques de mise en valeur ne s'affichent pas
+        return len(v.replace("*", ""))
+    refuses = [f"{k} ({lg(v)} caractères ; {connues[k]['max']} conseillés, {int(connues[k]['max'] * 1.5)} au plus)"
+               for k, v in textes.items() if v and lg(v) > connues[k]["max"] * 1.5]
     if refuses:
         raise ErreurOutil("Textes beaucoup trop longs : " + " ; ".join(refuses) + ". Raccourcissez-les et réessayez.")
-    trop_longs = [f"{k} ({len(v)} caractères pour {connues[k]['max']} conseillés)" for k, v in textes.items() if v and len(v) > connues[k]["max"]]
+    trop_longs = [f"{k} ({lg(v)} caractères pour {connues[k]['max']} conseillés)" for k, v in textes.items() if v and lg(v) > connues[k]["max"]]
     return me, textes, inconnues, trop_longs
 
 
@@ -460,7 +462,7 @@ LECTURE_ELEMENTS = """() => {
   const A = document.getElementById('affiche'); if (!A) return [];
   const rA = A.getBoundingClientRect(), aire = rA.width * rA.height, out = [];
   document.querySelectorAll('[data-ri]').forEach(e => {  // modèle (#affiche) et ajouts (#calques)
-    if (e.closest('[data-vide]')) return;
+    if (e.closest('[data-vide]') || e.ownerSVGElement) return;  // l'intérieur d'un dessin se déplace avec lui
     const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return;
     const r = e.getBoundingClientRect(); if (r.width < 14 || r.height < 14) return;
     let texte = ''; for (const n of e.childNodes) if (n.nodeType === 3) texte += n.textContent;
@@ -617,8 +619,8 @@ def _modele_de(meta):
 def _elements_texte(elements, n=40):
     lignes = []
     for e in (elements or [])[:n]:
-        quoi = f"« {e['texte']} »" if e.get("texte") else (f"photo {e['photo']}" if e.get("photo") else e["type"])
-        lignes.append(f"- {e['cle']} : {e['type']}{' ajouté' if e.get('ajout') else ''} {quoi} à x={e['x']}, y={e['y']}, {e['l']}×{e['h']} px")
+        quoi = f" « {e['texte']} »" if e.get("texte") else (f" (photo {e['photo']})" if e.get("photo") else "")
+        lignes.append(f"- {e['cle']} : {e['type']}{' ajouté' if e.get('ajout') else ''}{quoi} à x={e['x']}, y={e['y']}, {e['l']}×{e['h']} px")
     return "\n".join(lignes)
 
 
@@ -723,6 +725,7 @@ def _elements_modele(m):
 
 def o_decrire_modele(a):
     m = _modele(a.get("id_modele"))
+    A = _A()
     secondaires = ("logo", "partenaire", "repere", "qr")
     photos = [{"cle": p["cle"], "role": p["label"], "fond_retire": bool(p.get("detourer")), "aide": p.get("aide", ""),
                "recommandee": not any(x in p["cle"] for x in secondaires),
@@ -731,13 +734,15 @@ def o_decrire_modele(a):
     donnees = {
         "id": m["id"], "nom": m["nom"], "domaine": m.get("domaine", ""), "format": _format(m), "description": m["description"],
         "zones": [{"cle": c["cle"], "role": c["label"], "max": c["max"], "max_accepte": int(c["max"] * 1.5), "obligatoire": bool(c.get("requis")),
+                   "mise_en_valeur": A.zone_mise_en_valeur(m, c["cle"]),
                    "exemple": c.get("exemple", ""), "aide": c.get("aide", "")} for c in m["champs"]],
         "listes": [{"prefixe": li["prefixe"], "suffixes": li["suffixes"], "lignes_de_base": li["base"], "lignes_max": li["max"],
                     "note": f"Lignes en plus : {li['prefixe']}{li['base'] + 1}{li['suffixes'][0]}…"} for li in m.get("listes", [])],
         "photos": photos, "nombre_photos": len(m["photos"]),
         "photos_en_plus": f"jusqu'à {MAX_AJOUTS} images, textes, formes ou drapeaux en plus avec modifier_mise_en_page après la création",
         "couleurs": m["couleurs"], "apercu": f"{_base()}/static/modeles/{m['id']}.png",
-        "astuce": "Un texte entre *astérisques* est mis en valeur dans la plupart des modèles. Une zone facultative laissée vide disparaît avec son icône.",
+        "astuce": ("Dans les zones marquées mise_en_valeur, un mot entre *astérisques* prend la couleur d'accent ; ailleurs les astérisques sont retirés. "
+                   "Une zone facultative laissée vide disparaît avec son icône."),
         "elements": _elements_modele(m),
     }
     recommandees = [p["cle"] for p in photos if p["recommandee"]]
@@ -1505,7 +1510,7 @@ OUTILS = [
      "Photos : adresse https d'une image, ou identifiant obtenu avec lien_envoi_photo. Coûte 20 points quand les comptes sont actifs.",
      {"type": "object", "properties": {
          "id_modele": {"type": "string", "description": "Identifiant du modèle."},
-         "textes": {"type": "object", "additionalProperties": _TEXTE, "description": "{ clé de zone: texte } (voir decrire_modele). *mot* = mis en valeur."},
+         "textes": {"type": "object", "additionalProperties": _TEXTE, "description": "{ clé de zone: texte } (voir decrire_modele). *mot* = mis en valeur dans les zones marquées mise_en_valeur."},
          "couleurs": {"type": "object", "properties": {"principale": _HEX, "accent": _HEX}, "additionalProperties": False,
                       "description": "Facultatif : couleurs #RRGGBB."},
          "photos": {"type": "object", "additionalProperties": _TEXTE, "description": "Facultatif : { emplacement photo: adresse https ou identifiant ph… }."},

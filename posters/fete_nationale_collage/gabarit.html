@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
-{% from "_commun/mosaique.html" import mosaique %}
+{% from "_commun/mosaique.html" import mosaique %}{% import "_commun/kit.html" as k %}
 <style>
 {{ polices|safe }}
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -21,6 +21,8 @@ body { width: 1080px; height: 1350px; }
 .voeux { position: absolute; left: 60px; width: 960px; height: 66px; font-family: 'Montserrat'; font-weight: 800; font-size: 56px; line-height: 66px; white-space: nowrap; text-shadow: 0 4px 14px rgba(0,60,100,.35); }
 .phrase { position: absolute; left: 62px; top: 548px; width: 900px; height: 40px; font-size: 26px; line-height: 40px; text-shadow: 0 2px 8px rgba(0,60,100,.35); white-space: nowrap; }
 .tuile { border-radius: 10px; border: 8px solid #fff; box-shadow: 0 14px 30px rgba(0,40,80,.3); }
+.acc { color: {{ c.accent }}; }
+.acc2 { color: #fff; }
 </style></head>
 <body>
 <div id="affiche">
@@ -35,9 +37,9 @@ body { width: 1080px; height: 1350px; }
       <linearGradient id="pli" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".14"/><stop offset=".25" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#000" stop-opacity=".14"/><stop offset=".75" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
     <g clip-path="url(#vague)"><image href="{{ img }}" x="0" y="0" width="420" height="315" preserveAspectRatio="none"/><rect width="420" height="315" fill="url(#pli)"/></g>
   </svg>{% endif %}
-  <div class="voeux fit" style="top:404px">{{ t.voeux_1 }}</div>
-  <div class="voeux fit" style="top:472px;color:{{ c.accent }}">{{ t.voeux_2 }}</div>
-  {% if t.phrase %}<div class="phrase fit">{{ t.phrase }}</div>{% endif %}
+  <div class="voeux fit" style="top:404px">{{ k.colorer(t.voeux_1, 'acc') }}</div>
+  <div class="voeux fit" style="top:472px;color:{{ c.accent }}">{{ k.colorer(t.voeux_2, 'acc2') }}</div>
+  {% if t.phrase %}<div class="phrase fit">{{ k.colorer(t.phrase, 'acc') }}</div>{% endif %}
   {{ mosaique(p, ['photo_1','photo_2','photo_3','photo_4','photo_5','photo_6','photo_7'], 40, 600, 1000, 572, 18) }}
   {% include "_commun/pied3.html" %}
 </div>
