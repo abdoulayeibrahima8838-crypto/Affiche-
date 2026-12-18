@@ -76,9 +76,11 @@ function mtChroma(src, couleur, tolerance, adoucir) {
 }
 
 /* ------------------------------------------------------------ incrustation (image dans l'image) */
-function mtDessinerIncrustation(ctx, L, H, x, t, src, boites) {
+function mtDessinerIncrustation(ctx, L, H, x, t, src, boites, direct) {
   if (t < x.debut || t > x.fin) return;
+  if (!direct && typeof mtCalqueSpecial === 'function' && mtCalqueSpecial(x)) return mtCalque(ctx, L, H, x, t, (c2, tt, b) => mtDessinerIncrustation(c2, L, H, x, tt, src, b, true), { boites, debut: x.debut });
   x = mtAvecKf(x, t - x.debut, 'incrustation');
+  if (x.detourage && typeof mtAppliquerDetourage === 'function' && src) src = mtAppliquerDetourage(x, src, (t - x.debut) / Math.max(0.01, x.fin - x.debut));
   if (!src) return;
   let s = src; const sw0 = s.videoWidth || s.width, sh0 = s.videoHeight || s.height; if (!sw0 || !sh0) return;
   if (x.chroma && x.chroma.actif) s = mtChroma(src, x.chroma.couleur, x.chroma.tolerance, x.chroma.adoucir);

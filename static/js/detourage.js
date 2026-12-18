@@ -105,5 +105,20 @@
     try { const c = await caches.open('affiche-ia-v1'); return !!(await c.match(MODELES[modele].url)); } catch (e) { return false; }
   }
 
-  window.Detourage = { detourer, dejaTelecharge, MODELES };
+  /** Masque (canvas carré, transparence = arrière-plan) d'une image, d'une vidéo ou d'un canvas : pour la vidéo, image par image. */
+  async function masque(src, { modele = 'rapide' } = {}) {
+    const m = MODELES[modele], s = await session(modele), T = m.taille;
+    const cv = document.createElement('canvas'); cv.width = T; cv.height = T;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(src, 0, 0, T, T);
+    const px = cx.getImageData(0, 0, T, T).data, n = T * T, entree = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) entree[c * n + i] = (px[i * 4 + c] / 255 - m.moy[c]) / m.ecart[c];
+    const sortie = await s.run({ [s.inputNames[0]]: new window.ort.Tensor('float32', entree, [1, 3, T, T]) });
+    const pred = sortie[s.outputNames[0]].data; let mi = Infinity, ma = -Infinity;
+    for (let i = 0; i < n; i++) { const v = pred[i]; if (v < mi) mi = v; if (v > ma) ma = v; }
+    const im = cx.createImageData(T, T);
+    for (let i = 0; i < n; i++) { const a = (pred[i] - mi) / (ma - mi || 1); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = 255; im.data[i * 4 + 3] = Math.round(255 * Math.min(1, Math.max(0, (a - 0.15) / 0.7))); }
+    cx.putImageData(im, 0, 0); return cv;
+  }
+
+  window.Detourage = { detourer, masque, dejaTelecharge, MODELES };
 })();

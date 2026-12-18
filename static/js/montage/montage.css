@@ -104,3 +104,18 @@ body:has(#e-montage.actif) .toast { z-index: 80; bottom: 230px; }
 .mt-com-l { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--ligne); }
 .mt-com-l span { flex: 1; } .mt-com-l.fait span { text-decoration: line-through; opacity: .5; }
 .mt-formats { grid-template-columns: repeat(4, 1fr); }
+/* v3 : repères, effets vidéo, groupes, pistes, couleur */
+.mt-frise { height: 298px; }
+.mt-repere { position: absolute; top: 0; width: 10px; height: 16px; margin-left: -5px; padding: 0; border: 0; background: #F4B740; clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); z-index: 3; }
+.mt-repere.rythme { background: #FFE066; width: 6px; margin-left: -3px; height: 10px; opacity: .85; }
+.mt-barre.effet_video { background: #8B2FC9; }
+.mt-groupe { position: absolute; top: 15px; height: 6px; border: 2px solid #F4B740; border-bottom: 0; border-radius: 6px 6px 0 0; pointer-events: none; }
+.mt-clip.verrou, .mt-barre.verrou { opacity: .45; filter: grayscale(.6); }
+.mt-vu { width: 90px; height: 8px; border-radius: 4px; display: none; }
+.mt-mode-pro .mt-vu.vu { display: block; }
+.mt-roue-ligne { display: flex; align-items: center; gap: 12px; }
+.mt-roue { width: 96px; height: 96px; flex: none; touch-action: none; border-radius: 50%; }
+.mt-courbes { width: 100%; max-width: 320px; aspect-ratio: auto; border-radius: 10px; touch-action: none; align-self: center; }
+.mt-scope { width: 100%; max-width: 320px; border-radius: 8px; align-self: center; }
+.mt-piste { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--ligne); }
+.mt-piste strong { flex: 1 1 110px; font-size: 13px; }

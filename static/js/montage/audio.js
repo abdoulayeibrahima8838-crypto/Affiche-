@@ -14,30 +14,51 @@ function mtPiste(k) { return ((MT.proj.pistes || {})[k] ?? 1); }
 async function mtRendreBusVoix(duree, taux, canaux, decal = 0) {
   const n = Math.max(1, Math.ceil(duree * taux));
   const ctx = new OfflineAudioContext(canaux, n, taux);
-  const poser = async (media, debut, fin, srcDebut, srcFin, vitesse, volume) => {
-    const m = MT.medias.get(media); if (!m) return;
-    const buf = await mtDecoder(m); if (!buf) return;
-    const a = debut - decal, b = fin - decal; if (b <= 0 || a >= duree) return;
-    const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = vitesse || 1;
-    const g = ctx.createGain(); const d = fin - debut, t0 = Math.max(0, a);
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(volume, t0 + Math.min(0.05, d / 4));
-    g.gain.setValueAtTime(volume, Math.max(t0, b - 0.05)); g.gain.linearRampToValueAtTime(0, Math.max(t0 + 0.01, b));
-    s.connect(g).connect(ctx.destination);
-    const offset = Math.min(srcDebut + Math.max(0, -a) * (vitesse || 1), buf.duration);
-    s.start(t0, offset, Math.max(0, Math.min(srcFin, buf.duration) - offset));
+  // o : { media, debut, fin (temps du montage), srcDebut, srcFin, vitesse, volume, effet, rampe (clip à courbe de vitesse) }
+  const poser = async o => {
+    const m = MT.medias.get(o.media); if (!m) return;
+    let buf = await mtDecoder(m); if (!buf) return;
+    if ((o.effet === 'aigu' || o.effet === 'grave') && typeof mtChangerHauteur === 'function') buf = mtChangerHauteur(buf, o.effet === 'aigu' ? 1.45 : 0.72);
+    const a = o.debut - decal, b = o.fin - decal; if (b <= 0 || a >= duree) return;
+    const s = ctx.createBufferSource(); s.buffer = buf; const vitesse = o.vitesse || 1; s.playbackRate.value = vitesse;
+    const g = ctx.createGain(); const d = o.fin - o.debut, t0 = Math.max(0, a), vol = o.volume;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.05, d / 4));
+    g.gain.setValueAtTime(vol, Math.max(t0, b - 0.05)); g.gain.linearRampToValueAtTime(0, Math.max(t0 + 0.01, b));
+    let offset = Math.min(o.srcDebut + Math.max(0, -a) * vitesse, buf.duration);
+    if (o.rampe && typeof mtSourceRampe === 'function') { // courbe de vitesse : la vitesse de lecture suit la courbe
+      const c = o.rampe, pas = 0.05, vals = [];
+      for (let t = t0; t <= Math.min(b, duree) + pas; t += pas) vals.push(Math.max(0.1, mtVitesseRampe(c, (mtSourceRampe(c, t + decal - o.debutClip) - c.debut) / Math.max(0.05, c.fin - c.debut))));
+      if (vals.length > 1) s.playbackRate.setValueCurveAtTime(Float32Array.from(vals), t0, Math.max(0.05, Math.min(b, duree) - t0));
+      offset = Math.min(mtSourceRampe(c, Math.max(0, t0 + decal - o.debutClip)), buf.duration);
+    }
+    let sortie = s.connect(g);
+    if (o.effet && typeof mtBrancherVoix === 'function') sortie = mtBrancherVoix(ctx, g, o.effet, t0, b - t0);
+    sortie.connect(ctx.destination);
+    s.start(t0, offset, o.rampe ? undefined : Math.max(0, Math.min(o.srcFin, buf.duration) - offset));
+    if (o.rampe) s.stop(Math.min(duree, b) + 0.02);
   };
-  for (const x of mtPlacement()) {
-    const c = x.c; if (c.type !== 'video' || c.muet || (c.volume ?? 1) <= 0) continue;
-    await poser(c.media, x.debut, x.fin, c.debut, c.fin, c.vitesse, (c.volume ?? 1) * mtPiste('clips'));
+  // clips : coupes en J (le son arrive avant l'image) et en L (le son continue après)
+  const P = mtPlacement(), iv = P.map(x => ({ x, debut: x.debut - (x.c.son_avant || 0), fin: x.fin + (x.c.son_apres || 0) }));
+  for (let i = 0; i < iv.length - 1; i++) {
+    const A = iv[i], B = iv[i + 1];
+    if (A.x.c.son_apres > 0) B.debut = Math.max(B.debut, A.fin);
+    if (B.x.c.son_avant > 0) A.fin = Math.min(A.fin, B.debut);
+  }
+  for (const { x, debut, fin } of iv) {
+    const c = x.c; if (c.type !== 'video' || c.muet || (c.volume ?? 1) <= 0 || fin - debut < 0.05) continue;
+    const v = c.vitesse || 1, m = MT.medias.get(c.media) || {};
+    let srcDebut = c.debut - (x.debut - debut) * v, deb = debut; if (srcDebut < 0) { deb -= srcDebut / v; srcDebut = 0; }
+    const srcFin = Math.min(m.duree || Infinity, c.fin + (fin - x.fin) * v);
+    await poser({ media: c.media, debut: deb, fin, srcDebut, srcFin, vitesse: v, volume: (c.volume ?? 1) * mtPiste('clips'), effet: c.voix_effet, rampe: typeof mtARampe === 'function' && mtARampe(c) ? c : null, debutClip: x.debut });
   }
   for (const x of MT.proj.incrustations || []) {
     if (x.type !== 'video' || x.muet || (x.volume ?? 1) <= 0) continue;
-    await poser(x.media, x.debut, x.fin, x.src_debut || 0, (x.src_debut || 0) + (x.fin - x.debut), 1, (x.volume ?? 1) * mtPiste('incrustations'));
+    await poser({ media: x.media, debut: x.debut, fin: x.fin, srcDebut: x.src_debut || 0, srcFin: (x.src_debut || 0) + (x.fin - x.debut), vitesse: 1, volume: (x.volume ?? 1) * mtPiste('incrustations'), effet: x.voix_effet });
   }
   for (const a of MT.proj.audios) {
     if (a.genre !== 'voix') continue;
     const d = a.src_fin - a.src_debut;
-    await poser(a.media, a.debut, a.debut + d, a.src_debut, a.src_fin, 1, (a.volume ?? 1) * mtPiste('voix'));
+    await poser({ media: a.media, debut: a.debut, fin: a.debut + d, srcDebut: a.src_debut, srcFin: a.src_fin, vitesse: 1, volume: (a.volume ?? 1) * mtPiste('voix'), effet: a.voix_effet });
   }
   return ctx.startRendering();
 }

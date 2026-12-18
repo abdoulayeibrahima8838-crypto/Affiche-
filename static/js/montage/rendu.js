@@ -41,7 +41,10 @@ function mtDessinerClip(ctx, L, H, c, src, u) {
   const w0 = tourne ? sh : sw, h0 = tourne ? sw : sh;
   let zoom = c.zoom || 1;
   if (c.type === 'image' && c.kenburns) zoom *= 1 + 0.12 * u;
-  const filtre = mtFiltre(c);
+  let filtre = mtFiltre(c);
+  // détourage de la personne (masques calculés à l'avance), puis couleurs sur la carte graphique
+  if (c.detourage && typeof mtAppliquerDetourage === 'function') src = mtAppliquerDetourage(c, src, u);
+  if (typeof mtUtiliserGl === 'function' && mtUtiliserGl(c)) { src = mtAppliquerCouleur(c, src, Math.max(L, H)); filtre = 'none'; }
   const poser = (echelle, flou) => {
     ctx.save();
     ctx.translate(L / 2 + (c.dx || 0) * L, H / 2 + (c.dy || 0) * H);
@@ -54,8 +57,10 @@ function mtDessinerClip(ctx, L, H, c, src, u) {
   };
   const couvre = Math.max(L / w0, H / h0), contient = Math.min(L / w0, H / h0);
   if ((c.cadrage || 'remplir') === 'adapter') {
-    ctx.save(); const sauve = { dx: c.dx, dy: c.dy }; // le fond flouté reste centré
-    c.dx = 0; c.dy = 0; poser(couvre * 1.08, true); c.dx = sauve.dx; c.dy = sauve.dy; ctx.restore();
+    const toile = (MT.proj.toile || {}).type || 'flou';
+    if (toile === 'flou') { ctx.save(); const sauve = { dx: c.dx, dy: c.dy }; // le fond flouté reste centré
+      c.dx = 0; c.dy = 0; poser(couvre * 1.08, true); c.dx = sauve.dx; c.dy = sauve.dy; ctx.restore(); }
+    else if (toile === 'motif' && typeof mtDessinerToile === 'function') mtDessinerToile(ctx, L, H);
     poser(contient * zoom, false);
   } else poser(couvre * zoom, false);
   ctx.filter = 'none';
@@ -90,9 +95,11 @@ function mtLignes(ctx, texte, max) {
 }
 function mtPolice(x, px) { return `${x.police === 'Montserrat' ? 800 : 400} ${px}px "mt-${x.police || 'Poppins'}", sans-serif`; }
 
-function mtDessinerTexte(ctx, L, H, x, t, boites) {
+function mtDessinerTexte(ctx, L, H, x, t, boites, direct) {
   const d = x.fin - x.debut; if (t < x.debut || t > x.fin) return;
+  if (!direct && typeof mtCalqueSpecial === 'function' && mtCalqueSpecial(x)) return mtCalque(ctx, L, H, x, t, (c2, tt, b) => mtDessinerTexte(c2, L, H, x, tt, b, true), { boites, debut: x.debut });
   x = mtAvecKf(x, t - x.debut, 'texte');
+  if (x.animateur && x.animateur.type && x.animateur.type !== 'aucun' && typeof mtDessinerTexteAnime === 'function') return mtDessinerTexteAnime(ctx, L, H, x, t, boites);
   const ti = t - x.debut, to = x.fin - t, DA = Math.min(0.45, d / 3);
   let alpha = 1, dy = 0, ech = 1, nb = Infinity;
   const ain = x.anim_in || 'fondu', aout = x.anim_out || 'fondu';
@@ -127,8 +134,9 @@ function mtDessinerTexte(ctx, L, H, x, t, boites) {
 }
 function mtRond(ctx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
-function mtDessinerElement(ctx, L, H, e, t, boites) {
+function mtDessinerElement(ctx, L, H, e, t, boites, direct) {
   if (t < e.debut || t > e.fin) return;
+  if (!direct && typeof mtCalqueSpecial === 'function' && mtCalqueSpecial(e)) return mtCalque(ctx, L, H, e, t, (c2, tt, b) => mtDessinerElement(c2, L, H, e, tt, b, true), { boites, debut: e.debut });
   e = mtAvecKf(e, t - e.debut, 'element');
   const src = e.elem ? mtElemCache.get(e.elem + (e.couleur || '#FFFFFF')) : (MT.medias.get(e.media) || {}).img;
   if (!src) return;
@@ -141,7 +149,16 @@ function mtDessinerElement(ctx, L, H, e, t, boites) {
   if (boites) boites.push({ type: 'element', id: e.id, cx, cy, l: w, h });
 }
 
-const MT_STYLES_ST = { simple: 'Simple', bande: 'Bande', pastille: 'Pastille', surligne: 'Mot surligné' };
+const MT_STYLES_ST = { simple: 'Simple', bande: 'Bande', pastille: 'Pastille', surligne: 'Mot surligné', karaoke: 'Karaoké', rebond: 'Rebond', grossit: 'Mot qui grossit' };
+/* mot actif et avancement dans le mot : horaires par mot si la transcription les donne, sinon répartis selon la longueur des mots */
+function mtMotActif(s, t, mots) {
+  if (s.mots && s.mots.length === mots.length) {
+    for (let i = 0; i < s.mots.length; i++) { const w = s.mots[i]; if (t < w.f || i === s.mots.length - 1) return { i, p: Math.max(0, Math.min(1, (t - w.d) / Math.max(0.05, w.f - w.d))) }; }
+  }
+  const lg = mots.map(m => m.length + 1), tot = lg.reduce((a, b) => a + b, 0) || 1, u = (t - s.debut) / Math.max(0.05, s.fin - s.debut) * tot;
+  let acc = 0; for (let i = 0; i < mots.length; i++) { if (u < acc + lg[i] || i === mots.length - 1) return { i, p: Math.max(0, Math.min(1, (u - acc) / lg[i])) }; acc += lg[i]; }
+  return { i: 0, p: 0 };
+}
 function mtDessinerSousTitres(ctx, L, H, t) {
   const st = MT.proj.sous_titres; if (!st) return;
   const segs = (st.langue && st.versions && st.versions[st.langue]) || st.segments; if (!segs || !segs.length) return;
@@ -151,7 +168,8 @@ function mtDessinerSousTitres(ctx, L, H, t) {
   ctx.save(); ctx.font = `800 ${px}px "mt-Montserrat", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (rtl) ctx.direction = 'rtl';
   const lignes = mtLignes(ctx, s.texte, L * 0.84), lh = px * 1.25, y0 = H * (st.y || 0.8) - (lignes.length - 1) * lh / 2;
-  const mots = s.texte.split(/\s+/), actif = Math.min(mots.length - 1, Math.floor((t - s.debut) / (s.fin - s.debut) * mots.length));
+  const mots = s.texte.split(/\s+/), ma = mtMotActif(s, t, mots), actif = ma.i;
+  if (['karaoke', 'rebond', 'grossit'].includes(style) && !rtl) { mtSousTitresMots(ctx, L, lignes, lh, y0, px, st, style, ma, t - s.debut); ctx.restore(); return; }
   let k = 0;
   if (imp.size && style !== 'surligne' && !rtl) { // mots importants en couleur
     lignes.forEach((l, i) => {
@@ -188,6 +206,32 @@ function mtDessinerSousTitres(ctx, L, H, t) {
   ctx.restore();
 }
 
+/* styles mot par mot (CapCut) */
+function mtSousTitresMots(ctx, L, lignes, lh, y0, px, st, style, ma, tl) {
+  const coul = st.couleur || '#F4B740'; let k = 0; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  lignes.forEach((l, i) => {
+    const y = y0 + i * lh, esp = ctx.measureText(' ').width, w = ctx.measureText(l).width; let x = L / 2 - w / 2;
+    for (const mot of l.split(' ')) {
+      const mw = ctx.measureText(mot).width, actif = k === ma.i, passe = k < ma.i;
+      ctx.save();
+      if (style === 'karaoke') {
+        ctx.lineWidth = px * 0.16; ctx.strokeStyle = '#000'; ctx.strokeText(mot, x, y);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillText(mot, x, y);
+        const part = passe ? 1 : actif ? ma.p : 0;
+        if (part > 0) { ctx.beginPath(); ctx.rect(x - 2, y - lh / 2, (mw + 4) * part, lh); ctx.clip(); ctx.fillStyle = coul; ctx.fillText(mot, x, y); }
+      } else {
+        let s = 1, dy = 0; const e = Math.min(1, ma.p * 4);
+        if (actif && style === 'rebond') { s = 1 + 0.18 * Math.sin(Math.min(1, ma.p * 3) * Math.PI); dy = -px * 0.25 * Math.sin(Math.min(1, ma.p * 3) * Math.PI); }
+        if (actif && style === 'grossit') s = 1 + 0.25 * e;
+        ctx.translate(x + mw / 2, y + dy); ctx.scale(s, s);
+        ctx.lineWidth = px * 0.16; ctx.strokeStyle = '#000'; ctx.strokeText(mot, -mw / 2, 0);
+        ctx.fillStyle = actif ? coul : '#FFFFFF'; ctx.fillText(mot, -mw / 2, 0);
+      }
+      ctx.restore(); x += mw + esp; k++;
+    }
+  });
+}
+
 function mtDessinerMention(ctx, L, H) {
   const px = Math.round(Math.min(L, H) * 0.026);
   ctx.save(); ctx.font = `700 ${px}px "mt-Poppins", sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
@@ -198,19 +242,28 @@ function mtDessinerMention(ctx, L, H) {
 /* image complète à t. source(clip) → élément vidéo (déjà au bon instant) ou image. */
 function mtDessiner(ctx, L, H, t, source, opts = {}) {
   ctx.save(); ctx.fillStyle = MT.proj.fond || '#000'; ctx.fillRect(0, 0, L, H); ctx.restore();
+  if (MT.proj.toile && MT.proj.toile.type === 'motif' && typeof mtDessinerToile === 'function') mtDessinerToile(ctx, L, H);
   const P = mtPlacement();
   const actifs = P.filter(x => t >= x.debut && t < x.fin + (x === P[P.length - 1] ? 0.001 : 0));
-  const dessinerP = x => () => mtDessinerClip(ctx, L, H, mtAvecKf(x.c, t - x.debut, 'clip'), source(x.c), (t - x.debut) / Math.max(0.01, x.fin - x.debut));
+  // chaque clip peut être dessiné dans un autre contexte (transitions 3D) et passer par un calque (masque, fusion…)
+  const dessinerP = x => c2 => {
+    const cible = c2 || ctx, c = mtAvecKf(x.c, t - x.debut, 'clip'), u = (t - x.debut) / Math.max(0.01, x.fin - x.debut);
+    if (typeof mtCalqueSpecial === 'function' && mtCalqueSpecial(x.c)) mtCalque(cible, L, H, x.c, t, (c3, tt) => mtDessinerClip(c3, L, H, c, source(x.c), u), { debut: x.debut, ips: opts.ips });
+    else mtDessinerClip(cible, L, H, c, source(x.c), u);
+  };
   if (actifs.length >= 2) {
     const A = actifs[0], B = actifs[1];
     mtDessinerTransition(ctx, L, H, (A.c.transition || {}).type, (t - B.debut) / Math.max(0.01, A.fin - B.debut), dessinerP(A), dessinerP(B), (A.c.transition || {}).courbe);
   } else if (actifs.length === 1) dessinerP(actifs[0])();
   const boites = opts.boites || null;
   if (opts.boitesClips && boites) for (const x of actifs) boites.push({ type: 'clip', id: x.c.id, fond: true });
-  for (const x of MT.proj.incrustations || []) if (typeof mtDessinerIncrustation === 'function') mtDessinerIncrustation(ctx, L, H, x, t, (opts.sourceIncr || (() => null))(x), boites);
-  for (const e of MT.proj.elements) mtDessinerElement(ctx, L, H, e, t, boites);
-  for (const g of MT.proj.graphismes || []) if (typeof mtDessinerGraphisme === 'function') mtDessinerGraphisme(ctx, L, H, g, t, boites);
-  for (const x of MT.proj.textes) mtDessinerTexte(ctx, L, H, x, t, boites);
+  const caches = typeof mtIdsCaches === 'function' ? mtIdsCaches() : new Set();
+  for (const x of MT.proj.incrustations || []) if (typeof mtDessinerIncrustation === 'function' && !caches.has(x.id)) mtDessinerIncrustation(ctx, L, H, x, t, (opts.sourceIncr || (() => null))(x), boites);
+  // effets vidéo (glitch, VHS, flash…) : ils touchent l'image sous les textes et éléments
+  if (typeof mtDessinerEffetsVideo === 'function') mtDessinerEffetsVideo(ctx, L, H, t);
+  for (const e of MT.proj.elements) if (!caches.has(e.id)) mtDessinerElement(ctx, L, H, e, t, boites);
+  for (const g of MT.proj.graphismes || []) if (typeof mtDessinerGraphisme === 'function' && !caches.has(g.id)) mtDessinerGraphisme(ctx, L, H, g, t, boites);
+  for (const x of MT.proj.textes) if (!caches.has(x.id)) mtDessinerTexte(ctx, L, H, x, t, boites);
   mtDessinerSousTitres(ctx, L, H, t);
   if (opts.mention) mtDessinerMention(ctx, L, H);
 }

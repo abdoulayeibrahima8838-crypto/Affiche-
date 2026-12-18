@@ -838,9 +838,9 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="photo-fichier" accept="image/*" class="sr">
 
-<script src="/static/js/detourage.js"></script>
-<script src="/static/js/analyse_photos.js"></script>
-<script src="/static/js/effets.js"></script>
+<script src="/static/js/detourage.js?v={{ version }}"></script>
+<script src="/static/js/analyse_photos.js?v={{ version }}"></script>
+<script src="/static/js/effets.js?v={{ version }}"></script>
 <script>
 const ICONES = {
   photo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
@@ -2656,5 +2656,9 @@ chargerModeles();
 <script src="/static/js/montage/projets.js?v={{ version }}"></script>
 <script src="/static/js/montage/ui.js?v={{ version }}"></script>
 <script src="/static/js/montage/ui2.js?v={{ version }}"></script>
+<script src="/static/js/montage/couleur.js?v={{ version }}"></script>
+<script src="/static/js/montage/anim.js?v={{ version }}"></script>
+<script src="/static/js/montage/pro.js?v={{ version }}"></script>
+<script src="/static/js/montage/ui3.js?v={{ version }}"></script>
 </body>
 </html>
