@@ -1,0 +1,166 @@
+{
+  "id": "collage_7",
+  "nom": "Collage – 7 photos",
+  "categorie": "evenement",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Grande mosaïque élégante de 7 photos sur fond sombre et or : galerie, collection, souvenirs d'événement. S'adapte de 1 à 7 photos.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1F1F2E",
+    "accent": "#D4AF37"
+  },
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Petite ligne au-dessus du titre",
+      "exemple": "Notre galerie",
+      "max": 30,
+      "aide": "Exemple : « Notre galerie »."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "La nouvelle",
+      "max": 24,
+      "requis": true,
+      "aide": "Exemple : « La nouvelle »."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2 (en couleur)",
+      "exemple": "collection",
+      "max": 24,
+      "aide": "Exemple : « collection »."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Phrase sous le titre",
+      "exemple": "Des pièces uniques, à découvrir en boutique dès cette semaine.",
+      "max": 110,
+      "aide": "Exemple : « Des pièces uniques, à découvrir en boutique dès cette semaine. »."
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'entreprise ou de l'établissement",
+      "exemple": "Votre entreprise",
+      "max": 51,
+      "requis": true,
+      "aide": "Exemple : « Votre entreprise »."
+    },
+    {
+      "cle": "reseau",
+      "label": "Page ou compte sur les réseaux",
+      "exemple": "@votreentreprise",
+      "max": 42,
+      "aide": "Facultatif. Exemple : « @votreentreprise »."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Facultatif. Laissez vide pour ne pas l'afficher."
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Second téléphone",
+      "exemple": "",
+      "max": 30,
+      "aide": "Facultatif."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse ou repère",
+      "exemple": "Quartier, Niamey",
+      "max": 60,
+      "aide": "Facultatif. Laissez vide pour ne pas l'afficher."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo_1",
+      "label": "Photo 1",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées.",
+      "repli": "motif"
+    },
+    {
+      "cle": "photo_2",
+      "label": "Photo 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo 3",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_4",
+      "label": "Photo 4",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_5",
+      "label": "Photo 5",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_6",
+      "label": "Photo 6",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_7",
+      "label": "Photo 7",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre_1",
+        "titre_2",
+        "sous_titre"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Vos photos",
+      "champs": [],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3",
+        "photo_4",
+        "photo_5",
+        "photo_6",
+        "photo_7"
+      ]
+    },
+    {
+      "titre": "Vos coordonnées",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

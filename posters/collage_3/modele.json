@@ -1,0 +1,137 @@
+{
+  "id": "collage_3",
+  "nom": "Collage – 3 photos",
+  "categorie": "evenement",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Une grande photo et deux petites, avec un titre fort : réalisations, nouvel arrivage, retour d'événement. La mise en page s'adapte de 1 à 3 photos.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#14213D",
+    "accent": "#FCA311"
+  },
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Petite ligne au-dessus du titre",
+      "exemple": "Nos réalisations",
+      "max": 30,
+      "aide": "Exemple : « Nos réalisations »."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Le travail bien fait",
+      "max": 24,
+      "requis": true,
+      "aide": "Exemple : « Le travail bien fait »."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2 (en couleur)",
+      "exemple": "se voit",
+      "max": 24,
+      "aide": "Exemple : « se voit »."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Phrase sous le titre",
+      "exemple": "Découvrez quelques travaux réalisés pour nos clients ce mois-ci.",
+      "max": 110,
+      "aide": "Exemple : « Découvrez quelques travaux réalisés pour nos clients ce mois-ci. »."
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'entreprise ou de l'établissement",
+      "exemple": "Votre entreprise",
+      "max": 51,
+      "requis": true,
+      "aide": "Exemple : « Votre entreprise »."
+    },
+    {
+      "cle": "reseau",
+      "label": "Page ou compte sur les réseaux",
+      "exemple": "@votreentreprise",
+      "max": 42,
+      "aide": "Facultatif. Exemple : « @votreentreprise »."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Facultatif. Laissez vide pour ne pas l'afficher."
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Second téléphone",
+      "exemple": "",
+      "max": 30,
+      "aide": "Facultatif."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse ou repère",
+      "exemple": "Quartier, Niamey",
+      "max": 60,
+      "aide": "Facultatif. Laissez vide pour ne pas l'afficher."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo_1",
+      "label": "Photo 1",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées.",
+      "repli": "motif"
+    },
+    {
+      "cle": "photo_2",
+      "label": "Photo 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo 3",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre_1",
+        "titre_2",
+        "sous_titre"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Vos photos",
+      "champs": [],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3"
+      ]
+    },
+    {
+      "titre": "Vos coordonnées",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

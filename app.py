@@ -115,6 +115,7 @@ def qr_svg(texte, couleur="#111"):
 
 
 gabarits.filters["qr"] = qr_svg
+gabarits.globals["drapeau"] = lambda code: drapeau_uri(code)  # drapeau d'un pays, pour les modèles (lu à l'appel)
 
 SILHOUETTE = "data:image/svg+xml;base64," + base64.b64encode(
     b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260">'
@@ -631,6 +632,21 @@ def motif_repli(couleurs, genre, cle=""):
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
 
+DOSSIER_DRAPEAUX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "drapeaux")
+
+
+def drapeau_uri(code):
+    """Drapeau d'un pays (code ISO à 2 lettres, flag-icons, licence MIT) en image intégrée ; vide si inconnu."""
+    code = str(code or "").strip().lower()
+    if not re.fullmatch(r"[a-z]{2}(-[a-z]{2,4})?", code):
+        return ""
+    chemin = os.path.join(DOSSIER_DRAPEAUX, code + ".svg")
+    if not os.path.isfile(chemin):
+        return ""
+    with open(chemin, "rb") as f:
+        return "data:image/svg+xml;base64," + base64.b64encode(f.read()).decode()
+
+
 def photos_avec_repli(modele, photos, couleurs):
     """Complète les emplacements prévus avec un repli (« repli » dans modele.json) quand la photo manque."""
     manquent = [ph for ph in modele.get("photos", []) if ph.get("repli") and not photos.get(ph["cle"])]
@@ -732,6 +748,13 @@ class Rendeur:
                     jpeg = chemin.endswith(".jpg")
                     page.locator("#affiche").screenshot(
                         path=chemin, type="jpeg" if jpeg else "png", **({"quality": 92} if jpeg else {}))
+                    if fini.get("apres"):  # lecture de la page rendue (éléments modifiables…), après la capture
+                        try:
+                            for js in fini.get("avant_apres") or []:
+                                page.add_script_tag(content=js)
+                            fini["resultat"] = page.evaluate(fini["apres"])
+                        except Exception as e:
+                            journal(f"lecture après rendu impossible : {e}")
                 finally:
                     page.close()
                 journal(f"image prête en {time.time() - debut:.1f} s")
@@ -749,22 +772,24 @@ class Rendeur:
     def prechauffer(self):
         self.taches.put(None)
 
-    def rendre(self, html, largeur, hauteur, chemin, echelle=2, delai=140):
-        fini = {"evt": threading.Event()}
+    def rendre(self, html, largeur, hauteur, chemin, echelle=2, delai=140, apres=None, avant_apres=None):
+        fini = {"evt": threading.Event(), "apres": apres, "avant_apres": avant_apres}
         self.taches.put((html, largeur, hauteur, chemin, echelle, fini))
         if not fini["evt"].wait(delai):
             raise RuntimeError("Le serveur est trop lent en ce moment, réessaie dans une minute.")
         if "erreur" in fini:
             raise fini["erreur"]
+        return fini.get("resultat")
 
 
 _rendeur = {}
 
 
-def rendre_png(html, largeur, hauteur, chemin, echelle=2):
+def rendre_png(html, largeur, hauteur, chemin, echelle=2, apres=None, avant_apres=None):
+    """Rend l'affiche en image ; si « apres » est donné (fonction JavaScript), renvoie son résultat lu sur la page rendue."""
     if "r" not in _rendeur:
         _rendeur["r"] = Rendeur()
-    _rendeur["r"].rendre(html, largeur, hauteur, chemin, echelle)
+    return _rendeur["r"].rendre(html, largeur, hauteur, chemin, echelle, apres=apres, avant_apres=avant_apres)
 
 
 # ------------------------------------------------------------------ routes

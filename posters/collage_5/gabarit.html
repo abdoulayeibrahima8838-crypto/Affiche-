@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+{% from "_commun/mosaique.html" import mosaique %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+.fit { overflow: hidden; min-width: 0; }
+.tuile { position: absolute; background-size: cover; background-position: center; }
+{% include "_commun/pied3.css" %}
+
+:root { --pied: {{ c.principale }}; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; color: {{ c.principale }};
+  background: linear-gradient(180deg, #FBFAF6 0%, #F1EEE6 100%); }
+.deco { position: absolute; border-radius: 50%; }
+.surtitre { position: absolute; left: 0; right: 0; top: 52px; margin: 0 auto; width: 700px; height: 40px; text-align: center; font-weight: 700; font-size: 22px; line-height: 40px; letter-spacing: .22em; text-transform: uppercase; color: {{ c.accent }}; white-space: nowrap; }
+.titre { position: absolute; left: 60px; width: 960px; height: 96px; text-align: center; font-family: 'Montserrat'; font-weight: 900; font-size: 82px; line-height: 96px; white-space: nowrap; }
+.sous { position: absolute; left: 90px; top: 306px; width: 900px; height: 40px; text-align: center; font-size: 25px; line-height: 40px; color: #4b5563; white-space: nowrap; }
+.tuile { border-radius: 18px; border: 8px solid #fff; box-shadow: 0 14px 30px rgba(0,0,0,.16); }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="deco" style="left:-120px;top:-120px;width:360px;height:360px;background:color-mix(in srgb, {{ c.accent }} 22%, transparent)"></div>
+  <div class="deco" style="right:-90px;top:120px;width:220px;height:220px;border:14px solid color-mix(in srgb, {{ c.principale }} 18%, transparent)"></div>
+  {% if t.surtitre %}<div class="surtitre fit">{{ t.surtitre }}</div>{% endif %}
+  <div class="titre fit" style="top:100px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="titre fit" style="top:194px;color:{{ c.accent }}">{{ t.titre_2 }}</div>{% endif %}
+  {% if t.sous_titre %}<div class="sous fit">{{ t.sous_titre }}</div>{% endif %}
+  {{ mosaique(p, ['photo_1','photo_2','photo_3','photo_4','photo_5'], 40, 370, 1000, 800, 18) }}
+  {% include "_commun/pied3.html" %}
+</div>
+</body></html>

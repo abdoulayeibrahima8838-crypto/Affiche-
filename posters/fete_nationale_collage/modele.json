@@ -1,0 +1,190 @@
+{
+  "id": "fete_nationale_collage",
+  "nom": "Fête nationale – collage de photos",
+  "categorie": "evenement",
+  "domaine": "Fêtes et vœux",
+  "description": "Date géante, drapeau du pays et mosaïque de 4 à 7 photos (défilé, cérémonie, équipe) pour une fête nationale. La mise en page s'adapte au nombre de photos.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2D6B5E",
+    "accent": "#F2B01E"
+  },
+  "champs": [
+    {
+      "cle": "jour_num",
+      "label": "Jour (chiffres)",
+      "exemple": "18",
+      "max": 2,
+      "requis": true,
+      "aide": "Exemple : « 18 »."
+    },
+    {
+      "cle": "mois",
+      "label": "Mois",
+      "exemple": "Décembre",
+      "max": 15,
+      "requis": true,
+      "aide": "Exemple : « Décembre »."
+    },
+    {
+      "cle": "voeux_1",
+      "label": "Vœux, ligne 1",
+      "exemple": "Bonne fête",
+      "max": 27,
+      "requis": true,
+      "aide": "Exemple : « Bonne fête »."
+    },
+    {
+      "cle": "voeux_2",
+      "label": "Vœux, ligne 2",
+      "exemple": "de la République",
+      "max": 30,
+      "requis": true,
+      "aide": "Exemple : « de la République »."
+    },
+    {
+      "cle": "phrase",
+      "label": "Phrase",
+      "exemple": "Ensemble, construisons un pays uni et prospère.",
+      "max": 120,
+      "aide": "Exemple : « Ensemble, construisons un pays uni et prospère. »."
+    },
+    {
+      "cle": "drapeau",
+      "label": "Pays du drapeau (code à 2 lettres)",
+      "exemple": "ne",
+      "max": 5,
+      "aide": "Code ISO du pays : « ne » pour le Niger, « bf » Burkina Faso, « ml » Mali, « sn » Sénégal, « ci » Côte d'Ivoire, « td » Tchad…"
+    },
+    {
+      "cle": "nom",
+      "label": "Nom de l'entreprise ou de l'établissement",
+      "exemple": "Votre entreprise",
+      "max": 51,
+      "requis": true,
+      "aide": "Exemple : « Votre entreprise »."
+    },
+    {
+      "cle": "reseau",
+      "label": "Page ou compte sur les réseaux",
+      "exemple": "@votreentreprise",
+      "max": 42,
+      "aide": "Facultatif. Exemple : « @votreentreprise »."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Facultatif. Laissez vide pour ne pas l'afficher."
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Second téléphone",
+      "exemple": "",
+      "max": 30,
+      "aide": "Facultatif."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse ou repère",
+      "exemple": "Quartier, Niamey",
+      "max": 60,
+      "aide": "Facultatif. Laissez vide pour ne pas l'afficher."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo_1",
+      "label": "Photo 1",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées.",
+      "repli": "motif"
+    },
+    {
+      "cle": "photo_2",
+      "label": "Photo 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo 3",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_4",
+      "label": "Photo 4",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_5",
+      "label": "Photo 5",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_6",
+      "label": "Photo 6",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    },
+    {
+      "cle": "photo_7",
+      "label": "Photo 7",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. La mise en page s'adapte au nombre de photos envoyées."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La date",
+      "champs": [
+        "jour_num",
+        "mois",
+        "drapeau"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Vos vœux",
+      "champs": [
+        "voeux_1",
+        "voeux_2",
+        "phrase"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Vos photos",
+      "champs": [],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3",
+        "photo_4",
+        "photo_5",
+        "photo_6",
+        "photo_7"
+      ]
+    },
+    {
+      "titre": "Votre établissement",
+      "champs": [
+        "nom",
+        "reseau",
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

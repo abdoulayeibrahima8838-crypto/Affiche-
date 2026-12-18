@@ -304,8 +304,18 @@ function afficherPartage() {
     for (let i = 0; i < 80 && !modeles.some(m => m.id === r.modele); i++) await new Promise(ok => setTimeout(ok, 250));
     if (!modeles.some(m => m.id === r.modele)) { toast('Modèle introuvable.'); return; }
     const photos = {};
-    for (const [k, u] of Object.entries(r.photos || {})) { try { photos[k] = await (await fetch(u)).blob(); } catch (e) {} }
-    refaire({ m: { id: r.modele }, textes: r.textes || {}, couleurs: r.couleurs || {}, photos, originaux: { ...photos } });
+    for (const [k, u] of Object.entries(r.photos || {})) {
+      try {
+        let b = await (await fetch(u)).blob();
+        if (/svg/.test(b.type)) {  // drapeau : redessiné en PNG pour la création finale
+          const img = new Image(); img.src = URL.createObjectURL(b); await img.decode();
+          const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 960; cv.getContext('2d').drawImage(img, 0, 0, 1280, 960);
+          b = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+        }
+        photos[k] = b;
+      } catch (e) {}
+    }
+    refaire({ m: { id: r.modele }, textes: r.textes || {}, couleurs: r.couleurs || {}, retouches: r.retouches || {}, calques: r.calques || [], photos, originaux: { ...photos } });
   } catch (e) { toast('Impossible d\'ouvrir cette affiche.'); }
 })();
 /* après le choix du modèle, on remplit avec ce qui a été partagé */
@@ -830,13 +840,51 @@ function panneauVerrouille(p, e) {
 let BIBLIO = null, BIBLIO_CAT = 'Formes';
 async function ouvrirElements() {
   if (!BIBLIO) { try { BIBLIO = await (await fetch('/static/elements.json')).json(); } catch (e) { toast('Bibliothèque indisponible.'); return; } }
-  const cats = [...new Set(Object.values(BIBLIO).map(b => b.cat))];
+  const cats = [...new Set(Object.values(BIBLIO).map(b => b.cat)), 'Drapeaux'];
   const zc = $('elts-cats'); zc.innerHTML = '';
   cats.forEach(c => zc.append(el('button', { type: 'button', class: 'ex-puce', style: c === BIBLIO_CAT ? 'border-color:var(--or);color:var(--texte)' : '', onclick: () => { BIBLIO_CAT = c; ouvrirElements(); } }, c)));
   const g = $('elts-grille'); g.innerHTML = '';
+  if (BIBLIO_CAT === 'Drapeaux') { await grilleDrapeaux(g); $('feuille-elements').classList.add('ouverte'); return; }
   Object.entries(BIBLIO).filter(([, b]) => b.cat === BIBLIO_CAT).forEach(([id, b]) => g.append(el('button', { type: 'button', class: 'elt', onclick: () => ajouterElement(id) },
     el('span', { html: `<svg viewBox="${b.vb}" style="width:100%;height:100%">${b.svg}</svg>`, style: 'width:70%;height:55%;display:block;color:var(--or)' }), el('span', {}, b.nom))));
   $('feuille-elements').classList.add('ouverte');
+}
+/* drapeaux de tous les pays (flag-icons, licence MIT) : ajoutés comme une image */
+let DRAPEAUX = null, DRAPEAU_FILTRE = '';
+const sansAccent = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+async function grilleDrapeaux(g) {
+  if (!DRAPEAUX) { try { DRAPEAUX = await (await fetch('/static/drapeaux/drapeaux.json')).json(); } catch (e) { toast('Drapeaux indisponibles.'); return; } }
+  const champ = el('input', { type: 'search', placeholder: 'Pays (ex. Niger)', value: DRAPEAU_FILTRE,
+    style: 'grid-column:1/-1;height:44px;border-radius:12px;border:1px solid var(--ligne-2);background:var(--surface-2);color:inherit;padding:0 12px;font:inherit' });
+  const liste = el('div', { style: 'display:contents' });
+  const remplir = () => {
+    liste.innerHTML = ''; const f = sansAccent(DRAPEAU_FILTRE);
+    DRAPEAUX.filter(d => !f || sansAccent(d.nom).includes(f) || sansAccent(d.en).includes(f) || d.code === f).slice(0, 60)
+      .forEach(d => liste.append(el('button', { type: 'button', class: 'elt', onclick: () => ajouterDrapeau(d.code) },
+        el('img', { src: '/static/drapeaux/' + d.code + '.svg', alt: '', loading: 'lazy', style: 'width:70%;height:auto;display:block;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.3)' }), el('span', {}, d.nom))));
+  };
+  champ.oninput = () => { DRAPEAU_FILTRE = champ.value; remplir(); };
+  g.append(champ, liste); remplir();
+}
+async function ajouterDrapeau(code) {
+  S.calques = calquesActifs();
+  if (S.calques.length >= 12) { toast('12 éléments ajoutés au maximum.'); return; }
+  try {
+    const svg = await (await fetch('/static/drapeaux/' + code + '.svg')).text();
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await img.decode();
+    const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 960;
+    cv.getContext('2d').drawImage(img, 0, 0, 1280, 960);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const n = nouveauNumero();
+    S.calques.push({ n, l: 0.3 });
+    S.originaux = S.originaux || {}; S.originaux['calque_' + n] = blob;
+    poserPhoto('calque_' + n, blob);
+    $('feuille-elements').classList.remove('ouverte');
+    ED.aSelectionner = 'calque:' + n; sauverBrouillon();
+    chargerEditeur().then(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    toast('Drapeau ajouté : faites-le glisser à sa place.');
+  } catch (e) { toast('Drapeau impossible pour le moment.'); }
 }
 function nouveauNumero() { S.calques = calquesActifs(); let n = 1; while (S.calques.some(c => c.n === n)) n++; return n; }
 function ajouterElement(id) {
