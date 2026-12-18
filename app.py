@@ -43,7 +43,7 @@ import time
 import uuid
 from functools import lru_cache
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, jsonify, make_response, render_template, request
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 import numpy as np
@@ -664,9 +664,41 @@ if os.environ.get("PRECHAUFFAGE", "1") == "1" and "--apercus" not in sys.argv:
     _rendeur["r"].prechauffer()
 
 
+def _version_appli():
+    """Version des fichiers du site : change à chaque déploiement, pour que les téléphones
+    (et le service worker) prennent toujours les scripts à jour."""
+    v = (os.environ.get("RENDER_GIT_COMMIT") or "")[:10]
+    if v:
+        return v
+    import hashlib
+    h = hashlib.sha1()
+    racine = os.path.join(app.root_path, "static", "js")
+    for d, _, fs in sorted(os.walk(racine)):
+        for f in sorted(fs):
+            try:
+                st = os.stat(os.path.join(d, f)); h.update(f"{f}:{st.st_size}:{int(st.st_mtime)}".encode())
+            except OSError:
+                pass
+    try:
+        h.update(str(int(os.stat(os.path.join(app.root_path, "templates", "index.html")).st_mtime)).encode())
+    except OSError:
+        pass
+    return h.hexdigest()[:10]
+
+
+VERSION_APPLI = _version_appli()
+
+
+@app.context_processor
+def _contexte_version():
+    return {"version": VERSION_APPLI}
+
+
 @app.route("/")
 def index():
-    return render_template("index.html")
+    rep = make_response(render_template("index.html"))
+    rep.headers["Cache-Control"] = "no-cache"
+    return rep
 
 
 def infos_modele(m):
@@ -2136,8 +2168,9 @@ def montage_voix_synthese():
 @app.route("/sw.js")
 def service_worker():
     """Service worker à la racine : le montage s'ouvre même sans connexion."""
-    from flask import send_from_directory
-    rep = send_from_directory(os.path.join(app.root_path, "static"), "sw.js", mimetype="application/javascript")
+    with open(os.path.join(app.root_path, "static", "sw.js"), encoding="utf-8") as f:
+        code = f.read().replace("__VERSION__", VERSION_APPLI)
+    rep = Response(code, mimetype="application/javascript")
     rep.headers["Service-Worker-Allowed"] = "/"
     rep.headers["Cache-Control"] = "no-cache"
     return rep

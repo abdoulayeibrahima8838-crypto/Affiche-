@@ -375,7 +375,7 @@ async function mtImporterFichiers(fichiers) {
       const m = await mtAjouterMedia(f, f.name);
       if (m.type === 'audio') { mtAjouterSonPrepare(m, 'musique'); continue; }
       MT.proj.clips.splice(pos++, 0, mtNouveauClip(m));
-    } catch (e) { toast('Fichier illisible : ' + f.name); }
+    } catch (e) { toast(e && /format/.test(e.message || '') ? e.message : 'Fichier illisible : ' + f.name); }
   }
   mtFermerPanneau(); mtApresChangement();
 }

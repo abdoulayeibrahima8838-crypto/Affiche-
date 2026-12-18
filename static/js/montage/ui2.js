@@ -19,7 +19,8 @@ mtRafraichir = function () { _mtRafraichirBase(); mtMajMode(); mtEtatReseau(); }
 
 /* service worker : le montage s'ouvre sans connexion */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
+  // updateViaCache 'none' : le téléphone vérifie à chaque visite s'il existe une nouvelle version
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(r => r.update && r.update().catch(() => {})).catch(() => {}); });
 }
 
 /* petits éléments communs */

@@ -124,7 +124,7 @@ async function mtPreparerMedia(rec) { // rec : { id, type, blob, nom }
   const m = { ...rec, url: URL.createObjectURL(rec.blob) };
   if (rec.proxy) m.urlProxy = URL.createObjectURL(rec.proxy);
   if (m.type === 'image') {
-    m.img = await createImageBitmap(rec.blob); m.l = m.img.width; m.h = m.img.height; m.duree = 0;
+    m.img = await mtBitmapImage(rec.blob); m.l = m.img.width; m.h = m.img.height; m.duree = 0;
   } else if (m.type === 'video') {
     await new Promise((ok, ko) => {
       const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.playsInline = true; v.src = m.url;
@@ -138,8 +138,59 @@ async function mtPreparerMedia(rec) { // rec : { id, type, blob, nom }
   MT.medias.set(m.id, m);
   return m;
 }
+/* Photos : les téléphones donnent des photos de 12 à 50 mégapixels (jusqu'à 200 Mo en mémoire une fois ouvertes) et
+   parfois en HEIC. Telles quelles, elles restent invisibles dans l'aperçu (limite de la carte graphique) ou font fermer
+   la page. On les ouvre (HEIC converti par le serveur), on les remet à l'endroit et on les ramène à 2560 px au plus. */
+const MT_IMAGE_MAX = 2560;
+function mtTypeFichier(blob, nom) {
+  const t = (blob.type || '').toLowerCase(), ext = ((nom || blob.name || '').split('.').pop() || '').toLowerCase();
+  if (t.startsWith('video')) return 'video';
+  if (t.startsWith('audio')) return 'audio';
+  if (t.startsWith('image')) return 'image';
+  if (['mp4', 'mov', 'm4v', '3gp', 'webm', 'mkv', 'avi'].includes(ext)) return 'video';
+  if (['mp3', 'm4a', 'aac', 'wav', 'ogg', 'opus', 'amr', 'flac'].includes(ext)) return 'audio';
+  return 'image';
+}
+async function mtOuvrirImage(blob) {
+  try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) { /* format non lu par le navigateur */ }
+  try { // repli : balise image (certains navigateurs lisent plus de formats ainsi)
+    const u = URL.createObjectURL(blob), im = new Image(); im.src = u;
+    await im.decode(); const b = await createImageBitmap(im); URL.revokeObjectURL(u); return b;
+  } catch (e) { /* suite : conversion par le serveur */ }
+  const fd = new FormData(); fd.append('image', blob, blob.name || 'photo');
+  const r = await fetch('/convertir', { method: 'POST', body: fd });
+  if (!r.ok) throw new Error('Ce format de photo n\'est pas lisible. Envoyez-la en JPG ou PNG.');
+  const jpg = await r.blob(); jpg._converti = true;
+  const b = await createImageBitmap(jpg, { imageOrientation: 'from-image' }); b._source = jpg; return b;
+}
+async function mtReduireBitmap(bmp) {
+  const k = Math.min(1, MT_IMAGE_MAX / Math.max(bmp.width, bmp.height));
+  if (k >= 1) return bmp;
+  const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  let petit = null;
+  try { petit = await createImageBitmap(bmp, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }); } catch (e) { petit = null; }
+  if (!petit) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(bmp, 0, 0, w, h); petit = await createImageBitmap(cv); }
+  if (bmp.close) bmp.close();
+  return petit;
+}
+async function mtBitmapImage(blob) { return mtReduireBitmap(await mtOuvrirImage(blob)); }
+/* version allégée enregistrée dans le téléphone (au lieu de la photo d'origine de plusieurs Mo) */
+async function mtNormaliserImage(blob, nom) {
+  const bmp0 = await mtOuvrirImage(blob), src = bmp0._source || blob;
+  const grande = Math.max(bmp0.width, bmp0.height) > MT_IMAGE_MAX;
+  const transparent = /png|webp|gif|svg/i.test(src.type || '');
+  if (!grande && !bmp0._source && src.size < 3e6) { if (bmp0.close) bmp0.close(); return blob; }
+  const bmp = await mtReduireBitmap(bmp0);
+  const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0);
+  if (bmp.close) bmp.close();
+  const type = transparent ? 'image/png' : 'image/jpeg';
+  const sortie = await new Promise(ok => cv.toBlob(ok, type, 0.9));
+  if (!sortie) return blob;
+  return new File([sortie], (nom || 'photo').replace(/\.[^.]+$/, '') + (transparent ? '.png' : '.jpg'), { type });
+}
 async function mtAjouterMedia(blob, nom, type) {
-  type = type || (blob.type.startsWith('video') ? 'video' : blob.type.startsWith('audio') ? 'audio' : 'image');
+  type = type || mtTypeFichier(blob, nom);
+  if (type === 'image') blob = await mtNormaliserImage(blob, nom);
   const rec = { id: mtId(), type, blob, nom: nom || type };
   const m = await mtPreparerMedia(rec);
   await mtStore('medias', 'readwrite', s => s.put(rec));
