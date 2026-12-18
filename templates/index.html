@@ -1017,6 +1017,11 @@ function choisirPhoto(cle, apres) {
     poserPhoto(cle, petit);
     apres && apres(); planifierApercu();
     ouvrirRetouche(cle, apres, true);
+    // petit avertissement si la photo est floue, sombre ou terne (mesuré dans le téléphone)
+    if (window.AnalysePhotos && !estLogo(cle)) AnalysePhotos.qualite(petit, false).then(q => {
+      const d = q.defauts.filter(x => x !== 'petite');
+      if (d.length) toast(`Photo ${d.join(', ')} : ${d.includes('floue') ? 'une photo plus nette donnera un meilleur résultat.' : 'vous pourrez l\'améliorer à la vérification.'}`);
+    }).catch(() => {});
   };
   input.click();
 }
@@ -1629,7 +1634,7 @@ function afficherDiagnostic() {
         el('button', { onclick: () => { S.textesRelus = JSON.stringify(S.textes); afficherDiagnostic(); } }, 'Pas besoin'))));
   $('verif-reste').textContent = `Relectures restantes : ${reste} sur ${MAX_VERIF}`;
   const nbCorr = d.corrections.length, nbMq = d.manquants.length;
-  const nbAl = d.alertes.length + (S.photosDiag || []).filter(r => r.proposition || r.tresPetite).length;
+  const nbAl = d.alertes.length + (S.photosDiag || []).filter(r => r.proposition || r.tresPetite || (r.qualite || []).length).length;
   c.append(el('div', { class: 'titre-bloc' }, el('h1', {}, nbCorr + nbAl + nbMq ? 'Voici ce qu\'on a trouvé' : 'Tout est en ordre'),
     el('p', { class: 'sous' }, d.limite ? 'Vous avez utilisé vos relectures automatiques pour cette affiche. Vérifiez vous-même avant de créer.'
       : (d.relu === false && !nbAl) ? 'La relecture automatique n\'est pas disponible : vérifiez vos textes vous-même.'
@@ -1669,6 +1674,16 @@ function afficherDiagnostic() {
           CAPA.ia_image && !estLogo(r.cle) ? el('button', { class: 'oui', onclick: () => { ouvrirRetouche(r.cle, async () => { await analyserPhotos(); afficherDiagnostic(); }, false); setTimeout(() => lancerIA('nettete'), 50); } }, '✦ Rendre nette (IA)') : null,
           el('button', { onclick: () => { S.photosVues[cleVue] = true; afficherDiagnostic(); } }, 'Garder'))));
     }
+    const cleQ = r.cle + ':q';
+    if ((r.qualite || []).length) {
+      if (S.photosVues[cleQ]) c.append(ligneReglee(`${nom} : ${S.photosVues[cleQ] === 'amelioree' ? 'améliorée (lumière, contraste, netteté)' : 'gardée telle quelle'}`, 'Annuler', () => { delete S.photosVues[cleQ]; afficherDiagnostic(); }, S.photosVues[cleQ] === 'amelioree'));
+      else c.append(el('div', { class: 'prop alerte' }, el('span', { class: 'type' }, 'Photo · qualité'),
+        el('p', {}, `${nom} : ${r.qualite.join(', ')}. ` + (r.qualite.includes('floue') ? 'L\'amélioration aide un peu, mais une photo plus nette donnera un meilleur résultat.' : 'L\'amélioration automatique corrige la lumière, le contraste et un léger manque de netteté.')),
+        el('div', { class: 'boutons' },
+          el('button', { class: 'oui', onclick: async () => { const png = /png/i.test(S.photos[r.cle].type); poserPhoto(r.cle, await AnalysePhotos.ameliorer(S.photos[r.cle], png)); S.photosVues[cleQ] = 'amelioree'; planifierApercu(0); afficherDiagnostic(); } }, 'Améliorer'),
+          el('button', { onclick: () => choisirPhoto(r.cle, async () => { await analyserPhotos(); afficherDiagnostic(); }) }, 'Changer la photo'),
+          el('button', { onclick: () => { S.photosVues[cleQ] = 'gardee'; afficherDiagnostic(); } }, 'Garder'))));
+    }
     if (r.proposition) {
       if (S.photosVues[r.cle]) { c.append(ligneReglee(`${nom} : ${typeof S.photosVues[r.cle] === 'string' ? S.photosVues[r.cle].toLowerCase() : 'cadrage du modèle gardé'}`, 'Annuler', () => { delete S.photosVues[r.cle]; afficherDiagnostic(); }, typeof S.photosVues[r.cle] === 'string')); return; }
       const pct = Math.round((r.proposition === 'entier' ? r.mesure.coupe : r.mesure.vide) * 100);
@@ -1699,7 +1714,7 @@ function afficherDiagnostic() {
 
   const restantes = d.corrections.filter((_, i) => !(i in S.decisions)).length;
   const alertesOuvertes = d.alertes.filter((_, i) => !S.alertesVues[i]).length
-    + (S.photosDiag || []).filter(r => (r.proposition && !S.photosVues[r.cle]) || (r.tresPetite && !S.photosVues[r.cle + ':tp'])).length;
+    + (S.photosDiag || []).filter(r => (r.proposition && !S.photosVues[r.cle]) || (r.tresPetite && !S.photosVues[r.cle + ':tp']) || ((r.qualite || []).length && !S.photosVues[r.cle + ':q'])).length;
   c.append(carteAmbiance());
   const nbR = Object.keys(S.retouches || {}).length;
   c.append(el('button', { class: 'choix', type: 'button', onclick: () => ouvrirEditeur('e-verif') },

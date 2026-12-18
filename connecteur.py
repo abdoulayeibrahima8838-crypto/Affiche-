@@ -43,6 +43,8 @@ from types import SimpleNamespace
 from flask import Blueprint, Response, request, send_file
 from PIL import Image, ImageOps
 
+import qualite_photo
+
 bp = Blueprint("connecteur", __name__)
 
 VERSIONS_MODERNES = ("2026-07-28",)
@@ -73,7 +75,9 @@ INSTRUCTIONS = (
     "Longueur conseillée = max de la zone ; au-delà, le texte est rapetissé (1,5 × max au plus). "
     "Photos : les pièces jointes de la conversation ne peuvent pas être transmises au connecteur ; utilisez une adresse https d'image, "
     "chercher_images (images libres de droits, créditez l'auteur), chercher_drapeau, ou lien_envoi_photo (jusqu'à 10 photos d'un coup, "
-    "puis photos_recues). Les modèles collage_3, collage_5, collage_7 et fete_nationale_collage acceptent plusieurs photos. "
+    "puis photos_recues, qui signale les photos floues, sombres ou trop petites). Passez id_modele à lien_envoi_photo : le lien se limite au nombre "
+    "de photos du modèle (photos_max dans decrire_modele). Les modèles collage_3, collage_5, collage_7 et fete_nationale_collage (10 photos) "
+    "acceptent plusieurs photos ; creer_affiche accepte aussi une liste de photos dans l'ordre et l'option ameliorer. "
     "Chaque réponse de création donne le coût, la taille réelle du PNG (l'image montrée est un aperçu réduit) et les éléments modifiables. "
     "Vidéos : lister_modeles_video, creer_video (fabrication de 1 à 10 minutes), puis etat_video."
 )
@@ -368,22 +372,104 @@ def _mode_fond(ph, choix):
     return "uni" if "logo" in ph["cle"] else None
 
 
-def _photos(modele_photos, sources, choix_fond):
-    """{cle: source} → ({cle: PNG}, ignorées)."""
+_SECONDAIRES = ("logo", "partenaire", "repere", "qr")
+
+
+def _secondaire(cle):
+    return any(x in cle for x in _SECONDAIRES)
+
+
+def _photos_max(m):
+    return len(m.get("photos") or [])
+
+
+def _qualite(source, donnees):
+    """Mesures d'une photo : gardées à l'envoi (lien) ou calculées sur le fichier téléchargé."""
+    source = str(source or "").strip()
+    if source.startswith("ph") and RE_CLE.match(source):
+        q = (_lire("photos", source) or {}).get("qualite")
+        if q:
+            return q
+    return qualite_photo.analyser_octets(donnees)
+
+
+def _photos(modele_photos, sources, choix_fond, ameliorer=None, rapport=None):
+    """{cle: source} ou [sources dans l'ordre] → ({cle: PNG}, ignorées).
+    rapport (liste) reçoit, par photo : emplacement, source, défauts de qualité, amélioration faite ; et les photos sans place."""
     if sources is None:
         return {}, []
-    if not isinstance(sources, dict):
-        raise ErreurOutil("« photos » doit être un objet { emplacement: adresse ou identifiant }.")
     connues = {p["cle"]: p for p in modele_photos}
     sortie, ignorees = {}, []
+    if isinstance(sources, list):
+        # liste ordonnée : photos principales d'abord, dans l'ordre du modèle ; le reste n'a pas de place
+        places = [p["cle"] for p in modele_photos if not _secondaire(p["cle"])] or [p["cle"] for p in modele_photos]
+        liste = [str(x or "").strip() for x in sources if str(x or "").strip()]
+        sources = dict(zip(places, liste))
+        for k, src in enumerate(liste[len(places):], start=len(places) + 1):
+            ignorees.append(f"photo n° {k} ({src[:24]}) : pas de place")
+            if rapport is not None:
+                rapport.append({"source": src, "sans_place": True})
+    elif not isinstance(sources, dict):
+        raise ErreurOutil("« photos » : un objet { emplacement: adresse ou identifiant } ou une liste dans l'ordre.")
+    tout = ameliorer is True
+    choix_amelio = set(ameliorer) if isinstance(ameliorer, list) else set()
     for cle, source in sources.items():
         if cle not in connues:
             ignorees.append(cle)
             continue
         if not str(source or "").strip():
             continue
-        sortie[cle] = _preparer_png(_photo_brute(source), _mode_fond(connues[cle], choix_fond))
+        brut = _photo_brute(source)
+        logo = _secondaire(cle)
+        mesures = _qualite(source, brut)
+        defs = qualite_photo.defauts(mesures, logo=logo)
+        fait = False
+        if (tout or cle in choix_amelio) and not logo:
+            try:
+                im = ImageOps.exif_transpose(Image.open(io.BytesIO(brut)))
+                im.load()
+                im.thumbnail((2000, 2000))
+                im = qualite_photo.ameliorer(im, mesures)
+                tampon = io.BytesIO()
+                im.save(tampon, format="PNG")
+                brut, fait = tampon.getvalue(), True
+            except Exception:
+                pass
+        sortie[cle] = _preparer_png(brut, _mode_fond(connues[cle], choix_fond))
+        if rapport is not None:
+            rapport.append({"emplacement": cle, "source": str(source).strip()[:200], "defauts": defs, "amelioree": fait,
+                            "mesures": mesures})
     return sortie, ignorees
+
+
+def _notes_photos(rapport, m):
+    """Phrases sur la qualité des photos et les photos d'un lien d'envoi restées sans place."""
+    notes, donnees = [], {}
+    mauvaises = [r for r in rapport if r.get("defauts")]
+    if mauvaises:
+        notes.append("Qualité des photos : " + " ; ".join(f"{r['emplacement']} ({r['source'][:20]}) : {', '.join(r['defauts'])}"
+                                                         + (" — améliorée" if r.get("amelioree") else "") for r in mauvaises)
+                     + ". " + qualite_photo.conseil([d for r in mauvaises for d in r["defauts"]]))
+    ameliorees = [r["emplacement"] for r in rapport if r.get("amelioree")]
+    if ameliorees:
+        notes.append("Amélioration automatique appliquée à : " + ", ".join(ameliorees) + ".")
+    # photos reçues par un lien d'envoi mais pas utilisées
+    utilisees = {r["source"] for r in rapport if r.get("emplacement")}
+    envois = {(_lire("photos", r["source"]) or {}).get("envoi") for r in rapport if r.get("emplacement") and str(r["source"]).startswith("ph")}
+    oubliees = []
+    for e in filter(None, envois):
+        for pid in (_lire("envois", e) or {}).get("photos", []):
+            if pid not in utilisees and (_lire("photos", pid) or {}).get("fichier"):
+                oubliees.append(pid)
+    oubliees += [r["source"] for r in rapport if r.get("sans_place")]
+    if oubliees:
+        notes.append(f"Photos reçues mais non utilisées ({len(oubliees)}) : " + ", ".join(dict.fromkeys(oubliees)) +
+                     f". Ce modèle accepte {_photos_max(m)} photo(s) au plus : choisissez lesquelles garder, prenez un modèle collage "
+                     "(fete_nationale_collage : 10 photos), ajoutez-les avec modifier_mise_en_page (ajouter_image) ou utilisez composer_affiche_libre.")
+    donnees["qualite_photos"] = [dict(r) for r in rapport if r.get("emplacement")]
+    if oubliees:
+        donnees["photos_non_utilisees"] = list(dict.fromkeys(oubliees))
+    return " ".join(notes), donnees
 
 
 def _data_uri(png):
@@ -738,7 +824,8 @@ def o_decrire_modele(a):
                    "exemple": c.get("exemple", ""), "aide": c.get("aide", "")} for c in m["champs"]],
         "listes": [{"prefixe": li["prefixe"], "suffixes": li["suffixes"], "lignes_de_base": li["base"], "lignes_max": li["max"],
                     "note": f"Lignes en plus : {li['prefixe']}{li['base'] + 1}{li['suffixes'][0]}…"} for li in m.get("listes", [])],
-        "photos": photos, "nombre_photos": len(m["photos"]),
+        "photos": photos, "nombre_photos": len(m["photos"]), "photos_max": _photos_max(m),
+        "photos_principales_max": sum(1 for p in photos if p["recommandee"]),
         "photos_en_plus": f"jusqu'à {MAX_AJOUTS} images, textes, formes ou drapeaux en plus avec modifier_mise_en_page après la création",
         "couleurs": m["couleurs"], "apercu": f"{_base()}/static/modeles/{m['id']}.png",
         "astuce": ("Dans les zones marquées mise_en_valeur, un mot entre *astérisques* prend la couleur d'accent ; ailleurs les astérisques sont retirés. "
@@ -746,7 +833,8 @@ def o_decrire_modele(a):
         "elements": _elements_modele(m),
     }
     recommandees = [p["cle"] for p in photos if p["recommandee"]]
-    return _ok(f"Modèle {m['nom']} ({_format(m)}) : {len(m['champs'])} zone(s), {len(m['photos'])} emplacement(s) photo"
+    return _ok(f"Modèle {m['nom']} ({_format(m)}) : {len(m['champs'])} zone(s), {len(m['photos'])} emplacement(s) photo "
+               f"(photos_max = {_photos_max(m)} : au-delà, les photos ne sont pas utilisées)"
                + (f" (à demander en priorité : {', '.join(recommandees)})" if recommandees else "")
                + ". Longueur conseillée = max ; jusqu'à 1,5 × max accepté (le texte est alors rapetissé).", donnees)
 
@@ -794,15 +882,23 @@ def o_creer_affiche(a):
     choix = a.get("retirer_fond") or "auto"
     if choix not in ("auto", "oui", "non"):
         raise ErreurOutil("« retirer_fond » vaut auto, oui ou non.")
-    photos, ignorees = _photos(m["photos"], a.get("photos"), choix)
+    rapport = []
+    photos, ignorees = _photos(m["photos"], a.get("photos"), choix, a.get("ameliorer"), rapport)
     notes = []
     if inconnues:
         notes.append("Zones inconnues ignorées : " + ", ".join(inconnues[:10]) + " (voir decrire_modele).")
-    if ignorees:
-        notes.append("Emplacements photo inconnus ignorés : " + ", ".join(ignorees[:10]) + ".")
+    inconnus = [x for x in ignorees if "pas de place" not in x]
+    if inconnus:
+        notes.append("Emplacements photo inconnus ignorés : " + ", ".join(inconnus[:10]) + ".")
     if trop_longs:
         notes.append("Textes trop longs (ils seront rapetissés) : " + ", ".join(trop_longs[:6]) + ".")
-    return _nouvelle_affiche(me, textes, couleurs, photos) if not notes else _ajouter_note(_nouvelle_affiche(me, textes, couleurs, photos), " ".join(notes))
+    note_ph, donnees_ph = _notes_photos(rapport, m)
+    if note_ph:
+        notes.append(note_ph)
+    resultat = _nouvelle_affiche(me, textes, couleurs, photos)
+    if donnees_ph.get("qualite_photos") or donnees_ph.get("photos_non_utilisees"):
+        resultat["structuredContent"].update(donnees_ph)
+    return _ajouter_note(resultat, " ".join(notes)) if notes else resultat
 
 
 def _ajouter_note(resultat, note):
@@ -936,7 +1032,11 @@ def o_traduire_affiche(a):
 
 
 def o_lien_envoi_photo(a):
-    nombre = max(1, min(10, int(a.get("nombre") or 10)))
+    m = _modele(a.get("id_modele")) if a.get("id_modele") else None
+    plafond = max(1, min(10, _photos_max(m))) if m else 10
+    nombre = max(1, min(plafond, int(a.get("nombre") or plafond)))
+    if m and not a.get("consigne"):
+        a = dict(a, consigne=f"Pour l'affiche « {m['nom']} » : {nombre} photo{'s' if nombre > 1 else ''} au plus.")
     cle = _nouvelle_cle()
     ids = [_nouvelle_cle("ph") for _ in range(nombre)]
     _ecrire("envois", cle, {"photos": ids, "recues": 0, "expire": time.time() + DUREE_ENVOI, "utilise": False,
@@ -944,12 +1044,13 @@ def o_lien_envoi_photo(a):
     for pid in ids:
         _ecrire("photos", pid, {"fichier": None, "envoi": cle})
     url = f"{_base()}/mcp/envoi/{cle}"
-    texte = (f"Donnez ce lien à l'utilisateur : il choisit jusqu'à {nombre} photo(s) sur son téléphone, en une ou plusieurs fois "
+    texte = ((f"Le modèle {m['id']} accepte {plafond} photo(s) au plus : le lien est limité à {nombre}.\n" if m else "") +
+             f"Donnez ce lien à l'utilisateur : il choisit jusqu'à {nombre} photo(s) sur son téléphone, en une ou plusieurs fois "
              f"(lien valable 1 heure) : {url}\nIdentifiants des photos, dans l'ordre d'envoi : " + ", ".join(ids) +
              ".\nQuand il confirme l'envoi, appelez photos_recues avec l'identifiant d'envoi " + cle +
              " pour savoir combien sont arrivées, puis utilisez ces identifiants dans « photos » (creer_affiche, creer_video), "
              "dans modifier_mise_en_page (ajouter_image) ou composer_affiche_libre.")
-    return _ok(texte, {"url": url, "id_envoi": cle, "photo_ids": ids, "photo_id": ids[0], "valable_minutes": 60})
+    return _ok(texte, {"url": url, "id_envoi": cle, "photo_ids": ids, "photo_id": ids[0], "valable_minutes": 60, "photos_max": nombre})
 
 
 def o_photos_recues(a):
@@ -959,9 +1060,22 @@ def o_photos_recues(a):
     recues = [pid for pid in meta.get("photos", [meta.get("photo")]) if (_lire("photos", pid) or {}).get("fichier")]
     attente = [pid for pid in meta.get("photos", []) if pid not in recues]
     expire = max(0, int((meta["expire"] - time.time()) / 60))
+    qualite, alertes = {}, []
+    for k, pid in enumerate(recues, start=1):
+        mes = (_lire("photos", pid) or {}).get("qualite")
+        defs = qualite_photo.defauts(mes) if mes else []
+        qualite[pid] = {"defauts": defs, "mesures": mes}
+        if defs:
+            alertes.append(f"photo {k} ({pid}) : {', '.join(defs)}")
     texte = (f"{len(recues)} photo(s) reçue(s)" + (" : " + ", ".join(recues) if recues else "") +
              (f". Encore {len(attente)} place(s) libre(s) sur ce lien (valable {expire} min)." if attente and expire else "."))
-    return _ok(texte, {"recues": recues, "places_libres": len(attente) if expire else 0, "minutes_restantes": expire})
+    if alertes:
+        texte += ("\nQualité à signaler à l'utilisateur : " + " ; ".join(alertes) + ". "
+                  + qualite_photo.conseil([d for q in qualite.values() for d in q["defauts"]])
+                  + " Il peut renvoyer une meilleure photo, ou utiliser ameliorer=true dans creer_affiche.")
+    elif recues:
+        texte += "\nQualité : rien à signaler (netteté, lumière, contraste et taille corrects)."
+    return _ok(texte, {"recues": recues, "places_libres": len(attente) if expire else 0, "minutes_restantes": expire, "qualite": qualite})
 
 
 def o_lister_modeles_video(a):
@@ -1507,13 +1621,20 @@ OUTILS = [
      "Crée l'affiche en image à partir d'un modèle, des textes de ses zones, des couleurs et des photos. "
      "Renvoie un aperçu réduit, un lien PNG pleine résolution (24 h, taille indiquée), un lien vers l'éditeur Affiche+, un identifiant, le coût, les zones facultatives non remplies (à proposer à l'utilisateur) et les éléments modifiables. "
      "N'inventez jamais prix, numéros, dates ou noms : utilisez ceux donnés par l'utilisateur. "
-     "Photos : adresse https d'une image, ou identifiant obtenu avec lien_envoi_photo. Coûte 20 points quand les comptes sont actifs.",
+     "Photos : adresse https d'une image, ou identifiant obtenu avec lien_envoi_photo ; la qualité de chaque photo est contrôlée "
+     "(floue, sombre, terne, trop petite) et signalée, avec l'option ameliorer. Coûte 20 points quand les comptes sont actifs.",
      {"type": "object", "properties": {
          "id_modele": {"type": "string", "description": "Identifiant du modèle."},
          "textes": {"type": "object", "additionalProperties": _TEXTE, "description": "{ clé de zone: texte } (voir decrire_modele). *mot* = mis en valeur dans les zones marquées mise_en_valeur."},
          "couleurs": {"type": "object", "properties": {"principale": _HEX, "accent": _HEX}, "additionalProperties": False,
                       "description": "Facultatif : couleurs #RRGGBB."},
-         "photos": {"type": "object", "additionalProperties": _TEXTE, "description": "Facultatif : { emplacement photo: adresse https ou identifiant ph… }."},
+         "photos": {"anyOf": [{"type": "object", "additionalProperties": _TEXTE},
+                              {"type": "array", "items": _TEXTE, "maxItems": 12}],
+                    "description": "Facultatif : { emplacement photo: adresse https ou identifiant ph… }, ou une liste dans l'ordre "
+                                   "(placée dans les emplacements photo du modèle, logo à part ; au-delà de photos_max, signalées non utilisées)."},
+         "ameliorer": {"anyOf": [{"type": "boolean"}, {"type": "array", "items": {"type": "string"}}],
+                       "description": "Facultatif : true = correction douce de toutes les photos (lumière, contraste, couleurs, légère netteté) ; "
+                                      "ou liste d'emplacements. Ne rattrape pas un vrai flou."},
          "retirer_fond": {"type": "string", "enum": ["auto", "oui", "non"], "description": "auto (défaut) : selon le modèle et pour les logos."}},
       "required": ["id_modele", "textes"], "additionalProperties": False}, {**_ECRITURE, "openWorldHint": True}, o_creer_affiche),
     ("etat_affiche", "État d'une affiche",
@@ -1534,7 +1655,8 @@ OUTILS = [
      "Crée un lien (valable 1 heure) que l'utilisateur ouvre sur son téléphone pour envoyer jusqu'à 10 photos ou logos, en une ou plusieurs fois. "
      "Renvoie les identifiants des photos (dans l'ordre d'envoi) à utiliser ensuite dans « photos », et un identifiant d'envoi pour photos_recues.",
      {"type": "object", "properties": {"consigne": {"type": "string", "maxLength": 120, "description": "Facultatif : ce qu'il faut envoyer (affiché sur la page)."},
-                                       "nombre": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Nombre de photos attendues (10 par défaut)."}},
+                                       "id_modele": {"type": "string", "description": "Facultatif mais conseillé : le modèle visé ; le lien est alors limité à son nombre de photos (photos_max)."},
+                                       "nombre": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Nombre de photos attendues (10 par défaut, ou photos_max du modèle)."}},
       "additionalProperties": False}, _ECRITURE, o_lien_envoi_photo),
     ("modifier_mise_en_page", "Modifier la mise en page",
      "Modifie la mise en page d'une affiche créée (nouvelle version, gratuite dans les 24 h). Opérations, dans l'ordre : "
@@ -1574,7 +1696,8 @@ OUTILS = [
          "couleurs": {"type": "object", "properties": {"principale": _HEX, "accent": _HEX}, "additionalProperties": False}},
       "required": ["format", "html"], "additionalProperties": False}, {**_ECRITURE, "openWorldHint": True}, o_composer_affiche_libre),
     ("photos_recues", "Photos reçues",
-     "Indique quelles photos sont arrivées par un lien d'envoi (identifiant d'envoi donné par lien_envoi_photo).",
+     "Indique quelles photos sont arrivées par un lien d'envoi (identifiant d'envoi donné par lien_envoi_photo), avec un contrôle de qualité "
+     "par photo (floue, sombre, terne, trop petite) à signaler à l'utilisateur.",
      {"type": "object", "properties": {"id_envoi": {"type": "string"}}, "required": ["id_envoi"], "additionalProperties": False},
      _LECTURE, o_photos_recues),
     ("chercher_drapeau", "Chercher un drapeau",
@@ -1847,7 +1970,11 @@ def envoi(cle):
         nom = pid + "." + ext
         with open(_chemin("photos", nom), "wb") as sortie:
             sortie.write(tampon.getvalue())
-        _ecrire("photos", pid, {"fichier": nom, "envoi": cle})
+        try:
+            mesures = qualite_photo.analyser(im)
+        except Exception:
+            mesures = None
+        _ecrire("photos", pid, {"fichier": nom, "envoi": cle, "qualite": mesures})
         recues += 1
     if not recues:
         return PAGE_ENVOI.format(corps="<h1>Fichier illisible</h1><p>Envoyez des photos JPEG, PNG ou HEIC.</p>"), 400

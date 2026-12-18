@@ -125,6 +125,72 @@
   /* Analyse toutes les photos posées. Retourne pour chacune :
    *   { cle, place, mesure, transparente, auto: 'agrandie'|'reduite'|null, proposition: 'entier'|'remplir'|null, tresPetite }
    * et applique tout de suite les corrections sans risque (agrandir, réduire) via poser(cle, blob). */
+
+  /* ---- Qualité : netteté, lumière, contraste (mêmes mesures et seuils que le serveur, qualite_photo.py) ---- */
+  const Q = { floue: 0.35, legere: 0.60, sombre: 70, claire: 212, terne: 30, coteMin: 500 };
+  async function qualite(blob, logo) {
+    const img = await chargerImage(blob);
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const k = Math.min(1, 800 / Math.max(iw, ih));
+    const w = Math.max(2, Math.round(iw * k)), h = Math.max(2, Math.round(ih * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.fillStyle = '#808080'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(img.src);
+    const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+    let somme = 0;
+    for (let i = 0, j = 0; i < g.length; i++, j += 4) { g[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]; somme += g[i]; }
+    const moy = somme / g.length;
+    let v = 0; for (let i = 0; i < g.length; i++) v += (g[i] - moy) * (g[i] - moy);
+    const ecart = Math.sqrt(v / g.length);
+    const hist = new Uint32Array(1021); let n = 0;
+    for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) {
+      const i = y * w + xx, l = Math.abs(g[i - 1] + g[i + 1] + g[i - w] + g[i + w] - 4 * g[i]);
+      hist[Math.min(1020, Math.round(l))]++; n++;
+    }
+    let cumul = 0, p99 = 0; const cible = n * 0.99;
+    for (let b = 0; b < hist.length; b++) { cumul += hist[b]; if (cumul >= cible) { p99 = b; break; } }
+    const mesures = { largeur: iw, hauteur: ih, nettete: p99 / Math.max(ecart, 10), luminosite: moy, contraste: ecart };
+    const defauts = [];
+    if (!logo) {
+      if (mesures.nettete < Q.floue) defauts.push('floue'); else if (mesures.nettete < Q.legere) defauts.push('un peu floue');
+      if (moy < Q.sombre) defauts.push('sombre'); else if (moy > Q.claire) defauts.push('trop claire');
+      if (ecart < Q.terne) defauts.push('terne');
+    }
+    if (Math.min(iw, ih) < (logo ? 200 : Q.coteMin)) defauts.push('petite');
+    return { mesures, defauts };
+  }
+
+  // Correction douce : niveaux automatiques, lumière des photos sombres, contraste, légère netteté. Ne répare pas un vrai flou.
+  async function ameliorer(blob, png) {
+    const img = await chargerImage(blob);
+    const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(img.src);
+    const im = x.getImageData(0, 0, w, h), d = im.data;
+    const hist = new Uint32Array(256); let somme = 0, n = 0;
+    for (let j = 0; j < d.length; j += 4) { if (d[j + 3] < 20) continue; const l = Math.round(0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]); hist[l]++; somme += l; n++; }
+    if (!n) return blob;
+    let bas = 0, haut = 255, c1 = 0;
+    for (let b = 0; b < 256; b++) { c1 += hist[b]; if (c1 >= n * 0.01) { bas = b; break; } }
+    c1 = 0; for (let b = 255; b >= 0; b--) { c1 += hist[b]; if (c1 >= n * 0.01) { haut = b; break; } }
+    if (haut - bas < 40) { bas = Math.max(0, bas - 20); haut = Math.min(255, haut + 20); }
+    const moy = ((somme / n) - bas) / Math.max(1, haut - bas) * 255;
+    const gamma = moy < 100 ? Math.max(0.45, Math.min(1, Math.log(118 / 255) / Math.log(Math.max(moy, 8) / 255))) : 1;
+    const table = new Uint8ClampedArray(256);
+    for (let i = 0; i < 256; i++) table[i] = 255 * Math.pow(Math.min(1, Math.max(0, (i - bas) / Math.max(1, haut - bas))), gamma);
+    for (let j = 0; j < d.length; j += 4) {
+      let r = table[d[j]], v = table[d[j + 1]], b = table[d[j + 2]];
+      const l = 0.299 * r + 0.587 * v + 0.114 * b;          // couleurs un peu plus vives
+      d[j] = l + (r - l) * 1.08; d[j + 1] = l + (v - l) * 1.08; d[j + 2] = l + (b - l) * 1.08;
+    }
+    x.putImageData(im, 0, 0);
+    accentuer(x, w, h, 0.35);
+    return versBlob(c, png);
+  }
+
   async function analyser({ doc, photos, urls, largeur, hauteur, poser }) {
     const res = [];
     for (const [cle, blob] of Object.entries(photos)) {
@@ -137,6 +203,7 @@
       URL.revokeObjectURL(img.src);
       const m = mesurer(place, iw, ih, largeur * hauteur);
       const r = { cle, place, mesure: m, transparente, auto: null, proposition: null, tresPetite: false, taille: [iw, ih] };
+      try { if (!/^(logo|partenaire|qr|repere)/.test(cle) && !transparente) r.qualite = (await qualite(blob, false)).defauts.filter(x => x !== 'petite'); } catch (e) {}
       if (m.etirement > SEUIL_PETITE) {
         const k = Math.min(m.etirement, 3);
         try { poser(cle, await redimensionner(blob, k, transparente || /png/i.test(blob.type))); r.auto = 'agrandie'; r.facteur = k; } catch (e) {}
@@ -152,5 +219,5 @@
     return res;
   }
 
-  window.AnalysePhotos = { analyser, ajusterAuCadre, emplacement };
+  window.AnalysePhotos = { analyser, ajusterAuCadre, emplacement, qualite, ameliorer };
 })();
