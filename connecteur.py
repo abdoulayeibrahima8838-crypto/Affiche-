@@ -64,10 +64,17 @@ REQUETES_PAR_MINUTE = int(os.environ.get("MCP_REQUETES_MINUTE", "120"))
 INSTRUCTIONS = (
     "Affiche+ crée des affiches publicitaires et des vidéos animées pour des commerces et institutions au Niger. "
     "Démarche : 1) lister_modeles (ou proposer_textes avec la demande du client, qui choisit le modèle et écrit les textes) ; "
-    "2) decrire_modele pour connaître les zones de texte et les photos ; 3) creer_affiche ; 4) retoucher_affiche ou traduire_affiche. "
+    "2) decrire_modele pour connaître les zones de texte, les photos (et celles à demander en priorité) et les éléments ; 3) creer_affiche ; "
+    "4) retoucher_affiche (textes, couleurs), traduire_affiche, ou modifier_mise_en_page (déplacer, agrandir, tourner, masquer un élément ; "
+    "ajouter un texte, une forme, une image ou un drapeau). Hors modèle (collage de nombreuses photos, mise en page sur mesure) : "
+    "composer_affiche_libre avec un HTML/CSS. "
     "Règle absolue : n'invente jamais un prix, un numéro de téléphone, une date, une adresse, un nom ou un chiffre ; "
-    "demande-les à l'utilisateur s'ils manquent. Respecte la longueur maximale de chaque zone. "
-    "Photos : une adresse https d'image, ou lien_envoi_photo pour que l'utilisateur envoie une photo depuis son téléphone. "
+    "demande-les à l'utilisateur s'ils manquent, et propose-lui les zones facultatives non remplies (logo, téléphone…) indiquées dans la réponse. "
+    "Longueur conseillée = max de la zone ; au-delà, le texte est rapetissé (1,5 × max au plus). "
+    "Photos : les pièces jointes de la conversation ne peuvent pas être transmises au connecteur ; utilisez une adresse https d'image, "
+    "chercher_images (images libres de droits, créditez l'auteur), chercher_drapeau, ou lien_envoi_photo (jusqu'à 10 photos d'un coup, "
+    "puis photos_recues). Les modèles collage_3, collage_5, collage_7 et fete_nationale_collage acceptent plusieurs photos. "
+    "Chaque réponse de création donne le coût, la taille réelle du PNG (l'image montrée est un aperçu réduit) et les éléments modifiables. "
     "Vidéos : lister_modeles_video, creer_video (fabrication de 1 à 10 minutes), puis etat_video."
 )
 
@@ -426,7 +433,11 @@ def _textes(m, source):
     absents = [f"{ch['cle']} ({ch['label']}, ex. « {ch.get('exemple', '')} »)" for ch in me["champs"] if ch.get("requis") and not textes[ch["cle"]]]
     if absents:
         raise ErreurOutil("Zones obligatoires vides : " + " ; ".join(absents) + ". Remplissez-les (sans inventer de prix, numéro ou date) et réessayez.")
-    trop_longs = [f"{k} ({len(v)} caractères pour {connues[k]['max']} au plus)" for k, v in textes.items() if v and len(v) > connues[k]["max"] + 10]
+    refuses = [f"{k} ({len(v)} caractères ; {connues[k]['max']} conseillés, {int(connues[k]['max'] * 1.5)} au plus)"
+               for k, v in textes.items() if v and len(v) > connues[k]["max"] * 1.5]
+    if refuses:
+        raise ErreurOutil("Textes beaucoup trop longs : " + " ; ".join(refuses) + ". Raccourcissez-les et réessayez.")
+    trop_longs = [f"{k} ({len(v)} caractères pour {connues[k]['max']} conseillés)" for k, v in textes.items() if v and len(v) > connues[k]["max"]]
     return me, textes, inconnues, trop_longs
 
 
@@ -444,8 +455,74 @@ def _apercu_jpeg(chemin_png):
 
 TRAVAUX = {}
 
+# Éléments de l'affiche qu'on peut déplacer, agrandir, masquer… (mêmes clés que l'éditeur Affiche+)
+LECTURE_ELEMENTS = """() => {
+  const A = document.getElementById('affiche'); if (!A) return [];
+  const rA = A.getBoundingClientRect(), aire = rA.width * rA.height, out = [];
+  document.querySelectorAll('[data-ri]').forEach(e => {  // modèle (#affiche) et ajouts (#calques)
+    if (e.closest('[data-vide]')) return;
+    const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    const r = e.getBoundingClientRect(); if (r.width < 14 || r.height < 14) return;
+    let texte = ''; for (const n of e.childNodes) if (n.nodeType === 3) texte += n.textContent;
+    texte = texte.replace(/\\s+/g, ' ').trim();
+    const image = e.tagName === 'IMG' || (cs.backgroundImage || '').indexOf('url(') >= 0 || e.tagName.toLowerCase() === 'image';
+    let type = texte ? 'texte' : image ? 'image' : (e.tagName.toLowerCase() === 'svg' ? 'dessin' : 'forme');
+    if ((type === 'forme' || type === 'dessin') && r.width * r.height < aire * 0.012) return;
+    const o = { cle: e.getAttribute('data-ri'), type, x: Math.round(r.left - rA.left), y: Math.round(r.top - rA.top), l: Math.round(r.width), h: Math.round(r.height) };
+    if (texte) o.texte = texte.slice(0, 60);
+    if (e.hasAttribute('data-calque')) o.ajout = true;
+    if (e.getAttribute('data-photo')) o.photo = e.getAttribute('data-photo');
+    out.push(o);
+  });
+  const rang = { texte: 0, image: 1, dessin: 2, forme: 3 };
+  out.sort((a, b) => rang[a.type] - rang[b.type] || (b.l * b.h) - (a.l * a.h));
+  return out.slice(0, 80);
+}"""
 
-def _lancer_rendu(id_affiche, m, textes, couleurs, photos_png):
+
+def _script_retouches_vide():
+    import retouches as RT
+    return (RT.SCRIPT % "{}").replace("<script>", "", 1).rsplit("</script>", 1)[0]
+
+
+def _sources_calques(meta):
+    A = _A()
+    sources = {}
+    for cle, src in (meta.get("calques_sources") or {}).items():
+        if src.get("drapeau"):
+            uri = A.drapeau_uri(src["drapeau"])
+        else:
+            try:
+                with open(_chemin("fichiers", src["fichier"]), "rb") as f:
+                    uri = A.preparer_photo(SimpleNamespace(stream=io.BytesIO(f.read()), filename="photo.png"))
+            except (OSError, KeyError):
+                uri = ""
+        if uri:
+            sources[cle] = uri
+    return sources
+
+
+def _construire_html(meta, m, photos_png):
+    """HTML final : modèle (ou composition libre) + images et textes ajoutés + retouches de mise en page."""
+    A = _A()
+    retouches = meta.get("retouches") or {}
+    calques = meta.get("calques") or []
+    largeur, hauteur = meta.get("largeur") or m["largeur"], meta.get("hauteur") or m["hauteur"]
+    photos = {k: A.preparer_photo(SimpleNamespace(stream=io.BytesIO(v), filename="photo.png")) for k, v in photos_png.items()}
+    if meta.get("libre"):
+        html = _document_libre(meta["libre"], largeur, hauteur, photos, meta.get("couleurs") or {})
+        polices_modele = {"polices": list(A.POLICES)}
+    else:
+        html = A.html_affiche(m, meta["textes"], photos, meta["couleurs"])
+        polices_modele = m
+    if calques:
+        html = A.appliquer_calques(html, calques, _sources_calques(meta), largeur, hauteur)
+    html = A.ajouter_polices(html, polices_modele, A.polices_utilisees(retouches, calques))
+    html = A.appliquer_retouches(html, retouches)
+    return html, largeur, hauteur, bool(retouches)
+
+
+def _lancer_rendu(id_affiche, m, photos_png):
     """Rendu dans un fil ; l'appel attend au plus ATTENTE_RENDU secondes."""
     A = _A()
     evt = threading.Event()
@@ -454,13 +531,16 @@ def _lancer_rendu(id_affiche, m, textes, couleurs, photos_png):
     def travail():
         meta = _lire("affiches", id_affiche) or {}
         try:
-            photos = {k: A.preparer_photo(SimpleNamespace(stream=io.BytesIO(v), filename="photo.png")) for k, v in photos_png.items()}
-            html = A.html_affiche(m, textes, photos, couleurs)
+            html, largeur, hauteur, avec_script = _construire_html(meta, m, photos_png)
             chemin = _chemin("rendus", id_affiche + ".png")
-            A.rendre_png(html, m["largeur"], m["hauteur"], chemin)
+            elements = A.rendre_png(html, largeur, hauteur, chemin, apres=LECTURE_ELEMENTS,
+                                    avant_apres=None if avec_script else [_script_retouches_vide()])
             with open(chemin, "rb") as f:
                 png = f.read()
-            meta.update(etat="fini", png=_garder_fichier(png, "png"), apercu=_garder_fichier(_apercu_jpeg(chemin), "jpg"))
+            with Image.open(chemin) as im:
+                taille = list(im.size)
+            meta.update(etat="fini", png=_garder_fichier(png, "png"), apercu=_garder_fichier(_apercu_jpeg(chemin), "jpg"),
+                        taille_png=taille, elements=elements or [])
             os.unlink(chemin)
         except Exception as e:
             A.app.logger.exception("Connecteur : rendu impossible")
@@ -476,7 +556,7 @@ def _lancer_rendu(id_affiche, m, textes, couleurs, photos_png):
     evt.wait(ATTENTE_RENDU)
 
 
-def _nouvelle_affiche(m, textes, couleurs, photos_png, parent=None, motif="affiche"):
+def _nouvelle_affiche(m, textes, couleurs, photos_png, parent=None, motif="affiche", extra=None):
     """Enregistre puis rend une affiche ; paie 20 points sauf retouche d'une affiche payée depuis moins de 24 h."""
     A = _A()
     import comptes
@@ -486,14 +566,60 @@ def _nouvelle_affiche(m, textes, couleurs, photos_png, parent=None, motif="affic
     paye_par = _payer(prix, f"{motif} « {m['nom']} »", "affiche:" + id_affiche)
     photos_fichiers = {k: _garder_fichier(v, "png") for k, v in photos_png.items()}
     meta = {"id": id_affiche, "modele": m["id"], "textes": textes, "couleurs": couleurs, "photos": photos_fichiers,
-            "etat": "en_cours", "cree": time.time(), "prix": prix, "paye_par": paye_par,
+            "etat": "en_cours", "cree": time.time(), "prix": prix, "paye_par": paye_par, "gratuite": gratuite,
             "paye_jusqua": parent["paye_jusqua"] if gratuite else time.time() + DUREE_FICHIERS,
             "editeur": _nouvelle_cle()}
+    for cle in ("retouches", "calques", "calques_sources", "libre", "largeur", "hauteur"):
+        if extra and extra.get(cle) is not None:
+            meta[cle] = extra[cle]
+        elif parent and parent.get(cle) is not None and not (extra and cle in extra):
+            meta[cle] = parent[cle]
     _ecrire("affiches", id_affiche, meta)
-    _ecrire("editeurs", meta["editeur"], {"affiche": id_affiche})
+    if not meta.get("libre"):
+        _ecrire("editeurs", meta["editeur"], {"affiche": id_affiche})
     A.journal(f"connecteur : {motif} {m['id']} ({len(photos_png)} photo(s))")
-    _lancer_rendu(id_affiche, m, textes, couleurs, photos_png)
+    _lancer_rendu(id_affiche, m, photos_png)
     return _resultat_affiche(id_affiche)
+
+
+def _cout_texte(meta):
+    """Phrase sur le coût de la création."""
+    import comptes
+    if not comptes.BASE_OK:
+        return "Coût : gratuit actuellement (20 points par affiche quand les comptes Affiche+ seront actifs ; retouches gratuites pendant 24 h)."
+    if meta.get("gratuite") or not meta.get("prix"):
+        return "Coût : aucun (retouche d'une affiche déjà payée il y a moins de 24 h)."
+    solde = (comptes.charger(meta["paye_par"]) or {}).get("points") if meta.get("paye_par") else None
+    return f"Coût : {meta['prix']} points débités" + (f" ; solde : {solde} points." if solde is not None else ".")
+
+
+def _manquants(meta, m):
+    """Zones facultatives et photos non remplies, à proposer à l'utilisateur."""
+    if meta.get("libre"):
+        return []
+    A = _A()
+    me = A.etendre(m, meta.get("textes") or {})
+    textes = meta.get("textes") or {}
+    zones = [f"{c['cle']} ({c['label']})" for c in me["champs"] if not c.get("requis") and not str(textes.get(c["cle"], "")).strip()
+             and c.get("exemple")]
+    photos = [f"{p['cle']} ({p['label']})" for p in m["photos"] if p["cle"] not in (meta.get("photos") or {})]
+    return zones[:12] + ["photo " + x for x in photos[:8]]
+
+
+def _modele_de(meta):
+    """Modèle d'une affiche : celui du catalogue, ou un modèle minimal pour une composition libre."""
+    if meta.get("libre"):
+        return {"id": "libre", "nom": "Composition libre", "photos": [], "champs": [], "largeur": meta["largeur"],
+                "hauteur": meta["hauteur"], "couleurs": meta.get("couleurs") or {}, "polices": []}
+    return _modele(meta["modele"])
+
+
+def _elements_texte(elements, n=40):
+    lignes = []
+    for e in (elements or [])[:n]:
+        quoi = f"« {e['texte']} »" if e.get("texte") else (f"photo {e['photo']}" if e.get("photo") else e["type"])
+        lignes.append(f"- {e['cle']} : {e['type']}{' ajouté' if e.get('ajout') else ''} {quoi} à x={e['x']}, y={e['y']}, {e['l']}×{e['h']} px")
+    return "\n".join(lignes)
 
 
 def _resultat_affiche(id_affiche, note=None):
@@ -507,12 +633,28 @@ def _resultat_affiche(id_affiche, note=None):
         return _ok(f"Affiche {id_affiche} en cours de création. Appelez etat_affiche dans 30 secondes.", infos)
     if meta["etat"] == "erreur":
         raise ErreurOutil(meta.get("erreur") or "La création n'a pas abouti.")
-    infos.update(lien_png=f"{base}/mcp/fichiers/{meta['png']}", lien_editeur=f"{base}/?mcp={meta['editeur']}",
-                 expire="24 heures", textes=meta["textes"], couleurs=meta["couleurs"])
+    m = _modele_de(meta)
+    l_png, h_png = meta.get("taille_png") or [m["largeur"] * 2, m["hauteur"] * 2]
+    manquants = _manquants(meta, m)
+    cout = _cout_texte(meta)
+    infos.update(lien_png=f"{base}/mcp/fichiers/{meta['png']}", expire="24 heures", textes=meta["textes"], couleurs=meta["couleurs"],
+                 format=f"{m['largeur']}×{m['hauteur']}", png=f"{l_png}×{h_png} px (pleine résolution, ×2)",
+                 apercu="image réduite (environ 1 Mo au plus) ; le PNG est en pleine résolution",
+                 zones_non_remplies=manquants, cout=cout, elements=meta.get("elements") or [])
+    if not meta.get("libre"):
+        infos["lien_editeur"] = f"{base}/?mcp={meta['editeur']}"
     with open(_chemin("fichiers", meta["apercu"]), "rb") as f:
         apercu = base64.b64encode(f.read()).decode()
-    texte = (f"Affiche prête ({meta['modele']}). Image pleine résolution (PNG, valable 24 h) : {infos['lien_png']}\n"
-             f"Ouvrir et ajuster dans l'éditeur Affiche+ : {infos['lien_editeur']}\nIdentifiant pour retoucher ou traduire : {id_affiche}")
+    texte = (f"Affiche prête ({m['nom']}, format {m['largeur']}×{m['hauteur']}). L'image ci-dessus est un aperçu réduit ; "
+             f"PNG pleine résolution {l_png}×{h_png} px (valable 24 h) : {infos['lien_png']}\n")
+    if infos.get("lien_editeur"):
+        texte += f"Ouvrir et ajuster dans l'éditeur Affiche+ : {infos['lien_editeur']}\n"
+    texte += f"Identifiant pour retoucher, traduire ou modifier la mise en page : {id_affiche}\n{cout}\n"
+    if manquants:
+        texte += ("Zones facultatives non remplies : " + ", ".join(manquants) +
+                  ". Proposez à l'utilisateur de les compléter (logo, téléphone, adresse…) s'il le souhaite ; ne les inventez pas.\n")
+    if meta.get("elements"):
+        texte += "Éléments modifiables avec modifier_mise_en_page (clé : type, position, taille) :\n" + _elements_texte(meta["elements"])
     if note:
         texte = note + "\n" + texte
     return {"content": [{"type": "image", "data": apercu, "mimeType": "image/jpeg"},
@@ -553,19 +695,55 @@ def _norm(t):
     return "".join(c for c in t if unicodedata.category(c) != "Mn").strip()
 
 
+_ELEMENTS_MODELES = {}
+
+
+def _elements_modele(m):
+    """Éléments ciblables d'un modèle (rendu de l'exemple, gardé en mémoire)."""
+    if m["id"] in _ELEMENTS_MODELES:
+        return _ELEMENTS_MODELES[m["id"]]
+    A = _A()
+    try:
+        me = A.etendre(m) if m.get("listes") else m
+        textes = {c["cle"]: c.get("exemple", "") for c in me["champs"]}
+        html = A.html_affiche(me, textes, {}, me["couleurs"])
+        chemin = _chemin("rendus", _nouvelle_cle("el") + ".png")
+        elements = A.rendre_png(html, me["largeur"], me["hauteur"], chemin, echelle=1, apres=LECTURE_ELEMENTS,
+                                avant_apres=[_script_retouches_vide()]) or []
+        try:
+            os.unlink(chemin)
+        except OSError:
+            pass
+    except Exception:
+        A.app.logger.exception("Connecteur : éléments du modèle illisibles")
+        return []
+    _ELEMENTS_MODELES[m["id"]] = elements
+    return elements
+
+
 def o_decrire_modele(a):
     m = _modele(a.get("id_modele"))
+    secondaires = ("logo", "partenaire", "repere", "qr")
+    photos = [{"cle": p["cle"], "role": p["label"], "fond_retire": bool(p.get("detourer")), "aide": p.get("aide", ""),
+               "recommandee": not any(x in p["cle"] for x in secondaires),
+               "si_absente": {"motif": "remplacée par un motif aux couleurs de l'affiche", "decor": "remplacée par un décor"}.get(p.get("repli"), "laissée vide")}
+              for p in m["photos"]]
     donnees = {
         "id": m["id"], "nom": m["nom"], "domaine": m.get("domaine", ""), "format": _format(m), "description": m["description"],
-        "zones": [{"cle": c["cle"], "role": c["label"], "max": c["max"], "obligatoire": bool(c.get("requis")),
+        "zones": [{"cle": c["cle"], "role": c["label"], "max": c["max"], "max_accepte": int(c["max"] * 1.5), "obligatoire": bool(c.get("requis")),
                    "exemple": c.get("exemple", ""), "aide": c.get("aide", "")} for c in m["champs"]],
         "listes": [{"prefixe": li["prefixe"], "suffixes": li["suffixes"], "lignes_de_base": li["base"], "lignes_max": li["max"],
                     "note": f"Lignes en plus : {li['prefixe']}{li['base'] + 1}{li['suffixes'][0]}…"} for li in m.get("listes", [])],
-        "photos": [{"cle": p["cle"], "role": p["label"], "fond_retire": bool(p.get("detourer")), "aide": p.get("aide", "")} for p in m["photos"]],
+        "photos": photos, "nombre_photos": len(m["photos"]),
+        "photos_en_plus": f"jusqu'à {MAX_AJOUTS} images, textes, formes ou drapeaux en plus avec modifier_mise_en_page après la création",
         "couleurs": m["couleurs"], "apercu": f"{_base()}/static/modeles/{m['id']}.png",
-        "astuce": "Un texte entre *astérisques* est mis en valeur dans la plupart des modèles.",
+        "astuce": "Un texte entre *astérisques* est mis en valeur dans la plupart des modèles. Une zone facultative laissée vide disparaît avec son icône.",
+        "elements": _elements_modele(m),
     }
-    return _ok(f"Modèle {m['nom']} ({_format(m)}) : {len(m['champs'])} zone(s), {len(m['photos'])} photo(s).", donnees)
+    recommandees = [p["cle"] for p in photos if p["recommandee"]]
+    return _ok(f"Modèle {m['nom']} ({_format(m)}) : {len(m['champs'])} zone(s), {len(m['photos'])} emplacement(s) photo"
+               + (f" (à demander en priorité : {', '.join(recommandees)})" if recommandees else "")
+               + ". Longueur conseillée = max ; jusqu'à 1,5 × max accepté (le texte est alors rapetissé).", donnees)
 
 
 def o_proposer_textes(a):
@@ -652,12 +830,19 @@ def _parent(id_affiche):
                 photos[k] = f.read()
         except OSError:
             pass
-    return meta, _modele(meta["modele"]), photos
+    return meta, _modele_de(meta), photos
+
+
+def _pas_libre(meta, quoi):
+    if meta.get("libre"):
+        raise ErreurOutil(f"Cette affiche est une composition libre : {quoi} n'est pas possible. Utilisez modifier_mise_en_page, "
+                          "ou recomposez-la avec composer_affiche_libre.")
 
 
 def o_retoucher_affiche(a):
     A = _A()
     meta, base_m, photos = _parent(a.get("id_affiche"))
+    _pas_libre(meta, "la retouche des textes par consigne")
     consigne = str(a.get("consigne") or "").strip()[:800]
     if len(consigne) < 3:
         raise ErreurOutil("Dites ce qu'il faut changer (texte, couleur…).")
@@ -678,7 +863,7 @@ def o_retoucher_affiche(a):
                  "Ne change que ce qui est demandé. Respecte la longueur maximale de chaque zone. "
                  "N'invente jamais de prix, date, numéro, adresse, nom ou chiffre : s'il en faut un et qu'il n'est pas donné, "
                  "mets question à vrai et demande-le. Couleurs en #RRGGBB, bien contrastées. "
-                 "Une demande de déplacement ou de taille d'un élément n'est pas possible ici : dis-le et conseille l'éditeur Affiche+.")
+                 "Une demande de déplacement, de taille ou d'ajout d'élément n'est pas possible ici : dis-le et conseille l'outil modifier_mise_en_page.")
     cout = _cout("/chat_editeur")
     uid = _payer(cout, "retouche")
     try:
@@ -691,7 +876,7 @@ def o_retoucher_affiche(a):
     changees = {}
     for k, v in (r.get("textes") or {}).items():
         if k in zones and isinstance(v, str) and v.strip() != textes.get(k, ""):
-            textes[k] = changees[k] = v.strip()[: zones[k]["max"] + 10]
+            textes[k] = changees[k] = v.strip()[: int(zones[k]["max"] * 1.5)]
     couleurs = dict(meta["couleurs"])
     for nom in ("principale", "accent"):
         if re.fullmatch(r"#[0-9a-fA-F]{6}", str(r.get(nom, ""))) and r[nom].upper() != couleurs.get(nom, "").upper():
@@ -707,6 +892,7 @@ def o_retoucher_affiche(a):
 def o_traduire_affiche(a):
     A = _A()
     meta, base_m, photos = _parent(a.get("id_affiche"))
+    _pas_libre(meta, "la traduction automatique")
     langue = a.get("langue")
     if langue not in A.LANGUES:
         raise ErreurOutil("Langue : en (anglais), fr (français), ha (haoussa), dje (zarma) ou ar (arabe).")
@@ -745,14 +931,32 @@ def o_traduire_affiche(a):
 
 
 def o_lien_envoi_photo(a):
-    cle, photo_id = _nouvelle_cle(), _nouvelle_cle("ph")
-    _ecrire("envois", cle, {"photo": photo_id, "expire": time.time() + DUREE_ENVOI, "utilise": False,
+    nombre = max(1, min(10, int(a.get("nombre") or 10)))
+    cle = _nouvelle_cle()
+    ids = [_nouvelle_cle("ph") for _ in range(nombre)]
+    _ecrire("envois", cle, {"photos": ids, "recues": 0, "expire": time.time() + DUREE_ENVOI, "utilise": False,
                             "consigne": str(a.get("consigne") or "")[:120]})
-    _ecrire("photos", photo_id, {"fichier": None})
+    for pid in ids:
+        _ecrire("photos", pid, {"fichier": None, "envoi": cle})
     url = f"{_base()}/mcp/envoi/{cle}"
-    return _ok(f"Donnez ce lien à l'utilisateur ; il choisit une photo sur son téléphone (lien valable 1 heure, une seule photo) : {url}\n"
-               f"Quand il confirme l'envoi, utilisez l'identifiant {photo_id} dans « photos » de creer_affiche ou creer_video.",
-               {"url": url, "photo_id": photo_id, "valable_minutes": 60})
+    texte = (f"Donnez ce lien à l'utilisateur : il choisit jusqu'à {nombre} photo(s) sur son téléphone, en une ou plusieurs fois "
+             f"(lien valable 1 heure) : {url}\nIdentifiants des photos, dans l'ordre d'envoi : " + ", ".join(ids) +
+             ".\nQuand il confirme l'envoi, appelez photos_recues avec l'identifiant d'envoi " + cle +
+             " pour savoir combien sont arrivées, puis utilisez ces identifiants dans « photos » (creer_affiche, creer_video), "
+             "dans modifier_mise_en_page (ajouter_image) ou composer_affiche_libre.")
+    return _ok(texte, {"url": url, "id_envoi": cle, "photo_ids": ids, "photo_id": ids[0], "valable_minutes": 60})
+
+
+def o_photos_recues(a):
+    meta = _lire("envois", str(a.get("id_envoi") or ""))
+    if not meta:
+        raise ErreurOutil("Envoi inconnu ou expiré : créez un nouveau lien avec lien_envoi_photo.")
+    recues = [pid for pid in meta.get("photos", [meta.get("photo")]) if (_lire("photos", pid) or {}).get("fichier")]
+    attente = [pid for pid in meta.get("photos", []) if pid not in recues]
+    expire = max(0, int((meta["expire"] - time.time()) / 60))
+    texte = (f"{len(recues)} photo(s) reçue(s)" + (" : " + ", ".join(recues) if recues else "") +
+             (f". Encore {len(attente)} place(s) libre(s) sur ce lien (valable {expire} min)." if attente and expire else "."))
+    return _ok(texte, {"recues": recues, "places_libres": len(attente) if expire else 0, "minutes_restantes": expire})
 
 
 def o_lister_modeles_video(a):
@@ -817,6 +1021,458 @@ def o_etat_video(a):
 
 # ---------------------------------------------------------------- définitions des outils
 
+# ---------------------------------------------------------------- mise en page libre (déplacer, agrandir, ajouter)
+
+MAX_AJOUTS = 12
+ACTIONS_MEP = ("deplacer", "redimensionner", "tourner", "masquer", "afficher", "couleur", "opacite", "premier_plan", "arriere_plan",
+               "ajouter_texte", "ajouter_forme", "ajouter_image", "ajouter_drapeau", "supprimer_ajout", "reinitialiser")
+
+
+def _nombre(op, cle, defaut=None, bas=None, haut=None):
+    v = op.get(cle, defaut)
+    if v is None:
+        return None
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        raise ErreurOutil(f"« {cle} » doit être un nombre.")
+    if bas is not None:
+        v = max(bas, v)
+    if haut is not None:
+        v = min(haut, v)
+    return v
+
+
+def o_modifier_mise_en_page(a):
+    A = _A()
+    import retouches as RT
+    meta, m, photos = _parent(a.get("id_affiche"))
+    ops = a.get("operations")
+    if not isinstance(ops, list) or not ops:
+        raise ErreurOutil("« operations » : donnez une liste d'opérations, par exemple [{\"action\": \"deplacer\", \"element\": \"…\", \"dx\": 40}].")
+    if len(ops) > 30:
+        raise ErreurOutil("30 opérations au plus par appel.")
+    largeur, hauteur = meta.get("largeur") or m["largeur"], meta.get("hauteur") or m["hauteur"]
+    R = json.loads(json.dumps(meta.get("retouches") or {}))
+    C = json.loads(json.dumps(meta.get("calques") or []))
+    sources = dict(meta.get("calques_sources") or {})
+    boites = {e["cle"]: e for e in meta.get("elements") or []}
+    faits = []
+
+    def nouveau_n():
+        n = 1
+        while any(c["n"] == n for c in C):
+            n += 1
+        return n
+
+    def placer(r, op, defaut_x=None, defaut_y=None):
+        cx = _nombre(op, "x", defaut_x if defaut_x is not None else largeur / 2)
+        cy = _nombre(op, "y", defaut_y if defaut_y is not None else hauteur / 2)
+        r["x"], r["y"] = round(cx - largeur / 2), round(cy - hauteur / 2)
+
+    for i, op in enumerate(ops, 1):
+        if not isinstance(op, dict) or op.get("action") not in ACTIONS_MEP:
+            raise ErreurOutil(f"Opération {i} : « action » vaut " + ", ".join(ACTIONS_MEP) + ".")
+        act = op["action"]
+        cle = str(op.get("element") or "").strip()
+        if act.startswith("ajouter_"):
+            if len(C) >= MAX_AJOUTS:
+                raise ErreurOutil(f"{MAX_AJOUTS} ajouts au plus sur une affiche.")
+            n = nouveau_n()
+            r = {}
+            if act == "ajouter_texte":
+                texte = str(op.get("texte") or "").strip()[:240]
+                if not texte:
+                    raise ErreurOutil(f"Opération {i} : « texte » est vide.")
+                C.append({"n": n, "l": 0.35, "t": texte})
+                taille = _nombre(op, "taille", round(largeur * 0.06), 12, 400)
+                s = round(taille / round(largeur * 0.06), 3)
+                if s != 1:
+                    r["s"] = max(0.2, min(4.0, s))
+                if op.get("police"):
+                    if op["police"] not in RT.POLICES_EDITEUR:
+                        raise ErreurOutil("Police : " + ", ".join(RT.POLICES_EDITEUR) + ".")
+                    r["ff"] = op["police"]
+                if op.get("graisse") in (400, 500, 700, 800, 900):
+                    r["fw"] = op["graisse"]
+                r["c"] = op.get("couleur") or "#FFFFFF"
+                if op.get("fond"):
+                    r["bg"] = op["fond"]
+            elif act == "ajouter_forme":
+                forme = str(op.get("forme") or "")
+                if forme not in RT.ELEMENTS_BIBLIO:
+                    raise ErreurOutil("Forme inconnue. Formes possibles : " + ", ".join(list(RT.ELEMENTS_BIBLIO)[:60]) + "…")
+                C.append({"n": n, "l": round(max(0.05, min(1.0, _nombre(op, "largeur", largeur * 0.22) / largeur)), 3), "el": forme})
+                r["c"] = op.get("couleur") or (meta.get("couleurs") or {}).get("principale") or "#E3141F"
+            else:  # image ou drapeau
+                if act == "ajouter_drapeau":
+                    code = str(op.get("pays") or "").strip().lower()
+                    if not A.drapeau_uri(code):
+                        raise ErreurOutil(f"Drapeau « {code} » inconnu : utilisez chercher_drapeau pour trouver le code du pays.")
+                    sources[f"calque_{n}"] = {"drapeau": code}
+                    l_def = largeur * 0.3
+                else:
+                    brut = _photo_brute(op.get("photo"))
+                    png = _preparer_png(brut, "ia" if op.get("retirer_fond") is True else None)
+                    sources[f"calque_{n}"] = {"fichier": _garder_fichier(png, "png")}
+                    l_def = largeur * 0.35
+                C.append({"n": n, "l": round(max(0.05, min(1.0, _nombre(op, "largeur", l_def) / largeur)), 3)})
+            placer(r, op)
+            if op.get("angle") is not None:
+                r["r"] = round(_nombre(op, "angle", 0, -180, 180))
+            R[f"calque:{n}"] = r
+            faits.append(f"{act.replace('_', ' ')} (élément calque:{n})")
+            continue
+        if not cle:
+            raise ErreurOutil(f"Opération {i} : indiquez « element » (une clé de la liste des éléments).")
+        if act == "reinitialiser":
+            if cle == "tout":
+                R = {k: v for k, v in R.items() if k.startswith("calque:")}
+            else:
+                R.pop(cle, None)
+            faits.append(f"réinitialiser {cle}")
+            continue
+        if cle not in boites and cle not in R:
+            raise ErreurOutil(f"Élément « {cle} » inconnu sur cette affiche : prenez une clé de la liste « elements » (etat_affiche).")
+        if act == "supprimer_ajout":
+            if not cle.startswith("calque:"):
+                raise ErreurOutil("supprimer_ajout ne concerne que les éléments ajoutés (calque:N) ; pour un élément du modèle, utilisez masquer.")
+            n = int(cle.split(":")[1])
+            C = [c for c in C if c["n"] != n]
+            R.pop(cle, None)
+            sources.pop(f"calque_{n}", None)
+            faits.append(f"supprimer {cle}")
+            continue
+        r = R.setdefault(cle, {})
+        b = boites.get(cle)
+        if act == "deplacer":
+            if op.get("dx") is not None or op.get("dy") is not None:
+                r["x"] = round(r.get("x", 0) + _nombre(op, "dx", 0))
+                r["y"] = round(r.get("y", 0) + _nombre(op, "dy", 0))
+            elif b and (op.get("x") is not None or op.get("y") is not None):
+                r["x"] = round(r.get("x", 0) + _nombre(op, "x", b["x"]) - b["x"])
+                r["y"] = round(r.get("y", 0) + _nombre(op, "y", b["y"]) - b["y"])
+            else:
+                raise ErreurOutil(f"Opération {i} : donnez dx/dy (décalage) ou x/y (nouvelle position du coin haut-gauche).")
+        elif act == "redimensionner":
+            if op.get("echelle") is not None:
+                f = _nombre(op, "echelle", 1, 0.1, 6)
+            elif op.get("largeur") is not None and b:
+                f = _nombre(op, "largeur", b["l"], 10, 4000) / max(1, b["l"])
+            else:
+                raise ErreurOutil(f"Opération {i} : donnez « echelle » (ex. 1.3) ou « largeur » en pixels.")
+            r["s"] = round(max(0.2, min(4.0, r.get("s", 1) * f)), 3)
+        elif act == "tourner":
+            r["r"] = round(_nombre(op, "angle", 0, -180, 180))
+        elif act == "masquer":
+            r["h"] = 1
+        elif act == "afficher":
+            r.pop("h", None)
+        elif act == "couleur":
+            if op.get("couleur"):
+                r["c"] = op["couleur"]
+            if op.get("fond"):
+                r["f"] = op["fond"]
+        elif act == "opacite":
+            r["o"] = _nombre(op, "opacite", 1, 0.05, 1)
+        elif act == "premier_plan":
+            r["z"] = 1
+        elif act == "arriere_plan":
+            r["z"] = -1
+        faits.append(f"{act.replace('_', ' ')} {cle}")
+    R = RT.lire_retouches(R)
+    C = RT.lire_calques(C) if C else []
+    # lire_calques garde texte, élément et largeur ; on garde les sources des images
+    sources = {k: v for k, v in sources.items() if any(f"calque_{c['n']}" == k for c in C)}
+    me = A.etendre(m, meta["textes"]) if not meta.get("libre") else m
+    return _ajouter_note(_nouvelle_affiche(me, meta["textes"], meta["couleurs"], photos, parent=meta, motif="mise en page",
+                                           extra={"retouches": R, "calques": C, "calques_sources": sources}),
+                         "Mise en page modifiée : " + " ; ".join(faits) + ". Nouvelle version créée (l'ancienne reste disponible).")
+
+
+# ---------------------------------------------------------------- composition libre (HTML/CSS contrôlé)
+
+FORMATS_LIBRES = {"carre": (1080, 1080), "portrait": (1080, 1350), "story": (1080, 1920), "paysage": (1920, 1080),
+                  "a4": (1240, 1754), "banniere": (1500, 500)}
+BALISES_LIBRES = {"div", "span", "p", "h1", "h2", "h3", "h4", "h5", "h6", "b", "strong", "i", "em", "u", "s", "small", "sup", "sub", "br", "hr",
+                  "img", "ul", "ol", "li", "section", "header", "footer", "article", "aside", "figure", "figcaption", "blockquote", "mark",
+                  "table", "thead", "tbody", "tr", "td", "th", "style",
+                  "svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "defs", "lineargradient",
+                  "radialgradient", "stop", "clippath", "mask", "pattern", "image", "use", "filter", "fegaussianblur", "feoffset", "femerge",
+                  "femergenode", "fecolormatrix", "feblend", "feflood", "fecomposite", "fedropshadow", "textpath"}
+# balises supprimées avec tout leur contenu
+BALISES_BANNIES = {"script", "iframe", "object", "embed", "noscript", "template", "foreignobject", "audio", "video", "canvas", "form",
+                   "textarea", "select", "button", "input", "title", "link", "meta", "base", "animate", "animatetransform", "animatemotion",
+                   "set", "frame", "frameset", "applet", "portal", "math"}
+ATTRIBUTS_LIBRES = {"class", "id", "style", "width", "height", "viewbox", "preserveaspectratio", "xmlns", "fill", "stroke", "stroke-width",
+                    "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "stroke-dashoffset", "stroke-opacity", "fill-opacity", "fill-rule",
+                    "clip-rule", "opacity", "d", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2", "fx", "fy", "points",
+                    "transform", "offset", "stop-color", "stop-opacity", "gradientunits", "gradienttransform", "patternunits",
+                    "patterntransform", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "dominant-baseline",
+                    "letter-spacing", "clip-path", "mask", "filter", "stddeviation", "dx", "dy", "in", "in2", "result", "values", "type",
+                    "mode", "flood-color", "flood-opacity", "operator", "startoffset", "alt", "colspan", "rowspan", "src", "href",
+                    "xlink:href", "maskunits", "clippathunits", "filterunits", "primitiveunits", "spreadmethod", "lang", "dir"}
+RE_DATA_IMAGE = re.compile(r"^data:image/(png|jpeg|jpg|gif|webp|svg\+xml)[;,]", re.I)
+
+
+def _url_libre(v, noms_photos, ancre=False):
+    """Adresse permise dans une composition : photo:NOM, drapeau:xx, image data:, ou #ancre (SVG). Sinon None."""
+    v = (v or "").strip().strip("'\"").strip()
+    if ancre and v.startswith("#") and re.fullmatch(r"#[A-Za-z][\w.-]*", v):
+        return v
+    if v.lower().startswith("photo:"):
+        nom = v[6:]
+        return f"__PHOTO__{nom}__" if nom in noms_photos else None
+    if v.lower().startswith("drapeau:"):
+        return _A().drapeau_uri(v[8:]) or None
+    if RE_DATA_IMAGE.match(v) and len(v) < 3_000_000 and not re.search(r"[\s\"'<>]", v.split(",", 1)[0]):
+        return v
+    return None
+
+
+def _css_libre(css, noms_photos):
+    css = re.sub(r"/\*.*?\*/", "", css or "", flags=re.S)
+    css = css.replace("\\", "")  # pas d'échappements : ils masqueraient « url( »
+    css = re.sub(r"@import[^;]*;?", "", css, flags=re.I)
+    css = re.sub(r"@font-face\s*\{[^}]*\}", "", css, flags=re.I)
+    css = re.sub(r"@namespace[^;]*;?", "", css, flags=re.I)
+    css = re.sub(r"(expression\s*\(|javascript:|behavior\s*:|-moz-binding|image-set\s*\()", "none(", css, flags=re.I)
+
+    def url(mo):
+        cible = _url_libre(mo.group(1), noms_photos, ancre=True)
+        return f'url("{cible}")' if cible else "none"
+    return re.sub(r"url\(\s*([^)]*?)\s*\)", url, css, flags=re.I)
+
+
+def _nettoyer_html(source, noms_photos):
+    """Garde une composition visuelle sûre : aucune balise active, aucun script, aucune adresse externe."""
+    from html.parser import HTMLParser
+    from html import escape
+
+    class Filtre(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.sortie, self.bannie, self.dans_style, self.css = [], 0, False, []
+
+        def handle_starttag(self, tag, attrs, fermee=False):
+            t = tag.lower()
+            if self.bannie or t in BALISES_BANNIES:
+                if not fermee and t in BALISES_BANNIES:
+                    self.bannie += 1
+                return
+            if t == "style":
+                self.dans_style, self.css = True, []
+                return
+            if t not in BALISES_LIBRES:
+                return
+            garde = []
+            for nom, val in attrs:
+                n = nom.lower()
+                val = "" if val is None else str(val)
+                if n.startswith("on") or (n not in ATTRIBUTS_LIBRES and not re.fullmatch(r"data-[a-z0-9-]{1,30}", n)):
+                    continue
+                if n == "style":
+                    val = _css_libre(val, noms_photos)
+                elif n in ("src", "href", "xlink:href"):
+                    if t in ("img", "image"):  # images : photo:NOM, drapeau:xx ou data:image
+                        val = _url_libre(val, noms_photos)
+                    else:  # liens internes du SVG seulement (#id)
+                        val = val.strip() if re.fullmatch(r"#[A-Za-z][\w.-]*", val.strip()) else None
+                    if not val:
+                        continue
+                else:
+                    if re.search(r"javascript:|url\s*\(\s*(?!#)", val, re.I):
+                        continue
+                garde.append(f' {n}="{escape(val, quote=True)}"')
+            self.sortie.append(f"<{t}{''.join(garde)}{' /' if fermee else ''}>")
+
+        def handle_startendtag(self, tag, attrs):
+            self.handle_starttag(tag, attrs, fermee=True)
+
+        def handle_endtag(self, tag):
+            t = tag.lower()
+            if t in BALISES_BANNIES:
+                self.bannie = max(0, self.bannie - 1)
+                return
+            if self.bannie:
+                return
+            if t == "style" and self.dans_style:
+                self.dans_style = False
+                self.sortie.append("<style>" + _css_libre("".join(self.css), noms_photos).replace("</", "<\\/") + "</style>")
+                return
+            if t in BALISES_LIBRES and t not in ("br", "img", "hr"):
+                self.sortie.append(f"</{t}>")
+
+        def handle_data(self, data):
+            if self.bannie:
+                return
+            if self.dans_style:
+                self.css.append(data)
+            else:
+                self.sortie.append(escape(data, quote=False))
+
+    f = Filtre()
+    f.feed(source or "")
+    f.close()
+    return "".join(f.sortie)
+
+
+def _document_libre(corps, largeur, hauteur, photos, couleurs):
+    A = _A()
+    for nom, uri in photos.items():
+        corps = corps.replace(f"__PHOTO__{nom}__", uri)
+    corps = re.sub(r"__PHOTO__[^_\s\"']{1,40}__", "", corps)
+    p, ac = couleurs.get("principale", "#1E3A8A"), couleurs.get("accent", "#F2B01E")
+    return ("<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"UTF-8\"><style>" + A.css_polices(tuple(A.POLICES)) +
+            f"* {{ box-sizing: border-box; margin: 0; padding: 0; }} body {{ width: {largeur}px; height: {hauteur}px; }}"
+            f"#affiche {{ position: relative; width: {largeur}px; height: {hauteur}px; overflow: hidden; font-family: 'Poppins', sans-serif; "
+            f"--principale: {p}; --accent: {ac}; --largeur: {largeur}px; --hauteur: {hauteur}px; }}"
+            ".fit { overflow: hidden; min-width: 0; }</style></head><body><div id=\"affiche\">" + corps + "</div></body></html>")
+
+
+def o_composer_affiche_libre(a):
+    fmt = str(a.get("format") or "portrait")
+    if fmt not in FORMATS_LIBRES:
+        raise ErreurOutil("Format : " + ", ".join(f"{k} ({l}×{h})" for k, (l, h) in FORMATS_LIBRES.items()) + ".")
+    largeur, hauteur = FORMATS_LIBRES[fmt]
+    sources = a.get("photos") or {}
+    if not isinstance(sources, dict) or len(sources) > 12:
+        raise ErreurOutil("« photos » : objet { nom: adresse https ou identifiant ph… }, 12 au plus.")
+    retirer = set(a.get("retirer_fond") or [])
+    photos_png = {}
+    for nom, src in sources.items():
+        if not re.fullmatch(r"[A-Za-z0-9-]{1,30}", str(nom)):
+            raise ErreurOutil(f"Nom de photo « {nom} » : lettres, chiffres et tirets seulement (ex. « p1 »).")
+        photos_png[nom] = _preparer_png(_photo_brute(src), "ia" if nom in retirer else None)
+    html = str(a.get("html") or "")
+    if len(html) > 400_000:
+        raise ErreurOutil("HTML trop long (400 000 caractères au plus).")
+    corps = _nettoyer_html(html, set(photos_png))
+    if not re.sub(r"<[^>]+>", "", corps).strip() and "<img" not in corps and "<svg" not in corps:
+        raise ErreurOutil("La composition est vide après nettoyage (balises non permises ?). Utilisez des div, span, img, svg et du CSS.")
+    couleurs = {"principale": "#1E3A8A", "accent": "#F2B01E"}
+    for k, v in (a.get("couleurs") or {}).items():
+        if k in couleurs and re.fullmatch(r"#[0-9a-fA-F]{6}", str(v)):
+            couleurs[k] = v.upper()
+    m = {"id": "libre", "nom": "Composition libre", "photos": [], "champs": [], "largeur": largeur, "hauteur": hauteur, "couleurs": couleurs}
+    return _nouvelle_affiche(m, {}, couleurs, photos_png, motif="composition libre",
+                             extra={"libre": corps, "largeur": largeur, "hauteur": hauteur})
+
+
+# ---------------------------------------------------------------- drapeaux et images libres
+
+_DRAPEAUX = []
+
+
+def _drapeaux():
+    if not _DRAPEAUX:
+        with open(os.path.join(_A().DOSSIER_DRAPEAUX, "drapeaux.json"), encoding="utf-8") as f:
+            _DRAPEAUX.extend(json.load(f))
+    return _DRAPEAUX
+
+
+def o_chercher_drapeau(a):
+    q = _norm(a.get("pays"))
+    if not q:
+        raise ErreurOutil("Indiquez le pays (nom ou code), par exemple « Niger » ou « ne ».")
+    res = [d for d in _drapeaux() if d["code"] == q or q in _norm(d["nom"]) or q in _norm(d["en"])][:10]
+    if not res:
+        raise ErreurOutil(f"Aucun drapeau pour « {a.get('pays')} ». Essayez le nom en français ou en anglais.")
+    base = _base()
+    sortie = [{"code": d["code"], "pays": d["nom"], "image": f"{base}/static/drapeaux/{d['code']}.svg"} for d in res]
+    texte = ("Drapeaux trouvés : " + ", ".join(f"{d['pays']} ({d['code']})" for d in sortie) +
+             ". Utilisation : modifier_mise_en_page avec {\"action\": \"ajouter_drapeau\", \"pays\": \"" + sortie[0]["code"] + "\"} ; "
+             "composer_affiche_libre avec <img src=\"drapeau:" + sortie[0]["code"] + "\"> ; modèle fete_nationale_collage, zone « drapeau ». "
+             "Source : flag-icons (licence MIT).")
+    return _ok(texte, {"drapeaux": sortie, "licence": "MIT (flag-icons)"})
+
+
+LICENCES_OK = ("cc0", "pdm", "by", "by-sa", "public domain", "cc by", "cc-by", "cc by-sa", "cc-by-sa", "pd")
+
+
+def _json_web(url, entetes=None):
+    req = urllib.request.Request(url, headers={"User-Agent": "AffichePlus/1.0 (https://affiche-plus.onrender.com; connecteur Claude)",
+                                               "Accept": "application/json", **(entetes or {})})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        return json.loads(r.read(3_000_000).decode("utf-8"))
+
+
+def _images_openverse(q, n):
+    d = _json_web("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(
+        {"q": q, "license_type": "commercial", "page_size": n, "mature": "false"}))
+    out = []
+    for r in d.get("results") or []:
+        lic = (r.get("license") or "").lower()
+        if lic not in ("cc0", "pdm", "by", "by-sa"):
+            continue
+        out.append({"titre": (r.get("title") or "")[:90], "auteur": (r.get("creator") or "inconnu")[:60],
+                    "licence": ("CC " + lic.upper() + " " + (r.get("license_version") or "")).strip() if lic not in ("cc0", "pdm") else
+                    ("CC0" if lic == "cc0" else "Domaine public"),
+                    "url": r.get("url"), "vignette": r.get("thumbnail") or r.get("url"), "page": r.get("foreign_landing_url"),
+                    "source": "Openverse / " + (r.get("source") or ""), "attribution": (r.get("attribution") or "")[:300]})
+    return out
+
+
+def _images_commons(q, n):
+    d = _json_web("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(
+        {"action": "query", "format": "json", "generator": "search", "gsrsearch": "filetype:bitmap " + q, "gsrnamespace": 6,
+         "gsrlimit": min(20, n * 2), "prop": "imageinfo", "iiprop": "url|extmetadata", "iiurlwidth": 1600}))
+    out = []
+    for page in (d.get("query") or {}).get("pages", {}).values():
+        info = (page.get("imageinfo") or [{}])[0]
+        md = info.get("extmetadata") or {}
+        lic = re.sub(r"<[^>]+>", "", (md.get("LicenseShortName") or {}).get("value", "")).strip()
+        if not lic or not any(lic.lower().startswith(x) for x in ("cc0", "cc by", "cc-by", "public domain", "pd")):
+            continue
+        if re.search(r"(\bnc\b|\bnd\b|-nc|-nd)", lic.lower()):
+            continue
+        auteur = re.sub(r"<[^>]+>", "", (md.get("Artist") or {}).get("value", "")).strip()[:60] or "inconnu"
+        out.append({"titre": page.get("title", "").replace("File:", "")[:90], "auteur": auteur, "licence": lic,
+                    "url": info.get("thumburl") or info.get("url"), "vignette": info.get("thumburl") or info.get("url"),
+                    "page": info.get("descriptionurl"), "source": "Wikimedia Commons",
+                    "attribution": f"{auteur}, {lic}, via Wikimedia Commons"})
+        if len(out) >= n:
+            break
+    return out
+
+
+def _images_pexels(q, n):
+    cle = os.environ.get("PEXELS_API_KEY")
+    if not cle:
+        return []
+    d = _json_web("https://api.pexels.com/v1/search?" + urllib.parse.urlencode({"query": q, "per_page": n, "locale": "fr-FR"}),
+                  {"Authorization": cle})
+    return [{"titre": (p.get("alt") or "")[:90], "auteur": p.get("photographer") or "", "licence": "Licence Pexels (usage commercial permis)",
+             "url": (p.get("src") or {}).get("large2x"), "vignette": (p.get("src") or {}).get("medium"), "page": p.get("url"),
+             "source": "Pexels", "attribution": f"Photo : {p.get('photographer')} / Pexels"} for p in d.get("photos") or []]
+
+
+def o_chercher_images(a):
+    q = str(a.get("requete") or "").strip()[:120]
+    if len(q) < 2:
+        raise ErreurOutil("Indiquez ce qu'il faut chercher (en anglais de préférence : « african market », « dunes Niger »…).")
+    n = max(1, min(12, int(a.get("nombre") or 8)))
+    sources = [("Pexels", _images_pexels)] if os.environ.get("PEXELS_API_KEY") else []
+    sources += [("Openverse", _images_openverse), ("Wikimedia Commons", _images_commons)]
+    resultats, erreurs = [], []
+    for nom, f in sources:
+        try:
+            resultats += f(q, n)
+        except Exception as e:
+            erreurs.append(f"{nom} ({type(e).__name__})")
+        if len(resultats) >= n:
+            break
+    resultats = [r for r in resultats if r.get("url")][:n]
+    if not resultats:
+        raise ErreurOutil("Aucune image libre trouvée" + (" — sources indisponibles : " + ", ".join(erreurs) if erreurs else "") +
+                          ". Essayez d'autres mots (en anglais), ou demandez une photo à l'utilisateur (lien_envoi_photo).")
+    lignes = "\n".join(f"{i}. {r['titre'] or 'sans titre'} — {r['auteur']} — {r['licence']} — {r['url']}" for i, r in enumerate(resultats, 1))
+    texte = ("Images libres d'usage commercial (vérifiez la licence et créditez l'auteur si la licence le demande, CC BY / CC BY-SA) :\n"
+             + lignes + "\nUtilisez l'adresse « url » dans « photos » (creer_affiche, composer_affiche_libre) ou dans ajouter_image."
+             + ("\nSources indisponibles : " + ", ".join(erreurs) if erreurs else ""))
+    return _ok(texte, {"images": resultats})
+
+
 _TEXTE = {"type": "string"}
 _HEX = {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}
 _LECTURE = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
@@ -831,7 +1487,7 @@ OUTILS = [
                                        "limite": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Nombre maximal de modèles (40 par défaut)."}},
       "additionalProperties": False}, _LECTURE, o_lister_modeles),
     ("decrire_modele", "Décrire un modèle",
-     "Donne les zones de texte d'un modèle (clé, rôle, longueur maximale, obligatoire, exemple), ses emplacements photo, ses listes et ses couleurs.",
+     "Donne les zones de texte d'un modèle (clé, rôle, longueur conseillée et acceptée, obligatoire, exemple), ses emplacements photo (recommandés, remplacement si absente), ses listes, ses couleurs et ses éléments modifiables.",
      {"type": "object", "properties": {"id_modele": {"type": "string", "description": "Identifiant du modèle (lister_modeles)."}},
       "required": ["id_modele"], "additionalProperties": False}, _LECTURE, o_decrire_modele),
     ("proposer_textes", "Proposer les textes",
@@ -844,7 +1500,7 @@ OUTILS = [
       "required": ["demande"], "additionalProperties": False}, _ECRITURE, o_proposer_textes),
     ("creer_affiche", "Créer l'affiche",
      "Crée l'affiche en image à partir d'un modèle, des textes de ses zones, des couleurs et des photos. "
-     "Renvoie l'aperçu, un lien PNG pleine résolution (24 h), un lien pour l'ouvrir dans l'éditeur Affiche+ et un identifiant pour la retoucher. "
+     "Renvoie un aperçu réduit, un lien PNG pleine résolution (24 h, taille indiquée), un lien vers l'éditeur Affiche+, un identifiant, le coût, les zones facultatives non remplies (à proposer à l'utilisateur) et les éléments modifiables. "
      "N'inventez jamais prix, numéros, dates ou noms : utilisez ceux donnés par l'utilisateur. "
      "Photos : adresse https d'une image, ou identifiant obtenu avec lien_envoi_photo. Coûte 20 points quand les comptes sont actifs.",
      {"type": "object", "properties": {
@@ -856,12 +1512,12 @@ OUTILS = [
          "retirer_fond": {"type": "string", "enum": ["auto", "oui", "non"], "description": "auto (défaut) : selon le modèle et pour les logos."}},
       "required": ["id_modele", "textes"], "additionalProperties": False}, {**_ECRITURE, "openWorldHint": True}, o_creer_affiche),
     ("etat_affiche", "État d'une affiche",
-     "Renvoie l'affiche quand sa création a pris plus de temps (serveur qui se réveille).",
+     "Renvoie l'affiche (aperçu, liens, coût, éléments modifiables), notamment quand sa création a pris plus de temps.",
      {"type": "object", "properties": {"id_affiche": {"type": "string"}}, "required": ["id_affiche"], "additionalProperties": False},
      _LECTURE, o_etat_affiche),
     ("retoucher_affiche", "Retoucher l'affiche",
      "Change les textes ou les couleurs d'une affiche créée, selon une consigne en français (ex. « mets le prix à 2 500 F », « fond bleu nuit »). "
-     "Crée une nouvelle version. Les déplacements et tailles se font dans l'éditeur Affiche+ (lien_editeur). Coûte 1 point.",
+     "Crée une nouvelle version. Pour déplacer, agrandir, masquer ou ajouter un élément : modifier_mise_en_page. Coûte 1 point.",
      {"type": "object", "properties": {"id_affiche": {"type": "string"}, "consigne": {"type": "string", "maxLength": 800}},
       "required": ["id_affiche", "consigne"], "additionalProperties": False}, _ECRITURE, o_retoucher_affiche),
     ("traduire_affiche", "Traduire l'affiche",
@@ -869,11 +1525,64 @@ OUTILS = [
      {"type": "object", "properties": {"id_affiche": {"type": "string"},
                                        "langue": {"type": "string", "enum": ["en", "fr", "ha", "dje", "ar"]}},
       "required": ["id_affiche", "langue"], "additionalProperties": False}, _ECRITURE, o_traduire_affiche),
-    ("lien_envoi_photo", "Lien pour envoyer une photo",
-     "Crée un lien (valable 1 heure, une seule photo) que l'utilisateur ouvre sur son téléphone pour envoyer une photo ou un logo. "
-     "Renvoie l'identifiant à utiliser ensuite dans « photos ».",
-     {"type": "object", "properties": {"consigne": {"type": "string", "maxLength": 120, "description": "Facultatif : ce qu'il faut envoyer (affiché sur la page)."}},
+    ("lien_envoi_photo", "Lien pour envoyer des photos",
+     "Crée un lien (valable 1 heure) que l'utilisateur ouvre sur son téléphone pour envoyer jusqu'à 10 photos ou logos, en une ou plusieurs fois. "
+     "Renvoie les identifiants des photos (dans l'ordre d'envoi) à utiliser ensuite dans « photos », et un identifiant d'envoi pour photos_recues.",
+     {"type": "object", "properties": {"consigne": {"type": "string", "maxLength": 120, "description": "Facultatif : ce qu'il faut envoyer (affiché sur la page)."},
+                                       "nombre": {"type": "integer", "minimum": 1, "maximum": 10, "description": "Nombre de photos attendues (10 par défaut)."}},
       "additionalProperties": False}, _ECRITURE, o_lien_envoi_photo),
+    ("modifier_mise_en_page", "Modifier la mise en page",
+     "Modifie la mise en page d'une affiche créée (nouvelle version, gratuite dans les 24 h). Opérations, dans l'ordre : "
+     "deplacer (element + dx/dy en px, ou x/y = nouveau coin haut-gauche), redimensionner (element + echelle, ou largeur en px), "
+     "tourner (element + angle), masquer / afficher (element), couleur (element + couleur du texte et/ou fond #RRGGBB), opacite (element + opacite 0,05-1), "
+     "premier_plan / arriere_plan (element), reinitialiser (element, ou « tout ») ; "
+     "ajouter_texte (texte, taille en px, police, couleur, graisse 400-900, fond), ajouter_forme (forme de la bibliothèque, largeur, couleur), "
+     "ajouter_image (photo : adresse https ou identifiant ph…, largeur, retirer_fond), ajouter_drapeau (pays : code ISO, largeur) — "
+     "pour les ajouts, x/y = centre de l'élément en px (centre de l'affiche par défaut) ; supprimer_ajout (element calque:N). "
+     f"Clés des éléments : liste « elements » de creer_affiche, etat_affiche ou decrire_modele. Polices : Poppins, Montserrat, Anton, "
+     "Archivo Black, Playfair Display, Lilita One, Caveat, Great Vibes. 12 ajouts au plus.",
+     {"type": "object", "properties": {
+         "id_affiche": {"type": "string"},
+         "operations": {"type": "array", "minItems": 1, "maxItems": 30, "items": {"type": "object", "properties": {
+             "action": {"type": "string", "enum": list(ACTIONS_MEP)}, "element": {"type": "string"},
+             "dx": {"type": "number"}, "dy": {"type": "number"}, "x": {"type": "number"}, "y": {"type": "number"},
+             "echelle": {"type": "number"}, "largeur": {"type": "number"}, "angle": {"type": "number"}, "opacite": {"type": "number"},
+             "couleur": _HEX, "fond": _HEX, "texte": {"type": "string", "maxLength": 240}, "taille": {"type": "number"},
+             "police": {"type": "string"}, "graisse": {"type": "integer"}, "forme": {"type": "string"},
+             "photo": {"type": "string"}, "pays": {"type": "string"}, "retirer_fond": {"type": "boolean"}},
+             "required": ["action"]}}},
+      "required": ["id_affiche", "operations"], "additionalProperties": False}, _ECRITURE, o_modifier_mise_en_page),
+    ("composer_affiche_libre", "Composer une affiche libre",
+     "Crée une affiche sur mesure à partir d'un HTML/CSS que vous écrivez (collage de nombreuses photos, mise en page hors modèle). "
+     "Le contenu est placé dans un cadre #affiche aux dimensions du format (position: relative ; placez vos blocs en position absolue en px). "
+     "Permis : div, span, p, h1-h6, img, listes, tableaux, svg (formes, dégradés, filtres, texte) et une balise <style>. "
+     "Retirés : scripts, iframes, formulaires, liens, toute adresse externe. Images : src=\"photo:NOM\" (NOM = clé de « photos »), "
+     "src=\"drapeau:ne\" (drapeau d'un pays), ou data:image ; même chose dans url() en CSS. "
+     "Polices intégrées : Poppins, Montserrat, Anton, Archivo Black, Playfair Display, Lilita One, Caveat, Great Vibes. "
+     "Variables CSS : --principale, --accent, --largeur, --hauteur. Classe « fit » : le texte rapetisse pour tenir dans sa boîte. "
+     "Rendu en ×2 (PNG). Ensuite : modifier_mise_en_page pour ajuster. N'inventez ni prix, ni numéro, ni date. Coûte 20 points quand les comptes sont actifs.",
+     {"type": "object", "properties": {
+         "format": {"type": "string", "enum": list(FORMATS_LIBRES), "description": "carre 1080×1080, portrait 1080×1350, story 1080×1920, paysage 1920×1080, a4 1240×1754, banniere 1500×500."},
+         "html": {"type": "string", "maxLength": 400000},
+         "photos": {"type": "object", "additionalProperties": _TEXTE, "description": "{ NOM: adresse https ou identifiant ph… }, 12 au plus."},
+         "retirer_fond": {"type": "array", "items": {"type": "string"}, "description": "Noms des photos dont il faut retirer le fond."},
+         "couleurs": {"type": "object", "properties": {"principale": _HEX, "accent": _HEX}, "additionalProperties": False}},
+      "required": ["format", "html"], "additionalProperties": False}, {**_ECRITURE, "openWorldHint": True}, o_composer_affiche_libre),
+    ("photos_recues", "Photos reçues",
+     "Indique quelles photos sont arrivées par un lien d'envoi (identifiant d'envoi donné par lien_envoi_photo).",
+     {"type": "object", "properties": {"id_envoi": {"type": "string"}}, "required": ["id_envoi"], "additionalProperties": False},
+     _LECTURE, o_photos_recues),
+    ("chercher_drapeau", "Chercher un drapeau",
+     "Trouve le drapeau d'un pays (nom en français ou en anglais, ou code ISO) parmi 270 drapeaux libres (flag-icons, MIT) et donne son code "
+     "pour ajouter_drapeau, composer_affiche_libre (drapeau:code) ou le modèle fete_nationale_collage.",
+     {"type": "object", "properties": {"pays": {"type": "string"}}, "required": ["pays"], "additionalProperties": False},
+     _LECTURE, o_chercher_drapeau),
+    ("chercher_images", "Chercher des images libres",
+     "Cherche des photos libres d'usage commercial (Openverse, Wikimedia Commons ; Pexels si configuré) : titre, auteur, licence, adresse. "
+     "Mots en anglais conseillés. Créditez l'auteur quand la licence le demande (CC BY, CC BY-SA).",
+     {"type": "object", "properties": {"requete": {"type": "string", "maxLength": 120},
+                                       "nombre": {"type": "integer", "minimum": 1, "maximum": 12}},
+      "required": ["requete"], "additionalProperties": False}, {**_LECTURE, "openWorldHint": True}, o_chercher_images),
     ("lister_modeles_video", "Lister les vidéos modèles",
      "Liste les vidéos animées (motion design) : zones de texte, photos, formats, options et couleurs.",
      {"type": "object", "properties": {}, "additionalProperties": False}, _LECTURE, o_lister_modeles_video),
@@ -1062,20 +1771,36 @@ def editeur(cle):
     meta = _lire("affiches", (lien or {}).get("affiche"))
     if not meta:
         return _reponse({"ok": False, "error": "Ce lien a expiré (24 heures)."}, 404)
-    return _reponse({"ok": True, "modele": meta["modele"], "textes": meta["textes"], "couleurs": meta["couleurs"],
-                     "photos": {k: f"/mcp/fichiers/{v}" for k, v in (meta.get("photos") or {}).items()}})
+    photos = {k: f"/mcp/fichiers/{v}" for k, v in (meta.get("photos") or {}).items()}
+    for k, src in (meta.get("calques_sources") or {}).items():
+        if src.get("fichier"):
+            photos[k] = f"/mcp/fichiers/{src['fichier']}"
+        elif src.get("drapeau"):
+            photos[k] = f"/static/drapeaux/{src['drapeau']}.svg"
+    return _reponse({"ok": True, "modele": meta["modele"], "textes": meta["textes"], "couleurs": meta["couleurs"], "photos": photos,
+                     "retouches": meta.get("retouches") or {}, "calques": meta.get("calques") or []})
 
 
 PAGE_ENVOI = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Envoyer une photo · Affiche+</title><style>
+<title>Envoyer des photos · Affiche+</title><style>
 body{{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f5f8;color:#16181d;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}}
-.carte{{background:#fff;border-radius:18px;padding:26px 22px;max-width:360px;width:88%;box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center}}
+.carte{{background:#fff;border-radius:18px;padding:26px 22px;max-width:380px;width:88%;box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center}}
 h1{{font-size:20px;margin:0 0 6px}} p{{color:#555;font-size:15px;line-height:1.45;margin:6px 0 16px}}
 label{{display:block;background:#1d4ed8;color:#fff;border-radius:12px;padding:14px;font-weight:600;cursor:pointer}}
 input{{display:none}} button{{margin-top:12px;width:100%;border:0;border-radius:12px;padding:14px;font-weight:600;font-size:15px;background:#16a34a;color:#fff}}
-img{{max-width:100%;border-radius:10px;margin-top:12px}} .ok{{color:#16a34a;font-size:42px}}</style></head><body><div class="carte">{corps}</div>
-<script>const i=document.querySelector('input[type=file]');if(i)i.onchange=()=>{{const f=i.files[0];if(!f)return;
-const v=document.getElementById('vue');v.src=URL.createObjectURL(f);v.hidden=false;document.querySelector('button').hidden=false;}};</script></body></html>"""
+.vues{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}}
+.vue{{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#eee}}
+.vue img{{width:100%;height:100%;object-fit:cover;display:block}}
+.vue b{{position:absolute;left:5px;top:5px;background:#1d4ed8;color:#fff;border-radius:9px;font-size:12px;padding:1px 7px}}
+.vue i{{position:absolute;right:4px;top:3px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;font-style:normal;cursor:pointer}}
+.ok{{color:#16a34a;font-size:42px}}</style></head><body><div class="carte">{corps}</div>
+<script>const i=document.querySelector('input[type=file]');let choix=[];
+function vues(){{const v=document.getElementById('vues');v.innerHTML='';choix.forEach((f,k)=>{{const d=document.createElement('div');d.className='vue';
+d.innerHTML='<img alt=""><b>'+(k+1)+'</b><i title="Retirer">×</i>';d.querySelector('img').src=URL.createObjectURL(f);
+d.querySelector('i').onclick=()=>{{choix.splice(k,1);majInput();vues();}};v.append(d);}});
+document.querySelector('button').hidden=!choix.length;const r=document.getElementById('reste');if(r)r.textContent=choix.length+' / '+i.dataset.max;}}
+function majInput(){{const dt=new DataTransfer();choix.forEach(f=>dt.items.add(f));i.files=dt.files;}}
+if(i)i.onchange=()=>{{const max=+i.dataset.max;const nouv=[...i.files].filter(f=>!choix.includes(f));choix=choix.concat(nouv).slice(0,max);majInput();vues();}};</script></body></html>"""
 
 
 @bp.route("/mcp/envoi/<cle>", methods=["GET", "POST"])
@@ -1084,34 +1809,46 @@ def envoi(cle):
     meta = _lire("envois", cle)
     if not meta or meta["expire"] < time.time():
         return PAGE_ENVOI.format(corps="<h1>Lien expiré</h1><p>Demandez à Claude un nouveau lien d'envoi.</p>"), 404
-    if meta["utilise"]:
-        return PAGE_ENVOI.format(corps="<div class='ok'>✓</div><h1>Photo déjà reçue</h1><p>Vous pouvez revenir dans Claude.</p>")
+    ids = meta.get("photos") or ([meta["photo"]] if meta.get("photo") else [])
+    libres = [pid for pid in ids if not (_lire("photos", pid) or {}).get("fichier")]
+    if not libres:
+        return PAGE_ENVOI.format(corps="<div class='ok'>✓</div><h1>Photos déjà reçues</h1><p>Vous pouvez revenir dans Claude.</p>")
     if request.method == "GET":
-        consigne = escape(meta.get("consigne") or "Choisissez la photo ou le logo à mettre sur votre affiche.")
+        consigne = escape(meta.get("consigne") or "Choisissez les photos ou le logo à mettre sur votre affiche.")
+        plusieurs = len(libres) > 1
         return PAGE_ENVOI.format(corps=(
-            f"<h1>Envoyer une photo</h1><p>{consigne}</p><form method='post' enctype='multipart/form-data'>"
-            "<label>Choisir une photo<input type='file' name='photo' accept='image/*' required></label>"
-            "<img id='vue' hidden alt=''><button type='submit' hidden>Envoyer</button></form>"))
-    f = request.files.get("photo")
-    if not f or not f.filename:
+            f"<h1>Envoyer {'des photos' if plusieurs else 'une photo'}</h1><p>{consigne}"
+            + (f"<br><small>Jusqu'à {len(libres)} photos, dans l'ordre où vous les choisissez (<span id='reste'>0 / {len(libres)}</span>).</small>" if plusieurs else "")
+            + "</p><form method='post' enctype='multipart/form-data'>"
+            f"<label>Choisir {'des photos' if plusieurs else 'une photo'}<input type='file' name='photos' accept='image/*' data-max='{len(libres)}'{' multiple' if plusieurs else ''} required></label>"
+            "<div class='vues' id='vues'></div><button type='submit' hidden>Envoyer</button></form>"))
+    fichiers = [f for f in request.files.getlist("photos") + request.files.getlist("photo") if f and f.filename][:len(libres)]
+    if not fichiers:
         return PAGE_ENVOI.format(corps="<h1>Aucune photo</h1><p>Revenez en arrière et choisissez une photo.</p>"), 400
-    try:
-        im = ImageOps.exif_transpose(Image.open(f.stream))
-        im.thumbnail((2400, 2400))
-        tampon = io.BytesIO()
-        if im.mode in ("RGBA", "LA", "P") and "A" in im.convert("RGBA").getbands() and im.convert("RGBA").getchannel("A").getextrema()[0] < 255:
-            im.convert("RGBA").save(tampon, format="PNG")
-            ext = "png"
-        else:
-            im.convert("RGB").save(tampon, format="JPEG", quality=92)
-            ext = "jpg"
-    except Exception:
-        return PAGE_ENVOI.format(corps="<h1>Fichier illisible</h1><p>Envoyez une photo JPEG, PNG ou HEIC.</p>"), 400
-    nom = meta["photo"] + "." + ext
-    with open(_chemin("photos", nom), "wb") as sortie:
-        sortie.write(tampon.getvalue())
-    _ecrire("photos", meta["photo"], {"fichier": nom})
-    meta["utilise"] = True
+    recues = 0
+    for f, pid in zip(fichiers, libres):
+        try:
+            im = ImageOps.exif_transpose(Image.open(f.stream))
+            im.thumbnail((2400, 2400))
+            tampon = io.BytesIO()
+            if im.mode in ("RGBA", "LA", "P") and im.convert("RGBA").getchannel("A").getextrema()[0] < 255:
+                im.convert("RGBA").save(tampon, format="PNG")
+                ext = "png"
+            else:
+                im.convert("RGB").save(tampon, format="JPEG", quality=92)
+                ext = "jpg"
+        except Exception:
+            continue
+        nom = pid + "." + ext
+        with open(_chemin("photos", nom), "wb") as sortie:
+            sortie.write(tampon.getvalue())
+        _ecrire("photos", pid, {"fichier": nom, "envoi": cle})
+        recues += 1
+    if not recues:
+        return PAGE_ENVOI.format(corps="<h1>Fichier illisible</h1><p>Envoyez des photos JPEG, PNG ou HEIC.</p>"), 400
+    meta["recues"] = meta.get("recues", 0) + recues
+    meta["utilise"] = recues >= len(libres)
     _ecrire("envois", cle, meta)
-    _A().journal("connecteur : photo reçue par lien d'envoi")
-    return PAGE_ENVOI.format(corps="<div class='ok'>✓</div><h1>Photo reçue</h1><p>Vous pouvez revenir dans Claude et lui dire que c'est envoyé.</p>")
+    _A().journal(f"connecteur : {recues} photo(s) reçue(s) par lien d'envoi")
+    return PAGE_ENVOI.format(corps=f"<div class='ok'>✓</div><h1>{recues} photo{'s' if recues > 1 else ''} reçue{'s' if recues > 1 else ''}</h1>"
+                             "<p>Vous pouvez revenir dans Claude et lui dire que c'est envoyé.</p>")
