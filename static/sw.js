@@ -26,7 +26,7 @@ self.addEventListener('install', ev => {
 });
 self.addEventListener('activate', ev => {
   ev.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('affiche-plus-') && k !== CACHE).map(k => caches.delete(k)))) // garde les modèles de détourage (affiche-ia-…)
     .then(() => self.clients.claim()));
 });
 self.addEventListener('message', ev => { if (ev.data === 'version?' && ev.source) ev.source.postMessage({ sw: VERSION }); });
