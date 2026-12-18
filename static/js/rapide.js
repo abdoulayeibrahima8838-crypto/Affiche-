@@ -294,6 +294,20 @@ function afficherPartage() {
       PARTAGE.image ? el('button', { class: 'mini-lien', type: 'button', onclick: () => { const f = new File([PARTAGE.image], 'modele.jpg', { type: 'image/jpeg' }); PARTAGE = null; z.innerHTML = ''; ouvrirInspiration(); inspiChoisie(f); } }, 'Ou reproduire sa mise en page →') : null),
     el('button', { class: 'icone-btn', 'aria-label': 'Ignorer', onclick: () => { PARTAGE = null; z.innerHTML = ''; }, html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' })));
 }
+/* Affiche créée depuis Claude (connecteur) : lien /?mcp=… → ouverte dans l'éditeur */
+(async () => {
+  const cle = new URLSearchParams(location.search).get('mcp'); if (!cle) return;
+  history.replaceState(null, '', '/');
+  try {
+    const r = await (await fetch('/mcp/editeur/' + encodeURIComponent(cle))).json();
+    if (!r.ok) { toast(r.error || 'Ce lien a expiré.'); return; }
+    for (let i = 0; i < 80 && !modeles.some(m => m.id === r.modele); i++) await new Promise(ok => setTimeout(ok, 250));
+    if (!modeles.some(m => m.id === r.modele)) { toast('Modèle introuvable.'); return; }
+    const photos = {};
+    for (const [k, u] of Object.entries(r.photos || {})) { try { photos[k] = await (await fetch(u)).blob(); } catch (e) {} }
+    refaire({ m: { id: r.modele }, textes: r.textes || {}, couleurs: r.couleurs || {}, photos, originaux: { ...photos } });
+  } catch (e) { toast('Impossible d\'ouvrir cette affiche.'); }
+})();
 /* après le choix du modèle, on remplit avec ce qui a été partagé */
 function utiliserPartage() {
   if (!PARTAGE || !S) return false;

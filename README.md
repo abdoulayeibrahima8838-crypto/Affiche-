@@ -21,3 +21,17 @@ La création de l'image n'appelle pas Claude : les retouches après création so
     pip install -r requirements.txt
     playwright install chromium
     python3 app.py
+
+## Connecteur Claude (MCP)
+
+Affiche+ peut être ajouté à Claude comme **connecteur personnalisé** (serveur MCP distant, voir `connecteur.py`).
+
+- **Adresse** : `https://affiche-plus.onrender.com/mcp`
+- **Accès** : en-tête `Authorization: Bearer <MCP_JETON>`. `MCP_JETON` est une variable d'environnement Render (longue chaîne aléatoire, gardée secrète). Sans elle, `/mcp` répond 503 (connecteur désactivé).
+- **Dans Claude** : Paramètres › Connecteurs › Ajouter un connecteur personnalisé › adresse ci-dessus › en-têtes de requête : `Authorization` = `Bearer <MCP_JETON>`.
+- **Outils** : `lister_modeles`, `decrire_modele`, `proposer_textes`, `creer_affiche`, `etat_affiche`, `retoucher_affiche`, `traduire_affiche`, `lien_envoi_photo`, `lister_modeles_video`, `creer_video`, `etat_video`.
+- **Photos** : adresse `https://` d'une image, ou lien d'envoi (`lien_envoi_photo`, valable 1 h) : les connecteurs personnalisés ne transmettent pas les fichiers du chat.
+- **Résultats** : aperçu de l'affiche, lien PNG pleine résolution et lien d'ouverture dans l'éditeur (`/?mcp=…`), valables 24 h.
+- **Points** : gratuits tant que les comptes sont coupés (pas de `DATABASE_URL`) ; sinon débités sur le compte administrateur (`ADMIN_TELEPHONES`), aux tarifs du site.
+- **Protocole** : MCP 2026-07-28 (sans session) et versions 2025-11-25 à 2024-11-05 (`initialize`), réponses JSON, pas de flux SSE.
+- **Limites** : retouches par l'IA limitées aux textes et aux couleurs (placement et tailles : dans l'éditeur) ; fichiers temporaires effacés au redémarrage du serveur ; vidéo de 1 à 10 minutes, suivie avec `etat_video`.

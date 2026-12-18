@@ -73,6 +73,10 @@ import videos  # noqa: E402
 import renforce  # noqa: E402  (traitements lourds : seulement sur un serveur renforcé)
 app.register_blueprint(videos.bp)
 
+# connecteur Claude : serveur MCP distant sur /mcp (voir connecteur.py ; activé par MCP_JETON)
+import connecteur  # noqa: E402
+app.register_blueprint(connecteur.bp)
+
 RACINE = app.root_path
 DOSSIER_MODELES = os.path.join(RACINE, "posters")
 DOSSIER_POLICES = os.path.join(RACINE, "static", "fonts")
