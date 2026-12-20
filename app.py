@@ -1179,10 +1179,21 @@ def retoucher():
         elif "noir" in actions:
             image = unicolore(image, (17, 17, 17, 255))
         journal(f"retouche {','.join(actions) or 'aucune'} en {time.time() - debut:.1f} s")
+        # sortie légère : JPEG si l'image est opaque, WebP (transparence gardée) sinon ; PNG en dernier recours
         tampon = io.BytesIO()
-        image.save(tampon, format="PNG", optimize=True)
+        if image.getchannel("A").getextrema()[0] >= 250:
+            image.convert("RGB").save(tampon, format="JPEG", quality=90, optimize=True)
+            type_mime = "image/jpeg"
+        else:
+            try:
+                image.save(tampon, format="WEBP", quality=90, method=4)
+                type_mime = "image/webp"
+            except Exception:
+                tampon = io.BytesIO()
+                image.save(tampon, format="PNG", optimize=True)
+                type_mime = "image/png"
         tampon.seek(0)
-        return send_file(tampon, mimetype="image/png")
+        return send_file(tampon, mimetype=type_mime)
     except Exception as e:
         app.logger.exception("Échec de retouche")
         return jsonify({"ok": False, "error": f"Retouche impossible : {e}"}), 500
@@ -1662,6 +1673,11 @@ def generer():
     """Reçoit tout, répond tout de suite, et crée l'image en arrière-plan (pas de délai d'attente dépassé).
     N'appelle pas Claude."""
     try:
+        if not request.form and not request.files and (request.content_length or 0) > 0:
+            # formulaire illisible : l'envoi a été coupé en route (connexion lente ou photos lourdes)
+            journal(f"création : envoi coupé ({(request.content_length or 0) / 1e6:.1f} Mo annoncés)")
+            return jsonify({"ok": False, "error": "L'envoi a été coupé avant la fin (connexion lente ou photos trop lourdes). "
+                                                  "Réessayez, de préférence en Wi-Fi."}), 400
         modele = etendre(MODELES.get(request.form.get("modele", "")), request.form)
         if not modele:
             return jsonify({"ok": False, "error": "Modèle inconnu."}), 400

@@ -988,8 +988,10 @@ function reduirePhoto(fichier, maxCote = 1800) {
       const cv = document.createElement('canvas');
       cv.width = Math.round(img.width * r); cv.height = Math.round(img.height * r);
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      const png = /png/i.test(fichier.type);
-      cv.toBlob(b => resolve(b || fichier), png ? 'image/png' : 'image/jpeg', 0.86);
+      const alpha = /png|webp/i.test(fichier.type);
+      const fin = b => resolve(b || fichier);
+      if (!alpha) cv.toBlob(fin, 'image/jpeg', 0.86);
+      else cv.toBlob(b => b && b.type === 'image/webp' ? fin(b) : cv.toBlob(fin, 'image/png'), 'image/webp', 0.9);
       URL.revokeObjectURL(img.src);
     };
     // format que le navigateur ne sait pas lire (HEIC/HEIF des iPhone et de certains Samsung) : le serveur le convertit
@@ -1841,6 +1843,44 @@ function telechargerDirect() {
           () => { S.telechargerApres = true; ouvrirVerif(); }, !reste));
   $('feuille-dl').classList.add('ouverte');
 }
+/* Envoi plus léger : photos recompressées (JPEG, ou WebP si transparentes), 2400 px au plus */
+async function allegerPourEnvoi(blob, maxCote = 2400) {
+  if (!blob || !/^image\//.test(blob.type || '') || /svg|gif/.test(blob.type)) return blob;
+  if (blob.size < 700 * 1024 && /jpe?g/.test(blob.type)) return blob;
+  try {
+    const img = await createImageBitmap(blob);
+    const r = Math.min(1, maxCote / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(img.width * r)); cv.height = Math.max(1, Math.round(img.height * r));
+    const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, cv.width, cv.height); img.close && img.close();
+    let alpha = false;
+    if (/png|webp/.test(blob.type)) {  // transparence réelle ? (examen sur une vignette)
+      const t = document.createElement('canvas'); t.width = t.height = 96;
+      const tx = t.getContext('2d'); tx.drawImage(cv, 0, 0, 96, 96);
+      const d = tx.getImageData(0, 0, 96, 96).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { alpha = true; break; }
+    }
+    const vers = (type, q) => new Promise(ok => cv.toBlob(ok, type, q));
+    let b = alpha ? await vers('image/webp', 0.9) : await vers('image/jpeg', 0.88);
+    if (alpha && (!b || b.type !== 'image/webp')) b = await vers('image/png');
+    return b && b.size < blob.size ? b : blob;
+  } catch (e) { return blob; }
+}
+const extensionDe = b => /png/.test(b.type) ? '.png' : /webp/.test(b.type) ? '.webp' : '.jpg';
+/* fetch ne donne pas l'avancement d'un envoi : XMLHttpRequest, avec les mêmes en-têtes de compte */
+function envoyerAvecProgression(url, fd, progression, delai = 300000) {
+  return new Promise((ok, ko) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', url); x.timeout = delai; x.responseType = 'text';
+    try { const j = typeof jeton === 'function' && jeton(); if (j) x.setRequestHeader('Authorization', 'Bearer ' + j); } catch (e) {}
+    try { const a = typeof appareil === 'function' && appareil(); if (a) x.setRequestHeader('X-Appareil', a); } catch (e) {}
+    x.upload.onprogress = e => { if (e.lengthComputable && progression) progression(e.loaded / e.total, e.total); };
+    x.onload = () => { let j = null; try { j = JSON.parse(x.responseText); } catch (e) {} ok({ status: x.status, json: j }); };
+    x.onerror = () => ko(new Error('L\'envoi a été coupé (connexion interrompue). Réessayez, de préférence en Wi-Fi.'));
+    x.ontimeout = () => ko(new Error('L\'envoi prend trop de temps (connexion lente). Réessayez, de préférence en Wi-Fi.'));
+    x.send(fd);
+  });
+}
 async function creer() {
   if (S.diag && S.diag.corrections) S.diag.corrections.forEach((k, i) => { if (S.decisions[i]) S.textes[k.cle] = k.proposition; });
   if (S.diag) S.diag.corrections = S.diag.corrections.filter((_, i) => !(i in S.decisions));
@@ -1866,12 +1906,14 @@ async function creer() {
     if (S.effets) fd.append('effets', JSON.stringify(S.effets));
     if (S.retouches && Object.keys(S.retouches).length) fd.append('retouches', JSON.stringify(S.retouches));
     if (calquesActifs().length) fd.append('calques', JSON.stringify(calquesActifs()));
-    for (const [cle, f] of Object.entries(S.photos)) fd.append(cle, f, cle + (f.type && f.type.includes('png') ? '.png' : '.jpg'));
-    // envoi, puis suivi de la création en arrière-plan : aucune limite de temps côté serveur
-    const ctrl = new AbortController(); const minuteur = setTimeout(() => ctrl.abort(), 180000);
-    const res = await fetch('/generate', { method: 'POST', body: fd, signal: ctrl.signal });
-    clearTimeout(minuteur);
-    const envoi = await res.json().catch(() => ({ ok: false, error: 'Le serveur ne répond pas. Il se réveille peut-être : réessayez dans une minute.' }));
+    for (const [cle, f] of Object.entries(S.photos)) { const l = await allegerPourEnvoi(f); fd.append(cle, l, cle + extensionDe(l)); }
+    // envoi (avec avancement), puis suivi de la création en arrière-plan : aucune limite de temps côté serveur
+    const ligneEnvoi = el('p', { class: 'sous', style: 'margin-top:6px', id: 'envoi-progression' }, 'Envoi de vos photos…');
+    const titreAttente = c.querySelector('.attente h1'); if (titreAttente) titreAttente.parentNode.append(ligneEnvoi);
+    const rep = await envoyerAvecProgression('/generate', fd, (p, total) => {
+      ligneEnvoi.textContent = p < 1 ? `Envoi de vos photos : ${Math.round(p * 100)} % (${(total / 1e6).toFixed(1)} Mo)` : 'Envoi terminé, création en cours…';
+    });
+    const envoi = rep.json || { ok: false, error: rep.status >= 500 || rep.status === 0 ? 'Le serveur ne répond pas. Il se réveille peut-être : réessayez dans une minute.' : 'Envoi refusé par le serveur (' + rep.status + '). Réessayez.' };
     if (!envoi.ok) throw new Error(envoi.error);
     let r = { ok: false };
     for (let essai = 0; essai < 150; essai++) {
