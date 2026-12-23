@@ -1,0 +1,226 @@
+{
+  "id": "eventail_boutique",
+  "nom": "Boutique – photos en éventail",
+  "categorie": "boutique",
+  "domaine": "Commerce et mode",
+  "description": "Boutique à plusieurs rayons : nom centré, liste d'articles, photos en éventail sur les côtés, personnes au centre et 4 vignettes en bas.",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Playfair Display",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#5B33D6",
+    "accent": "#B9A2FF"
+  },
+  "champs": [
+    {
+      "cle": "nom",
+      "label": "Nom",
+      "exemple": "Nana",
+      "max": 10,
+      "aide": "Exemple : « Nana ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "genre",
+      "label": "Sous le nom",
+      "exemple": "ESPACE BEAUTÉ",
+      "max": 20,
+      "aide": "Exemple : « ESPACE BEAUTÉ ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan",
+      "exemple": "beauté et style au même endroit",
+      "max": 45,
+      "aide": "Exemple : « beauté et style au même endroit ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "titre_liste",
+      "label": "Titre de la liste",
+      "exemple": "Nous vendons",
+      "max": 16,
+      "aide": "Exemple : « Nous vendons ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "art_1",
+      "label": "Article 1",
+      "exemple": "Chaussures",
+      "max": 18,
+      "aide": "Exemple : « Chaussures ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "art_2",
+      "label": "Article 2",
+      "exemple": "Parfums",
+      "max": 18,
+      "aide": "Exemple : « Parfums ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_3",
+      "label": "Article 3",
+      "exemple": "Sacs",
+      "max": 18,
+      "aide": "Exemple : « Sacs ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_4",
+      "label": "Article 4",
+      "exemple": "Casques",
+      "max": 18,
+      "aide": "Exemple : « Casques ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_5",
+      "label": "Article 5",
+      "exemple": "Soins du visage",
+      "max": 18,
+      "aide": "Exemple : « Soins du visage ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 24,
+      "aide": "Numéro avec l'indicatif. Exemple : « +227 90 00 00 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "+227 96 00 00 00",
+      "max": 24,
+      "aide": "Exemple : « +227 96 00 00 00 ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Nom sur les réseaux",
+      "exemple": "@votreboutique",
+      "max": 26,
+      "aide": "Exemple : « @votreboutique ». Conseillé : 4 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personnes",
+      "label": "Une ou deux personnes avec vos produits",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    },
+    {
+      "cle": "cote_1",
+      "label": "Photo de côté 1",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "cote_2",
+      "label": "Photo de côté 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "cote_3",
+      "label": "Photo de côté 3",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "cote_4",
+      "label": "Photo de côté 4",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "cote_5",
+      "label": "Photo de côté 5",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "cote_6",
+      "label": "Photo de côté 6",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_1",
+      "label": "Vignette 1",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_2",
+      "label": "Vignette 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_3",
+      "label": "Vignette 3",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_4",
+      "label": "Vignette 4",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La boutique",
+      "champs": [
+        "nom",
+        "genre",
+        "slogan"
+      ],
+      "photos": [
+        "personnes"
+      ]
+    },
+    {
+      "titre": "Vos articles",
+      "champs": [
+        "titre_liste",
+        "art_1",
+        "art_2",
+        "art_3",
+        "art_4",
+        "art_5"
+      ],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3",
+        "photo_4"
+      ]
+    },
+    {
+      "titre": "Photos de côté",
+      "champs": [],
+      "photos": [
+        "cote_1",
+        "cote_2",
+        "cote_3",
+        "cote_4",
+        "cote_5",
+        "cote_6"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "telephone_2",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

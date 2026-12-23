@@ -57,10 +57,44 @@ h1.grand { font-size: 30px; }
 .carte-modele:hover, .carte-modele:focus-visible { border-color: var(--or); box-shadow: var(--halo); outline: none; }
 .carte-modele:active { transform: scale(.97); }
 .carte-modele .vignette { aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
-.carte-modele img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.carte-modele img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .5s; }
 .carte-modele:hover img { transform: scale(1.04); }
 .carte-modele strong { font-family: Sora, sans-serif; font-size: 14px; font-weight: 600; padding: 0 4px; }
 .carte-modele span { font-size: 12px; color: var(--doux); padding: 0 4px; margin-top: -6px; }
+.outils { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.outil { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 12px; border-radius: 18px; border: 1px solid var(--ligne); background: linear-gradient(160deg, var(--surface-2), var(--surface)); text-align: left; min-width: 0; }
+.outil:hover { border-color: var(--or); }
+.outil .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: rgba(244,183,64,.16); color: var(--or); margin-bottom: 4px; }
+.outil strong { font-size: 13px; line-height: 1.25; }
+.outil > span:last-child { font-size: 11.5px; line-height: 1.3; color: var(--doux); }
+.recherche-bouton { width: 100%; text-align: left; color: var(--doux); font-size: 15px; cursor: pointer; }
+.titre-section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: -8px; }
+.titre-section h2 { margin: 0; font-family: Sora, sans-serif; font-size: 19px; letter-spacing: -.01em; }
+.lien-section { border: 0; background: none; padding: 6px 0; color: var(--or); font-size: 13px; font-weight: 600; }
+.defile { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 2px 20px 6px; scroll-padding: 20px; scrollbar-width: none; }
+.defile::-webkit-scrollbar { display: none; }
+.defile .carte-modele { flex: 0 0 44%; scroll-snap-align: start; }
+.defile .carte-modele > span:last-child { display: none; }
+.rayons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rayon { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 14px; border-radius: 20px; border: 1px solid var(--ligne); background: var(--surface); text-align: left; min-width: 0; }
+.rayon:hover, .rayon:focus-visible { border-color: var(--or); box-shadow: var(--halo); outline: none; }
+.rayon:active { transform: scale(.97); }
+.rayon strong { font-family: Sora, sans-serif; font-size: 13.5px; line-height: 1.25; }
+.rayon > span:last-child { font-size: 12px; color: var(--doux); }
+.eventail { position: relative; display: block; height: 118px; margin-bottom: 8px; overflow: hidden; border-radius: 13px; background: radial-gradient(120% 100% at 50% 0%, #2B3550, #161C2B); }
+.eventail img { position: absolute; top: 16px; left: 50%; width: 46%; aspect-ratio: 4/5; object-fit: cover; border-radius: 8px; box-shadow: 0 8px 18px rgba(0,0,0,.45); transform: translateX(-50%); }
+.eventail img:first-child { z-index: 2; top: 11px; width: 52%; }
+.eventail img:nth-child(2) { transform: translateX(-108%) rotate(-9deg); }
+.eventail img:nth-child(3) { transform: translateX(8%) rotate(9deg); }
+.titre-rayon { flex: 1; min-width: 0; }
+.titre-rayon h1 { font-size: 19px; }
+.titre-rayon span { font-size: 12.5px; color: var(--doux); }
+.carte-modele .vignette { position: relative; }
+.badge-nouveau { position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: 999px; background: var(--corail); color: #fff; font-size: 10.5px; font-weight: 700; font-style: normal; }
+.pages { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.pages span { font-size: 13px; color: var(--doux-2); min-width: 46px; text-align: center; }
+.pages button:disabled { opacity: .35; cursor: default; }
+.puces { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
 .bandeau-inspi { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(244,183,64,.35); background: linear-gradient(120deg, rgba(244,183,64,.14), rgba(244,183,64,.04)); color: inherit; text-align: left; font: inherit; }
 .bandeau-inspi:hover { border-color: var(--or); }
 .bandeau-inspi .ic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(244,183,64,.18); color: var(--or); }
@@ -87,7 +121,9 @@ h1.grand { font-size: 30px; }
   .app { max-width: 1200px; padding: 28px 40px 40px; }
   .ecran { min-height: auto; }
   #e-galerie .titre-bloc .grand { font-size: 44px; max-width: 760px; }
-  #e-galerie .bandeau-inspi, #e-galerie .recherche { max-width: 760px; }
+  #e-galerie .outils, #e-galerie .recherche, #e-galerie .demande-bloc { max-width: 760px; }
+  .rayons { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .defile .carte-modele { flex-basis: 190px; }
   .grille { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 18px !important; }
   #e-mode, #e-message, #e-jointe, #e-inspi, #e-verif, #e-resultat { max-width: 760px; width: 100%; margin: 0 auto; }
   #e-etapes.actif { display: grid; grid-template-columns: minmax(0, 1fr) 420px; column-gap: 48px; row-gap: 20px; align-items: start; }
@@ -471,35 +507,39 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <textarea id="dem-texte" rows="3" maxlength="1500" placeholder="Ex : ouverture de ma boutique de pagnes à Zinder le 20 décembre, -20 % sur tout le magasin"></textarea>
     <div class="ex-puces" id="dem-exemples"></div>
     <div class="deux"><button class="btn" type="button" onclick="ouvrirDictee('demande')">Dicter</button><button class="btn or" id="dem-ok" type="button" onclick="proposerAffiche()">Proposer mon affiche</button></div>
-    <p class="sous" style="font-size:12.5px;margin:0">Ou choisissez vous-même un modèle plus bas.</p>
+    <p class="sous" style="font-size:12.5px;margin:0">Ou choisissez vous-même un modèle dans les rayons.</p>
   </div>
   <div id="reprise"></div>
   <div id="partage-recu"></div>
   <div id="mes-modeles" class="recentes"></div>
   <div id="recentes" class="recentes"></div>
   <div id="occasions" class="occasions"></div>
-  <button class="bandeau-inspi" type="button" onclick="ouvrirInspiration()">
-    <span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="16" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/><path d="m7 13 2.5-3 2 2.5L13 11"/></svg></span>
-    <span class="tx"><strong>Vous avez une affiche modèle ?</strong><span>Envoyez-la : on reprend sa mise en page et ses couleurs pour votre activité.</span></span>
-    <svg class="fl" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-  </button>
-  <button class="bandeau-inspi bandeau-video" type="button" onclick="ouvrirVideos()">
-    <span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-2.5v9L17 14"/></svg></span>
-    <span class="tx"><strong>Vidéos animées</strong><span>Choisissez une vidéo, donnez vos infos : on la fabrique avec vos textes, vos photos et vos couleurs.</span></span>
-    <svg class="fl" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-  </button>
-  <button class="bandeau-inspi bandeau-video" type="button" onclick="ouvrirMontages()">
-    <span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span>
-    <span class="tx"><strong>Montage vidéo</strong><span>Coupez, assemblez, ajoutez textes, musique et sous-titres. Tout se fait dans votre téléphone.</span></span>
-    <svg class="fl" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-  </button>
+  <div class="outils">
+    <button class="outil" type="button" onclick="ouvrirInspiration()"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="13" height="16" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/><path d="m7 13 2.5-3 2 2.5L13 11"/></svg></span><strong>Copier un style</strong><span>Envoyez une affiche</span></button>
+    <button class="outil" type="button" onclick="ouvrirVideos()"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-2.5v9L17 14"/></svg></span><strong>Vidéos</strong><span>Animées, à vos infos</span></button>
+    <button class="outil" type="button" onclick="ouvrirMontages()"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><strong>Montage</strong><span>Coupez, assemblez</span></button>
+  </div>
+  <button class="recherche recherche-bouton" type="button" onclick="ouvrirRayon('Tout', true)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="recherche-invite">Rechercher un modèle…</span></button>
+  <div class="titre-section"><h2>Nouveautés</h2><button type="button" class="lien-section" onclick="ouvrirRayon('Nouveautés')">Voir tout</button></div>
+  <div class="defile" id="nouveautes"></div>
+  <div class="titre-section"><h2>Les rayons</h2><button type="button" class="lien-section" onclick="ouvrirRayon('Tout')">Tous les modèles</button></div>
+  <div class="rayons" id="rayons"></div>
+</section>
+
+<!-- UN RAYON : les modèles, page par page -->
+<section class="ecran" id="e-rayon" aria-label="Modèles du rayon">
+  <div class="barre">
+    <button class="icone-btn" type="button" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="titre-rayon"><h1 id="rayon-titre">Tous les modèles</h1><span id="rayon-compte"></span></div>
+  </div>
   <label class="recherche">
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <span class="sr">Rechercher un modèle</span>
     <input id="recherche" type="search" placeholder="Formation, promo, boutique…" autocomplete="off">
   </label>
-  <nav class="puces" id="puces" aria-label="Domaines"></nav>
+  <nav class="puces" id="puces" aria-label="Rayons"></nav>
   <div class="grille" id="grille"></div>
+  <nav class="pages" id="pages" aria-label="Pages"></nav>
 </section>
 
 <!-- VIDÉOS -->
@@ -1227,13 +1267,79 @@ window.fetch = async (url, opts) => {
   }
   return r;
 };
+const PAGE_MOBILE = 8, PAGE_LARGE = 15;
+let page = 1;
+const nouveaux = () => modeles.filter(m => m.nouveau);
+function domainesTries() {
+  const n = {};
+  modeles.forEach(m => { if (m.domaine) n[m.domaine] = (n[m.domaine] || 0) + 1; });
+  return Object.keys(n).sort((a, b) => (b === 'Mes modèles') - (a === 'Mes modèles') || n[b] - n[a] || a.localeCompare(b));
+}
+function image(m, alt) {
+  const i = el('img', { src: m.vignette || m.apercu, alt: alt || '', loading: 'lazy' });
+  i.onerror = () => { i.onerror = null; i.src = m.apercu; };
+  return i;
+}
+function carteModele(m) {
+  const req = m.champs.filter(c => c.requis).length;
+  return el('button', { class: 'carte-modele', type: 'button', onclick: () => choisirModele(m) },
+    el('span', { class: 'vignette' }, image(m, 'Modèle ' + m.nom),
+      m.nouveau ? el('em', { class: 'badge-nouveau' }, 'Nouveau') : null,
+      typeof estGratuit === 'function' && comptesActifs() && estGratuit(m.id) ? el('em', { class: 'badge-gratuit' }, 'Gratuit') : null),
+    el('strong', {}, m.nom), el('span', {}, `${req} infos · ${m.photos.length} photo${m.photos.length > 1 ? 's' : ''}`));
+}
+function remplirAccueil() {
+  const n = $('nouveautes'); n.innerHTML = '';
+  nouveaux().slice(0, 10).forEach(m => n.append(carteModele(m)));
+  n.previousElementSibling.style.display = n.style.display = n.childElementCount ? '' : 'none';
+  const r = $('rayons'); r.innerHTML = '';
+  domainesTries().forEach(d => {
+    const liste = modeles.filter(m => m.domaine === d);
+    const vues = [...liste.filter(m => m.nouveau), ...liste.filter(m => !m.nouveau)].slice(0, 3);
+    r.append(el('button', { class: 'rayon', type: 'button', onclick: () => ouvrirRayon(d) },
+      el('span', { class: 'eventail' }, ...vues.map(m => image(m))),
+      el('strong', {}, d), el('span', {}, `${liste.length} modèle${liste.length > 1 ? 's' : ''}`)));
+  });
+  $('recherche-invite').textContent = `Rechercher parmi ${modeles.length} modèles…`;
+}
+function ouvrirRayon(d, chercher) {
+  domaine = d; page = 1; $('recherche').value = '';
+  aller('e-rayon'); remplirPuces(); afficherRayon();
+  if (chercher) $('recherche').focus();
+}
 function remplirPuces() {
   const puces = $('puces'); puces.innerHTML = '';
-  const domaines = ['Tout', ...new Set(modeles.map(m => m.domaine).filter(Boolean))];
+  const domaines = ['Tout', ...(nouveaux().length ? ['Nouveautés'] : []), ...domainesTries()];
   if (!domaines.includes(domaine)) domaine = 'Tout';
   domaines.forEach(d => puces.append(el('button', { class: 'puce' + (d === domaine ? ' on' : ''), type: 'button',
-    onclick: e => { domaine = d; puces.querySelectorAll('.puce').forEach(p => p.classList.toggle('on', p === e.currentTarget)); afficherGalerie(); } }, d)));
+    onclick: e => { domaine = d; page = 1; puces.querySelectorAll('.puce').forEach(p => p.classList.toggle('on', p === e.currentTarget)); afficherRayon(); } }, d)));
+  const on = puces.querySelector('.on');
+  if (on) puces.scrollLeft = on.offsetLeft - 40;
 }
+function afficherRayon() {
+  const q = sansAccents($('recherche').value);
+  const g = $('grille'); g.innerHTML = '';
+  const liste = modeles.filter(m => (q || domaine === 'Tout' || (domaine === 'Nouveautés' ? m.nouveau : m.domaine === domaine)) &&
+    (!q || sansAccents(m.nom + ' ' + m.description + ' ' + m.domaine).includes(q)));
+  if (domaine === 'Tout' && !q) liste.sort((a, b) => !!b.nouveau - !!a.nouveau);
+  const par = matchMedia('(min-width: 960px)').matches ? PAGE_LARGE : PAGE_MOBILE;
+  const total = Math.max(1, Math.ceil(liste.length / par));
+  page = Math.min(Math.max(1, page), total);
+  liste.slice((page - 1) * par, page * par).forEach(m => g.append(carteModele(m)));
+  if (!liste.length) g.append(el('p', { class: 'vide', style: 'grid-column:1/-1' }, 'Aucun modèle ne correspond. Essayez un autre mot.'));
+  $('rayon-titre').textContent = q ? 'Recherche' : domaine === 'Tout' ? 'Tous les modèles' : domaine;
+  $('rayon-compte').textContent = `${liste.length} modèle${liste.length > 1 ? 's' : ''}`;
+  const p = $('pages'); p.innerHTML = '';
+  if (total > 1) {
+    const va = n => { page = n; afficherRayon(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    p.append(el('button', { class: 'puce', type: 'button', onclick: () => va(page - 1), ...(page === 1 ? { disabled: '' } : {}) }, '‹ Précédent'),
+      el('span', {}, `${page} / ${total}`),
+      el('button', { class: 'puce on', type: 'button', onclick: () => va(page + 1), ...(page === total ? { disabled: '' } : {}) }, 'Suivant ›'));
+  }
+}
+/* après un changement du catalogue (compte, modèle créé ou retiré) */
+function afficherGalerie() { remplirAccueil(); remplirPuces(); afficherRayon(); }
+function sansAccents(t) { return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 async function chargerModeles() {
   const mes = mesModeles().map(m => ({ ...m, domaine: 'Mes modèles' }));
   modeles = [...mes, ...await (await fetch('/modeles')).json()];
@@ -1242,22 +1348,7 @@ async function chargerModeles() {
   afficherReprise();
   chargerCompte();
 }
-function sansAccents(t) { return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
-function afficherGalerie() {
-  const q = sansAccents($('recherche').value);
-  const g = $('grille'); g.innerHTML = '';
-  const liste = modeles.filter(m => (domaine === 'Tout' || m.domaine === domaine) &&
-    (!q || sansAccents(m.nom + ' ' + m.description + ' ' + m.domaine).includes(q)));
-  liste.forEach(m => {
-    const req = m.champs.filter(c => c.requis).length;
-    g.append(el('button', { class: 'carte-modele', type: 'button', onclick: () => choisirModele(m) },
-      el('span', { class: 'vignette' }, el('img', { src: m.apercu, alt: 'Modèle ' + m.nom, loading: 'lazy' }),
-        typeof estGratuit === 'function' && comptesActifs() && estGratuit(m.id) ? el('em', { class: 'badge-gratuit' }, 'Gratuit') : null),
-      el('strong', {}, m.nom), el('span', {}, `${req} infos · ${m.photos.length} photo${m.photos.length > 1 ? 's' : ''}`)));
-  });
-  if (!liste.length) g.append(el('p', { class: 'vide', style: 'grid-column:1/-1' }, 'Aucun modèle ne correspond. Essayez un autre mot.'));
-}
-$('recherche').addEventListener('input', afficherGalerie);
+$('recherche').addEventListener('input', () => { page = 1; afficherRayon(); });
 
 /* ---------- 1b. affiche modèle : reproduire une mise en page ---------- */
 let inspiFichier = null;

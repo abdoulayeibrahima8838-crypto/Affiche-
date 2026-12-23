@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+{% import "_commun/studio.html" as s %}{% import "_commun/kit.html" as k %}{{ s.base() }}
+#affiche .mv { font-weight: 800; }
+
+#affiche { background: linear-gradient(170deg, #FFF 45%, color-mix(in srgb, var(--a) 16%, #FFF)); color: #2A0A40; }
+.h1 { left: 56px; width: 600px; height: 98px; font: 900 80px 'Playfair Display'; white-space: nowrap; }
+.item { display: flex; align-items: center; gap: 16px; height: 68px; font-size: 32px; font-weight: 600; color: #fff; }
+.item i { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--p); display: flex; align-items: center; justify-content: center; }
+
+</style></head>
+<body>
+<div id="affiche">
+
+  <div class="a" style="right:-90px;top:-120px;width:640px;height:860px;border-radius:0 0 50% 50%;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 30%,#fff),color-mix(in srgb,var(--a) 8%,#fff))"></div>
+  {{ s.perso(p, 'modele_photo', 'right:-10px;top:40px;width:540px;height:740px', apercu, c.principale) }}
+  <div class="a" style="left:56px;top:48px;width:460px;height:110px;display:flex;align-items:center;gap:18px">
+    {% if p.logo %}<img src="{{ p.logo }}" style="max-height:104px;max-width:120px">{% endif %}
+    <div style="min-width:0"><div class="fit un" style="width:330px;height:66px;font:900 50px 'Playfair Display';color:var(--p)">{{ t.nom }}</div>
+    <div class="fit un" style="width:330px;height:30px;font-size:19px;letter-spacing:.26em;text-transform:uppercase;font-weight:600">{{ t.genre }}</div></div>
+  </div>
+  <div class="a h1 fit" style="top:200px">{{ t.titre_1 }}</div>
+  <div class="a h1 fit" style="top:294px;color:var(--p)">{{ t.titre_2 }}</div>
+  <div class="a h1 fit" style="top:388px">{{ t.titre_3 }}</div>
+  <div class="a fit" style="left:60px;top:510px;width:470px;height:96px;font-size:29px;line-height:1.45">{{ t.sous_titre }}</div>
+  <div class="a" style="left:0;top:640px;width:510px;padding:30px 30px 30px 56px;border-radius:0 44px 44px 0;background:linear-gradient(150deg,var(--p),color-mix(in srgb,var(--p) 65%,var(--a)));box-shadow:0 26px 44px -18px rgba(40,0,70,.45)">
+    {% for i in liste('art_', 5) %}{% if t['art_%d' % i] %}<div class="item"><i>{{ s.ico('envoi', 18, 'currentColor', 2.6) }}</i><span class="fit un" style="flex:1">{{ t['art_%d' % i] }}</span></div>{% endif %}{% endfor %}
+  </div>
+  {% for i in range(1, 5) %}{{ s.photo(p, 'photo_%d' % i, 'left:%dpx;top:%dpx;width:232px;height:232px;border-radius:30px;border:7px solid #fff;box-shadow:0 18px 30px -14px rgba(40,0,70,.4)' % (540 + ((i-1) % 2) * 250, 730 + ((i-1) // 2) * 250), apercu) }}{% endfor %}
+  <div class="a" style="left:0;top:1236px;width:1080px;height:114px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 56px;gap:30px">
+    <div style="display:flex;align-items:center;gap:14px;font-size:32px;font-weight:700">{{ s.ico('tel', 36, '#fff') }}<span class="fit un" style="width:390px;height:42px">{{ t.telephone }}</span></div>
+    <div style="display:flex;align-items:center;gap:14px;font-size:28px">{{ s.ico('lieu', 36, '#fff') }}<span class="fit un" style="width:390px;height:38px">{{ t.adresse }}</span></div>
+  </div>
+</div>
+</body></html>

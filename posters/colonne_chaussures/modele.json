@@ -1,0 +1,169 @@
+{
+  "id": "colonne_chaussures",
+  "nom": "Vitrine – colonne de 3 photos",
+  "categorie": "boutique",
+  "domaine": "Commerce et mode",
+  "description": "Chaussures, sacs, accessoires : grand nom sur 2 lignes, encadré de l'offre, colonne de 3 photos à droite et gros plan d'un produit.",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#8F3A0C",
+    "accent": "#EE8528"
+  },
+  "champs": [
+    {
+      "cle": "nom_1",
+      "label": "Grand nom, ligne 1",
+      "exemple": "MARCHE",
+      "max": 8,
+      "aide": "Exemple : « MARCHE ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "nom_2",
+      "label": "Grand nom, ligne 2",
+      "exemple": "CHIC",
+      "max": 8,
+      "aide": "Exemple : « CHIC ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan (2 lignes)",
+      "exemple": "Avancez avec classe, marchez à l'aise",
+      "max": 60,
+      "aide": "Exemple : « Avancez avec classe, marchez à l'aise ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "titre_offre",
+      "label": "Titre de l'encadré",
+      "exemple": "Notre offre",
+      "max": 20,
+      "aide": "Exemple : « Notre offre ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "offre_1",
+      "label": "Point de l'offre 1",
+      "exemple": "Cuir véritable",
+      "max": 30,
+      "aide": "Exemple : « Cuir véritable ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "offre_2",
+      "label": "Point de l'offre 2",
+      "exemple": "Semelle confortable",
+      "max": 30,
+      "aide": "Exemple : « Semelle confortable ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "offre_3",
+      "label": "Point de l'offre 3",
+      "exemple": "Pointures 39 à 46",
+      "max": 30,
+      "aide": "Exemple : « Pointures 39 à 46 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "offre_4",
+      "label": "Point de l'offre 4",
+      "exemple": "Vente en gros et détail",
+      "max": 30,
+      "aide": "Exemple : « Vente en gros et détail ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 24,
+      "aide": "Numéro avec l'indicatif. Exemple : « +227 90 00 00 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "+227 96 00 00 00",
+      "max": 24,
+      "aide": "Exemple : « +227 96 00 00 00 ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Nom sur les réseaux",
+      "exemple": "@votreboutique",
+      "max": 26,
+      "aide": "Exemple : « @votreboutique ». Conseillé : 4 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "photo_1",
+      "label": "Photo 1 (colonne)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_2",
+      "label": "Photo 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_3",
+      "label": "Photo 3",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "produit",
+      "label": "Produit vedette (gros plan)",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le nom",
+      "champs": [
+        "nom_1",
+        "nom_2",
+        "slogan"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "L'offre",
+      "champs": [
+        "titre_offre",
+        "offre_1",
+        "offre_2",
+        "offre_3",
+        "offre_4"
+      ],
+      "photos": [
+        "produit"
+      ]
+    },
+    {
+      "titre": "Les photos",
+      "champs": [],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "telephone_2",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -909,6 +909,8 @@ def infos_modele(m):
         "couleurs": m["couleurs"], "largeur": m["largeur"], "hauteur": m["hauteur"],
         "listes": m.get("listes", []),
         "apercu": f"/static/modeles/{m['id']}.png",
+        "vignette": f"/static/modeles/v/{m['id']}.webp",
+        "nouveau": bool(m.get("nouveau")),
     }
 
 

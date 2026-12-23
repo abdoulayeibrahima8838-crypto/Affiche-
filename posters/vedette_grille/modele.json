@@ -1,0 +1,201 @@
+{
+  "id": "vedette_grille",
+  "nom": "Produit vedette et grille sombre",
+  "categorie": "boutique",
+  "domaine": "Commerce et mode",
+  "description": "Fond sombre premium : nom, liste des modèles, produit vedette en grand et panneau coloré avec 1 grande et 6 petites photos.",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Playfair Display",
+    "Caveat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#15110A",
+    "accent": "#FFD23F"
+  },
+  "champs": [
+    {
+      "cle": "nom_1",
+      "label": "Nom, ligne 1",
+      "exemple": "Cuir",
+      "max": 10,
+      "aide": "Exemple : « Cuir ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "nom_2",
+      "label": "Nom, ligne 2",
+      "exemple": "Royal",
+      "max": 10,
+      "aide": "Exemple : « Royal ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan manuscrit",
+      "exemple": "Chaque pas compte",
+      "max": 28,
+      "aide": "Exemple : « Chaque pas compte ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "titre_liste",
+      "label": "Titre de la liste",
+      "exemple": "La collection",
+      "max": 18,
+      "aide": "Exemple : « La collection ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_1",
+      "label": "Modèle vendu 1",
+      "exemple": "Derbies",
+      "max": 18,
+      "aide": "Exemple : « Derbies ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "art_2",
+      "label": "Modèle vendu 2",
+      "exemple": "Mocassins",
+      "max": 18,
+      "aide": "Exemple : « Mocassins ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_3",
+      "label": "Modèle vendu 3",
+      "exemple": "Sandales",
+      "max": 18,
+      "aide": "Exemple : « Sandales ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_4",
+      "label": "Modèle vendu 4",
+      "exemple": "Bottines",
+      "max": 18,
+      "aide": "Exemple : « Bottines ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_5",
+      "label": "Modèle vendu 5",
+      "exemple": "Richelieu",
+      "max": 18,
+      "aide": "Exemple : « Richelieu ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Grand marché, Niamey",
+      "max": 34,
+      "aide": "Exemple : « Grand marché, Niamey ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 24,
+      "aide": "Numéro avec l'indicatif. Exemple : « +227 90 00 00 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "reseau",
+      "label": "Nom sur les réseaux",
+      "exemple": "@votreboutique",
+      "max": 26,
+      "aide": "Exemple : « @votreboutique ». Conseillé : 4 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "vedette",
+      "label": "Produit vedette",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    },
+    {
+      "cle": "grande",
+      "label": "Grande photo du panneau",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_1",
+      "label": "Petite photo 1",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_2",
+      "label": "Petite photo 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_3",
+      "label": "Petite photo 3",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_4",
+      "label": "Petite photo 4",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_5",
+      "label": "Petite photo 5",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_6",
+      "label": "Petite photo 6",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le nom",
+      "champs": [
+        "nom_1",
+        "nom_2",
+        "slogan"
+      ],
+      "photos": [
+        "vedette"
+      ]
+    },
+    {
+      "titre": "La collection",
+      "champs": [
+        "titre_liste",
+        "art_1",
+        "art_2",
+        "art_3",
+        "art_4",
+        "art_5"
+      ],
+      "photos": [
+        "grande",
+        "photo_1",
+        "photo_2",
+        "photo_3",
+        "photo_4",
+        "photo_5",
+        "photo_6"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "adresse",
+        "telephone",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

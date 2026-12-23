@@ -1,0 +1,106 @@
+{
+  "id": "conseil_definition",
+  "nom": "Conseil – « Qu'est-ce que… ? »",
+  "categorie": "service",
+  "domaine": "Conseil et marketing digital",
+  "description": "Explique une notion : grande question en italique doré, carte de définition lumineuse et personne pensive à droite.",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#8E0A0E",
+    "accent": "#FFD36B"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de votre cabinet",
+      "exemple": "Cabinet Kandé",
+      "max": 24,
+      "aide": "Exemple : « Cabinet Kandé ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "surtitre",
+      "label": "Début de la question",
+      "exemple": "Qu'est-ce que",
+      "max": 18,
+      "aide": "Exemple : « Qu'est-ce que ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre",
+      "label": "Notion",
+      "exemple": "l'e-facture ?",
+      "max": 16,
+      "aide": "Exemple : « l'e-facture ? ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "texte",
+      "label": "Définition",
+      "exemple": "La *facture certifiée* est validée par un système agréé *avant d'être remise au client.* Elle protège le vendeur et l'acheteur.",
+      "max": 170,
+      "aide": "Exemple : « La *facture certifiée* est validée par un système agréé *avant d'être remise au client.* Elle protège le vendeur et l'acheteur. ». Conseillé : 26 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "appel",
+      "label": "Appel",
+      "exemple": "Une question ? Écrivez-nous.",
+      "max": 40,
+      "aide": "Exemple : « Une question ? Écrivez-nous. ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Nom sur les réseaux",
+      "exemple": "@votreboutique",
+      "max": 26,
+      "aide": "Exemple : « @votreboutique ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 24,
+      "aide": "Numéro avec l'indicatif. Exemple : « +227 90 00 00 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne",
+      "label": "Personne avec un téléphone",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La notion",
+      "champs": [
+        "marque",
+        "surtitre",
+        "titre",
+        "texte",
+        "appel"
+      ],
+      "photos": [
+        "personne"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "reseau",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ]
+}

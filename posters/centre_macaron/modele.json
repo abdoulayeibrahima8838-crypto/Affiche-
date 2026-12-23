@@ -1,0 +1,157 @@
+{
+  "id": "centre_macaron",
+  "nom": "Boutique – scène centrale et macaron",
+  "categorie": "boutique",
+  "domaine": "Commerce et mode",
+  "description": "Friperie ou prêt-à-porter : logo centré, articles cochés, grande photo au centre et macaron « Commandez ».",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Playfair Display",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#C92E6C",
+    "accent": "#FFC21F"
+  },
+  "champs": [
+    {
+      "cle": "nom",
+      "label": "Nom",
+      "exemple": "BELLE TENUE",
+      "max": 16,
+      "aide": "Exemple : « BELLE TENUE ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "devise",
+      "label": "Devise",
+      "exemple": "Belle allure, petit prix",
+      "max": 36,
+      "aide": "Exemple : « Belle allure, petit prix ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "titre_liste",
+      "label": "Titre de la liste",
+      "exemple": "Nous vendons",
+      "max": 16,
+      "aide": "Exemple : « Nous vendons ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "art_1",
+      "label": "Article 1",
+      "exemple": "Hauts et chemisiers",
+      "max": 20,
+      "aide": "Exemple : « Hauts et chemisiers ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "art_2",
+      "label": "Article 2",
+      "exemple": "Robes",
+      "max": 20,
+      "aide": "Exemple : « Robes ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_3",
+      "label": "Article 3",
+      "exemple": "Jeans et pantalons",
+      "max": 20,
+      "aide": "Exemple : « Jeans et pantalons ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_4",
+      "label": "Article 4",
+      "exemple": "Vestes",
+      "max": 20,
+      "aide": "Exemple : « Vestes ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_5",
+      "label": "Article 5",
+      "exemple": "Jupes et plus",
+      "max": 20,
+      "aide": "Exemple : « Jupes et plus ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "macaron",
+      "label": "Macaron",
+      "exemple": "Commandez vite",
+      "max": 18,
+      "aide": "Exemple : « Commandez vite ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "phrase",
+      "label": "Petite phrase",
+      "exemple": "La seconde main qui vous va bien",
+      "max": 40,
+      "aide": "Exemple : « La seconde main qui vous va bien ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 24,
+      "aide": "Numéro avec l'indicatif. Exemple : « +227 90 00 00 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "reseau",
+      "label": "Nom sur les réseaux",
+      "exemple": "@votreboutique",
+      "max": 26,
+      "aide": "Exemple : « @votreboutique ». Conseillé : 4 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    },
+    {
+      "cle": "scene",
+      "label": "Photo centrale (vous avec vos articles)",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La boutique",
+      "champs": [
+        "nom",
+        "devise",
+        "phrase"
+      ],
+      "photos": [
+        "logo",
+        "scene"
+      ]
+    },
+    {
+      "titre": "Vos articles",
+      "champs": [
+        "titre_liste",
+        "art_1",
+        "art_2",
+        "art_3",
+        "art_4",
+        "art_5",
+        "macaron"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}
