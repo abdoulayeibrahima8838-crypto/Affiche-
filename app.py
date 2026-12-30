@@ -987,11 +987,15 @@ def apercu():
 #
 # Gemini crée ou retouche une image ; Claude écrit la consigne (le « prompt ») en arrière-plan,
 # à partir du modèle d'affiche, de la place de la photo et des textes, et refuse ce qui n'est pas permis.
-# Activé seulement si GEMINI_API_KEY est présente. Coût : quelques centimes par image, d'où des limites.
+# Activé si OPENROUTER_API_KEY (prioritaire) ou GEMINI_API_KEY est présente. Coût : quelques centimes par image, d'où des limites.
 
 GEMINI_CLE = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODELE = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-3.1-flash-image-preview")
+OPENROUTER_CLE = os.environ.get("OPENROUTER_API_KEY", "").strip()
+OPENROUTER_MODELE = os.environ.get("OPENROUTER_IMAGE_MODEL", "google/gemini-nano-banana-3")
+IA_IMAGE_OK = bool(OPENROUTER_CLE or GEMINI_CLE)
 IA_IMAGES_PAR_JOUR = int(os.environ.get("IA_IMAGES_PAR_JOUR", "8"))   # par appareil
+IA_IMAGES_TOTAL_JOUR = int(os.environ.get("IA_IMAGES_TOTAL_JOUR", "40"))   # tous visiteurs confondus : protège le solde
 _quota_ia = {}
 FORMATS_GEMINI = {"1:1": 1, "2:3": 2 / 3, "3:2": 1.5, "3:4": .75, "4:3": 4 / 3, "4:5": .8, "5:4": 1.25, "9:16": 9 / 16, "16:9": 16 / 9}
 
@@ -1040,6 +1044,50 @@ def gemini_image(consigne, image=None, format_="1:1"):
     raise ValueError(f"Le générateur n'a pas renvoyé d'image ({raison or 'raison inconnue'}).")
 
 
+class SoldeIA(Exception):
+    """Solde OpenRouter épuisé ou plafond de la clé atteint : réessayer ne sert à rien."""
+
+
+def openrouter_image(consigne, image=None, format_="1:1"):
+    """Crée ou retouche une image par OpenRouter et renvoie une image PIL."""
+    import urllib.error
+    import urllib.request
+
+    corps = {"model": OPENROUTER_MODELE, "prompt": consigne, "aspect_ratio": format_, "resolution": "1K"}
+    if image is not None:
+        tampon = io.BytesIO()
+        image.convert("RGB").save(tampon, format="JPEG", quality=92)
+        corps["input_references"] = [{"type": "image_url", "image_url": {
+            "url": "data:image/jpeg;base64," + base64.b64encode(tampon.getvalue()).decode()}}]
+    req = urllib.request.Request(
+        "https://openrouter.ai/api/v1/images", data=json.dumps(corps).encode(),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {OPENROUTER_CLE}", "X-Title": "Affiche+"})
+    try:
+        with urllib.request.urlopen(req, timeout=110) as r:
+            rep = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        try:
+            err = json.loads(e.read()).get("error") or {}
+        except Exception:
+            err = {}
+        limite = (err.get("metadata") or {}).get("limit_source", "")
+        detail = f"OpenRouter {e.code} {limite} : {str(err.get('message', ''))[:200]}"
+        if e.code == 401 or limite in ("openrouter_credits", "openrouter_key_limit"):
+            raise SoldeIA(detail) from None
+        raise ValueError(detail) from None
+    d = (rep.get("data") or [{}])[0]
+    if d.get("b64_json"):
+        return Image.open(io.BytesIO(base64.b64decode(d["b64_json"])))
+    if str(d.get("url", "")).startswith("https://"):
+        with urllib.request.urlopen(d["url"], timeout=60) as r:
+            return Image.open(io.BytesIO(r.read()))
+    raise ValueError("Le générateur n'a pas renvoyé d'image.")
+
+
+def generer_image(consigne, image=None, format_="1:1"):
+    return (openrouter_image if OPENROUTER_CLE else gemini_image)(consigne, image, format_)
+
+
 def consigne_ia(modele, cle_photo, action, textes, precision, a_une_image, ratio):
     ph = next(p for p in modele["photos"] if p["cle"] == cle_photo)
     outil = {
@@ -1066,7 +1114,7 @@ def ia_image():
     """Crée ou retouche une image avec Gemini ; Claude écrit la consigne et filtre la demande."""
     from flask import send_file
 
-    if not GEMINI_CLE:
+    if not IA_IMAGE_OK:
         return jsonify({"error": "L'amélioration par IA n'est pas activée sur ce serveur."}), 503
     modele = MODELES.get(request.form.get("modele", ""))
     cle_photo = request.form.get("photo", "")
@@ -1078,6 +1126,8 @@ def ia_image():
     cle_q = (appareil, jour)
     if _quota_ia.get(cle_q, 0) >= IA_IMAGES_PAR_JOUR:
         return jsonify({"error": f"Limite de {IA_IMAGES_PAR_JOUR} images IA par jour atteinte. Réessayez demain."}), 429
+    if _quota_ia.get(("total", jour), 0) >= IA_IMAGES_TOTAL_JOUR:
+        return jsonify({"error": "Toutes les images IA du jour ont été utilisées. Réessayez demain."}), 429
     image = None
     f = request.files.get("image")
     if f:
@@ -1107,14 +1157,21 @@ def ia_image():
         return jsonify({"error": "La préparation de l'image n'a pas abouti. Réessayez."}), 502
     if (c.get("refus") or "").strip() or not (c.get("consigne") or "").strip():
         return jsonify({"error": c.get("refus") or "Demande non acceptée.", "refus": True}), 422
+    cle_t = ("total", jour)
+    for k in [k for k in list(_quota_ia) if k[1] != jour]:
+        _quota_ia.pop(k, None)
     _quota_ia[cle_q] = _quota_ia.get(cle_q, 0) + 1
+    _quota_ia[cle_t] = _quota_ia.get(cle_t, 0) + 1
     try:
         debut = time.time()
-        sortie = gemini_image(c["consigne"], image, format_)
-        journal(f"Gemini ({action}) : image {sortie.size} en {time.time() - debut:.1f} s")
+        sortie = generer_image(c["consigne"], image, format_)
+        journal(f"Image IA ({action}) : image {sortie.size} en {time.time() - debut:.1f} s")
     except Exception as e:
         _quota_ia[cle_q] -= 1
-        journal(f"Gemini impossible : {e}")
+        _quota_ia[cle_t] -= 1
+        journal(f"Image IA impossible : {e}")
+        if isinstance(e, SoldeIA):
+            return jsonify({"error": "Les images IA sont en pause pour le moment. Votre photo n'a pas été modifiée."}), 503
         return jsonify({"error": "Le générateur d'images n'a pas répondu. Réessayez dans un instant."}), 502
     tampon = io.BytesIO()
     sortie.convert("RGB").save(tampon, format="JPEG", quality=92)
@@ -1145,7 +1202,7 @@ def convertir():
 
 @app.route("/capacites")
 def capacites():
-    return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": bool(GEMINI_CLE), "ia_par_jour": IA_IMAGES_PAR_JOUR,
+    return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": IA_IMAGE_OK, "ia_par_jour": IA_IMAGES_PAR_JOUR,
                     "dictee_langues": bool(GEMINI_CLE), "claude": claude_disponible(), "prix_ia": PRIX_IA,
                     "serveur": renforce.capacites()})
 
