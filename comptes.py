@@ -18,7 +18,7 @@ import sqlite3
 import threading
 import time
 
-from flask import Blueprint, g, jsonify, render_template, request
+from flask import Blueprint, Response, g, jsonify, render_template, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
 bp = Blueprint("comptes", __name__)
@@ -119,6 +119,8 @@ def _creer_tables():
         f"""CREATE TABLE IF NOT EXISTS gratuits_appareil (appareil TEXT NOT NULL, mois TEXT NOT NULL, nombre INTEGER NOT NULL DEFAULT 0,
             PRIMARY KEY (appareil, mois))""",
         "CREATE INDEX IF NOT EXISTS mvt_compte ON mouvements (compte, quand)",
+        f"""CREATE TABLE IF NOT EXISTS projets (compte INTEGER NOT NULL, id TEXT NOT NULL, titre TEXT, modele TEXT, quand BIGINT NOT NULL,
+            taille INTEGER NOT NULL, contenu {'BYTEA' if EST_PG else 'BLOB'} NOT NULL, PRIMARY KEY (compte, id))""",
     ):
         requete(sql)
 
@@ -389,6 +391,60 @@ def achat():
     requete("INSERT INTO paiements (compte, quand, pack, montant, operateur, reference) VALUES (?, ?, ?, ?, ?, ?)",
             (c["id"], int(time.time()), pack, PACKS[pack]["prix"], operateur, ref))
     return jsonify({"ok": True})
+
+
+# ---------------------------------------------------------------- mes affiches, gardées en ligne
+MAX_PROJETS = int(os.environ.get("MAX_PROJETS", "20"))  # les plus anciens laissent leur place
+MAX_PROJET_OCTETS = 6 * 1024 * 1024
+
+
+def _compte_requis():
+    c = compte_courant()
+    return c, None if c else erreur("compte_requis", "Connectez-vous pour garder vos affiches en ligne.", 403)
+
+
+@bp.route("/projets")
+def projets_liste():
+    c, refus = _compte_requis()
+    if refus:
+        return refus
+    r = requete("SELECT id, titre, modele, quand, taille FROM projets WHERE compte = ? ORDER BY quand DESC", (c["id"],), tous=True)
+    return jsonify({"ok": True, "max": MAX_PROJETS, "projets": [dict(zip(["id", "titre", "modele", "quand", "taille"], x)) for x in r]})
+
+
+@bp.route("/projets/<pid>", methods=["GET", "PUT", "DELETE"])
+def projet(pid):
+    c, refus = _compte_requis()
+    if refus:
+        return refus
+    if not re.fullmatch(r"[A-Za-z0-9-]{8,40}", pid):
+        return erreur("saisie", "Affiche inconnue.", 400)
+    if request.method == "DELETE":
+        requete("DELETE FROM projets WHERE compte = ? AND id = ?", (c["id"], pid))
+        return jsonify({"ok": True})
+    if request.method == "GET":
+        r = requete("SELECT contenu FROM projets WHERE compte = ? AND id = ?", (c["id"], pid), un=True)
+        if not r:
+            return erreur("inconnu", "Cette affiche n'est plus en ligne.", 404)
+        return Response(bytes(r[0]), mimetype="application/zip", headers={"Cache-Control": "no-store"})
+    if (request.content_length or 0) > MAX_PROJET_OCTETS:
+        return erreur("taille", "Affiche trop lourde pour être gardée en ligne.", 413)
+    contenu = request.get_data()
+    try:
+        quand = int(request.args.get("quand", ""))
+    except ValueError:
+        return erreur("saisie", "Date manquante.", 400)
+    if contenu[:2] != b"PK" or len(contenu) > MAX_PROJET_OCTETS:
+        return erreur("saisie", "Contenu illisible.", 400)
+    quand = min(quand, int(time.time() * 1000) + 60000)  # horloge du téléphone en avance
+    # la version la plus récente gagne, quel que soit l'appareil
+    n = requete("""INSERT INTO projets (compte, id, titre, modele, quand, taille, contenu) VALUES (?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT (compte, id) DO UPDATE SET titre = excluded.titre, modele = excluded.modele, quand = excluded.quand,
+                   taille = excluded.taille, contenu = excluded.contenu WHERE projets.quand <= excluded.quand""",
+                (c["id"], pid, request.args.get("titre", "")[:80], request.args.get("modele", "")[:80], quand, len(contenu), contenu))
+    requete("""DELETE FROM projets WHERE compte = ? AND id NOT IN
+               (SELECT id FROM projets WHERE compte = ? ORDER BY quand DESC LIMIT ?)""", (c["id"], c["id"], MAX_PROJETS))
+    return jsonify({"ok": True, "garde": bool(n)})
 
 
 # ---------------------------------------------------------------- administration

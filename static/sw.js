@@ -11,7 +11,7 @@ const CACHE = 'affiche-plus-' + VERSION;
 const SCRIPTS = ['etat', 'kf', 'rendu', 'graphismes', 'audio', 'audio_pro', 'lecture', 'export', 'sous_titres', 'analyse', 'assistant', 'projets', 'ui', 'ui2', 'couleur', 'anim', 'pro', 'ui3', 'serveur'];
 const ESSENTIELS = [
   '/', '/static/manifest.webmanifest', '/static/elements.json',
-  '/static/js/rapide.js?v=' + VERSION, '/static/js/videos.js?v=' + VERSION,
+  '/static/js/rapide.js?v=' + VERSION, '/static/js/videos.js?v=' + VERSION, '/static/js/projets.js?v=' + VERSION,
   '/static/js/montage/montage.css?v=' + VERSION,
   '/static/js/vendor/mp4-muxer.js?v=' + VERSION, '/static/js/vendor/fflate.min.js?v=' + VERSION,
   ...SCRIPTS.map(n => `/static/js/montage/${n}.js?v=${VERSION}`),

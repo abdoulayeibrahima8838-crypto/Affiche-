@@ -510,6 +510,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <p class="sous" style="font-size:12.5px;margin:0">Ou choisissez vous-même un modèle dans les rayons.</p>
   </div>
   <div id="reprise"></div>
+  <div id="mes-affiches" class="recentes"></div>
   <div id="partage-recu"></div>
   <div id="mes-modeles" class="recentes"></div>
   <div id="recentes" class="recentes"></div>
@@ -2743,15 +2744,18 @@ async function baseFaire(mode, fn) {
   return new Promise((ok, ko) => { const t = db.transaction('b', mode); const res = fn(t.objectStore('b')); t.oncomplete = () => ok(res && res.result); t.onerror = () => ko(t.error); });
 }
 let minuteurBrouillon = null;
+const nouvelIdProjet = () => crypto.randomUUID ? crypto.randomUUID() : 'p' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
 function sauverBrouillon() {
   clearTimeout(minuteurBrouillon);
   minuteurBrouillon = setTimeout(async () => {
     if (!S || !aDesDonnees()) return;
     const ecran = (document.querySelector('.ecran.actif') || {}).id;
-    const b = { quand: Date.now(), m: S.m.perso ? S.m : { id: S.m.id }, textes: S.textes, photos: S.photos, originaux: S.originaux || {}, couleurs: S.couleurs,
+    if (!S.projet) S.projet = nouvelIdProjet();
+    const b = { quand: Date.now(), projet: S.projet, m: S.m.perso ? S.m : { id: S.m.id }, textes: S.textes, photos: S.photos, originaux: S.originaux || {}, couleurs: S.couleurs,
       effets: S.effets, effetsChoisis: S.effetsChoisis, retouches: S.retouches, calques: S.calques || [], lignes: S.lignes || {}, etape: S.etape, precisions: S.precisions,
       diag: S.diag, decisions: S.decisions, alertesVues: S.alertesVues, verifs: S.verifs, textesRelus: S.textesRelus, ecran };
     try { await baseFaire('readwrite', st => st.put(b, 'courant')); } catch (e) {}
+    if (window.garderProjet) garderProjet(b);
   }, 800);
 }
 async function effacerBrouillon() { try { await baseFaire('readwrite', st => st.delete('courant')); } catch (e) {} }
@@ -2766,11 +2770,11 @@ async function afficherReprise() {
   z.append(el('div', { class: 'reprise' }, el('img', { src: m.apercu, alt: '' }),
     el('div', { class: 'tx' }, el('strong', {}, 'Affiche en cours'), `${m.nom} · « ${String(titre).slice(0, 32)} »`),
     el('button', { class: 'btn or', onclick: () => reprendreBrouillon(b, m) }, 'Reprendre'),
-    el('button', { class: 'icone-btn', 'aria-label': 'Effacer l\'affiche en cours', onclick: async () => { if (confirm('Effacer l\'affiche en cours ?')) { await effacerBrouillon(); afficherReprise(); } },
+    el('button', { class: 'icone-btn', 'aria-label': 'Effacer l\'affiche en cours', onclick: async () => { if (confirm('Effacer l\'affiche en cours ?')) { await effacerBrouillon(); if (b.projet && window.effacerProjet) await effacerProjet(b.projet); afficherReprise(); } },
       html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>' })));
 }
 function reprendreBrouillon(b, m) {
-  S = nouvelEtat(m);
+  S = nouvelEtat(m); S.projet = b.projet || nouvelIdProjet();
   if (m.perso) enregistrerPerso(m);
   Object.assign(S, { textes: b.textes || {}, couleurs: b.couleurs || S.couleurs, effets: b.effets, effetsChoisis: b.effetsChoisis, retouches: b.retouches || {}, calques: b.calques || [],
     lignes: b.lignes || {}, etape: Math.min(b.etape || 0, m.etapes.length - 1), precisions: b.precisions || '', diag: b.diag, decisions: b.decisions || {},
@@ -2790,6 +2794,7 @@ chargerModeles();
 <link rel="stylesheet" href="/static/js/montage/montage.css?v={{ version }}">
 <script src="/static/js/vendor/fflate.min.js?v={{ version }}"></script>
 <script src="/static/js/vendor/mp4-muxer.js?v={{ version }}"></script>
+<script src="/static/js/projets.js?v={{ version }}"></script>
 <script src="/static/js/montage/etat.js?v={{ version }}"></script>
 <script src="/static/js/montage/kf.js?v={{ version }}"></script>
 <script src="/static/js/montage/rendu.js?v={{ version }}"></script>
