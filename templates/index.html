@@ -1145,7 +1145,7 @@ async function appliquerRetouche() {
   finally { d.classList.remove('travail'); btn.disabled = false; dire(''); }
 }
 /* ---------- images par IA : Gemini crée ou retouche, Claude prépare la demande ---------- */
-const ACTIONS_IA = { avec: [['nettete', 'Rendre nette'], ['angle', 'Autre angle ou position'], ['decor', 'Nouveau fond']], sans: [['creer', 'Créer l\'image avec l\'IA']] };
+const ACTIONS_IA = { avec: [['nettete', 'Rendre nette'], ['angle', 'Autre angle ou position'], ['decor', 'Nouveau fond'], ['effacer', 'Effacer un objet']], sans: [['creer', 'Créer l\'image avec l\'IA']] };
 function preparerIA(cle, aUneImage) {
   const bloc = $('ret-ia-bloc');
   if (!CAPA.ia_image || estLogo(cle)) { bloc.style.display = 'none'; return; }
@@ -1182,6 +1182,7 @@ function ouvrirCreationIA(cle, apres) {
   $('feuille').classList.add('ouverte');
 }
 async function lancerIA(action) {
+  if (action === 'effacer' && $('ret-ia-precision').value.trim().length < 3) { toast('Écrivez d\'abord ce qu\'il faut effacer. Ex. : la moto derrière'); $('ret-ia-precision').focus(); return; }
   const cle = R.cle, d = $('ret-damier'); let reussi = false;
   const etat = $('ret-etat'); const dire = t => { etat.style.display = t ? '' : 'none'; etat.textContent = t; };
   $('ret-erreur').innerHTML = ''; d.classList.add('travail');
@@ -2671,15 +2672,16 @@ async function enregistrerCompte() {
   const c = compteBrouillon;
   if (!(c.infos.marque || c.infos.responsable || '').trim()) { toast('Indiquez au moins un nom (entreprise ou personne).'); $('c-marque').focus(); return; }
   for (const k of Object.keys(c.infos)) c.infos[k] = String(c.infos[k] || '').trim();
-  COMPTE = { ...c, quand: Date.now() };
+  COMPTE = { ...c, quand: Date.now(), proprio: COMPTE && COMPTE.proprio, aEnvoyer: true };
   try { await baseFaire('readwrite', st => st.put(COMPTE, 'compte')); } catch (e) { toast('Enregistrement impossible sur cet appareil.'); return; }
-  majBoutonCompte(); toast('Compte enregistré : vos infos rempliront vos prochaines affiches.');
+  majBoutonCompte(); if (window.synchroKit) synchroKit(); toast('Compte enregistré : vos infos rempliront vos prochaines affiches.');
   if (S && confirm('Remplir aussi l\'affiche en cours avec ces informations (sans écraser ce que vous avez déjà saisi) ?')) { remplirDepuisCompte(); planifierApercu(0); }
   history.back();
 }
 async function effacerCompte() {
   if (!confirm('Supprimer votre compte de cet appareil ? Vos affiches déjà créées ne changent pas.')) return;
   try { await baseFaire('readwrite', st => st.delete('compte')); } catch (e) {}
+  if (window.effacerKitLigne) effacerKitLigne();
   COMPTE = null; majBoutonCompte(); history.back();
 }
 /* Correspondance compte → cases du modèle choisi (seulement les cases vides) */

@@ -110,14 +110,33 @@ async function supprimerProjet(p) {
   try { await baseFaire('readwrite', st => st.delete('p:' + p.id)); } catch (e) {}
   afficherProjets();
 }
+/* ---- « Mes infos » (nom, contacts, logo, couleurs) : la version la plus récente suit le compte ---- */
+const KIT_ID = 'kit-de-marque';
+async function synchroKit() {
+  const moi = POINTS.compte && POINTS.compte.telephone; if (!moi) return;
+  const ecrire = async () => { try { await baseFaire('readwrite', st => st.put(COMPTE, 'compte')); } catch (e) {} };
+  try {
+    const autre = COMPTE && COMPTE.proprio && COMPTE.proprio !== moi;  // infos d'un autre compte sur le même téléphone
+    const r = await fetch('/projets/' + KIT_ID); if (!r.ok && r.status !== 404) return;
+    const enLigne = r.ok ? deballerProjet(await r.arrayBuffer()) : null;
+    if (enLigne && (!COMPTE || autre || enLigne.quand > COMPTE.quand)) { COMPTE = { ...enLigne, proprio: moi, aEnvoyer: false }; await ecrire(); majBoutonCompte(); return; }
+    if (!COMPTE || autre || (COMPTE.proprio === moi && !COMPTE.aEnvoyer)) return;
+    const kit = COMPTE, z = await emballerProjet({ ...kit, proprio: undefined, aEnvoyer: undefined }); if (z.length > PROJET_OCTETS) return;
+    const e = await fetch(`/projets/${KIT_ID}?quand=${kit.quand}&titre=Mes+infos`, { method: 'PUT', headers: { 'Content-Type': 'application/zip' }, body: z });
+    if (e.ok && COMPTE === kit) { COMPTE.proprio = moi; COMPTE.aEnvoyer = false; await ecrire(); }
+  } catch (e) {}  // hors connexion : nouvel essai à la prochaine ouverture
+}
+async function effacerKitLigne() { const moi = POINTS.compte && POINTS.compte.telephone; if (moi && COMPTE && (!COMPTE.proprio || COMPTE.proprio === moi)) { try { await fetch('/projets/' + KIT_ID, { method: 'DELETE' }); } catch (e) {} } }
 (function () {
   const avant = window.afficherReprise;
   window.afficherReprise = async function () { await avant(); await afficherProjets(); };
   const points = window.chargerPoints; let vu;
-  window.chargerPoints = async function () {
-    await points(); const id = POINTS.compte ? POINTS.compte.telephone : null;
-    if (id !== vu) { vu = id; if (modeles.length) afficherProjets(); }
+  const suivreCompte = async () => {
+    const id = POINTS.compte ? POINTS.compte.telephone : null;
+    if (id !== vu) { vu = id; if (id) { await chargerCompte(); await synchroKit(); } if (modeles.length) afficherProjets(); }
   };
+  window.chargerPoints = async function () { await points(); await suivreCompte(); };
+  const attente = setInterval(() => { if (POINTS.charge) { clearInterval(attente); suivreCompte(); } }, 200);  // premier chargement, lancé avant ce fichier
   // en quittant la page, l'affiche en attente part tout de suite
   document.addEventListener('visibilitychange', () => { if (document.hidden && enAttente) { const x = enAttente; enAttente = null; clearTimeout(minuteurLigne); envoyerProjet(x); } });
 })();

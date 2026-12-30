@@ -1004,6 +1004,7 @@ ACTIONS_IA = {
     "nettete": "Rendre nette une photo floue ou trop petite, sans rien changer à son contenu",
     "angle": "Montrer le même sujet sous un autre angle ou une autre position",
     "decor": "Remplacer ou nettoyer l'arrière-plan de la photo",
+    "effacer": "Effacer de la photo l'objet, la personne ou la tache indiqués par le client, et reconstituer le fond derrière",
 }
 
 CONSIGNES_IA = """Tu supervises un générateur d'images (Gemini) pour un outil d'affiches au Niger.
@@ -1013,8 +1014,10 @@ Règles absolues :
 - Jamais le visage d'une personne réelle ou nommée, jamais une fausse photo présentée comme un vrai client, un vrai témoignage ou une vraie personne de l'entreprise. Une personne créée est une illustration anonyme.
 - Jamais d'enfant créé de toutes pièces ; pour une retouche d'une photo d'enfant fournie, seulement netteté ou lumière.
 - Rien de sexuel, violent, politique partisan, ni de faux document officiel.
-- Retouche d'une photo fournie (nettete, angle, decor) : garder le sujet fidèle (mêmes traits, mêmes couleurs, même forme et même design du produit) ; ne pas l'embellir de façon trompeuse.
-- Si l'image doit être détourée ensuite, demander un fond blanc uni, sujet entier, bien éclairé, sans ombre au sol.
+- Effacer (effacer) : retirer seulement ce que le client désigne et garder tout le reste identique ; refuser de retirer une marque de propriété (filigrane, signature d'un photographe, logo d'un tiers) ou des informations qui tromperaient l'acheteur (défaut d'un produit, mention légale).
+- Retouche d'une photo fournie (nettete, angle, decor, effacer) : garder le sujet fidèle (mêmes traits, mêmes couleurs, même forme et même design du produit) ; ne pas l'embellir de façon trompeuse.
+- Si l'image doit être détourée ensuite, demander un fond blanc uni, bien éclairé, sans ombre au sol.
+- Cadrage : le sujet doit remplir la place. Une personne se cadre de la tête à la taille (waist-up), centrée, jamais en pied, sauf si le client le demande ; un produit se montre entier et occupe presque toute l'image.
 - Contexte local : personnes, tenues, lieux et produits plausibles au Niger et en Afrique de l'Ouest, sauf indication contraire.
 Si la demande enfreint une règle, mets refus avec une phrase courte en français expliquant pourquoi et ce qui est possible à la place."""
 
@@ -1150,6 +1153,8 @@ def ia_image():
         textes = {}
     textes = {k: str(v)[:200] for k, v in list(textes.items())[:30]}
     precision = request.form.get("precision", "").strip()[:400]
+    if action == "effacer" and len(precision) < 3:
+        return jsonify({"error": "Écrivez d'abord ce qu'il faut effacer. Exemple : « la moto derrière »."}), 400
     try:
         c = consigne_ia(modele, cle_photo, action, textes, precision, image is not None, ratio)
     except Exception as e:

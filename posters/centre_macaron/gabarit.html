@@ -7,7 +7,8 @@
 #affiche .mv { font-weight: 800; }
 
 #affiche { background: #FFF8F2; color: #3A0F24; }
-.li { display: flex; align-items: center; gap: 12px; height: 52px; font-size: 24px; font-weight: 600; }
+.li { display: flex; align-items: center; gap: 12px; width: 50%; height: 52px; font-size: 23px; font-weight: 600; }
+.li:only-child { width: 100%; }
 .li i { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--p); color: #fff; display: flex; align-items: center; justify-content: center; }
 
 </style></head>
@@ -21,7 +22,7 @@
   <div class="a fit un" style="left:140px;top:270px;width:800px;height:46px;text-align:center;font-size:31px;font-weight:600">{{ t.devise }}</div>
   <div class="a" style="left:220px;top:342px;width:640px;border-radius:34px;background:#fff;box-shadow:0 24px 40px -22px rgba(90,10,50,.45);padding:22px 34px 24px">
     <div style="text-align:center;font-size:25px;font-weight:700;color:var(--p);text-transform:uppercase;letter-spacing:.14em;margin-bottom:8px"><span class="fit un" style="display:inline-block;max-width:560px">{{ t.titre_liste }}</span></div>
-    <div style="display:flex;flex-wrap:wrap">{% for i in liste('art_', 5) %}{% if t['art_%d' % i] %}<div class="li" style="width:50%"><i>{{ s.ico('coche', 22, 'currentColor', 3.4) }}</i><span class="fit un" style="flex:1">{{ t['art_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
+    <div style="display:flex;flex-wrap:wrap">{% for i in liste('art_', 5) %}{% if t['art_%d' % i] %}<div class="li"><i>{{ s.ico('coche', 22, 'currentColor', 3.4) }}</i><span class="fit un" style="flex:1">{{ t['art_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
   </div>
   {{ s.perso(p, 'scene', 'left:190px;top:620px;width:700px;height:590px', apercu, c.principale) }}
   {% if t.macaron %}<div class="a" style="right:44px;top:640px;width:230px;height:230px;border-radius:50%;background:var(--a);border:10px solid #fff;box-shadow:0 20px 30px -14px rgba(0,0,0,.35);transform:rotate(9deg);display:flex;align-items:center;justify-content:center;text-align:center;font:900 38px 'Montserrat';color:#3A0F24"><span class="fit" style="width:180px;max-height:150px;line-height:1.15">{{ t.macaron }}</span></div>{% endif %}

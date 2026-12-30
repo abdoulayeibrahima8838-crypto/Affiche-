@@ -396,6 +396,7 @@ def achat():
 # ---------------------------------------------------------------- mes affiches, gardées en ligne
 MAX_PROJETS = int(os.environ.get("MAX_PROJETS", "20"))  # les plus anciens laissent leur place
 MAX_PROJET_OCTETS = 6 * 1024 * 1024
+KIT = "kit-de-marque"  # « Mes infos » (nom, contacts, logo, couleurs) : hors liste et hors limite
 
 
 def _compte_requis():
@@ -408,7 +409,7 @@ def projets_liste():
     c, refus = _compte_requis()
     if refus:
         return refus
-    r = requete("SELECT id, titre, modele, quand, taille FROM projets WHERE compte = ? ORDER BY quand DESC", (c["id"],), tous=True)
+    r = requete("SELECT id, titre, modele, quand, taille FROM projets WHERE compte = ? AND id <> ? ORDER BY quand DESC", (c["id"], KIT), tous=True)
     return jsonify({"ok": True, "max": MAX_PROJETS, "projets": [dict(zip(["id", "titre", "modele", "quand", "taille"], x)) for x in r]})
 
 
@@ -442,8 +443,8 @@ def projet(pid):
                    ON CONFLICT (compte, id) DO UPDATE SET titre = excluded.titre, modele = excluded.modele, quand = excluded.quand,
                    taille = excluded.taille, contenu = excluded.contenu WHERE projets.quand <= excluded.quand""",
                 (c["id"], pid, request.args.get("titre", "")[:80], request.args.get("modele", "")[:80], quand, len(contenu), contenu))
-    requete("""DELETE FROM projets WHERE compte = ? AND id NOT IN
-               (SELECT id FROM projets WHERE compte = ? ORDER BY quand DESC LIMIT ?)""", (c["id"], c["id"], MAX_PROJETS))
+    requete("""DELETE FROM projets WHERE compte = ? AND id <> ? AND id NOT IN
+               (SELECT id FROM projets WHERE compte = ? AND id <> ? ORDER BY quand DESC LIMIT ?)""", (c["id"], KIT, c["id"], KIT, MAX_PROJETS))
     return jsonify({"ok": True, "garde": bool(n)})
 
 
