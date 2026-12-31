@@ -14,24 +14,24 @@
 <body>
 <div id="affiche">
 
-  <div class="a" style="left:52px;top:40px;width:560px;height:100px;display:flex;align-items:center;gap:18px">{% if p.logo %}<img src="{{ p.logo }}" style="max-height:92px;max-width:140px">{% endif %}<span class="fit un" style="width:380px;height:56px;font:400 44px 'Lilita One'">{{ t.nom }}</span></div>
-  <div class="a" style="right:48px;top:40px;width:330px;text-align:right;color:var(--a);font-weight:700"><div class="fit un" style="height:34px;font-size:23px">{{ t.du }}</div><div style="font:400 46px 'Lilita One';color:#fff">{% for ligne in (t.dates or '').split('/') %}<div class="fit un" style="height:54px">{{ ligne.strip() }}</div>{% endfor %}</div></div>
-  <div class="a fit un" style="left:60px;top:168px;width:120px;height:52px;font-family:'Great Vibes','Poppins';font-size:44px;font-style:italic">{{ t.petit }}</div>
-  <div class="a gr fit" style="left:54px;top:196px;width:580px;height:200px;font-size:190px;color:var(--a)">{{ t.titre_1 }}</div>
-  <div class="a gr fit" style="left:60px;top:398px;width:560px;height:100px;font-size:88px">{{ t.titre_2 }}</div>
-  <div class="a gr fit" style="left:60px;top:498px;width:600px;height:130px;font-size:116px;color:var(--a)">{{ t.titre_3 }}</div>
+  <div data-z="b1" class="a" style="left:52px;top:40px;width:560px;height:100px;display:flex;align-items:center;gap:18px">{% if p.logo %}<img src="{{ p.logo }}" style="max-height:92px;max-width:140px">{% endif %}<span class="fit un" style="width:380px;height:56px;font:400 44px 'Lilita One'">{{ t.nom }}</span></div>
+  <div data-z="b2" class="a" style="right:48px;top:40px;width:330px;text-align:right;color:var(--a);font-weight:700"><div class="fit un" style="height:34px;font-size:23px">{{ t.du }}</div><div style="font:400 46px 'Lilita One';color:#fff">{% for ligne in (t.dates or '').split('/') %}<div class="fit un" style="height:54px">{{ ligne.strip() }}</div>{% endfor %}</div></div>
+  <div data-z="b3" class="a fit un" style="left:60px;top:168px;width:120px;height:52px;font-family:'Great Vibes','Poppins';font-size:44px;font-style:italic">{{ t.petit }}</div>
+  <div data-z="b4" class="a gr fit" style="left:54px;top:196px;width:580px;height:200px;font-size:190px;color:var(--a)">{{ t.titre_1 }}</div>
+  <div data-z="b5" class="a gr fit" style="left:60px;top:398px;width:560px;height:100px;font-size:88px">{{ t.titre_2 }}</div>
+  <div data-z="b6" class="a gr fit" style="left:60px;top:498px;width:600px;height:130px;font-size:116px;color:var(--a)">{{ t.titre_3 }}</div>
   {{ s.perso(p, 'personne', 'right:-20px;top:300px;width:540px;height:912px', apercu, '#FFFFFF') }}
-  <svg class="a" style="left:590px;top:180px;transform:rotate(16deg)" width="120" height="130" viewBox="0 0 120 130"><path d="M60 14c-26 0-34 20-34 42v24L12 100h96L94 80V56c0-22-8-42-34-42z" fill="var(--a)"/><circle cx="60" cy="112" r="14" fill="var(--a)"/><path d="M60 14C40 2 22 4 20 18c-1 10 24 8 40-4zm0 0c20-12 38-10 40 4 1 10-24 8-40-4z" fill="#C62828"/></svg>
-  <div class="a" style="left:52px;top:668px;width:460px;border-radius:30px;background:#FFF7E6;color:#4A1415;padding:22px 30px 24px;box-shadow:0 26px 40px -20px rgba(0,0,0,.55)">
+  <svg data-z="b7" class="a" style="left:590px;top:180px;transform:rotate(16deg)" width="120" height="130" viewBox="0 0 120 130"><path d="M60 14c-26 0-34 20-34 42v24L12 100h96L94 80V56c0-22-8-42-34-42z" fill="var(--a)"/><circle cx="60" cy="112" r="14" fill="var(--a)"/><path d="M60 14C40 2 22 4 20 18c-1 10 24 8 40-4zm0 0c20-12 38-10 40 4 1 10-24 8-40-4z" fill="#C62828"/></svg>
+  <div data-z="b8" class="a" style="left:52px;top:668px;width:460px;border-radius:30px;background:#FFF7E6;color:#4A1415;padding:22px 30px 24px;box-shadow:0 26px 40px -20px rgba(0,0,0,.55)">
     <div class="fit un" style="height:46px;font:400 38px 'Lilita One';color:var(--p)">{{ t.titre_lot }}</div>
     {% for i in liste('lot_', 3) %}{% if t['lot_%d' % i] %}<div class="li">{{ s.ico('coche', 28, c.principale, 3.2) }}<span class="fit un" style="flex:1">{{ t['lot_%d' % i] }}</span></div>{% endif %}{% endfor %}
   </div>
   {{ s.objet(p, 'produit', 'left:40px;top:950px;width:330px;height:220px;filter:drop-shadow(0 20px 16px rgba(0,0,0,.4))', apercu, c.accent) }}
-  <div class="a" style="left:400px;top:930px;width:260px;height:260px;border-radius:50%;background:var(--a);color:var(--p);border:8px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 20px 30px -12px rgba(0,0,0,.45)"><div class="fit un" style="width:210px;height:76px;text-align:center;font:400 62px 'Lilita One'">{{ t.prix }}</div><div class="fit un" style="width:200px;height:40px;text-align:center;font-size:30px;font-weight:800">{{ t.devise_prix }}</div></div>
-  <div class="a" style="left:0;top:1212px;width:1080px;height:96px;background:#FFF7E6;color:var(--p);display:flex;align-items:center;justify-content:center;gap:60px;font:400 40px 'Lilita One'">
+  <div data-z="b9" class="a" style="left:400px;top:930px;width:260px;height:260px;border-radius:50%;background:var(--a);color:var(--p);border:8px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 20px 30px -12px rgba(0,0,0,.45)"><div class="fit un" style="width:210px;height:76px;text-align:center;font:400 62px 'Lilita One'">{{ t.prix }}</div><div class="fit un" style="width:200px;height:40px;text-align:center;font-size:30px;font-weight:800">{{ t.devise_prix }}</div></div>
+  <div data-z="b10" class="a" style="left:0;top:1212px;width:1080px;height:96px;background:#FFF7E6;color:var(--p);display:flex;align-items:center;justify-content:center;gap:60px;font:400 40px 'Lilita One'">
     <div style="display:flex;align-items:center;gap:14px">{{ s.ico('tel', 38) }}<span class="fit un" style="max-width:420px;height:52px">{{ t.telephone }}</span></div>
     {% if t.telephone_2 %}<div style="display:flex;align-items:center;gap:14px">{{ s.ico('tel', 38) }}<span class="fit un" style="max-width:420px;height:52px">{{ t.telephone_2 }}</span></div>{% endif %}
   </div>
-  <div class="a fit un" style="left:60px;top:1312px;width:960px;height:30px;text-align:center;font-size:20px;opacity:.85">{{ t.conditions }}</div>
+  <div data-z="b11" class="a fit un" style="left:60px;top:1312px;width:960px;height:30px;text-align:center;font-size:20px;opacity:.85">{{ t.conditions }}</div>
 </div>
 </body></html>

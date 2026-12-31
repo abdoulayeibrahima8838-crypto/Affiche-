@@ -6,6 +6,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from gen_modeles_marque import ch, ph, ecrire, RACINE  # noqa: E402
 import lot4_gabarits as G  # noqa: E402
+from formats_lot4 import FORMATS  # noqa: E402
 
 MODE, BEAUTE, FETE, ECOLE, CONSEIL = ("Commerce et mode", "Beauté et cosmétiques", "Fêtes et vœux", "Écoles",
                                       "Conseil et marketing digital")
@@ -180,6 +181,7 @@ m("conseil_raisons", "Conseil – les raisons et notes collées", "service", CON
   [("Le titre", ["marque", "titre_1", "titre_2", "titre_3", "intro"], ["personne"]), ("La liste", [*cles(pts), "note_1", "note_2", "note_3"], []), ("Contact", ["reseau", "telephone"], [])])
 
 for f in M:
+    f["formats"] = FORMATS[f["id"]]
     ecrire(f)
     with open(os.path.join(RACINE, f["id"], "gabarit.html"), "w", encoding="utf-8") as h:
         h.write(G.gabarit(f["id"]))

@@ -15,18 +15,18 @@
 <body>
 <div id="affiche">
 
-  <div class="a" style="right:0;top:0;width:356px;height:1190px;background:linear-gradient(180deg,var(--p),color-mix(in srgb,var(--p) 65%,#000))"></div>
+  <div data-z="b1" class="a" style="right:0;top:0;width:356px;height:1190px;background:linear-gradient(180deg,var(--p),color-mix(in srgb,var(--p) 65%,#000))"></div>
   {% for i in range(1, 4) %}{{ s.photo(p, 'photo_%d' % i, 'left:756px;top:%dpx;width:292px;height:350px;border-radius:26px;border:6px solid rgba(255,255,255,.92)' % (32 + (i-1) * 382), apercu) }}{% endfor %}
-  <div class="a nom fit" style="top:70px"><span style="line-height:1">{{ t.nom_1 }}</span></div>
-  <div class="a nom fit acc" style="top:232px"><span style="line-height:1">{{ t.nom_2 }}</span></div>
-  <div class="a" style="left:60px;top:436px;width:10px;height:104px;background:var(--a)"></div>
-  <div class="a fit" style="left:92px;top:438px;width:540px;height:104px;font-size:33px;font-weight:600;line-height:1.5">{{ t.slogan }}</div>
-  <div class="a" style="left:56px;top:584px;width:660px;border-radius:30px;background:#fff;box-shadow:0 26px 44px -22px rgba(80,40,10,.4);padding:0 0 22px">
+  <div data-z="b2" class="a nom fit" style="top:70px"><span style="line-height:1">{{ t.nom_1 }}</span></div>
+  <div data-z="b3" class="a nom fit acc" style="top:232px"><span style="line-height:1">{{ t.nom_2 }}</span></div>
+  <div data-z="b4" class="a" style="left:60px;top:436px;width:10px;height:104px;background:var(--a)"></div>
+  <div data-z="b5" class="a fit" style="left:92px;top:438px;width:540px;height:104px;font-size:33px;font-weight:600;line-height:1.5">{{ t.slogan }}</div>
+  <div data-z="b6" class="a" style="left:56px;top:584px;width:660px;border-radius:30px;background:#fff;box-shadow:0 26px 44px -22px rgba(80,40,10,.4);padding:0 0 22px">
     <div style="display:inline-block;margin:-4px 0 14px 30px;padding:14px 30px;border-radius:0 0 18px 18px;background:var(--p);color:#fff;font-size:25px;font-weight:700;text-transform:uppercase;letter-spacing:.08em"><span class="fit un" style="display:block;width:300px;height:32px">{{ t.titre_offre }}</span></div>
     <div style="padding:0 36px">{% for i in liste('offre_', 4) %}{% if t['offre_%d' % i] %}<div class="li"><i></i><span class="fit un" style="flex:1">{{ t['offre_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
   </div>
   {{ s.objet(p, 'produit', 'left:40px;top:910px;width:680px;height:280px;filter:drop-shadow(0 26px 22px rgba(0,0,0,.3))', apercu, c.principale) }}
-  <div class="a" style="left:0;top:1190px;width:1080px;height:160px;background:#24150C;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 54px">
+  <div data-z="b7" class="a" style="left:0;top:1190px;width:1080px;height:160px;background:#24150C;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 54px">
     <div style="display:flex;align-items:center;gap:18px"><span style="width:70px;height:70px;border-radius:50%;background:var(--a);display:flex;align-items:center;justify-content:center">{{ s.ico('tel', 34, '#fff') }}</span>
       <div style="font-size:30px;font-weight:700"><div class="fit un" style="width:390px;height:40px">{{ t.telephone }}</div>{% if t.telephone_2 %}<div class="fit un" style="width:390px;height:40px">{{ t.telephone_2 }}</div>{% endif %}</div></div>
     {% if t.reseau %}<div style="display:flex;align-items:center;gap:12px;font-size:28px">{{ s.ico('arobase', 34, c.accent) }}<span class="fit un" style="width:340px;height:38px">{{ t.reseau }}</span></div>{% endif %}

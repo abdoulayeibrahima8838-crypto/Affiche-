@@ -65,6 +65,7 @@ app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 Mo par envoi
 
 # comptes, points et packs (voir comptes.py)
 import comptes  # noqa: E402
+import formats  # noqa: E402  (statut et carré recomposés)
 app.register_blueprint(comptes.bp)
 app.before_request(comptes.controler)
 app.after_request(comptes.apres)
@@ -921,7 +922,7 @@ def infos_modele(m):
         "listes": m.get("listes", []),
         "apercu": f"/static/modeles/{m['id']}.png",
         "vignette": f"/static/modeles/v/{m['id']}.webp?v={_date_vignette(m['id'])}",
-        "nouveau": bool(m.get("nouveau")),
+        "nouveau": bool(m.get("nouveau")), "formats": sorted(m.get("formats") or {}),
     }
 
 
@@ -1694,9 +1695,12 @@ def verifier():
 RENDUS = {}
 
 
-def _rendu_affiche(cle, modele, textes, couleurs, fichiers, effets, calques, retouches):
+def _rendu_affiche(cle, modele, textes, couleurs, fichiers, effets, calques, retouches, fmt=None):
     job = RENDUS[cle]
     try:
+        base = modele
+        if fmt:  # même affiche recomposée : statut, carré
+            modele = {**modele, "largeur": formats.TAILLES[fmt][0], "hauteur": formats.TAILLES[fmt][1]}
         photos = {}
         for ph in modele["photos"]:
             if ph["cle"] in fichiers:
@@ -1704,13 +1708,17 @@ def _rendu_affiche(cle, modele, textes, couleurs, fichiers, effets, calques, ret
         journal(f"création : modèle {modele['id']}, {len(photos)} photo(s)")
         nom = f"{uuid.uuid4().hex}.jpg"
         html = html_affiche(modele, textes, marquer_photos(photos, modele) if effets else photos, couleurs)
+        if fmt:
+            html = formats.recomposer(html, modele, fmt)
+            retouches = formats.suivre_ajouts(retouches, base, fmt)
+            effets = formats.etirer_effets(effets, base, fmt)
         html = appliquer_effets(html, effets, modele["largeur"], modele["hauteur"])
         sources = {f"calque_{c['n']}": preparer_photo(fichiers[f"calque_{c['n']}"])
                    for c in calques if f"calque_{c['n']}" in fichiers}
         html = appliquer_calques(html, calques, sources, modele["largeur"], modele["hauteur"])
         html = ajouter_polices(html, modele, polices_utilisees(retouches, calques))
         html = appliquer_retouches(html, retouches)
-        rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom))
+        rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom), echelle=1.5 if fmt == "story" else 2)
         if job.get("mention"):
             ajouter_mention(os.path.join(DOSSIER_SORTIE, nom))
         job.update(etat="fini", url=f"/static/generated/{nom}")
@@ -1772,6 +1780,13 @@ def generer():
             f = request.files.get(k)
             if f and f.filename:
                 fichiers[k] = SimpleNamespace(stream=io.BytesIO(f.read()), filename=f.filename)
+        fmt = request.form.get("format") or None
+        if fmt and not formats.possible(modele, fmt):
+            return jsonify({"ok": False, "error": "Ce modèle n'existe pas dans ce format."}), 400
+        if fmt and comptes.BASE_OK:
+            c, besoin = comptes.compte_courant(), comptes.FORMULE_REQUISE["/decliner"]
+            if not c or comptes.RANG.get(c["formule"], 0) < comptes.RANG[besoin]:
+                return comptes.erreur("formule", f"{comptes.NOMS_FONCTIONS['/decliner']} est inclus à partir du pack {comptes.PACKS[besoin]['nom']}.", 402)
         # facturation : affiche gratuite du mois (modèle simple, avec mention), ou 20 points
         mention, debit = False, None
         if comptes.BASE_OK:
@@ -1796,7 +1811,7 @@ def generer():
             RENDUS.pop(k, None)
         threading.Thread(target=_rendu_affiche, daemon=True, args=(
             cle, modele, textes, couleurs, fichiers, lire_effets(request.form.get("effets", "")), calques,
-            lire_retouches(request.form.get("retouches", "")))).start()
+            lire_retouches(request.form.get("retouches", "")), fmt)).start()
         return jsonify({"ok": True, "travail": cle})
     except Exception as e:
         app.logger.exception("Échec de génération")

@@ -15,18 +15,18 @@
 <body>
 <div id="affiche">
 
-  <div class="a" style="left:560px;top:90px;width:560px;height:560px;border-radius:50%;border:2px solid color-mix(in srgb,var(--a) 55%,transparent)"></div>
-  <svg class="a" style="left:60px;top:44px" width="96" height="52" viewBox="0 0 96 52" fill="var(--a)"><path d="M4 44 0 8l24 18L48 0l24 26L96 8l-4 36z"/><rect x="4" y="46" width="88" height="6" rx="3"/></svg>
-  <div class="a nom fit" style="top:104px">{{ t.nom_1 }}</div>
-  <div class="a nom fit acc" style="top:228px">{{ t.nom_2 }}</div>
-  <div class="a fit un" style="left:62px;top:366px;width:500px;height:66px;font-family:'Caveat';font-size:52px">{{ t.slogan }}</div>
-  <div class="a" style="left:56px;top:470px;height:50px;padding:0 24px;border-radius:8px;background:var(--a);color:var(--p);font-size:23px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center"><span class="fit un" style="max-width:340px">{{ t.titre_liste }}</span></div>
-  <div class="a" style="left:58px;top:540px;width:420px">{% for i in liste('art_', 5) %}{% if t['art_%d' % i] %}<div class="li"><i></i><span class="fit un" style="flex:1">{{ t['art_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
+  <div data-z="b1" class="a" style="left:560px;top:90px;width:560px;height:560px;border-radius:50%;border:2px solid color-mix(in srgb,var(--a) 55%,transparent)"></div>
+  <svg data-z="b2" class="a" style="left:60px;top:44px" width="96" height="52" viewBox="0 0 96 52" fill="var(--a)"><path d="M4 44 0 8l24 18L48 0l24 26L96 8l-4 36z"/><rect x="4" y="46" width="88" height="6" rx="3"/></svg>
+  <div data-z="b3" class="a nom fit" style="top:104px">{{ t.nom_1 }}</div>
+  <div data-z="b4" class="a nom fit acc" style="top:228px">{{ t.nom_2 }}</div>
+  <div data-z="b5" class="a fit un" style="left:62px;top:366px;width:500px;height:66px;font-family:'Caveat';font-size:52px">{{ t.slogan }}</div>
+  <div data-z="b6" class="a" style="left:56px;top:470px;height:50px;padding:0 24px;border-radius:8px;background:var(--a);color:var(--p);font-size:23px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center"><span class="fit un" style="max-width:340px">{{ t.titre_liste }}</span></div>
+  <div data-z="b7" class="a" style="left:58px;top:540px;width:420px">{% for i in liste('art_', 5) %}{% if t['art_%d' % i] %}<div class="li"><i></i><span class="fit un" style="flex:1">{{ t['art_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
   {{ s.objet(p, 'vedette', 'left:470px;top:130px;width:590px;height:640px;filter:drop-shadow(0 34px 30px rgba(0,0,0,.55))', apercu, c.accent) }}
-  <div class="a" style="left:30px;top:800px;width:1020px;height:420px;border-radius:30px;background:var(--a)"></div>
+  <div data-z="b8" class="a" style="left:30px;top:800px;width:1020px;height:420px;border-radius:30px;background:var(--a)"></div>
   {{ s.photo(p, 'grande', 'left:52px;top:822px;width:376px;height:376px;border-radius:18px', apercu) }}
   {% for i in range(1, 7) %}{{ s.photo(p, 'photo_%d' % i, 'left:%dpx;top:%dpx;width:185px;height:180px;border-radius:18px' % (446 + ((i-1) % 3) * 197, 822 + ((i-1) // 3) * 196), apercu) }}{% endfor %}
-  <div class="a" style="left:40px;top:1256px;width:1000px;height:56px;display:flex;align-items:center;justify-content:space-between;font-size:25px;font-weight:600">
+  <div data-z="b9" class="a" style="left:40px;top:1256px;width:1000px;height:56px;display:flex;align-items:center;justify-content:space-between;font-size:25px;font-weight:600">
     <div style="display:flex;align-items:center;gap:10px">{% if t.adresse %}{{ s.ico('lieu', 30, c.accent) }}<span class="fit un" style="max-width:300px;height:34px">{{ t.adresse }}</span>{% endif %}</div>
     <div style="display:flex;align-items:center;gap:10px">{{ s.ico('tel', 30, c.accent) }}<span class="fit un" style="max-width:300px;height:34px">{{ t.telephone }}</span></div>
     <div style="display:flex;align-items:center;gap:10px">{% if t.reseau %}{{ s.ico('arobase', 30, c.accent) }}<span class="fit un" style="max-width:260px;height:34px">{{ t.reseau }}</span>{% endif %}</div>

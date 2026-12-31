@@ -15,19 +15,19 @@
 <body>
 <div id="affiche">
 
-  <div class="a" style="left:90px;top:520px;width:900px;height:900px;border-radius:50%;background:color-mix(in srgb,var(--a) 28%,#FFF8F2)"></div>
-  <div class="a" style="left:-140px;top:-140px;width:340px;height:340px;border-radius:50%;border:44px solid color-mix(in srgb,var(--p) 16%,transparent)"></div>
-  <div class="a" style="left:140px;top:36px;width:800px;height:100px;display:flex;align-items:center;justify-content:center">{% if p.logo %}<img src="{{ p.logo }}" style="max-height:100px;max-width:420px">{% endif %}</div>
-  <div class="a fit un" style="left:60px;top:140px;width:960px;height:126px;text-align:center;font:900 96px 'Montserrat';color:var(--p)">{{ t.nom }}</div>
-  <div class="a fit un" style="left:140px;top:270px;width:800px;height:46px;text-align:center;font-size:31px;font-weight:600">{{ t.devise }}</div>
-  <div class="a" style="left:220px;top:342px;width:640px;border-radius:34px;background:#fff;box-shadow:0 24px 40px -22px rgba(90,10,50,.45);padding:22px 34px 24px">
+  <div data-z="b1" class="a" style="left:90px;top:520px;width:900px;height:900px;border-radius:50%;background:color-mix(in srgb,var(--a) 28%,#FFF8F2)"></div>
+  <div data-z="b2" class="a" style="left:-140px;top:-140px;width:340px;height:340px;border-radius:50%;border:44px solid color-mix(in srgb,var(--p) 16%,transparent)"></div>
+  <div data-z="b3" class="a" style="left:140px;top:36px;width:800px;height:100px;display:flex;align-items:center;justify-content:center">{% if p.logo %}<img src="{{ p.logo }}" style="max-height:100px;max-width:420px">{% endif %}</div>
+  <div data-z="b4" class="a fit un" style="left:60px;top:140px;width:960px;height:126px;text-align:center;font:900 96px 'Montserrat';color:var(--p)">{{ t.nom }}</div>
+  <div data-z="b5" class="a fit un" style="left:140px;top:270px;width:800px;height:46px;text-align:center;font-size:31px;font-weight:600">{{ t.devise }}</div>
+  <div data-z="b6" class="a" style="left:220px;top:342px;width:640px;border-radius:34px;background:#fff;box-shadow:0 24px 40px -22px rgba(90,10,50,.45);padding:22px 34px 24px">
     <div style="text-align:center;font-size:25px;font-weight:700;color:var(--p);text-transform:uppercase;letter-spacing:.14em;margin-bottom:8px"><span class="fit un" style="display:inline-block;max-width:560px">{{ t.titre_liste }}</span></div>
     <div style="display:flex;flex-wrap:wrap">{% for i in liste('art_', 5) %}{% if t['art_%d' % i] %}<div class="li"><i>{{ s.ico('coche', 22, 'currentColor', 3.4) }}</i><span class="fit un" style="flex:1">{{ t['art_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
   </div>
   {{ s.perso(p, 'scene', 'left:190px;top:620px;width:700px;height:590px', apercu, c.principale) }}
-  {% if t.macaron %}<div class="a" style="right:44px;top:640px;width:230px;height:230px;border-radius:50%;background:var(--a);border:10px solid #fff;box-shadow:0 20px 30px -14px rgba(0,0,0,.35);transform:rotate(9deg);display:flex;align-items:center;justify-content:center;text-align:center;font:900 38px 'Montserrat';color:#3A0F24"><span class="fit" style="width:180px;max-height:150px;line-height:1.15">{{ t.macaron }}</span></div>{% endif %}
-  {% if t.phrase %}<div class="a fit" style="left:50px;top:720px;width:230px;height:200px;font:italic 400 40px 'Playfair Display';color:var(--p);line-height:1.3;transform:rotate(-5deg)">{{ t.phrase }}</div>{% endif %}
-  <div class="a" style="left:60px;top:1210px;width:960px;height:100px;border-radius:50px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;gap:50px;font-weight:700">
+  {% if t.macaron %}<div data-z="b7" class="a" style="right:44px;top:640px;width:230px;height:230px;border-radius:50%;background:var(--a);border:10px solid #fff;box-shadow:0 20px 30px -14px rgba(0,0,0,.35);transform:rotate(9deg);display:flex;align-items:center;justify-content:center;text-align:center;font:900 38px 'Montserrat';color:#3A0F24"><span class="fit" style="width:180px;max-height:150px;line-height:1.15">{{ t.macaron }}</span></div>{% endif %}
+  {% if t.phrase %}<div data-z="b8" class="a fit" style="left:50px;top:720px;width:230px;height:200px;font:italic 400 40px 'Playfair Display';color:var(--p);line-height:1.3;transform:rotate(-5deg)">{{ t.phrase }}</div>{% endif %}
+  <div data-z="b9" class="a" style="left:60px;top:1210px;width:960px;height:100px;border-radius:50px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;gap:50px;font-weight:700">
     <div style="display:flex;align-items:center;gap:14px;font-size:34px">{{ s.ico('tel', 36, '#fff') }}<span class="fit un" style="max-width:380px;height:46px">{{ t.telephone }}</span></div>
     {% if t.reseau %}<div style="display:flex;align-items:center;gap:12px;font-size:28px;font-weight:600">{{ s.ico('arobase', 34, '#fff') }}<span class="fit un" style="max-width:340px;height:38px">{{ t.reseau }}</span></div>{% endif %}
   </div>

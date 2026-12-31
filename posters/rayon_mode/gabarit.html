@@ -14,22 +14,22 @@
 <div id="affiche">
 
   {{ s.perso(p, 'tenues', 'left:390px;top:300px;width:670px;height:900px', apercu, c.principale) }}
-  <div class="a" style="left:56px;top:44px;width:520px">
+  <div data-z="b1" class="a" style="left:56px;top:44px;width:520px">
     <div style="display:flex;gap:6px;color:var(--p);font-size:30px">★ ★ ★</div>
     <div class="fit un" style="width:520px;height:118px;font:900 92px 'Playfair Display';color:var(--p)">{{ t.nom }}</div>
     <div class="fit un" style="width:480px;height:84px;font-family:'Great Vibes';font-size:66px;margin:-14px 0 0 90px">{{ t.mot }}</div>
   </div>
-  {% if t.tagline %}<div class="a" style="right:0;top:64px;width:360px;height:88px;background:var(--a);color:#fff;border-radius:44px 0 0 44px;display:flex;align-items:center;justify-content:center;padding:0 26px;font-size:21px;font-weight:600;text-align:center"><span class="fit" style="width:300px;max-height:64px">{{ t.tagline }}</span></div>{% endif %}
-  <div class="a" style="left:56px;top:390px;width:330px;border-radius:26px;background:linear-gradient(165deg,var(--p),var(--a));color:#fff;box-shadow:0 28px 40px -20px rgba(110,0,60,.55);padding-bottom:12px">
+  {% if t.tagline %}<div data-z="b2" class="a" style="right:0;top:64px;width:360px;height:88px;background:var(--a);color:#fff;border-radius:44px 0 0 44px;display:flex;align-items:center;justify-content:center;padding:0 26px;font-size:21px;font-weight:600;text-align:center"><span class="fit" style="width:300px;max-height:64px">{{ t.tagline }}</span></div>{% endif %}
+  <div data-z="b3" class="a" style="left:56px;top:390px;width:330px;border-radius:26px;background:linear-gradient(165deg,var(--p),var(--a));color:#fff;box-shadow:0 28px 40px -20px rgba(110,0,60,.55);padding-bottom:12px">
     <div style="margin:-30px 22px 14px;height:66px;border-radius:14px;background:#fff;color:var(--p);display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:700;box-shadow:0 12px 20px -10px rgba(0,0,0,.3)"><span class="fit un" style="max-width:260px">{{ t.titre_liste }}</span></div>
     {% for i in liste('art_', 3) %}{% if t['art_%d' % i] %}<div class="li"><span class="fit un" style="max-width:290px">{{ t['art_%d' % i] }}</span></div>{% endif %}{% endfor %}
   </div>
-  <div class="a" style="left:0;top:1030px;width:1080px;height:320px;background:var(--p);clip-path:polygon(0 0,100% 46%,100% 100%,0 100%)"></div>
-  <div class="a" style="left:0;top:1060px;width:1080px;height:290px;background:var(--a);clip-path:polygon(0 14%,100% 56%,100% 100%,0 100%)"></div>
-  <div class="a" style="left:56px;top:1176px;width:540px;color:#fff;font-weight:700">
+  <div data-z="b4" class="a" style="left:0;top:1030px;width:1080px;height:320px;background:var(--p);clip-path:polygon(0 0,100% 46%,100% 100%,0 100%)"></div>
+  <div data-z="b5" class="a" style="left:0;top:1060px;width:1080px;height:290px;background:var(--a);clip-path:polygon(0 14%,100% 56%,100% 100%,0 100%)"></div>
+  <div data-z="b6" class="a" style="left:56px;top:1176px;width:540px;color:#fff;font-weight:700">
     <div style="display:flex;align-items:center;gap:14px;font-size:38px">{{ s.ico('tel', 38, '#fff') }}<span class="fit un" style="width:450px;height:50px">{{ t.telephone }}</span></div>
     {% if t.reseau %}<div style="display:flex;align-items:center;gap:14px;font-size:27px;font-weight:500;margin-top:14px">{{ s.ico('arobase', 32, '#fff') }}<span class="fit un" style="width:450px;height:36px">{{ t.reseau }}</span></div>{% endif %}
   </div>
-  {% if t.bouton %}<div class="a" style="right:56px;top:1206px;width:310px;height:92px;border-radius:46px;background:#fff;color:var(--p);display:flex;align-items:center;justify-content:center;gap:12px;font-size:30px;font-weight:700"><span class="fit un" style="max-width:220px">{{ t.bouton }}</span>{{ s.ico('envoi', 30) }}</div>{% endif %}
+  {% if t.bouton %}<div data-z="b7" class="a" style="right:56px;top:1206px;width:310px;height:92px;border-radius:46px;background:#fff;color:var(--p);display:flex;align-items:center;justify-content:center;gap:12px;font-size:30px;font-weight:700"><span class="fit un" style="max-width:220px">{{ t.bouton }}</span>{{ s.ico('envoi', 30) }}</div>{% endif %}
 </div>
 </body></html>

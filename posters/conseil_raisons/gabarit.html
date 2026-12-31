@@ -16,18 +16,18 @@
 </style></head>
 <body>
 <div id="affiche">
-<div class="a" style="left:56px;top:40px;width:600px;height:60px;display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:12px;background:var(--a);flex:none;display:flex;align-items:center;justify-content:center">{{ s.ico('courbe', 28, '#fff', 2.6) }}</span><span class="fit un" style="width:520px;height:38px;font-size:28px;font-weight:700">{{ t.marque }}</span></div>
-  <div class="a fit un" style="left:58px;top:134px;width:964px;height:86px;font:900 66px 'Playfair Display'">{{ t.titre_1 }}</div>
-  <div class="a fit un" style="left:58px;top:222px;width:964px;height:150px;font:italic 900 126px 'Playfair Display';color:var(--a);text-transform:uppercase">{{ t.titre_2 }}</div>
-  <div class="a fit un" style="left:58px;top:374px;width:964px;height:82px;font:900 62px 'Playfair Display'">{{ t.titre_3 }}</div>
+<div data-z="b1" class="a" style="left:56px;top:40px;width:600px;height:60px;display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:12px;background:var(--a);flex:none;display:flex;align-items:center;justify-content:center">{{ s.ico('courbe', 28, '#fff', 2.6) }}</span><span class="fit un" style="width:520px;height:38px;font-size:28px;font-weight:700">{{ t.marque }}</span></div>
+  <div data-z="b2" class="a fit un" style="left:58px;top:134px;width:964px;height:86px;font:900 66px 'Playfair Display'">{{ t.titre_1 }}</div>
+  <div data-z="b3" class="a fit un" style="left:58px;top:222px;width:964px;height:150px;font:italic 900 126px 'Playfair Display';color:var(--a);text-transform:uppercase">{{ t.titre_2 }}</div>
+  <div data-z="b4" class="a fit un" style="left:58px;top:374px;width:964px;height:82px;font:900 62px 'Playfair Display'">{{ t.titre_3 }}</div>
   {{ s.perso(p, 'personne', 'right:-30px;top:520px;width:470px;height:730px;-webkit-mask-image:linear-gradient(#000 82%,transparent)', apercu, '#FFFFFF') }}
-  <div class="a fit intro" style="left:60px;top:500px;width:540px;height:84px;font-size:28px">{{ k.colorer(t.intro, 'mv') }}</div>
-  <div class="a" style="left:56px;top:600px;width:600px;border-radius:30px;border:3px solid rgba(255,255,255,.55);background:rgba(30,0,0,.28);padding:8px 26px">{% for i in liste('point_', 5) %}{% if t['point_%d' % i] %}<div class="li"><i>{{ s.ico('envoi', 24, 'currentColor', 2.6) }}</i><span class="fit un" style="flex:1">{{ t['point_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
-  {% if t.note_1 %}<div class="a note" style="left:800px;top:396px;transform:rotate(7deg)"><span class="fit un" style="max-width:200px">{{ t.note_1 }}</span></div>{% endif %}
-  {% if t.note_2 %}<div class="a note" style="left:680px;top:1010px;transform:rotate(-8deg)"><span class="fit un" style="max-width:200px">{{ t.note_2 }}</span></div>{% endif %}
-  {% if t.note_3 %}<div class="a note" style="left:820px;top:1130px;transform:rotate(5deg)"><span class="fit un" style="max-width:200px">{{ t.note_3 }}</span></div>{% endif %}
+  <div data-z="b5" class="a fit intro" style="left:60px;top:500px;width:540px;height:84px;font-size:28px">{{ k.colorer(t.intro, 'mv') }}</div>
+  <div data-z="b6" class="a" style="left:56px;top:600px;width:600px;border-radius:30px;border:3px solid rgba(255,255,255,.55);background:rgba(30,0,0,.28);padding:8px 26px">{% for i in liste('point_', 5) %}{% if t['point_%d' % i] %}<div class="li"><i>{{ s.ico('envoi', 24, 'currentColor', 2.6) }}</i><span class="fit un" style="flex:1">{{ t['point_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
+  {% if t.note_1 %}<div data-z="b7" class="a note" style="left:800px;top:396px;transform:rotate(7deg)"><span class="fit un" style="max-width:200px">{{ t.note_1 }}</span></div>{% endif %}
+  {% if t.note_2 %}<div data-z="b8" class="a note" style="left:680px;top:1010px;transform:rotate(-8deg)"><span class="fit un" style="max-width:200px">{{ t.note_2 }}</span></div>{% endif %}
+  {% if t.note_3 %}<div data-z="b9" class="a note" style="left:820px;top:1130px;transform:rotate(5deg)"><span class="fit un" style="max-width:200px">{{ t.note_3 }}</span></div>{% endif %}
 
-  <div class="a" style="left:40px;top:1256px;width:1000px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:25px;font-weight:600">
+  <div data-z="b10" class="a" style="left:40px;top:1256px;width:1000px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:25px;font-weight:600">
     <div style="display:flex;align-items:center;gap:20px">{{ s.ico('coeur', 30) }}{{ s.ico('bulle', 30) }}{{ s.ico('envoi', 30) }}<span class="fit un" style="max-width:300px;height:34px;margin-left:8px">{{ t.reseau }}</span></div>
     <div style="display:flex;align-items:center;gap:12px">{{ s.ico('tel', 30) }}<span class="fit un" style="max-width:300px;height:34px">{{ t.telephone }}</span>{{ s.ico('signet', 30) }}</div>
   </div>

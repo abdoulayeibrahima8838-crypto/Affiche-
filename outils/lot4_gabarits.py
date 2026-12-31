@@ -1,4 +1,5 @@
 """Gabarits HTML du lot 4 (voir gen_modeles_lot4.py)."""
+import re
 
 TETE = """<!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
@@ -283,5 +284,17 @@ G["conseil_raisons"] = page("""
 """ + PIED_CONSEIL)
 
 
+def reperes(html):
+    """Nomme chaque bloc posé directement sur l'affiche (data-z="b1", "b2"…) : les autres formats les replacent."""
+    tete, corps = html.split('<div id="affiche">\n', 1)
+    n, lignes = 0, []
+    for ligne in corps.split("\n"):
+        if re.match(r" {0,2}(\{% if [^%]*%\})?<(div|svg) class=\"a[ \"]", ligne):
+            n += 1
+            ligne = re.sub(r"<(div|svg) class=\"a", lambda m: f'<{m.group(1)} data-z="b{n}" class="a', ligne, count=1)
+        lignes.append(ligne)
+    return tete + '<div id="affiche">\n' + "\n".join(lignes)
+
+
 def gabarit(nom):
-    return G[nom]
+    return reperes(G[nom])

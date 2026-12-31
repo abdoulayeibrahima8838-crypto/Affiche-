@@ -1990,16 +1990,7 @@ async function creer() {
   let k = 0; const anim = setInterval(() => { if (k < lignes.length - 1) lignes[k++].classList.add('ok'); }, 1500);
   const debut = Date.now();
   try {
-    const fd = new FormData(); fd.append('modele', S.m.id);
-    if (typeof idAffiche === 'function') { fd.append('affiche_id', idAffiche()); fd.append('payer', S.payer ? '1' : '0'); }
-    S.m.champs.forEach(ch => fd.append(ch.cle, S.textes[ch.cle] || ''));
-    // lignes ajoutées aux listes
-    listesDe().forEach(li => { for (let i = li.base + 1; i <= nbLignes(li); i++) li.suffixes.forEach(sf => { const k = li.prefixe + i + sf; fd.append(k, S.textes[k] || ''); }); });
-    fd.append('couleur_principale', S.couleurs.principale); fd.append('couleur_accent', S.couleurs.accent);
-    if (S.effets) fd.append('effets', JSON.stringify(S.effets));
-    if (S.retouches && Object.keys(S.retouches).length) fd.append('retouches', JSON.stringify(S.retouches));
-    if (calquesActifs().length) fd.append('calques', JSON.stringify(calquesActifs()));
-    for (const [cle, f] of Object.entries(S.photos)) { const l = await allegerPourEnvoi(f); fd.append(cle, l, cle + extensionDe(l)); }
+    const fd = await formulaireAffiche();
     // envoi (avec avancement), puis suivi de la création en arrière-plan : aucune limite de temps côté serveur
     const ligneEnvoi = el('p', { class: 'sous', style: 'margin-top:6px', id: 'envoi-progression' }, 'Envoi de vos photos…');
     const titreAttente = c.querySelector('.attente h1'); if (titreAttente) titreAttente.parentNode.append(ligneEnvoi);
@@ -2033,6 +2024,21 @@ async function creer() {
   }
 }
 
+/* tout ce que le client a saisi, prêt à envoyer à /generate */
+async function formulaireAffiche() {
+  const fd = new FormData(); fd.append('modele', S.m.id);
+  if (typeof idAffiche === 'function') { fd.append('affiche_id', idAffiche()); fd.append('payer', S.payer ? '1' : '0'); }
+  S.m.champs.forEach(ch => fd.append(ch.cle, S.textes[ch.cle] || ''));
+  // lignes ajoutées aux listes
+  listesDe().forEach(li => { for (let i = li.base + 1; i <= nbLignes(li); i++) li.suffixes.forEach(sf => { const k = li.prefixe + i + sf; fd.append(k, S.textes[k] || ''); }); });
+  fd.append('couleur_principale', S.couleurs.principale); fd.append('couleur_accent', S.couleurs.accent);
+  if (S.effets) fd.append('effets', JSON.stringify(S.effets));
+  if (S.retouches && Object.keys(S.retouches).length) fd.append('retouches', JSON.stringify(S.retouches));
+  if (calquesActifs().length) fd.append('calques', JSON.stringify(calquesActifs()));
+  for (const [cle, f] of Object.entries(S.photos)) { const l = await allegerPourEnvoi(f); fd.append(cle, l, cle + extensionDe(l)); }
+  return fd;
+}
+
 /* ---------- 5. résultat ---------- */
 async function partager() {
   try {
@@ -2055,9 +2061,35 @@ async function telechargerDepuis(route, champs, nom, attente) {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) { toast(e.message || 'Opération impossible. Recréez l\'affiche puis réessayez.'); }
 }
-function decliner(f) {
+let formatEnCours = false;
+async function decliner(f) {
   const noms = { carre: 'carré', story: 'statut WhatsApp', paysage: 'bannière' };
-  telechargerDepuis('/decliner', { format: f }, `affiche-${f}.jpg`, `Préparation du format ${noms[f]}…`);
+  const nom = `affiche-${f}.jpg`;
+  // modèles sans mise en page propre à ce format : l'affiche est posée sur un fond
+  if (!S.m || !(S.m.formats || []).includes(f)) return telechargerDepuis('/decliner', { format: f }, nom, `Préparation du format ${noms[f]}…`);
+  if (formatEnCours) return toast('Un format est déjà en préparation…');
+  formatEnCours = true;
+  toast(`Mise en page du format ${noms[f]}…`);
+  try {
+    const fd = await formulaireAffiche(); fd.append('format', f);
+    const r = await fetch('/generate', { method: 'POST', body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.error || 'Opération impossible.');
+    let url = '';
+    for (let essai = 0; essai < 90 && !url; essai++) {
+      await new Promise(ok => setTimeout(ok, 1500));
+      let k;
+      try { k = await (await fetch('/rendu/' + j.travail)).json(); } catch (e) { continue; }
+      if (k.etat === 'fini') url = k.url;
+      if (k.etat === 'erreur') throw new Error(k.erreur);
+    }
+    if (!url) throw new Error('La création prend trop de temps. Réessayez dans un moment.');
+    const u = URL.createObjectURL(await (await fetch(url)).blob());
+    const a = el('a', { href: u, download: nom }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    toast(`Format ${noms[f]} téléchargé.`);
+  } catch (e) { toast(e.message || 'Opération impossible. Réessayez.'); }
+  finally { formatEnCours = false; }
 }
 let VIDEO = null;
 async function animer(st) {
