@@ -13,6 +13,7 @@ const ESSENTIELS = [
   '/', '/static/manifest.webmanifest', '/static/elements.json',
   '/static/js/rapide.js?v=' + VERSION, '/static/js/videos.js?v=' + VERSION, '/static/js/projets.js?v=' + VERSION,
   '/static/js/montage/montage.css?v=' + VERSION,
+  '/static/js/agent/agent.css?v=' + VERSION, '/static/js/agent/agent.js?v=' + VERSION,
   '/static/js/vendor/mp4-muxer.js?v=' + VERSION, '/static/js/vendor/fflate.min.js?v=' + VERSION,
   ...SCRIPTS.map(n => `/static/js/montage/${n}.js?v=${VERSION}`),
 ];

@@ -123,7 +123,7 @@ def test_toutes_les_routes_qui_appellent_l_ia_sont_dans_le_bareme():
     """Une nouvelle route IA oubliée dans COUTS_IA fait échouer cet essai."""
     import inspect
     motif = re.compile(r"appeler_claude\(|generer_image\(|generativelanguage|verifier_textes\(|extraire_infos\(|adapter_textes\(|analyser_inspiration\(|"
-                       r"consigne_ia\(|_travail_creation|renforce\.(transcrire|debruiter|stabiliser)|messages\.create")
+                       r"consigne_ia\(|agent_ia_|_preparer\(|_travail_creation|renforce\.(transcrire|debruiter|stabiliser)|messages\.create")
     trouvees = {r.rule for r in A.app.url_map.iter_rules() if r.endpoint != "static" and not r.rule.startswith("/mcp")
                 and motif.search(inspect.getsource(A.app.view_functions[r.endpoint]))}
     assert trouvees - {"/sante"} == set(C.COUTS_IA)
@@ -644,3 +644,140 @@ def test_video_en_erreur_ne_bloque_pas_les_affiches(tmp_path):
     png = tmp_path / "b.png"
     A.rendre_png('<div id="affiche" style="width:100px;height:100px"></div>', 100, 100, str(png))
     assert png.exists()
+
+
+# ---------------------------------------------------------------- agent contenu (agent.py)
+import agent as AGT  # noqa: E402
+
+REGLES = {"nom": "Al Baraka", "activite": "Vente de pagnes et couture", "offres": "Pagne wax 12 000 F\nCouture dès 5 000 F", "contact": "+227 90 00 00 00",
+          "semaine": ["texte", "affiche", "video", "texte", "affiche", "video", "texte"], "mots_interdits": "soldes, Pas cher"}
+
+
+def _faux_agent(monkeypatch, whatsapp="Wax à 12 000 F, au 90 00 00 00", facebook="Couture dès 5 000 F"):
+    recus = []
+
+    def faux(consignes, contenu, outil, **k):
+        recus.append((outil["name"], consignes, contenu))
+        n = outil["name"]
+        if n == "programme":
+            return {"contenus": [{"creneau": x["creneau"], "sujet": f"Sujet {x['type']}", "message": "Pagne à 12 000 F, -40 % samedi", "raison": "r", "modele": "promo", "video": "lancement_produit"}
+                                 for x in json.loads(contenu)["creneaux"]] + [{"creneau": 99, "sujet": "hors", "message": "", "raison": ""}, "illisible"]}
+        if n == "publication":
+            return {"whatsapp": whatsapp, "facebook": facebook, "a_completer": ["Adresse"]}
+        if n == "adaptation":
+            return {"compris": "c", "valeurs": {c["cle"]: ("-70 %" if i == 0 else "Pagne wax") for i, c in enumerate(A.MODELES["promo"]["champs"])}, "a_completer": [], "photos": []}
+        return {"textes": {"titre_1": "Un pagne *très* beau et long à couper", "titre_2": "WAX", "point_1": "Livré en 48 h", "telephone": "+227 90 00 00 00", "prix": "9 999 F"}}
+    monkeypatch.setattr(A, "appeler_claude", faux)
+    return recus
+
+
+@pytest.fixture
+def agent_ouvert(monkeypatch):
+    monkeypatch.setattr(AGT, "ACTIF", True)
+
+
+def _semaine_prochaine():
+    import datetime
+    return (AGT.aujourdhui() + datetime.timedelta(days=7)).isoformat()
+
+
+def test_agent_ferme_par_defaut(cli):
+    uid, h = compte(cli)
+    assert cli.get("/agent", headers=h).status_code == 404 and cli.get("/capacites").get_json()["agent"] is False
+
+
+def test_agent_demande_un_compte_et_des_regles(cli, agent_ouvert, monkeypatch):
+    recus = _faux_agent(monkeypatch)
+    assert cli.get("/agent").status_code == 401 and cli.put("/agent/regles", json=REGLES).status_code == 401
+    uid, h = compte(cli, points=50)
+    assert cli.post("/agent/programme", json={}, headers=h).get_json()["code"] == "regles" and solde(uid) == 50
+    for faux in ({}, {**REGLES, "nom": ""}, {**REGLES, "activite": "x"}, {**REGLES, "semaine": []}, {**REGLES, "semaine": ["autre"]}):
+        assert cli.put("/agent/regles", json=faux, headers=h).status_code == 400
+    r = cli.put("/agent/regles", json={**REGLES, "ton": "méchant", "heure": "99:99", "offres": "x" * 9000, "retenues": ["a" * 500] * 40, "admin": True}, headers=h).get_json()["regles"]
+    assert r["ton"] == "chaleureux" and r["heure"] == "10:00" and len(r["offres"]) == 1500 and len(r["retenues"]) == 12 and "admin" not in r
+    assert recus == []
+
+
+def test_agent_parcours_et_points(cli, agent_ouvert, monkeypatch):
+    _faux_agent(monkeypatch, facebook="Couture dès 5 000 F, 15 ans d'expérience, pas cher")
+    uid, h = compte(cli, points=60)
+    cli.put("/agent/regles", json=REGLES, headers=h)
+    r = cli.post("/agent/programme", json={"semaine": _semaine_prochaine()}, headers=h).get_json()
+    assert [c["type"] for c in sorted(r["contenus"], key=lambda c: c["jour"])] == REGLES["semaine"] and solde(uid) == 58
+    assert all("40" not in c["message"] and "12 000" in c["message"] for c in r["contenus"])  # remise inventée retirée, prix du client gardé
+    par = {c["type"]: c for c in r["contenus"]}
+    # texte : chiffre inventé retiré, validation refusée tant qu'il manque quelque chose
+    c = cli.post("/agent/texte", json={"id": par["texte"]["id"]}, headers=h).get_json()["contenu"]
+    assert solde(uid) == 57 and AGT.TROU in c["facebook"] and c["whatsapp"] == "Wax à 12 000 F, au 90 00 00 00" and c["statut"] == "pret"
+    assert any("Pas cher" in a for a in c["alertes"])
+    u = "/agent/contenu/" + c["id"]
+    assert cli.patch(u, json={"statut": "valide"}, headers=h).status_code == 409
+    assert cli.patch(u, json={"facebook": "Couture dès 5 000 F", "statut": "valide"}, headers=h).get_json()["contenu"]["statut"] == "valide"
+    # déjà prêt, mauvais type : ni appel, ni débit
+    assert cli.post("/agent/texte", json={"id": c["id"]}, headers=h).status_code == 409
+    assert cli.post("/agent/texte", json={"id": par["video"]["id"]}, headers=h).status_code == 409 and solde(uid) == 57
+    a = cli.post("/agent/affiche", json={"id": par["affiche"]["id"]}, headers=h).get_json()["contenu"]
+    premier = A.MODELES["promo"]["champs"][0]
+    assert premier["cle"] not in a["affiche"]["valeurs"] and premier["label"] in a["a_completer"] and solde(uid) == 54
+    v = cli.post("/agent/video", json={"id": par["video"]["id"]}, headers=h).get_json()["contenu"]["video_textes"]
+    assert v["titre_1"] == "Un pagne très" and v["point_1"] == "" and v["prix"] == "" and v["telephone"] and solde(uid) == 51
+    # nouveau programme : ce qui est préparé reste
+    r = cli.post("/agent/programme", json={"semaine": _semaine_prochaine()}, headers=h).get_json()["contenus"]
+    assert {c["id"], a["id"]} <= {x["id"] for x in r} and len({x["jour"] for x in r}) == len(r) == 7
+
+
+def test_agent_correction_retenue(cli, agent_ouvert, monkeypatch):
+    recus = _faux_agent(monkeypatch)
+    uid, h = compte(cli, points=20)
+    cli.put("/agent/regles", json=REGLES, headers=h)
+    c = cli.post("/agent/suite", json={"modele": "promo", "textes": {"titre": "Promo -25 %", "prix": "9 000 F"}}, headers=h).get_json()["contenu"]
+    assert solde(uid) == 17 and c["type"] == "video" and c["statut"] == "pret"
+    r = cli.post("/agent/corriger", json={"id": c["id"], "demande": "toujours vouvoyer", "retenir": True}, headers=h).get_json()
+    assert r["regles"]["retenues"] == ["toujours vouvoyer"] and solde(uid) == 16
+    cli.post("/agent/programme", json={"semaine": _semaine_prochaine()}, headers=h)
+    assert "toujours vouvoyer" in recus[-1][2]
+
+
+def test_agent_echec_sans_debit(cli, agent_ouvert, monkeypatch):
+    uid, h = compte(cli, points=20)
+    cli.put("/agent/regles", json=REGLES, headers=h)
+    monkeypatch.setattr(A, "appeler_claude", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("secret interne")))
+    r = cli.post("/agent/programme", json={"semaine": _semaine_prochaine()}, headers=h)
+    assert r.status_code == 500 and "secret" not in r.get_data(as_text=True) and solde(uid) == 20
+    _faux_agent(monkeypatch)
+    pauvre, h2 = compte(cli, points=1)
+    cli.put("/agent/regles", json=REGLES, headers=h2)
+    assert cli.post("/agent/programme", json={}, headers=h2).status_code == 402
+    assert not AGT._en_cours
+
+
+def test_agent_contenus_cloisonnes_et_effaces(cli, agent_ouvert, monkeypatch):
+    _faux_agent(monkeypatch)
+    uid, h = compte(cli, points=30)
+    autre, h2 = compte(cli, points=30)
+    for x in (h, h2):
+        cli.put("/agent/regles", json=REGLES, headers=x)
+    cid = cli.post("/agent/programme", json={"semaine": _semaine_prochaine()}, headers=h).get_json()["contenus"][0]["id"]
+    for r in (cli.patch("/agent/contenu/" + cid, json={"sujet": "volé"}, headers=h2), cli.delete("/agent/contenu/" + cid, headers=h2), cli.post("/agent/texte", json={"id": cid}, headers=h2),
+              cli.post("/agent/corriger", json={"id": cid, "demande": "changer"}, headers=h2)):
+        assert r.status_code == 404
+    AGT.garder_contenu(autre, {"id": cid, "jour": "2027-01-01", "type": "texte", "statut": "pret", "sujet": "écrasé"})
+    assert AGT.contenu_de(uid, cid)["sujet"].startswith("Sujet") and AGT.contenu_de(autre, cid) is None and cli.get("/agent", headers=h2).get_json()["contenus"] == []
+    assert cli.post("/compte/supprimer", json={"pin": "1234"}, headers=h).get_json()["ok"]
+    assert C.requete("SELECT COUNT(*) FROM agent_contenus WHERE compte = ?", (uid,), un=True)[0] == 0 and AGT.regles_de(uid) is None and AGT.regles_de(autre)
+
+
+def test_agent_une_preparation_a_la_fois():
+    with AGT._Seul("x") as a, AGT._Seul("x") as b:
+        assert a and not b
+    assert not AGT._en_cours
+
+
+@pytest.mark.parametrize("texte,attendu", [
+    ("Au 91 87 04 34 ou +22791870434", None), ("12.000 F le pagne", None), ("12000F", None), ("3 raisons, 2027", None), ("Prix : 15 000 F", ["15 000"]),
+    ("-5 % ce soir", ["5"]), ("Livré en 24h", ["24"]), ("Tel 96 00 00 01", ["96 00 00 01"]), ("+20 pagnes vendus", ["20"])])
+def test_agent_aucun_chiffre_invente(texte, attendu, monkeypatch):
+    import datetime
+    monkeypatch.setattr(AGT, "aujourdhui", lambda: datetime.date(2027, 1, 1))
+    r = AGT.lire_regles({**REGLES, "contact": "+227 91 87 04 34"})
+    assert AGT.garder_faits(texte, AGT.sources_de(r))[1] == (attendu or [])

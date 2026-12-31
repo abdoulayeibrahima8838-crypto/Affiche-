@@ -52,6 +52,8 @@ COUTS_IA = {
     "/ia_image": 3,
     "/creer_modele": 5,
     "/sous_titres": 1,
+    # agent contenu (agent.py) : programme de la semaine, puis chaque contenu avec ses textes de publication
+    "/agent/programme": 2, "/agent/texte": 1, "/agent/affiche": 3, "/agent/video": 3, "/agent/corriger": 1, "/agent/suite": 3,
     "/montage/assistant": 2, "/montage/sous_titres_ia": 1, "/montage/voix_synthese": 1,
     # serveur renforcé : 1 point par tranche de 90 s de son, 1 par voix nettoyée (2 min), 2 par passage stabilisé (60 s)
     "/montage/mots": 1, "/montage/debruiter": 1, "/montage/stabiliser": 2,
@@ -484,6 +486,12 @@ def _refus_code(r, pin):
     return None
 
 
+def _tables_agent(uid):
+    """Règles et contenus de l'agent (tables créées par agent.py, si le module est chargé)."""
+    import sys
+    return [(f"DELETE FROM {t} WHERE compte = ?", (uid,)) for t in ("agent_regles", "agent_contenus")] if "agent" in sys.modules else []
+
+
 @bp.route("/compte/supprimer", methods=["POST"])
 def supprimer_compte():
     """Efface réellement le compte sur le serveur, après vérification du code secret : profil, affiches et photos gardées en ligne,
@@ -502,6 +510,7 @@ def supprimer_compte():
         # argent envoyé mais pas encore crédité : l'administrateur doit pouvoir retrouver le client
         return erreur("attente", "Paiement en cours de vérification.", 409)
     lot = [("DELETE FROM projets WHERE compte = ?", (uid,)),
+           *_tables_agent(uid),
            ("DELETE FROM mouvements WHERE compte = ?", (uid,)),
            ("UPDATE paiements SET compte = 0, par = NULL WHERE compte = ?", (uid,)),
            ("DELETE FROM comptes WHERE id = ?", (uid,))]

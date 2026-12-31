@@ -1,0 +1,38 @@
+.ag-carte { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--ligne); text-align: left; width: 100%; min-width: 0; }
+.ag-carte.pret { border-color: rgba(244,183,64,.55); } .ag-carte.valide { border-color: rgba(61,214,140,.55); } .ag-carte.publie { opacity: .72; }
+.ag-tete { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ag-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(244,183,64,.16); color: var(--or); }
+.ag-ic.affiche { background: rgba(255,118,87,.15); color: var(--corail-clair); } .ag-ic.video { background: rgba(120,170,255,.16); color: #9FC0FF; }
+.ag-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.ag-tx small { font-size: 12px; color: var(--doux); }
+.ag-tx strong { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.ag-carte p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--doux-2); overflow-wrap: anywhere; }
+.ag-etat { flex: none; align-self: flex-start; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--surface-2); color: var(--doux-2); white-space: nowrap; }
+.ag-etat.pret { background: rgba(244,183,64,.16); color: var(--or-clair); } .ag-etat.valide { background: rgba(61,214,140,.15); color: var(--vert); }
+.ag-carte .btn { height: 46px; font-size: 14px; }
+.ag-semaine { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.ag-jour { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 0; border-radius: 12px; background: var(--surface); border: 1px solid var(--ligne); font-size: 11px; color: var(--doux); }
+.ag-jour b { font-size: 15px; color: var(--texte); font-family: Sora, sans-serif; } .ag-jour.auj { border-color: var(--or); }
+.ag-jour i { width: 8px; height: 8px; border-radius: 50%; background: var(--ligne-2); } .ag-jour i.propose { background: var(--doux); } .ag-jour i.pret { background: var(--or); } .ag-jour i.valide, .ag-jour i.publie { background: var(--vert); }
+.ag-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ag-nav strong { font-family: Sora, sans-serif; font-size: 15px; text-align: center; }
+.ag-ligne { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 10px; }
+.ag-ligne > span { font-size: 13.5px; font-weight: 600; }
+.ag-choix { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--fond); border: 1px solid var(--ligne-2); }
+.ag-choix button { height: 36px; border: 0; border-radius: 9px; background: transparent; font-size: 12px; font-weight: 600; color: var(--doux-2); padding: 0 2px; min-width: 0; }
+.ag-choix button[aria-pressed=true] { background: var(--or); color: var(--fond); }
+.ag-choix button:focus-visible, .ag-carte .btn:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+.ag-puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.ag-puces button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ligne-2); background: var(--fond); font-size: 13px; font-weight: 500; }
+.ag-puces button[aria-pressed=true] { background: var(--or); border-color: var(--or); color: var(--fond); font-weight: 700; }
+.ag-apercu { position: relative; width: min(100%, 320px); margin: 0 auto; border-radius: 14px; overflow: hidden; background: var(--surface-2); box-shadow: 0 0 0 1px var(--ligne-2); }
+.ag-apercu iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.ag-regle { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; font-size: 13.5px; line-height: 1.45; color: var(--doux-2); }
+#e-agent-contenu input[type=date], #e-agent-regles input[type=time] { color-scheme: dark; }
+#e-agent-contenu textarea { resize: vertical; }
+.ag-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.ag-tourne { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--ligne-2); border-top-color: var(--or); animation: tourne .9s linear infinite; }
+@media (min-width: 960px) {
+  #e-agent, #e-agent-regles, #e-agent-contenu { max-width: 760px; width: 100%; margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .ag-tourne { animation-duration: 2.4s; } }

@@ -509,6 +509,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <div class="deux"><button class="btn" type="button" onclick="ouvrirDictee('demande')">Dicter</button><button class="btn or" id="dem-ok" type="button" onclick="proposerAffiche()">Proposer mon affiche</button></div>
     <p class="sous" style="font-size:12.5px;margin:0">Ou choisissez vous-même un modèle dans les rayons.</p>
   </div>
+  <div id="ag-entree"></div>
   <div id="reprise"></div>
   <div id="mes-affiches" class="recentes"></div>
   <div id="partage-recu"></div>
@@ -555,6 +556,20 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <div class="vid-apercu" id="vid-apercu"><iframe id="vid-iframe" title="Aperçu de la vidéo" tabindex="-1"></iframe></div>
   <div class="vid-progres" id="vid-progres" style="display:none"><div class="piste"><div id="vid-barre"></div></div><span id="vid-progres-tx"></span></div>
   <div id="vid-form"></div>
+</section>
+
+<!-- AGENT CONTENU (static/js/agent) -->
+<section class="ecran" id="e-agent" aria-label="Mon agent">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Mon agent</span><button class="icone-btn" id="ag-regles-btn" type="button" aria-label="Mes règles" onclick="ouvrirReglesAgent()" style="visibility:hidden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
+  <div id="ag-contenu" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+<section class="ecran" id="e-agent-contenu" aria-label="Un contenu">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Mon agent</span><span style="width:44px"></span></div>
+  <div id="ag-detail" style="display:flex;flex-direction:column;gap:16px"></div>
+</section>
+<section class="ecran" id="e-agent-regles" aria-label="Les règles de mon agent">
+  <div class="barre"><button class="icone-btn" data-retour aria-label="Retour"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sous" style="font-weight:600">Mon agent</span><span style="width:44px"></span></div>
+  <div id="ag-regles" style="display:flex;flex-direction:column;gap:16px"></div>
 </section>
 
 <!-- MONTAGE -->
@@ -737,6 +752,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <p class="sous" style="font-size:12.5px;margin:0">Pour votre statut, vos groupes WhatsApp et Facebook : prêt à copier.</p>
     <div id="legende-zone" style="display:flex;flex-direction:column;gap:10px"></div>
     <button class="btn" id="btn-legende" onclick="ecrireLegende()">Écrire le texte de publication</button></div>
+  <div id="ag-suite"></div>
   <div class="corriger"><span class="surtitre">Corriger sans rien perdre</span>
     <div class="grille-corr">
       <button class="btn" onclick="retoucher(0)">Textes</button>
@@ -2829,6 +2845,8 @@ chargerModeles();
 <script src="/static/js/vendor/fflate.min.js?v={{ version }}"></script>
 <script src="/static/js/vendor/mp4-muxer.js?v={{ version }}"></script>
 <script src="/static/js/projets.js?v={{ version }}"></script>
+<link rel="stylesheet" href="/static/js/agent/agent.css?v={{ version }}">
+<script src="/static/js/agent/agent.js?v={{ version }}"></script>
 <script src="/static/js/montage/etat.js?v={{ version }}"></script>
 <script src="/static/js/montage/kf.js?v={{ version }}"></script>
 <script src="/static/js/montage/rendu.js?v={{ version }}"></script>
