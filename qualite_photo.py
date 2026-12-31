@@ -11,6 +11,8 @@ import io
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
+import securite
+
 try:
     import cv2
 except Exception:  # pragma: no cover - OpenCV absent : mesures en Pillow
@@ -122,7 +124,7 @@ def ameliorer(im, mesures=None):
 
 def analyser_octets(donnees):
     try:
-        im = ImageOps.exif_transpose(Image.open(io.BytesIO(donnees)))
+        im = ImageOps.exif_transpose(securite.ouvrir_image(io.BytesIO(donnees)))
         im.load()
         return analyser(im)
     except Exception:

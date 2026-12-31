@@ -11,9 +11,13 @@ dans un environnement Jinja « bac à sable », et le navigateur de rendu bloque
 
 import json
 import re
+import threading
+import time
 import uuid
+from itertools import islice
 
-from jinja2 import FileSystemLoader, select_autoescape
+from jinja2 import FileSystemLoader, nodes, pass_context, pass_eval_context, select_autoescape
+from jinja2.runtime import markup_join
 from jinja2.sandbox import SandboxedEnvironment
 
 FORMATS = {"4:5": (1080, 1350), "3:4": (1080, 1440), "1:1": (1080, 1080), "9:16": (1080, 1920), "A4": (1240, 1754)}
@@ -102,8 +106,10 @@ COULEUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def nettoyer_gabarit(html):
-    """Retire tout ce qui pourrait exécuter du code ou joindre internet."""
-    html = re.sub(r"<script\b.*?</script\s*>", "", html, flags=re.S | re.I)
+    """Premier tri sur la source du gabarit. La vraie protection est le nettoyage par liste blanche de la page
+    remplie (app.html_perso → connecteur.nettoyer_page)."""
+    if re.search(r"</script", html, re.I):
+        html = re.sub(r"<script\b.*?</script\s*>", "", html, flags=re.S | re.I)
     html = re.sub(r"<(script|iframe|object|embed|link|meta(?![^>]*charset)|base|form|input)\b[^>]*>", "", html, flags=re.I)
     html = re.sub(r"\son[a-z]+\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", "", html, flags=re.I)
     html = re.sub(r"@import[^;]*;", "", html, flags=re.I)
@@ -173,11 +179,125 @@ def segments_mev(texte):
     return s.split("*")
 
 
+# ------------------------------------------------------------------ gabarit d'un visiteur : exécution bornée
+TOURS_MAX, APPELS_MAX, TEXTE_MAX, PAGE_MAX, DUREE_MAX = 3000, 3000, 20000, 1_000_000, 10
+METHODES_OK = {"split", "rsplit", "splitlines", "strip", "lstrip", "rstrip", "upper", "lower", "title", "capitalize", "startswith",
+               "endswith", "find", "index", "count", "items", "keys", "values", "get", "isdigit", "partition", "replace"}
+_etat = threading.local()
+
+
+class GabaritTropLourd(ValueError):
+    pass
+
+
+def _compter(quoi, n=1):
+    """Compteurs d'un remplissage : tours de boucle et appels, avec une durée maximale."""
+    e = getattr(_etat, "compte", None)
+    if e is None:
+        return
+    e[quoi] = e.get(quoi, 0) + n
+    if e[quoi] > (TOURS_MAX if quoi == "tours" else APPELS_MAX) or time.time() > e["fin"]:
+        raise GabaritTropLourd("gabarit trop lourd")
+
+
+def _mesurer(v, maxi=TEXTE_MAX):
+    if isinstance(v, (str, list, tuple, dict, range)) and len(v) > maxi:
+        raise GabaritTropLourd("gabarit trop lourd")
+    return v
+
+
+@pass_context
+def _filtre_boucle(contexte, valeurs):
+    liste = list(islice(valeurs, 501))
+    _mesurer(liste, 500)
+    _compter("tours", len(liste) + 1)
+    return liste
+
+
+@pass_context
+def _filtre_coller(contexte, morceaux):
+    if sum(len(str(x)) for x in morceaux) > TEXTE_MAX:
+        raise GabaritTropLourd("gabarit trop lourd")
+    return markup_join(morceaux)
+
+
+def _remplacer(s, ancien, nouveau, nombre=-1):
+    s, ancien, nouveau = (x if isinstance(x, str) else str(x) for x in (s, ancien, nouveau))
+    if len(s) + s.count(ancien) * len(nouveau) > TEXTE_MAX:
+        raise GabaritTropLourd("gabarit trop lourd")
+    return s.replace(ancien, nouveau, -1 if nombre is None else nombre)
+
+
+class GabaritBorne(SandboxedEnvironment):
+    """Bac à sable Jinja où un gabarit ne peut ni tourner sans fin, ni remplir la mémoire :
+    boucles comptées, textes et nombres plafonnés, méthodes choisies, durée maximale."""
+    intercepted_binops = frozenset(["+", "*", "**", "%"])
+
+    def _parse(self, source, name, filename):
+        arbre = super()._parse(source, name, filename)
+        if name is None:  # gabarit d'un visiteur (nos fichiers communs ont un nom)
+            for n in list(arbre.find_all((nodes.For, nodes.Concat))):
+                if isinstance(n, nodes.For):
+                    n.iter = nodes.Filter(n.iter, "_boucle", [], [], None, None, lineno=n.lineno)
+                else:
+                    n.nodes = [nodes.Filter(nodes.List(n.nodes, lineno=n.lineno), "_coller", [], [], None, None, lineno=n.lineno)]
+            arbre.set_environment(self)
+        return arbre
+
+    def call_binop(self, context, operator, left, right):
+        nombres = isinstance(left, (int, float)) and isinstance(right, (int, float))
+        if operator == "+" and not nombres:
+            if isinstance(left, (str, list, tuple)) and isinstance(right, (str, list, tuple)) and len(left) + len(right) > TEXTE_MAX:
+                raise GabaritTropLourd("gabarit trop lourd")
+        elif not nombres or abs(left) > 1e9 or abs(right) > (1e9 if operator != "**" else 8):
+            raise GabaritTropLourd("gabarit trop lourd")
+        return super().call_binop(context, operator, left, right)
+
+    def call(self, contexte, objet, *args, **kwargs):
+        _compter("appels")
+        porteur, nom = getattr(objet, "__self__", None), getattr(objet, "__name__", "")
+        if nom in ("format", "format_map") or (isinstance(porteur, (str, bytes, int, float, list, tuple, dict)) and nom not in METHODES_OK):
+            raise GabaritTropLourd("fonction non permise dans un gabarit")
+        if nom == "replace" and isinstance(porteur, str):
+            return type(porteur)(_remplacer(porteur, *args, **kwargs))
+        return _mesurer(super().call(contexte, objet, *args, **kwargs), PAGE_MAX)
+
+
+def remplir_perso(env, gabarit, **valeurs):
+    """Remplit le gabarit d'un visiteur dans des limites fixes. Lève une erreur s'il les dépasse."""
+    _etat.compte = {"fin": time.time() + DUREE_MAX}
+    try:
+        sortie, taille = [], 0
+        for morceau in env.from_string(gabarit).generate(**valeurs):
+            taille += len(morceau)
+            if taille > PAGE_MAX:
+                raise GabaritTropLourd("gabarit trop lourd")
+            sortie.append(morceau)
+        return "".join(sortie)
+    finally:
+        _etat.compte = None
+
+
 def environnement(dossier_modeles):
     """Jinja en bac à sable : un gabarit écrit par l'IA ne peut rien faire d'autre que remplir l'affiche."""
-    env = SandboxedEnvironment(loader=FileSystemLoader(dossier_modeles), autoescape=select_autoescape(["html"]))
+    env = GabaritBorne(loader=FileSystemLoader(dossier_modeles), autoescape=select_autoescape(["html"]))
     env.filters["mev"] = segments_mev
     env.globals["icone_contact"] = icone_contact
+    env.globals["range"] = lambda *a: _mesurer(range(*a), 500)
+    for nom in ("lipsum", "cycler", "joiner"):
+        env.globals.pop(nom, None)
+    for nom in ("attr", "center", "format", "indent", "pprint", "tojson", "urlize", "wordwrap", "xmlattr", "batch", "slice", "filesizeformat"):
+        env.filters.pop(nom, None)  # peuvent fabriquer un texte ou une liste démesurés
+    joindre = env.filters["join"]
+
+    @pass_eval_context
+    def join(ctx, valeurs, d="", attribute=None):
+        valeurs = list(islice(valeurs, 501))
+        if len(valeurs) > 500 or sum(len(str(v)) for v in valeurs) + len(valeurs) * len(str(d)) > TEXTE_MAX:
+            raise GabaritTropLourd("gabarit trop lourd")
+        return joindre(ctx, valeurs, d, attribute)
+
+    env.filters.update({"_boucle": _filtre_boucle, "_coller": _filtre_coller, "replace": _remplacer, "join": join})
     return env
 
 

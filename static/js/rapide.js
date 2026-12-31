@@ -597,6 +597,20 @@ function besoinPoints(code, message) {
   chargerPoints();
 })();
 
+/* ---- suppression réelle du compte sur le serveur (/compte/supprimer) ----
+   Bouton masqué tant que ses textes ne sont pas validés : remplacer null par { bouton, question, code, fini }. */
+const TEXTES_SUPPRESSION = null;
+async function supprimerCompteServeur() {
+  const T = TEXTES_SUPPRESSION; if (!T || !confirm(T.question)) return;
+  const pin = prompt(T.code); if (!pin) return;
+  try {
+    const r = await (await fetch('/compte/supprimer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) })).json();
+    if (!r.ok) throw new Error(r.error);
+    try { localStorage.removeItem('affiche-jeton'); } catch (e) {}
+    POINTS.compte = null; await chargerPoints(); dessinerPoints(); toast(T.fini);
+  } catch (e) { toast(e.message); }
+}
+
 /* ---- écran « Mes points » ---- */
 const PT = { mode: 'creer', pack: null, operateur: null };
 function ouvrirPoints(message) { PT.message = message || ''; PT.pack = null; aller('e-points'); chargerPoints().then(dessinerPoints); dessinerPoints(); }
@@ -637,7 +651,8 @@ function dessinerPoints() {
       el('b', { class: m.points > 0 ? 'plus' : '' }, m.points ? (m.points > 0 ? '+' : '') + m.points : '—')))));
   z.append(el('div', { class: 'outils', style: 'margin-top:8px' },
     c.admin ? el('a', { class: 'btn', href: '/admin', style: 'text-decoration:none;display:inline-flex;align-items:center' }, 'Administration') : null,
-    el('button', { class: 'btn', type: 'button', onclick: () => { try { localStorage.removeItem('affiche-jeton'); } catch (e) {} POINTS.compte = null; chargerPoints().then(dessinerPoints); } }, 'Se déconnecter')));
+    el('button', { class: 'btn', type: 'button', onclick: () => { try { localStorage.removeItem('affiche-jeton'); } catch (e) {} POINTS.compte = null; chargerPoints().then(dessinerPoints); } }, 'Se déconnecter'),
+    TEXTES_SUPPRESSION ? el('button', { class: 'btn', type: 'button', onclick: supprimerCompteServeur }, TEXTES_SUPPRESSION.bouton) : null));
 }
 function dessinerConnexion(z, T) {
   const creer = PT.mode === 'creer';

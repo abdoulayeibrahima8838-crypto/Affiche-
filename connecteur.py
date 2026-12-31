@@ -44,6 +44,8 @@ from flask import Blueprint, Response, request, send_file
 from PIL import Image, ImageOps
 
 import qualite_photo
+import securite
+from adresse_visiteur import adresse
 
 bp = Blueprint("connecteur", __name__)
 
@@ -100,7 +102,7 @@ _verrou = threading.Lock()
 
 
 def _ip():
-    return (request.headers.get("X-Forwarded-For", request.remote_addr or "") or "").split(",")[0].strip()
+    return adresse(request, "")
 
 
 def _trop(registre, cle, limite, fenetre):
@@ -169,8 +171,8 @@ def _compte_payeur():
     import comptes
     if not comptes.BASE_OK:
         return None
-    for suffixe in sorted(comptes.ADMINS):
-        r = comptes.requete("SELECT id FROM comptes WHERE telephone LIKE ?", ("%" + suffixe,), un=True)
+    for numero in sorted(comptes.ADMINS):
+        r = comptes.requete("SELECT id FROM comptes WHERE telephone = ?", (numero,), un=True)
         if r:
             return r[0]
     raise ErreurOutil("Les comptes Affiche+ sont actifs : créez votre compte Affiche+ avec le numéro administrateur "
@@ -348,7 +350,7 @@ def _preparer_png(donnees, retirer):
     """Redresse, réduit, retire le fond si demandé ; renvoie un PNG."""
     A = _A()
     try:
-        im = ImageOps.exif_transpose(Image.open(io.BytesIO(donnees)))
+        im = ImageOps.exif_transpose(securite.ouvrir_image(io.BytesIO(donnees)))
         im.load()
     except Exception:
         raise ErreurOutil("Ce lien ne mène pas à une image lisible (JPEG, PNG, WebP ou HEIC).")
@@ -426,7 +428,7 @@ def _photos(modele_photos, sources, choix_fond, ameliorer=None, rapport=None):
         fait = False
         if (tout or cle in choix_amelio) and not logo:
             try:
-                im = ImageOps.exif_transpose(Image.open(io.BytesIO(brut)))
+                im = ImageOps.exif_transpose(securite.ouvrir_image(io.BytesIO(brut)))
                 im.load()
                 im.thumbnail((2000, 2000))
                 im = qualite_photo.ameliorer(im, mesures)
@@ -1113,10 +1115,16 @@ def o_creer_video(a):
     fmt, largeur, hauteur = videos.lire_format(m, a.get("format"))
     html = videos.html_video(m, textes, photos, videos.lire_couleurs(m, couleurs_src), fmt=fmt, options=videos.lire_options(m, a.get("options") or {}))
     cle = _nouvelle_cle("vd")[:24]
-    uid = _payer(videos.POINTS_VIDEO, f"vidéo « {m['nom']} »", "video:" + cle)
+    if not videos.reserver(cle):
+        raise ErreurOutil("Le serveur termine un autre traitement : réessayez dans une minute.")
+    try:
+        uid = _payer(videos.POINTS_VIDEO, f"vidéo « {m['nom']} »", "video:" + cle)
+    except Exception:
+        videos.TRAVAUX.pop(cle, None)
+        raise
     if uid:
         videos._noter_travail(cle, uid, "en_cours")
-    videos.TRAVAUX[cle] = {"etat": "attente", "avance": 0, "debut": time.time(), "debit": uid}
+    videos.TRAVAUX[cle]["debit"] = uid
     threading.Thread(target=videos._travail, args=(cle, dict(m, largeur=largeur, hauteur=hauteur), html), daemon=True).start()
     A.journal(f"connecteur : vidéo {m['id']} ({fmt or 'format du modèle'})")
     return _ok(f"Fabrication lancée (vidéo de {m.get('duree', 30)} s, qualité {videos.QUALITE}) : comptez 1 à 10 minutes. "
@@ -1318,7 +1326,13 @@ BALISES_LIBRES = {"div", "span", "p", "h1", "h2", "h3", "h4", "h5", "h6", "b", "
                   "table", "thead", "tbody", "tr", "td", "th", "style",
                   "svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "defs", "lineargradient",
                   "radialgradient", "stop", "clippath", "mask", "pattern", "image", "use", "filter", "fegaussianblur", "feoffset", "femerge",
-                  "femergenode", "fecolormatrix", "feblend", "feflood", "fecomposite", "fedropshadow", "textpath"}
+                  "femergenode", "fecolormatrix", "feblend", "feflood", "fecomposite", "fedropshadow", "textpath",
+                  "main", "nav", "address", "time", "dl", "dt", "dd", "q", "cite", "code", "pre", "wbr", "del", "ins", "center", "symbol", "marker",
+                  "feturbulence", "fedisplacementmap", "femorphology", "fetile", "fecomponenttransfer", "fefuncr", "fefuncg", "fefuncb",
+                  "fefunca", "caption", "tfoot", "colgroup", "col"}
+BALISES_VIDES = {"br", "img", "hr", "wbr", "col"}
+# balises bannies sans contenu ni fermeture : on les saute, sans supprimer ce qui les suit
+BANNIES_VIDES = {"link", "meta", "base", "input", "embed", "frame"}
 # balises supprimées avec tout leur contenu
 BALISES_BANNIES = {"script", "iframe", "object", "embed", "noscript", "template", "foreignobject", "audio", "video", "canvas", "form",
                    "textarea", "select", "button", "input", "title", "link", "meta", "base", "animate", "animatetransform", "animatemotion",
@@ -1330,7 +1344,15 @@ ATTRIBUTS_LIBRES = {"class", "id", "style", "width", "height", "viewbox", "prese
                     "patterntransform", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "dominant-baseline",
                     "letter-spacing", "clip-path", "mask", "filter", "stddeviation", "dx", "dy", "in", "in2", "result", "values", "type",
                     "mode", "flood-color", "flood-opacity", "operator", "startoffset", "alt", "colspan", "rowspan", "src", "href",
-                    "xlink:href", "maskunits", "clippathunits", "filterunits", "primitiveunits", "spreadmethod", "lang", "dir"}
+                    "xlink:href", "maskunits", "clippathunits", "filterunits", "primitiveunits", "spreadmethod", "lang", "dir",
+                    "maskcontentunits", "patterncontentunits", "stroke-miterlimit", "vector-effect", "paint-order", "shape-rendering",
+                    "text-rendering", "color", "display", "visibility", "overflow", "text-decoration", "word-spacing", "font-variant",
+                    "alignment-baseline", "baseline-shift", "textlength", "lengthadjust", "rotate", "pathlength", "basefrequency",
+                    "numoctaves", "seed", "scale", "stitchtiles", "xchannelselector", "ychannelselector", "radius", "k1", "k2", "k3", "k4",
+                    "slope", "intercept", "amplitude", "exponent", "tablevalues", "edgemode", "markerwidth", "markerheight", "markerunits",
+                    "marker-start", "marker-mid", "marker-end", "refx", "refy", "orient", "align", "valign", "role",
+                    # attributs data- lus par nos scripts sans danger ; les autres (data-arc-h, data-ro…) pourraient y injecter du HTML
+                    "data-z", "data-contact", "data-photo"}
 RE_DATA_IMAGE = re.compile(r"^data:image/(png|jpeg|jpg|gif|webp|svg\+xml)[;,]", re.I)
 
 
@@ -1350,20 +1372,62 @@ def _url_libre(v, noms_photos, ancre=False):
 
 
 def _css_libre(css, noms_photos):
-    css = re.sub(r"/\*.*?\*/", "", css or "", flags=re.S)
-    css = css.replace("\\", "")  # pas d'échappements : ils masqueraient « url( »
-    css = re.sub(r"@import[^;]*;?", "", css, flags=re.I)
-    css = re.sub(r"@font-face\s*\{[^}]*\}", "", css, flags=re.I)
-    css = re.sub(r"@namespace[^;]*;?", "", css, flags=re.I)
-    css = re.sub(r"(expression\s*\(|javascript:|behavior\s*:|-moz-binding|image-set\s*\()", "none(", css, flags=re.I)
+    """CSS sans import, sans police externe et sans adresse, sauf celles de _url_libre."""
+    css = (css or "").replace("\x00", "")
+    morceaux, i = [], 0
+    while (d := css.find("/*", i)) >= 0:  # commentaires
+        morceaux.append(css[i:d])
+        f = css.find("*/", d + 2)
+        i = f + 2 if f >= 0 else len(css)
+    css = ("".join(morceaux) + css[i:]).replace("\\", "")  # pas d'échappements : ils masqueraient « url( »
+    # 1) chaque url(…) est contrôlée et mise de côté
+    gardees, sortie, i = [], [], 0
+    motif = re.compile(r"url\(\s*", re.I)
+    while mo := motif.search(css, i):
+        sortie.append(css[i:mo.start()])
+        q = css[mo.end():mo.end() + 1]
+        if q and q in "\"'":
+            fin_v = css.find(q, mo.end() + 1)
+            valeur, fin = css[mo.end() + 1:fin_v], css.find(")", fin_v) if fin_v >= 0 else -1
+        else:
+            fin = css.find(")", mo.end())
+            valeur = css[mo.end():fin]
+        if fin < 0:  # url( jamais refermée : la suite est illisible
+            i = len(css)
+            break
+        cible = _url_libre(valeur, noms_photos, ancre=True)
+        if cible:
+            for a, b in (('"', "%22"), ("<", "%3C"), (">", "%3E"), ("\n", " "), ("\r", " ")):
+                cible = cible.replace(a, b)
+            gardees.append(f'url("{cible}")')
+            sortie.append(f"\x00{len(gardees) - 1}\x00")
+        else:
+            sortie.append("none")
+        i = fin + 1
+    css = "".join(sortie) + css[i:]
+    # 2) le reste, jusqu'à ce que plus rien ne change (un retrait peut en recomposer un autre)
+    css = css.replace("<", "")  # « <style> » dans un SVG est lu comme du HTML : aucune balise ne doit y survivre
+    for _ in range(20):
+        avant = css
+        css = re.sub(r"@(import|namespace|charset)[^;]*;?", "", css, flags=re.I)
+        css = re.sub(r"@font-face\s*(\{[^}]*\}?)?", "", css, flags=re.I)
+        css = re.sub(r"(expression|image-set|(?<![\w-])src|(?<![\w-])image|url)\s*\(|javascript:|behavior\s*:|-moz-binding", "none(", css, flags=re.I)
+        if css == avant:
+            break
+    else:
+        return ""
+    return re.sub("\x00(\\d+)\x00", lambda mo: gardees[int(mo.group(1))], css)
 
-    def url(mo):
-        cible = _url_libre(mo.group(1), noms_photos, ancre=True)
-        return f'url("{cible}")' if cible else "none"
-    return re.sub(r"url\(\s*([^)]*?)\s*\)", url, css, flags=re.I)
+
+def nettoyer_page(source, images):
+    """Page complète fournie par un visiteur → (contenu sûr de <body>, attributs sûrs de <body>). images : {nom: adresse de l'image}."""
+    corps, attributs = _nettoyer_html(source, set(images), page=True)
+    for nom in sorted(images, key=len, reverse=True):
+        corps, attributs = (x.replace(f"__PHOTO__{nom}__", images[nom]) for x in (corps, attributs))
+    return corps, attributs
 
 
-def _nettoyer_html(source, noms_photos):
+def _nettoyer_html(source, noms_photos, page=False):
     """Garde une composition visuelle sûre : aucune balise active, aucun script, aucune adresse externe."""
     from html.parser import HTMLParser
     from html import escape
@@ -1371,10 +1435,12 @@ def _nettoyer_html(source, noms_photos):
     class Filtre(HTMLParser):
         def __init__(self):
             super().__init__(convert_charrefs=True)
-            self.sortie, self.bannie, self.dans_style, self.css = [], 0, False, []
+            self.sortie, self.bannie, self.dans_style, self.css, self.page = [], 0, False, [], ""
 
         def handle_starttag(self, tag, attrs, fermee=False):
             t = tag.lower()
+            if t in BANNIES_VIDES:
+                return
             if self.bannie or t in BALISES_BANNIES:
                 if not fermee and t in BALISES_BANNIES:
                     self.bannie += 1
@@ -1382,13 +1448,13 @@ def _nettoyer_html(source, noms_photos):
             if t == "style":
                 self.dans_style, self.css = True, []
                 return
-            if t not in BALISES_LIBRES:
+            if t not in BALISES_LIBRES and t != "body":
                 return
             garde = []
             for nom, val in attrs:
                 n = nom.lower()
                 val = "" if val is None else str(val)
-                if n.startswith("on") or (n not in ATTRIBUTS_LIBRES and not re.fullmatch(r"data-[a-z0-9-]{1,30}", n)):
+                if n.startswith("on") or n not in ATTRIBUTS_LIBRES:
                     continue
                 if n == "style":
                     val = _css_libre(val, noms_photos)
@@ -1400,9 +1466,13 @@ def _nettoyer_html(source, noms_photos):
                     if not val:
                         continue
                 else:
-                    if re.search(r"javascript:|url\s*\(\s*(?!#)", val, re.I):
+                    val = val.replace("\\", "")
+                    if re.search(r"javascript:|url\s*\((?!\s*['\"]?#)|image-set\s*\(|(?<![\w-])src\s*\(", val, re.I):
                         continue
                 garde.append(f' {n}="{escape(val, quote=True)}"')
+            if t == "body":
+                self.page = self.page or "".join(x for x in garde if x.startswith((" class=", " style=", " id=")))
+                return
             self.sortie.append(f"<{t}{''.join(garde)}{' /' if fermee else ''}>")
 
         def handle_startendtag(self, tag, attrs):
@@ -1410,6 +1480,8 @@ def _nettoyer_html(source, noms_photos):
 
         def handle_endtag(self, tag):
             t = tag.lower()
+            if t in BANNIES_VIDES:
+                return
             if t in BALISES_BANNIES:
                 self.bannie = max(0, self.bannie - 1)
                 return
@@ -1417,9 +1489,9 @@ def _nettoyer_html(source, noms_photos):
                 return
             if t == "style" and self.dans_style:
                 self.dans_style = False
-                self.sortie.append("<style>" + _css_libre("".join(self.css), noms_photos).replace("</", "<\\/") + "</style>")
+                self.sortie.append("<style>" + _css_libre("".join(self.css), noms_photos) + "</style>")
                 return
-            if t in BALISES_LIBRES and t not in ("br", "img", "hr"):
+            if t in BALISES_LIBRES and t not in BALISES_VIDES:
                 self.sortie.append(f"</{t}>")
 
         def handle_data(self, data):
@@ -1433,7 +1505,7 @@ def _nettoyer_html(source, noms_photos):
     f = Filtre()
     f.feed(source or "")
     f.close()
-    return "".join(f.sortie)
+    return ("".join(f.sortie), f.page) if page else "".join(f.sortie)
 
 
 def _document_libre(corps, largeur, hauteur, photos, couleurs):
@@ -1956,7 +2028,7 @@ def envoi(cle):
     recues = 0
     for f, pid in zip(fichiers, libres):
         try:
-            im = ImageOps.exif_transpose(Image.open(f.stream))
+            im = ImageOps.exif_transpose(securite.ouvrir_image(f.stream))
             im.thumbnail((2400, 2400))
             tampon = io.BytesIO()
             if im.mode in ("RGBA", "LA", "P") and im.convert("RGBA").getchannel("A").getextrema()[0] < 255:

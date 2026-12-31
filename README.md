@@ -17,6 +17,14 @@ La création de l'image n'appelle pas Claude : les retouches après création so
 - Variable : `ANTHROPIC_API_KEY` (clé de la Console Claude liée au crédit Max).
 - Facultatif : `CLAUDE_MODEL` ; `DETOURAGE=1` (et décommenter rembg dans requirements.txt).
 
+## Sécurité (variables Render)
+- `ADMIN_TELEPHONES` : numéro(s) complet(s) de l'administrateur (8 chiffres = Niger). `ADMIN_CLE` : longue clé secrète demandée en plus sur `/admin` ; sans elle, l'administration est fermée.
+- `SECRET_KEY` : signature des connexions (sinon tout le monde est déconnecté à chaque redémarrage).
+- `IA_SANS_COMPTE=1` : rouvre l'IA aux visiteurs quand il n'y a pas de base de comptes (fermée par défaut). `IA_TOTAL_PAR_JOUR` (300) : plafond d'appels payants des visiteurs ; le connecteur garde le sien (`MCP_IA_PAR_JOUR`).
+- Facultatif : `LIMITE_GENERATE` (60 par 10 min et par adresse), `LIMITE_VIDEOS` (20 par heure), `LIMITE_MODELES` (200 par 10 min), `RENDUS_MAX` (20), `VIDEOS_FILE_MAX` (5), `IMAGE_MAX_PIXELS`, `RENDU_MAX_S` (120), `VIDEO_MAX_S` (2700), `ADRESSE_SURE=0` (ancienne lecture de l'adresse).
+- `/sante` : réponse légère publique. Diagnostic complet : `/sante?complet=1` avec l'en-tête `X-Admin-Cle` (et la connexion administrateur si les comptes sont actifs).
+- Essais : `python3 -m pytest tests -q` (aucun appel extérieur ; Chromium nécessaire).
+
 ## En local
     pip install -r requirements.txt
     playwright install chromium

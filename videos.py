@@ -32,6 +32,9 @@ POINTS_VIDEO = int(os.environ.get("POINTS_VIDEO", "40"))  # 4 000 F
 QUALITE = os.environ.get("VIDEO_QUALITE") or ("legere" if os.environ.get("RENDER") else "hd")
 QUALITES = {"hd": (1080, 25), "legere": (720, 20)}
 TRAVAUX = {}
+FILE_MAX = int(os.environ.get("VIDEOS_FILE_MAX", "5"))  # en cours + en attente (leurs photos restent en mémoire)
+VIDEO_MAX_S = float(os.environ.get("VIDEO_MAX_S", "2700"))
+_verrou_file = threading.Lock()
 _une_a_la_fois = threading.Semaphore(1)  # mémoire : une fabrication à la fois
 
 
@@ -115,6 +118,17 @@ def lire_photos(m, source, preparer=None):
     return p
 
 
+def reserver(cle):
+    """Prend une place dans la file de fabrication ; faux si elle est pleine."""
+    with _verrou_file:
+        for k in [k for k, v in TRAVAUX.items() if time.time() - v["debut"] > 3 * 3600]:
+            TRAVAUX.pop(k, None)
+        if sum(1 for v in list(TRAVAUX.values()) if v["etat"] in ("attente", "en_cours")) >= FILE_MAX:
+            return False
+        TRAVAUX[cle] = {"etat": "attente", "avance": 0, "debut": time.time(), "debit": None}
+        return True
+
+
 _RESSOURCES = {}
 
 
@@ -193,17 +207,22 @@ def fabriquer():
         if not c:
             return comptes.erreur("connexion", "La vidéo demande un compte : créez-le en 1 minute (10 points offerts).", 401)
     cle = uuid.uuid4().hex[:12]
-    if comptes.BASE_OK:
-        if not comptes.debiter(c["id"], POINTS_VIDEO, "Vidéo « " + m["nom"] + " »", ref="video:" + cle):
-            return comptes.erreur("points", f"Il faut {POINTS_VIDEO} points pour fabriquer cette vidéo ; votre solde est de {c['points']}.", 402)
-        debit = c["id"]
-        _noter_travail(cle, debit, "en_cours")
-    photos = lire_photos(m, d.get("photos"), preparer=A.preparer_photo)
-    fmt, largeur, hauteur = lire_format(m, d.get("format"))
-    html = html_video(m, textes, photos, lire_couleurs(m, d.get("couleurs")), fmt=fmt, options=lire_options(m, d.get("options")))
-    TRAVAUX[cle] = {"etat": "attente", "avance": 0, "debut": time.time(), "debit": debit}
-    for k in [k for k, v in TRAVAUX.items() if time.time() - v["debut"] > 3 * 3600]:
-        TRAVAUX.pop(k, None)
+    if not reserver(cle):  # avant tout débit
+        return jsonify({"ok": False, "error": "Le serveur termine un autre traitement : réessayez dans une minute."}), 503
+    try:
+        photos = lire_photos(m, d.get("photos"), preparer=A.preparer_photo)
+        fmt, largeur, hauteur = lire_format(m, d.get("format"))
+        html = html_video(m, textes, photos, lire_couleurs(m, d.get("couleurs")), fmt=fmt, options=lire_options(m, d.get("options")))
+        if comptes.BASE_OK:
+            if not comptes.debiter(c["id"], POINTS_VIDEO, "Vidéo « " + m["nom"] + " »", ref="video:" + cle):
+                TRAVAUX.pop(cle, None)
+                return comptes.erreur("points", f"Il faut {POINTS_VIDEO} points pour fabriquer cette vidéo ; votre solde est de {c['points']}.", 402)
+            debit = c["id"]
+            _noter_travail(cle, debit, "en_cours")
+        TRAVAUX[cle]["debit"] = debit
+    except Exception:
+        TRAVAUX.pop(cle, None)
+        raise
     threading.Thread(target=_travail, args=(cle, dict(m, largeur=largeur, hauteur=hauteur), html), daemon=True).start()
     return jsonify({"ok": True, "travail": cle, "qualite": QUALITE})
 
@@ -353,6 +372,7 @@ def _travail(cle, m, html):
 def rendre_video(m, html, chemin, qualite="hd", progression=None):
     """Avance l'horloge de l'animation image par image et encode en MP4 H.264 avec la musique."""
     import imageio_ffmpeg
+    import securite
     from playwright.sync_api import sync_playwright
 
     court, fps = QUALITES.get(qualite, QUALITES["hd"])  # côté court de la vidéo produite
@@ -371,12 +391,13 @@ def rendre_video(m, html, chemin, qualite="hd", progression=None):
     cmd += ["-vf", f"scale={largeur}:{hauteur}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-t", f"{duree:.2f}", chemin]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    garde = securite.ChienDeGarde()
+    minuteur = garde.surveiller(VIDEO_MAX_S)  # une vidéo bloquée ne doit pas arrêter la file
     try:
         with sync_playwright() as pw:
-            nav = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-zygote"])
+            nav = pw.chromium.launch(args=securite.ARGS_NAVIGATEUR + [garde.marque])
             try:
-                page = nav.new_page(viewport={"width": m["largeur"], "height": m["hauteur"]}, device_scale_factor=echelle)
-                page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("data:", "about:")) else r.abort())
+                page = securite.nouvelle_page(nav, m["largeur"], m["hauteur"], echelle)
                 page.set_default_timeout(120000)
                 page.set_content(html, wait_until="load")
                 page.evaluate("document.fonts.ready")
@@ -397,3 +418,5 @@ def rendre_video(m, html, chemin, qualite="hd", progression=None):
         if os.path.exists(chemin):
             os.unlink(chemin)
         raise
+    finally:
+        minuteur.cancel()

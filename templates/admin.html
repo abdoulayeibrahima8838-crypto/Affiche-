@@ -38,13 +38,16 @@
 <script>
 const $ = id => document.getElementById(id);
 const jeton = (() => { try { return localStorage.getItem('affiche-jeton') || ''; } catch (e) { return ''; } })();
-const api = (url, corps) => fetch(url, { method: corps ? 'POST' : 'GET', headers: { 'Authorization': 'Bearer ' + jeton, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined }).then(r => r.json());
+const cleAdmin = () => { try { return sessionStorage.getItem('affiche-admin-cle') || ''; } catch (e) { return ''; } };
+function donnerCle(ev) { ev.preventDefault(); try { sessionStorage.setItem('affiche-admin-cle', ev.target.cle.value.replace(/[^\x21-\x7e]/g, '')); } catch (e) {} charger(); }
+const api = (url, corps) => fetch(url, { method: corps ? 'POST' : 'GET', headers: { 'Authorization': 'Bearer ' + jeton, 'X-Admin-Cle': cleAdmin(), 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined }).then(r => r.json());
 const fcfa = n => Number(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' F';
 const date = t => new Date(t * 1000).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 async function charger() {
   const z = $('contenu');
   const d = await api('/admin/donnees').catch(() => ({ ok: false, error: 'Serveur injoignable.' }));
+  if (d.code === 'cle_admin') { z.innerHTML = '<form onsubmit="donnerCle(event)"><input name="cle" type="password" placeholder="ADMIN_CLE" autocomplete="off" required style="grid-column:1 / -1"><button type="submit">Appliquer</button></form>'; return; }
   if (!d.ok) { z.innerHTML = `<p class="note">${esc(d.error || 'Accès refusé.')} Connectez-vous sur le site avec le numéro administrateur, puis revenez ici.</p>`; return; }
   let h = '';
   if (!d.base_durable) h += `<p class="note">Attention : les comptes sont gardés dans un fichier temporaire. Sur Render gratuit, ils sont effacés à chaque mise à jour du site. Ajoutez une base PostgreSQL (DATABASE_URL) avant de vendre.</p>`;
