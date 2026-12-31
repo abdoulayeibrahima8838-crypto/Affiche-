@@ -41,7 +41,7 @@ PHOTOS = {
     "appli_promo_scene": {"scene": "portant"},
     "arc_sombre": {"portrait_photo": "costume"},
     "beaute_sombre": {"portrait_photo": "commercante", "produits_photo": "cosmetiques"},
-    "btp_services": {"ouvrier_photo": "artisan"},
+    "btp_services": {"ouvrier_photo": "artisan", "chantier_photo": "villa", "photo_1": "villa_facade", "photo_2": "villa_balcon"},
     "cadre_minimal": {"photo": "large_commercante"},
     "candidat": {"personne_photo": "costume"},
     "celebration_cercle": {"groupe": "fond_equipe"},
@@ -69,11 +69,22 @@ PHOTOS = {
     "jeu_equations": {"objet_a": "mocassins", "objet_b": "cosmetiques", "objet_c": "plat"},
     "offre_avantages": {"objet": "cosmetiques"},
     "hexagones": suite("photo_", ["fond_commercante", "fond_costume", "fond_etudiante", "fond_abaya", "fond_artisan"]),
-    "immo_bloc": {"personne_photo": "costume_f"},
+    "immo_bloc": {"personne_photo": "costume_f", "maison_photo": "villa"},
+    "immo_cercles": {"photo_1": "villa_entree", "photo_2": "villa", "photo_3": "villa_balcon"},
+    "journee": {"lieu_photo": "villa", "salle_photo": "salle"},
+    "concours_produit": {"produit": "livre", "fond": "salle"},
+    "offre_produit_prix": {"produit": "tshirt"},
+    "gamme_ruban": {"visuel": "voiture", **suite("produit_", ["bidon_rouge", "bidon_noir", "bidon_or", "bidon_bleu", "bidon_vert", "bidon_rouge", "bidon_noir", "bidon_or"])},
+    "titre_produits": {"produits": "bidons"},
+    "main_objet": {"main": "bidon_rouge"},
+    "question_bulle": {"objet": "voiture"},
+    "question_chiffre": {"gauche": "bidon_rouge", "droite": "bidon_or", "centre": "voiture"},
+    "quiz": {"image": "voiture"},
+    "reseau_villes": {"lieu": "villa"},
     "livraison_ruban": {"livreur_photo": "artisan"},
     "livraison_statut": {"livreur_photo": "artisan"},
     "mai_outils": {"outils_photo": "artisan_f"},
-    "masterclass": {"orateur_photo": "costume", "invite_photo": "commercante"},
+    "masterclass": {"orateur_photo": "costume", "invite_photo": "commercante", "fond_photo": "salle"},
     "mois_appel": {"personne": "etudiante"},
     "offre_ruban": {"portrait_photo": "commercante"},
     "polaroid_objet": {"objet_photo": "abaya_f", "photo": "large_commercante"},
@@ -88,7 +99,7 @@ PHOTOS = {
     "recrutement_profils": {"objet": "costume_f"},
     "salon_colonnes": {"photo_1": "fond_commercante", "photo_2": "fond_abaya", "photo_3": "gp_soins"},
     "sensibilisation_vague": {"personne": "artisan"},
-    "service_atelier": {"technicien": "large_artisan"},
+    "service_atelier": {"technicien": "large_artisan", "produits": "bidons", "vehicules": "voiture"},
     "slogan": {"objet_photo": "mocassins"},
     "soiree_tapis": {"personnes": "duo"},
     "teaser_voile": {"photo": "fond_etudiante"},
@@ -106,7 +117,7 @@ TEXTES = {
     "food": {"produit": "Le riz au poulet grillé"},
 }
 # modèles où les emplacements sans photo restent vides au lieu de montrer une silhouette
-SANS_SILHOUETTE = {"arc_sombre", "service_atelier", "livraison_ruban", "formation_duo", "offre_avantages"}
+SANS_SILHOUETTE = {"arc_sombre", "service_atelier", "livraison_ruban", "formation_duo", "offre_avantages", "titre_produits"}
 
 
 def uri(nom):
