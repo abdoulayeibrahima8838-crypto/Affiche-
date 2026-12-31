@@ -352,7 +352,8 @@ def _travail(cle, m, html):
             nom = f"{uuid.uuid4().hex}.mp4"
             chemin = os.path.join(DOSSIER_SORTIE, nom)
             debut = time.time()
-            rendre_video(m, html, chemin, QUALITE, lambda k: job.update(avance=round(k * 100)))
+            # même navigateur que les affiches : en ouvrir un second dépassait les 512 Mo du serveur
+            A.rendeur().video(lambda nav: images_video(nav, m, html, chemin, QUALITE, lambda k: job.update(avance=round(k * 100))), VIDEO_MAX_S)
             A.journal(f"vidéo {m['id']} ({QUALITE}) prête en {time.time() - debut:.0f} s")
             job.update(etat="fini", avance=100, url=f"/static/generated/{nom}")
             if job.get("debit"):
@@ -369,11 +370,11 @@ def _travail(cle, m, html):
         job.update(etat="erreur", erreur=f"La vidéo n'a pas abouti ({e}). Vos points sont rendus. Réessayez.")
 
 
-def rendre_video(m, html, chemin, qualite="hd", progression=None):
-    """Avance l'horloge de l'animation image par image et encode en MP4 H.264 avec la musique."""
+def images_video(nav, m, html, chemin, qualite="hd", progression=None):
+    """Avance l'horloge de l'animation image par image et encode en MP4 H.264 avec la musique.
+    Générateur : rend la main après chaque image, pour que les affiches demandées pendant ce temps passent."""
     import imageio_ffmpeg
     import securite
-    from playwright.sync_api import sync_playwright
 
     court, fps = QUALITES.get(qualite, QUALITES["hd"])  # côté court de la vidéo produite
     echelle = court / min(m["largeur"], m["hauteur"])
@@ -383,40 +384,56 @@ def rendre_video(m, html, chemin, qualite="hd", progression=None):
     n = int(duree * fps)
     musique = m.get("musique")
     musique = os.path.join(RACINE, musique.lstrip("/")) if musique else None
-    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
-           "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", "-"]
+    # Deux temps, pour ne jamais avoir la page et l'encodeur ensemble en mémoire : images sur le disque, puis MP4.
+    images = chemin + ".images"
+    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-threads", "1",
+           "-f", "image2pipe", "-framerate", str(fps), "-c:v", "mjpeg", "-i", images]
     if musique and os.path.isfile(musique):
         cmd += ["-i", musique, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "128k",
                 "-af", f"afade=t=out:st={duree - 2:.2f}:d=2"]
     cmd += ["-vf", f"scale={largeur}:{hauteur}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+            "-threads", "1", "-x264-params", "rc-lookahead=5:sync-lookahead=0:bframes=2:ref=1",  # mémoire : peu d'images en attente
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-t", f"{duree:.2f}", chemin]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    garde = securite.ChienDeGarde()
-    minuteur = garde.surveiller(VIDEO_MAX_S)  # une vidéo bloquée ne doit pas arrêter la file
+    proc = None
+    page = None
+    fini = False
     try:
-        with sync_playwright() as pw:
-            nav = pw.chromium.launch(args=securite.ARGS_NAVIGATEUR + [garde.marque])
-            try:
-                page = securite.nouvelle_page(nav, m["largeur"], m["hauteur"], echelle)
-                page.set_default_timeout(120000)
-                page.set_content(html, wait_until="load")
-                page.evaluate("document.fonts.ready")
-                cdp = page.context.new_cdp_session(page)
-                for i in range(n):
-                    page.evaluate(f"window.__t({i / fps:.4f})")
-                    img = cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": 88, "optimizeForSpeed": True})
-                    proc.stdin.write(base64.b64decode(img["data"]))
-                    if progression and i % fps == 0:
-                        progression(i / n)
-            finally:
-                nav.close()
-        proc.stdin.close()
-        if proc.wait(timeout=300) != 0:
+        page = securite.nouvelle_page(nav, m["largeur"], m["hauteur"], echelle)
+        page.set_default_timeout(120000)
+        page.set_content(html, wait_until="load")
+        page.evaluate("document.fonts.ready")
+        cdp = page.context.new_cdp_session(page)
+        with open(images, "wb") as f:
+            for i in range(n):
+                page.evaluate(f"window.__t({i / fps:.4f})")
+                img = cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": 88, "optimizeForSpeed": True})
+                f.write(base64.b64decode(img["data"]))
+                if progression and i % fps == 0:
+                    progression(0.9 * i / n)
+                yield i
+        page.context.close()
+        page = None
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL)
+        limite = time.time() + 900
+        while proc.poll() is None:
+            if time.time() > limite:
+                raise RuntimeError("encodage trop long")
+            time.sleep(0.2)
+            yield n
+        if proc.returncode != 0:
             raise RuntimeError("encodage impossible")
-    except Exception:
-        proc.kill()
-        if os.path.exists(chemin):
-            os.unlink(chemin)
-        raise
+        fini = True
     finally:
-        minuteur.cancel()
+        if page:
+            try:
+                page.context.close()
+            except Exception:
+                pass
+        if os.path.exists(images):
+            os.unlink(images)
+        if not fini:
+            if proc:
+                proc.kill()
+                proc.wait()
+            if os.path.exists(chemin):
+                os.unlink(chemin)

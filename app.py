@@ -817,6 +817,8 @@ class Rendeur:
     def __init__(self):
         self.taches = queue.Queue()
         self.garde = securite.ChienDeGarde()
+        self.pw = self.nav = None
+        self.video_en_cours = False
         threading.Thread(target=self._boucle, daemon=True).start()
 
     def _lancer(self, pw):
@@ -831,63 +833,107 @@ class Rendeur:
     def _boucle(self):
         from playwright.sync_api import sync_playwright
 
-        pw = sync_playwright().start()
-        nav = None
+        self.pw = sync_playwright().start()
         while True:
             tache = self.taches.get()
             if tache is None:  # préchauffage
                 try:
-                    nav = nav if nav and nav.is_connected() else self._lancer(pw)
+                    if not (self.nav and self.nav.is_connected()):
+                        self.nav = self._lancer(self.pw)
                 except Exception as e:
                     journal(f"préchauffage impossible : {e}")
-                continue
-            html, largeur, hauteur, chemin, echelle, fini = tache
-            minuteur = None
+            elif callable(tache[0]):
+                self._video(*tache)
+            else:
+                self._affiche(tache)
+
+    def _fermer(self):
+        try:
+            self.nav.close()
+        except Exception:
+            pass
+        self.nav = None
+
+    def _video(self, images, delai, fini):
+        """Fabrique une vidéo ; entre deux images, sert les affiches demandées."""
+        minuteur = None
+        self.video_en_cours = True
+        try:
+            if not (self.nav and self.nav.is_connected()):
+                self.nav = self._lancer(self.pw)
+            minuteur = self.garde.surveiller(delai)  # une vidéo bloquée ne doit pas arrêter la file
+            suite = images(self.nav)
             try:
-                if not (nav and nav.is_connected()):
-                    nav = self._lancer(pw)
-                debut = time.time()
-                minuteur = self.garde.surveiller()  # rendu bloqué : le navigateur est tué, la file continue
-                # l'affiche est autonome : aucun accès réseau pendant le rendu
-                page = securite.nouvelle_page(nav, largeur, hauteur, echelle)
-                try:
-                    page.set_default_timeout(90000)
-                    page.set_content(html, wait_until="load")
-                    page.evaluate("document.fonts.ready")
-                    page.evaluate(SCRIPT_AJUSTEMENT)
-                    # logos posés sur un produit : redessinés après l'ajustement, on attend leurs images
-                    page.evaluate("(async()=>{const R=window.__ppR;if(R&&window.__retouches&&Object.values(R).some(r=>r&&r.pp))window.__retouches(R);if(window.__ppPret)await window.__ppPret();})()")
-                    boite = page.locator("#affiche").bounding_box()
-                    if not boite or boite["width"] > 2 * largeur or boite["height"] > 2 * hauteur:
-                        raise ValueError("affiche hors format")
-                    jpeg = chemin.endswith(".jpg")
-                    page.locator("#affiche").screenshot(
-                        path=chemin, type="jpeg" if jpeg else "png", **({"quality": 92} if jpeg else {}))
-                    if fini.get("apres"):  # lecture de la page rendue (éléments modifiables…), après la capture
-                        try:
-                            for js in fini.get("avant_apres") or []:
-                                page.add_script_tag(content=js)
-                            fini["resultat"] = page.evaluate(fini["apres"])
-                        except Exception as e:
-                            journal(f"lecture après rendu impossible : {e}")
-                finally:
-                    page.context.close()
-                journal(f"image prête en {time.time() - debut:.1f} s")
-                fini["ok"] = True
-            except Exception as e:
-                fini["erreur"] = e
-                try:
-                    nav.close()
-                except Exception:
-                    pass
-                nav = None
+                for _ in suite:
+                    while not self.taches.empty():
+                        tache = self.taches.get()
+                        if tache is not None:  # une seule vidéo à la fois (videos._une_a_la_fois)
+                            self._affiche(tache)
             finally:
-                if minuteur:
-                    minuteur.cancel()
-                fini["evt"].set()
+                suite.close()
+            fini["ok"] = True
+        except Exception as e:
+            fini["erreur"] = e
+            self._fermer()
+        finally:
+            self.video_en_cours = False
+            if minuteur:
+                minuteur.cancel()
+            fini["evt"].set()
+
+    def _affiche(self, tache):
+        html, largeur, hauteur, chemin, echelle, fini = tache
+        minuteur = None
+        try:
+            if not (self.nav and self.nav.is_connected()):
+                self.nav = self._lancer(self.pw)
+            debut = time.time()
+            minuteur = self.garde.surveiller()  # rendu bloqué : le navigateur est tué, la file continue
+            # l'affiche est autonome : aucun accès réseau pendant le rendu
+            page = securite.nouvelle_page(self.nav, largeur, hauteur, echelle)
+            try:
+                page.set_default_timeout(90000)
+                page.set_content(html, wait_until="load")
+                page.evaluate("document.fonts.ready")
+                page.evaluate(SCRIPT_AJUSTEMENT)
+                # logos posés sur un produit : redessinés après l'ajustement, on attend leurs images
+                page.evaluate("(async()=>{const R=window.__ppR;if(R&&window.__retouches&&Object.values(R).some(r=>r&&r.pp))window.__retouches(R);if(window.__ppPret)await window.__ppPret();})()")
+                boite = page.locator("#affiche").bounding_box()
+                if not boite or boite["width"] > 2 * largeur or boite["height"] > 2 * hauteur:
+                    raise ValueError("affiche hors format")
+                jpeg = chemin.endswith(".jpg")
+                page.locator("#affiche").screenshot(
+                    path=chemin, type="jpeg" if jpeg else "png", **({"quality": 92} if jpeg else {}))
+                if fini.get("apres"):  # lecture de la page rendue (éléments modifiables…), après la capture
+                    try:
+                        for js in fini.get("avant_apres") or []:
+                            page.add_script_tag(content=js)
+                        fini["resultat"] = page.evaluate(fini["apres"])
+                    except Exception as e:
+                        journal(f"lecture après rendu impossible : {e}")
+            finally:
+                page.context.close()
+            journal(f"image prête en {time.time() - debut:.1f} s")
+            fini["ok"] = True
+        except Exception as e:
+            fini["erreur"] = e
+            if not self.video_en_cours:  # sinon la vidéo en cours serait perdue
+                self._fermer()
+        finally:
+            if minuteur:
+                minuteur.cancel()
+            fini["evt"].set()
 
     def prechauffer(self):
         self.taches.put(None)
+
+    def video(self, images, delai):
+        """Fabrique une vidéo dans ce navigateur ; « images » reçoit le navigateur et rend la main après chaque image."""
+        fini = {"evt": threading.Event()}
+        self.taches.put((images, delai, fini))
+        fini["evt"].wait()
+        if "erreur" in fini:
+            raise fini["erreur"]
 
     def rendre(self, html, largeur, hauteur, chemin, echelle=2, delai=140, apres=None, avant_apres=None):
         fini = {"evt": threading.Event(), "apres": apres, "avant_apres": avant_apres}
@@ -902,11 +948,15 @@ class Rendeur:
 _rendeur = {}
 
 
-def rendre_png(html, largeur, hauteur, chemin, echelle=2, apres=None, avant_apres=None):
-    """Rend l'affiche en image ; si « apres » est donné (fonction JavaScript), renvoie son résultat lu sur la page rendue."""
+def rendeur():
     if "r" not in _rendeur:
         _rendeur["r"] = Rendeur()
-    return _rendeur["r"].rendre(html, largeur, hauteur, chemin, echelle, apres=apres, avant_apres=avant_apres)
+    return _rendeur["r"]
+
+
+def rendre_png(html, largeur, hauteur, chemin, echelle=2, apres=None, avant_apres=None):
+    """Rend l'affiche en image ; si « apres » est donné (fonction JavaScript), renvoie son résultat lu sur la page rendue."""
+    return rendeur().rendre(html, largeur, hauteur, chemin, echelle, apres=apres, avant_apres=avant_apres)
 
 
 # ------------------------------------------------------------------ routes

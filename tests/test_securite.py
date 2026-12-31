@@ -604,3 +604,43 @@ def test_connecteur_cree_une_affiche(cli, monkeypatch):
     assert not r.get("isError") and r["structuredContent"].get("elements") is not None, str(r)[:500]
     r = _mcp(cli, "composer_affiche_libre", {"format": "carre", "html": "<style>.a{color:#fff;background:linear-gradient(red,blue);height:900px}</style><div class='a'>Bonjour</div>"}).get_json()["result"]
     assert not r.get("isError"), str(r)[:500]
+
+
+# ---------------------------------------------------------------- mémoire : un seul navigateur, encodage après la capture
+def _travail(m, cle):
+    m = dict(m, duree=2)
+    fmt, m["largeur"], m["hauteur"] = V.lire_format(m, None)
+    textes = {z["cle"]: "Essai" for z in m.get("zones", m.get("champs", []))}
+    html = V.html_video(m, textes, {}, V.lire_couleurs(m, None), fmt=fmt, options=V.lire_options(m, None))
+    V.TRAVAUX[cle] = {"etat": "attente", "avance": 0, "debut": 0, "debit": None}
+    return threading.Thread(target=V._travail, args=(cle, m, html))
+
+
+def test_affiche_pendant_une_video(tmp_path):
+    lancements = []
+    r = A.rendeur()
+    origine = r._lancer
+    r._lancer = lambda pw: lancements.append(1) or origine(pw)
+    fil = _travail(V.VIDEOS["explication_texte"], "essai")
+    fil.start()
+    png = tmp_path / "a.png"
+    A.rendre_png('<div id="affiche" style="width:100px;height:100px;background:red"></div>', 100, 100, str(png))
+    fil.join(120)
+    r._lancer = origine
+    job = V.TRAVAUX.pop("essai")
+    assert png.exists() and job["etat"] == "fini", job
+    chemin = os.path.join(V.RACINE, job["url"].lstrip("/"))
+    assert os.path.getsize(chemin) > 5000 and not os.path.exists(chemin + ".images")
+    os.unlink(chemin)
+    assert len(lancements) <= 1
+
+
+def test_video_en_erreur_ne_bloque_pas_les_affiches(tmp_path):
+    fil = _travail(V.VIDEOS["explication_texte"], "ratee")
+    fil._args = ("ratee", fil._args[1], "<html></html>")  # page sans animation : la capture échoue
+    fil.start()
+    fil.join(60)
+    assert V.TRAVAUX.pop("ratee")["etat"] == "erreur"
+    png = tmp_path / "b.png"
+    A.rendre_png('<div id="affiche" style="width:100px;height:100px"></div>', 100, 100, str(png))
+    assert png.exists()
