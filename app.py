@@ -224,6 +224,10 @@ def charger_modeles():
         if os.path.isfile(chemin):
             with open(chemin, encoding="utf-8") as f:
                 modeles[nom] = json.load(f)
+            autres = os.path.join(DOSSIER_MODELES, nom, "formats.json")  # mises en page statut et carré
+            if os.path.isfile(autres):
+                with open(autres, encoding="utf-8") as f:
+                    modeles[nom]["formats"] = json.load(f)
     return modeles
 
 

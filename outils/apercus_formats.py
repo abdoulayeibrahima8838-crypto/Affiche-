@@ -12,17 +12,7 @@ os.makedirs(dossier, exist_ok=True)
 for i in ids or [k for k, m in app.MODELES.items() if m.get("formats")]:
     m = app.MODELES[i]
     base = app.html_affiche(m, {**creation.exemples(m), **TEXTES.get(i, {})}, {k: uri(v) for k, v in PHOTOS.get(i, {}).items()}, m["couleurs"], apercu=i not in SANS_SILHOUETTE)
-    vues = [Image.open(f"static/modeles/{i}.png").convert("RGB")]
-    for f in ("story", "carre"):
+    for f in m["formats"]:
         l, h = formats.TAILLES[f]
-        p = f"{dossier}/{i}_{f}.png"
-        app.rendre_png(formats.recomposer(base, m, f), l, h, p, echelle=1)
-        vues.append(Image.open(p).convert("RGB"))
-    H = 1100
-    vues = [v.resize((round(v.width * (H if n else 700) / v.height) if n < 2 else 800, (H if n else 700) if n < 2 else 800)) for n, v in enumerate(vues)]
-    pl = Image.new("RGB", (sum(v.width for v in vues) + 40, H), "#888")
-    x = 0
-    for v in vues:
-        pl.paste(v, (x, 0)); x += v.width + 20
-    pl.save(f"{dossier}/pl_{i}.jpg", quality=85)
+        app.rendre_png(formats.recomposer(base, m, f), l, h, f"{dossier}/{i}_{f}.png", echelle=1)
     print(i)

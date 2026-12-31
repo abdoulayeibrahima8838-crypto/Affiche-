@@ -10,11 +10,17 @@ TAILLES = {"story": (1080, 1920), "carre": (1080, 1080)}
 SCRIPT = """<script>(function(R,L,H){
 var A=document.getElementById('affiche');if(!A)return;
 function n(v){v=parseFloat(v);return isNaN(v)?0:v;}
-var T=[];R.forEach(function(r){r.n.forEach(function(nom){A.querySelectorAll('[data-z="'+nom+'"]').forEach(function(e){
+// « b3 » : bloc nommé (data-z) ; « .titre » : classe d'un bloc direct de l'affiche ; « .titre@2 » : le deuxième
+function blocs(nom){if(/^[\\w-]+$/.test(nom)&&nom!=='svg')return Array.from(A.querySelectorAll('[data-z="'+nom+'"]'));
+  var p=nom.split('@'),l=Array.from(A.children).filter(function(e){return e.matches(p[0]);});return p[1]?l.slice(p[1]-1,p[1]):l;}
+var T=[];R.forEach(function(r){r.n.forEach(function(nom){blocs(nom).forEach(function(e){
   var c=getComputedStyle(e);T.push([e,r,e.offsetLeft===undefined?n(c.left):e.offsetLeft,e.offsetTop===undefined?n(c.top):e.offsetTop]);});});});
 T.forEach(function(t){var e=t[0],r=t[1],z=r.z,x,y,s=e.style;
-  if(r.r){x=r.r[0];y=r.r[1];s.width=r.r[2]/z+'px';s.height=r.r[3]/z+'px';}
+  if(r.r){if(e.tagName==='svg')e.setAttribute('preserveAspectRatio','none');x=r.r[0];y=r.r[1];s.width=r.r[2]/z+'px';s.height=r.r[3]/z+'px';}
   else{x=(t[2]-r.de[0])*z+r.a[0];y=(t[3]-r.de[1])*z+r.a[1];}
+  // bloc tendu entre deux bords (left + right, top + bottom) : sa taille est gardée quand on le détache
+  if(!r.r){var c=getComputedStyle(e),w=c.width,h=c.height;s.left=c.left;s.top=c.top;s.right='auto';s.bottom='auto';
+    if(Math.abs(n(getComputedStyle(e).width)-n(w))>1)s.width=w;if(Math.abs(n(getComputedStyle(e).height)-n(h))>1)s.height=h;}
   s.right='auto';s.bottom='auto';s.left=x/z+'px';s.top=y/z+'px';if(z!==1)s.zoom=z;});
 [A,document.body].forEach(function(e){e.style.width=L+'px';e.style.height=H+'px';});
 })(%s,%d,%d);</script>"""
