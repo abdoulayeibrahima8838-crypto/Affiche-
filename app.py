@@ -104,6 +104,10 @@ app.register_blueprint(videos.bp)
 import connecteur  # noqa: E402
 app.register_blueprint(connecteur.bp)
 
+# agent contenu : programme de la semaine selon les règles du client (voir agent.py ; ouvert par AGENT_CONTENU=1)
+import agent  # noqa: E402
+app.register_blueprint(agent.bp)
+
 RACINE = app.root_path
 DOSSIER_MODELES = os.path.join(RACINE, "posters")
 DOSSIER_POLICES = os.path.join(RACINE, "static", "fonts")
@@ -1328,7 +1332,7 @@ def convertir():
 @app.route("/capacites")
 def capacites():
     return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": IA_IMAGE_OK and comptes.ia_ouverte(), "ia_par_jour": IA_IMAGES_PAR_JOUR,
-                    "dictee_langues": bool(GEMINI_CLE) and comptes.ia_ouverte(), "claude": claude_disponible(), "prix_ia": PRIX_IA,
+                    "dictee_langues": bool(GEMINI_CLE) and comptes.ia_ouverte(), "claude": claude_disponible(), "prix_ia": PRIX_IA, "agent": agent.ACTIF,
                     "serveur": renforce.capacites()})
 
 
