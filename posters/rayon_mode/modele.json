@@ -49,24 +49,24 @@
     {
       "cle": "art_1",
       "label": "Article 1",
-      "exemple": "Jupes longues",
+      "exemple": "Abayas",
       "max": 18,
-      "aide": "Exemple : « Jupes longues ». Conseillé : 3 mots environ.",
+      "aide": "Exemple : « Abayas ». Conseillé : 3 mots environ.",
       "requis": true
     },
     {
       "cle": "art_2",
       "label": "Article 2",
-      "exemple": "Hauts simples",
+      "exemple": "Voiles",
       "max": 18,
-      "aide": "Exemple : « Hauts simples ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Voiles ». Conseillé : 3 mots environ."
     },
     {
       "cle": "art_3",
       "label": "Article 3",
-      "exemple": "Combinaisons",
+      "exemple": "Ensembles",
       "max": 18,
-      "aide": "Exemple : « Combinaisons ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Ensembles ». Conseillé : 3 mots environ."
     },
     {
       "cle": "telephone",

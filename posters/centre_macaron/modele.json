@@ -42,9 +42,9 @@
     {
       "cle": "art_1",
       "label": "Article 1",
-      "exemple": "Hauts et chemisiers",
+      "exemple": "Abayas",
       "max": 20,
-      "aide": "Exemple : « Hauts et chemisiers ». Conseillé : 3 mots environ.",
+      "aide": "Exemple : « Abayas ». Conseillé : 3 mots environ.",
       "requis": true
     },
     {
@@ -57,23 +57,23 @@
     {
       "cle": "art_3",
       "label": "Article 3",
-      "exemple": "Jeans et pantalons",
+      "exemple": "Voiles",
       "max": 20,
-      "aide": "Exemple : « Jeans et pantalons ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Voiles ». Conseillé : 3 mots environ."
     },
     {
       "cle": "art_4",
       "label": "Article 4",
-      "exemple": "Vestes",
+      "exemple": "Pagnes",
       "max": 20,
-      "aide": "Exemple : « Vestes ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Pagnes ». Conseillé : 3 mots environ."
     },
     {
       "cle": "art_5",
       "label": "Article 5",
-      "exemple": "Jupes et plus",
+      "exemple": "Ensembles",
       "max": 20,
-      "aide": "Exemple : « Jupes et plus ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Ensembles ». Conseillé : 3 mots environ."
     },
     {
       "cle": "macaron",

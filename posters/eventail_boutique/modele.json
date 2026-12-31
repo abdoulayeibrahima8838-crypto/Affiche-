@@ -48,38 +48,38 @@
     {
       "cle": "art_1",
       "label": "Article 1",
-      "exemple": "Chaussures",
+      "exemple": "Abayas",
       "max": 18,
-      "aide": "Exemple : « Chaussures ». Conseillé : 3 mots environ.",
+      "aide": "Exemple : « Abayas ». Conseillé : 3 mots environ.",
       "requis": true
     },
     {
       "cle": "art_2",
       "label": "Article 2",
-      "exemple": "Parfums",
+      "exemple": "Voiles",
       "max": 18,
-      "aide": "Exemple : « Parfums ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Voiles ». Conseillé : 3 mots environ."
     },
     {
       "cle": "art_3",
       "label": "Article 3",
-      "exemple": "Sacs",
+      "exemple": "Soins du visage",
       "max": 18,
-      "aide": "Exemple : « Sacs ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Soins du visage ». Conseillé : 3 mots environ."
     },
     {
       "cle": "art_4",
       "label": "Article 4",
-      "exemple": "Casques",
+      "exemple": "Savons",
       "max": 18,
-      "aide": "Exemple : « Casques ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Savons ». Conseillé : 3 mots environ."
     },
     {
       "cle": "art_5",
       "label": "Article 5",
-      "exemple": "Soins du visage",
+      "exemple": "Pagnes",
       "max": 18,
-      "aide": "Exemple : « Soins du visage ». Conseillé : 3 mots environ."
+      "aide": "Exemple : « Pagnes ». Conseillé : 3 mots environ."
     },
     {
       "cle": "telephone",

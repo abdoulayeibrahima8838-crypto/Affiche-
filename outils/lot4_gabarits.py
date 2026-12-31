@@ -69,7 +69,7 @@ G["rayon_mode"] = page("""
 #affiche { background: radial-gradient(circle at 70% 40%, #FFF 0 30%, #FBEAF1); color: #3A0A22; }
 .li { height: 70px; display: flex; align-items: center; justify-content: center; font-size: 29px; font-weight: 600; border-top: 2px solid rgba(255,255,255,.35); }
 """, """
-  {{ s.perso(p, 'tenues', 'left:390px;top:200px;width:670px;height:900px', apercu, c.principale) }}
+  {{ s.perso(p, 'tenues', 'left:390px;top:300px;width:670px;height:900px', apercu, c.principale) }}
   <div class="a" style="left:56px;top:44px;width:520px">
     <div style="display:flex;gap:6px;color:var(--p);font-size:30px">★ ★ ★</div>
     <div class="fit un" style="width:520px;height:118px;font:900 92px 'Playfair Display';color:var(--p)">{{ t.nom }}</div>
@@ -103,7 +103,7 @@ G["eventail_boutique"] = page("""
     <div class="un" style="height:54px;border-radius:14px;background:var(--p);color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:14px"><span class="fit un" style="max-width:300px">{{ t.titre_liste }}</span></div>
     {% for i in liste('art_', 5) %}{% if t['art_%d' % i] %}<div class="li"><span class="fit un" style="max-width:290px">{{ t['art_%d' % i] }}</span></div>{% endif %}{% endfor %}
   </div>
-  {{ s.perso(p, 'personnes', 'left:240px;top:610px;width:600px;height:390px', apercu, c.principale) }}
+  {{ s.perso(p, 'personnes', 'left:240px;top:648px;width:600px;height:352px', apercu, c.principale) }}
   {% for i in range(1, 5) %}{{ s.photo(p, 'photo_%d' % i, 'left:%dpx;top:1000px;width:234px;height:200px;border-radius:24px;border:6px solid #fff;box-shadow:0 14px 26px -14px rgba(40,20,100,.55)' % (45 + (i-1) * 252), apercu) }}{% endfor %}
   <div class="a" style="left:0;top:1230px;width:1080px;height:120px;background:linear-gradient(90deg,var(--p),color-mix(in srgb,var(--p) 55%,var(--a)));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 45px;font-weight:700">
     <div style="display:flex;align-items:center;gap:14px;font-size:26px">{{ s.ico('tel', 34, '#fff') }}<div><div class="fit un" style="width:320px;height:34px">{{ t.telephone }}</div>{% if t.telephone_2 %}<div class="fit un" style="width:320px;height:34px">{{ t.telephone_2 }}</div>{% endif %}</div></div>
@@ -189,7 +189,7 @@ G["grande_vente"] = page("""
   <div class="a gr fit" style="left:54px;top:196px;width:580px;height:200px;font-size:190px;color:var(--a)">{{ t.titre_1 }}</div>
   <div class="a gr fit" style="left:60px;top:398px;width:560px;height:100px;font-size:88px">{{ t.titre_2 }}</div>
   <div class="a gr fit" style="left:60px;top:498px;width:600px;height:130px;font-size:116px;color:var(--a)">{{ t.titre_3 }}</div>
-  {{ s.perso(p, 'personne', 'right:-20px;top:250px;width:540px;height:900px', apercu, '#FFFFFF') }}
+  {{ s.perso(p, 'personne', 'right:-20px;top:300px;width:540px;height:912px', apercu, '#FFFFFF') }}
   <svg class="a" style="left:590px;top:180px;transform:rotate(16deg)" width="120" height="130" viewBox="0 0 120 130"><path d="M60 14c-26 0-34 20-34 42v24L12 100h96L94 80V56c0-22-8-42-34-42z" fill="var(--a)"/><circle cx="60" cy="112" r="14" fill="var(--a)"/><path d="M60 14C40 2 22 4 20 18c-1 10 24 8 40-4zm0 0c20-12 38-10 40 4 1 10-24 8-40-4z" fill="#C62828"/></svg>
   <div class="a" style="left:52px;top:668px;width:460px;border-radius:30px;background:#FFF7E6;color:#4A1415;padding:22px 30px 24px;box-shadow:0 26px 40px -20px rgba(0,0,0,.55)">
     <div class="fit un" style="height:46px;font:400 38px 'Lilita One';color:var(--p)">{{ t.titre_lot }}</div>
@@ -218,7 +218,7 @@ G["conseil_alerte"] = page("""
 .li i { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--p); display: flex; align-items: center; justify-content: center; }
 .txt .mv { color: #FFC9A0; }
 """, MARQUE_HAUT + """
-  {{ s.perso(p, 'personne', 'right:-30px;top:400px;width:520px;height:830px', apercu, '#FFFFFF') }}
+  {{ s.perso(p, 'personne', 'right:-30px;top:400px;width:520px;height:850px;-webkit-mask-image:linear-gradient(#000 82%,transparent)', apercu, '#FFFFFF') }}
   <div class="a fit un" style="left:60px;top:132px;width:600px;height:50px;font-size:36px;font-weight:700;letter-spacing:.3em">{{ t.surtitre }}</div>
   <div class="a g fit" style="top:178px">{{ t.titre_1 }}</div>
   <div class="a g fit" style="top:320px">{{ t.titre_2 }}</div>
@@ -236,7 +236,7 @@ G["conseil_nuit"] = page("""
 .carte .mv, .st .mv { color: var(--a); }
 """, MARQUE_HAUT + """
   <svg class="a" style="left:0;top:0" width="1080" height="1350" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"><path d="M620 0 1080 460M760 0 1080 320M900 0 1080 180"/></svg>
-  {{ s.perso(p, 'visuel', 'right:-40px;top:460px;width:540px;height:770px', apercu, '#F6CE6E') }}
+  {{ s.perso(p, 'visuel', 'right:-40px;top:460px;width:540px;height:790px;-webkit-mask-image:linear-gradient(#000 82%,transparent)', apercu, '#F6CE6E') }}
   <div class="a fit un" style="left:58px;top:152px;width:700px;height:58px;font-size:44px;font-weight:700">{{ t.surtitre }}</div>
   <div class="a g fit" style="top:214px">{{ t.titre_1 }}</div>
   <div class="a g fit" style="top:322px">{{ t.titre_2 }}</div>
@@ -255,7 +255,7 @@ G["conseil_definition"] = page("""
 """, MARQUE_HAUT + """
   <div class="a fit un" style="left:58px;top:160px;width:964px;height:100px;font:900 76px 'Playfair Display'">{{ t.surtitre }}</div>
   <div class="a fit un" style="left:58px;top:262px;width:964px;height:154px;font:italic 900 122px 'Playfair Display';color:var(--a)">{{ t.titre }}</div>
-  {{ s.perso(p, 'personne', 'right:-30px;top:460px;width:530px;height:780px', apercu, '#FFFFFF') }}
+  {{ s.perso(p, 'personne', 'right:-30px;top:460px;width:530px;height:790px;-webkit-mask-image:linear-gradient(#000 82%,transparent)', apercu, '#FFFFFF') }}
   <div class="a" style="left:56px;top:500px;width:540px;border-radius:36px;background:#fff;color:#1F0D0E;padding:40px 40px 44px;box-shadow:0 0 60px rgba(255,190,120,.45)">
     <div style="font:900 90px 'Playfair Display';color:var(--p);height:56px;line-height:1">“</div>
     <div class="fit txt" style="max-height:440px;font-size:32px;line-height:1.6">{{ k.colorer(t.texte, 'mv') }}</div>
@@ -274,10 +274,10 @@ G["conseil_raisons"] = page("""
   <div class="a fit un" style="left:58px;top:134px;width:964px;height:86px;font:900 66px 'Playfair Display'">{{ t.titre_1 }}</div>
   <div class="a fit un" style="left:58px;top:222px;width:964px;height:150px;font:italic 900 126px 'Playfair Display';color:var(--a);text-transform:uppercase">{{ t.titre_2 }}</div>
   <div class="a fit un" style="left:58px;top:374px;width:964px;height:82px;font:900 62px 'Playfair Display'">{{ t.titre_3 }}</div>
-  {{ s.perso(p, 'personne', 'right:-30px;top:500px;width:470px;height:740px', apercu, '#FFFFFF') }}
+  {{ s.perso(p, 'personne', 'right:-30px;top:520px;width:470px;height:730px;-webkit-mask-image:linear-gradient(#000 82%,transparent)', apercu, '#FFFFFF') }}
   <div class="a fit intro" style="left:60px;top:500px;width:540px;height:84px;font-size:28px">{{ k.colorer(t.intro, 'mv') }}</div>
   <div class="a" style="left:56px;top:600px;width:600px;border-radius:30px;border:3px solid rgba(255,255,255,.55);background:rgba(30,0,0,.28);padding:8px 26px">{% for i in liste('point_', 5) %}{% if t['point_%d' % i] %}<div class="li"><i>{{ s.ico('envoi', 24, 'currentColor', 2.6) }}</i><span class="fit un" style="flex:1">{{ t['point_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
-  {% if t.note_1 %}<div class="a note" style="left:790px;top:480px;transform:rotate(7deg)"><span class="fit un" style="max-width:200px">{{ t.note_1 }}</span></div>{% endif %}
+  {% if t.note_1 %}<div class="a note" style="left:800px;top:396px;transform:rotate(7deg)"><span class="fit un" style="max-width:200px">{{ t.note_1 }}</span></div>{% endif %}
   {% if t.note_2 %}<div class="a note" style="left:680px;top:1010px;transform:rotate(-8deg)"><span class="fit un" style="max-width:200px">{{ t.note_2 }}</span></div>{% endif %}
   {% if t.note_3 %}<div class="a note" style="left:820px;top:1130px;transform:rotate(5deg)"><span class="fit un" style="max-width:200px">{{ t.note_3 }}</span></div>{% endif %}
 """ + PIED_CONSEIL)

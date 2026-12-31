@@ -67,7 +67,7 @@ m("colonne_chaussures", "Vitrine – colonne de 3 photos", "boutique", MODE,
    ("Les photos", [], ["photo_1", "photo_2", "photo_3"]), ("Contact", ["telephone", "telephone_2", "reseau"], [])])
 
 # 3
-art = lst("art_", "Article", ["Jupes longues", "Hauts simples", "Combinaisons"], 18)
+art = lst("art_", "Article", ["Abayas", "Voiles", "Ensembles"], 18)
 m("rayon_mode", "Rayon mode – bande diagonale", "boutique", MODE,
   "Boutique de vêtements : nom élégant à étoiles, carte « Nous vendons », grande photo des tenues et bande de contact en diagonale avec bouton de commande.",
   ("#C3075C", "#6E0233"), ["Playfair Display", "Great Vibes", "Poppins"],
@@ -78,7 +78,7 @@ m("rayon_mode", "Rayon mode – bande diagonale", "boutique", MODE,
   [("La boutique", ["nom", "mot", "tagline"], []), ("Vos articles", ["titre_liste", *cles(art)], ["tenues"]), ("Contact", ["telephone", "reseau", "bouton"], [])])
 
 # 4
-art = lst("art_", "Article", ["Chaussures", "Parfums", "Sacs", "Casques", "Soins du visage"], 18)
+art = lst("art_", "Article", ["Abayas", "Voiles", "Soins du visage", "Savons", "Pagnes"], 18)
 m("eventail_boutique", "Boutique – photos en éventail", "boutique", MODE,
   "Boutique à plusieurs rayons : nom centré, liste d'articles, photos en éventail sur les côtés, personnes au centre et 4 vignettes en bas.",
   ("#5B33D6", "#B9A2FF"), ["Playfair Display", "Poppins"],
@@ -90,7 +90,7 @@ m("eventail_boutique", "Boutique – photos en éventail", "boutique", MODE,
    ("Photos de côté", [], [f"cote_{i}" for i in range(1, 7)]), ("Contact", ["telephone", "telephone_2", "reseau"], [])])
 
 # 5
-art = lst("art_", "Article", ["Hauts et chemisiers", "Robes", "Jeans et pantalons", "Vestes", "Jupes et plus"], 20)
+art = lst("art_", "Article", ["Abayas", "Robes", "Voiles", "Pagnes", "Ensembles"], 20)
 m("centre_macaron", "Boutique – scène centrale et macaron", "boutique", MODE,
   "Friperie ou prêt-à-porter : logo centré, articles cochés, grande photo au centre et macaron « Commandez ».",
   ("#C92E6C", "#FFC21F"), ["Montserrat", "Playfair Display", "Poppins"],
@@ -123,7 +123,7 @@ m("voeux_examens", "Vœux de réussite – portrait géant", "ecole", ECOLE,
    ("La personne", ["prenom", "nom", "fonction"], ["portrait"])])
 
 # 8
-pk = lst("lot_", "Élément du lot", ["Un boubou", "Une chemise", "Une paire de sandales"], 26)
+pk = lst("lot_", "Élément du lot", ["Une abaya brodée", "Un voile assorti", "Un coffret de soins"], 26)
 m("grande_vente", "Grande vente de fin d'année", "boutique", FETE,
   "Vente spéciale de fin d'année : dates, titre festif avec cloche, contenu du lot, prix dans un médaillon, personne et numéros.",
   ("#8C2A2C", "#F0CF86"), ["Lilita One", "Montserrat", "Poppins"],

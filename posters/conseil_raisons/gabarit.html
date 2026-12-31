@@ -20,10 +20,10 @@
   <div class="a fit un" style="left:58px;top:134px;width:964px;height:86px;font:900 66px 'Playfair Display'">{{ t.titre_1 }}</div>
   <div class="a fit un" style="left:58px;top:222px;width:964px;height:150px;font:italic 900 126px 'Playfair Display';color:var(--a);text-transform:uppercase">{{ t.titre_2 }}</div>
   <div class="a fit un" style="left:58px;top:374px;width:964px;height:82px;font:900 62px 'Playfair Display'">{{ t.titre_3 }}</div>
-  {{ s.perso(p, 'personne', 'right:-30px;top:500px;width:470px;height:740px', apercu, '#FFFFFF') }}
+  {{ s.perso(p, 'personne', 'right:-30px;top:520px;width:470px;height:730px;-webkit-mask-image:linear-gradient(#000 82%,transparent)', apercu, '#FFFFFF') }}
   <div class="a fit intro" style="left:60px;top:500px;width:540px;height:84px;font-size:28px">{{ k.colorer(t.intro, 'mv') }}</div>
   <div class="a" style="left:56px;top:600px;width:600px;border-radius:30px;border:3px solid rgba(255,255,255,.55);background:rgba(30,0,0,.28);padding:8px 26px">{% for i in liste('point_', 5) %}{% if t['point_%d' % i] %}<div class="li"><i>{{ s.ico('envoi', 24, 'currentColor', 2.6) }}</i><span class="fit un" style="flex:1">{{ t['point_%d' % i] }}</span></div>{% endif %}{% endfor %}</div>
-  {% if t.note_1 %}<div class="a note" style="left:790px;top:480px;transform:rotate(7deg)"><span class="fit un" style="max-width:200px">{{ t.note_1 }}</span></div>{% endif %}
+  {% if t.note_1 %}<div class="a note" style="left:800px;top:396px;transform:rotate(7deg)"><span class="fit un" style="max-width:200px">{{ t.note_1 }}</span></div>{% endif %}
   {% if t.note_2 %}<div class="a note" style="left:680px;top:1010px;transform:rotate(-8deg)"><span class="fit un" style="max-width:200px">{{ t.note_2 }}</span></div>{% endif %}
   {% if t.note_3 %}<div class="a note" style="left:820px;top:1130px;transform:rotate(5deg)"><span class="fit un" style="max-width:200px">{{ t.note_3 }}</span></div>{% endif %}
 

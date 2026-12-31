@@ -80,24 +80,24 @@
     {
       "cle": "lot_1",
       "label": "Élément du lot 1",
-      "exemple": "Un boubou",
+      "exemple": "Une abaya brodée",
       "max": 26,
-      "aide": "Exemple : « Un boubou ». Conseillé : 4 mots environ.",
+      "aide": "Exemple : « Une abaya brodée ». Conseillé : 4 mots environ.",
       "requis": true
     },
     {
       "cle": "lot_2",
       "label": "Élément du lot 2",
-      "exemple": "Une chemise",
+      "exemple": "Un voile assorti",
       "max": 26,
-      "aide": "Exemple : « Une chemise ». Conseillé : 4 mots environ."
+      "aide": "Exemple : « Un voile assorti ». Conseillé : 4 mots environ."
     },
     {
       "cle": "lot_3",
       "label": "Élément du lot 3",
-      "exemple": "Une paire de sandales",
+      "exemple": "Un coffret de soins",
       "max": 26,
-      "aide": "Exemple : « Une paire de sandales ». Conseillé : 4 mots environ."
+      "aide": "Exemple : « Un coffret de soins ». Conseillé : 4 mots environ."
     },
     {
       "cle": "prix",

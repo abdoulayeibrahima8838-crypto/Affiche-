@@ -24,7 +24,7 @@
     <div class="un" style="height:54px;border-radius:14px;background:var(--p);color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:14px"><span class="fit un" style="max-width:300px">{{ t.titre_liste }}</span></div>
     {% for i in liste('art_', 5) %}{% if t['art_%d' % i] %}<div class="li"><span class="fit un" style="max-width:290px">{{ t['art_%d' % i] }}</span></div>{% endif %}{% endfor %}
   </div>
-  {{ s.perso(p, 'personnes', 'left:240px;top:610px;width:600px;height:390px', apercu, c.principale) }}
+  {{ s.perso(p, 'personnes', 'left:240px;top:648px;width:600px;height:352px', apercu, c.principale) }}
   {% for i in range(1, 5) %}{{ s.photo(p, 'photo_%d' % i, 'left:%dpx;top:1000px;width:234px;height:200px;border-radius:24px;border:6px solid #fff;box-shadow:0 14px 26px -14px rgba(40,20,100,.55)' % (45 + (i-1) * 252), apercu) }}{% endfor %}
   <div class="a" style="left:0;top:1230px;width:1080px;height:120px;background:linear-gradient(90deg,var(--p),color-mix(in srgb,var(--p) 55%,var(--a)));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 45px;font-weight:700">
     <div style="display:flex;align-items:center;gap:14px;font-size:26px">{{ s.ico('tel', 34, '#fff') }}<div><div class="fit un" style="width:320px;height:34px">{{ t.telephone }}</div>{% if t.telephone_2 %}<div class="fit un" style="width:320px;height:34px">{{ t.telephone_2 }}</div>{% endif %}</div></div>

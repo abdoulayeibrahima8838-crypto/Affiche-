@@ -41,6 +41,7 @@ import sys
 import tempfile
 import threading
 import time
+import zlib
 import uuid
 from functools import lru_cache
 
@@ -899,6 +900,16 @@ def index():
     return rep
 
 
+@lru_cache(maxsize=None)
+def _date_vignette(id_modele):
+    """Empreinte de la vignette : une image refaite est rechargée par les téléphones."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "modeles", "v", id_modele + ".webp"), "rb") as f:
+            return format(zlib.crc32(f.read()), "x")
+    except OSError:
+        return "0"
+
+
 def infos_modele(m):
     return {
         "id": m["id"], "nom": m["nom"], "categorie": m["categorie"], "domaine": m.get("domaine", ""),
@@ -909,7 +920,7 @@ def infos_modele(m):
         "couleurs": m["couleurs"], "largeur": m["largeur"], "hauteur": m["hauteur"],
         "listes": m.get("listes", []),
         "apercu": f"/static/modeles/{m['id']}.png",
-        "vignette": f"/static/modeles/v/{m['id']}.webp",
+        "vignette": f"/static/modeles/v/{m['id']}.webp?v={_date_vignette(m['id'])}",
         "nouveau": bool(m.get("nouveau")),
     }
 
