@@ -58,6 +58,8 @@ except ImportError:
 
 from effets import AMBIANCES, ELEMENTS, appliquer_effets, lire_effets, marquer_photos
 import creation
+import securite
+from adresse_visiteur import adresse
 from retouches import POLICES_EDITEUR, appliquer_calques, appliquer_retouches, lire_calques, lire_retouches, polices_utilisees
 
 app = Flask(__name__)
@@ -67,8 +69,31 @@ app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 Mo par envoi
 import comptes  # noqa: E402
 import formats  # noqa: E402  (statut et carré recomposés)
 app.register_blueprint(comptes.bp)
+
+
+# débit par adresse, large : au Niger, beaucoup de clients partagent la même adresse (nombre d'appels, fenêtre en secondes)
+LIMITES_ADRESSE = {
+    "/generate": (int(os.environ.get("LIMITE_GENERATE", "60")), 600),
+    "/video/fabriquer": (int(os.environ.get("LIMITE_VIDEOS", "20")), 3600),
+    "/modele_perso": (int(os.environ.get("LIMITE_MODELES", "200")), 600),
+}
+
+
+@app.before_request
+def limiter_adresse():
+    limite = LIMITES_ADRESSE.get(request.path) if request.method == "POST" else None
+    if limite and securite.trop((request.path, adresse(request)), *limite):
+        return jsonify({"ok": False, "code": "limite", "error": "Trop de requêtes : patientez une minute."}), 429
+
+
 app.before_request(comptes.controler)
 app.after_request(comptes.apres)
+
+
+@app.after_request
+def poser_entetes(reponse):
+    return securite.entetes(reponse, request.is_secure or request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() == "https")
+
 
 # vidéos modèles (voir videos.py)
 import videos  # noqa: E402
@@ -202,10 +227,12 @@ SCRIPT_AJUSTEMENT = """
       }
     }
   }
+  const debut = performance.now();
   for (const el of document.querySelectorAll('.fit')) {
+    if (performance.now() - debut > 40000) break;  // gabarit démesuré : on n'y passe pas la journée
     if (el.hasAttribute('data-arc')) continue;  // texte en arc : déjà dessiné à sa taille
     let taille = parseFloat(getComputedStyle(el).fontSize);
-    while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && taille > 10) {
+    while ((el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && taille > 10 && performance.now() - debut < 40000) {
       taille -= 1;
       el.style.fontSize = taille + 'px';
     }
@@ -291,7 +318,7 @@ def rogner_transparence(image):
 
 def preparer_photo(fichier, detourer=False):
     """Redresse et réduit la photo. Le détourage se fait avant, dans l'écran de retouche."""
-    image = ImageOps.exif_transpose(Image.open(fichier.stream))
+    image = ImageOps.exif_transpose(securite.ouvrir_image(fichier.stream))
     # 1600 px suffit pour l'affiche en ×2 et garde le rendu rapide sur un petit serveur
     image.thumbnail((1600, 1600))
     image = image.convert("RGBA")
@@ -413,6 +440,7 @@ def claude_disponible():
 def appeler_claude(consignes, contenu, outil, max_tokens=1500, modele=None, delai=45):
     import anthropic
 
+    comptes.compter_ia()  # plafond quotidien de tous les appels payants
     client = anthropic.Anthropic(timeout=delai, max_retries=1)
     nom = modele or MODELE_CLAUDE
     messages = [{"role": "user", "content": contenu}]
@@ -728,9 +756,8 @@ def sans_asterisques_inutiles(modele, textes):
 def html_affiche(modele, textes, photos, couleurs, apercu=False, polices_par_url=False):
     textes = sans_asterisques_inutiles(modele, textes)
     if modele.get("perso"):
-        gabarit = gabarits_perso.from_string(modele["gabarit"])
-    else:
-        gabarit = gabarits.get_template(f"{modele['id']}/gabarit.html")
+        return html_perso(modele, textes, photos_avec_repli(modele, photos, couleurs), couleurs, apercu, polices_par_url)
+    gabarit = gabarits.get_template(f"{modele['id']}/gabarit.html")
     familles = tuple(modele.get("polices", ["Anton", "Montserrat", "Poppins"]))
     listes = []
     for li in modele.get("listes") or []:
@@ -751,6 +778,21 @@ def html_affiche(modele, textes, photos, couleurs, apercu=False, polices_par_url
     if listes:
         html = html.replace("</body>", f"<script>window.__listes={json.dumps(listes)}</script></body>", 1)
     return html
+
+
+def html_perso(modele, textes, photos, couleurs, apercu=False, polices_par_url=False):
+    """Modèle fourni par un visiteur (ou écrit par l'IA) : rempli dans un Jinja borné, puis nettoyé par la liste blanche
+    du connecteur. Le nettoyage se fait APRÈS le remplissage : rien de fabriqué par le gabarit ne lui échappe."""
+    brut = creation.remplir_perso(
+        gabarits_perso, modele["gabarit"], t=textes, c=couleurs, apercu=apercu, polices="",
+        p={k: "photo:" + k for k, v in photos.items() if v}, silhouette="photo:zz-silhouette",
+        liste=lambda prefixe, n, suffixe="": range(1, max(int(n), _numero_max(textes, prefixe, [suffixe])) + 1))
+    images = {**{k: v for k, v in photos.items() if v}, "zz-silhouette": SILHOUETTE}
+    corps, attributs = connecteur.nettoyer_page(brut, images)
+    familles = tuple(modele.get("polices", ["Anton", "Montserrat", "Poppins"]))
+    return ('<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><style>'
+            + (css_polices_url(familles) if polices_par_url else css_polices(familles))
+            + f"</style></head><body{attributs}>" + corps + "</body></html>")
 
 
 def ajouter_polices(html, modele, familles, par_url=False):
@@ -774,12 +816,13 @@ class Rendeur:
 
     def __init__(self):
         self.taches = queue.Queue()
+        self.garde = securite.ChienDeGarde()
         threading.Thread(target=self._boucle, daemon=True).start()
 
     def _lancer(self, pw):
         debut = time.time()
         nav = pw.chromium.launch(
-            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--no-zygote"],
+            args=securite.ARGS_NAVIGATEUR + [self.garde.marque],
             timeout=90000,
         )
         journal(f"navigateur lancé en {time.time() - debut:.1f} s")
@@ -799,13 +842,14 @@ class Rendeur:
                     journal(f"préchauffage impossible : {e}")
                 continue
             html, largeur, hauteur, chemin, echelle, fini = tache
+            minuteur = None
             try:
                 if not (nav and nav.is_connected()):
                     nav = self._lancer(pw)
                 debut = time.time()
-                page = nav.new_page(viewport={"width": largeur, "height": hauteur}, device_scale_factor=echelle)
+                minuteur = self.garde.surveiller()  # rendu bloqué : le navigateur est tué, la file continue
                 # l'affiche est autonome : aucun accès réseau pendant le rendu
-                page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("data:", "about:")) else r.abort())
+                page = securite.nouvelle_page(nav, largeur, hauteur, echelle)
                 try:
                     page.set_default_timeout(90000)
                     page.set_content(html, wait_until="load")
@@ -813,6 +857,9 @@ class Rendeur:
                     page.evaluate(SCRIPT_AJUSTEMENT)
                     # logos posés sur un produit : redessinés après l'ajustement, on attend leurs images
                     page.evaluate("(async()=>{const R=window.__ppR;if(R&&window.__retouches&&Object.values(R).some(r=>r&&r.pp))window.__retouches(R);if(window.__ppPret)await window.__ppPret();})()")
+                    boite = page.locator("#affiche").bounding_box()
+                    if not boite or boite["width"] > 2 * largeur or boite["height"] > 2 * hauteur:
+                        raise ValueError("affiche hors format")
                     jpeg = chemin.endswith(".jpg")
                     page.locator("#affiche").screenshot(
                         path=chemin, type="jpeg" if jpeg else "png", **({"quality": 92} if jpeg else {}))
@@ -824,7 +871,7 @@ class Rendeur:
                         except Exception as e:
                             journal(f"lecture après rendu impossible : {e}")
                 finally:
-                    page.close()
+                    page.context.close()
                 journal(f"image prête en {time.time() - debut:.1f} s")
                 fini["ok"] = True
             except Exception as e:
@@ -835,6 +882,8 @@ class Rendeur:
                     pass
                 nav = None
             finally:
+                if minuteur:
+                    minuteur.cancel()
                 fini["evt"].set()
 
     def prechauffer(self):
@@ -984,7 +1033,8 @@ def apercu():
         if not textes[ch["cle"]] and ch.get("requis"):
             textes[ch["cle"]] = ch["exemple"]
     photos = {c: f"__PHOTO_{c}__" for c in d.get("photos") or [] if c in {p["cle"] for p in modele["photos"]}}
-    couleurs = d.get("couleurs") or modele["couleurs"]
+    recues = d.get("couleurs") if isinstance(d.get("couleurs"), dict) else {}
+    couleurs = {**modele["couleurs"], **{k: v for k, v in recues.items() if re.fullmatch(r"#[0-9a-fA-F]{6}", str(v))}}
     html = html_affiche(modele, textes, photos, couleurs, apercu=True, polices_par_url=True)
     html = appliquer_effets(html, lire_effets(d.get("effets")), modele["largeur"], modele["hauteur"])
     calques = lire_calques(d.get("calques"))
@@ -1058,7 +1108,7 @@ def gemini_image(consigne, image=None, format_="1:1"):
         for part in (cand.get("content") or {}).get("parts", []):
             donnees = part.get("inlineData") or part.get("inline_data")
             if donnees and donnees.get("data"):
-                return Image.open(io.BytesIO(base64.b64decode(donnees["data"])))
+                return securite.ouvrir_image(io.BytesIO(base64.b64decode(donnees["data"])))
     raison = (rep.get("promptFeedback") or {}).get("blockReason") or (rep.get("candidates") or [{}])[0].get("finishReason")
     raise ValueError(f"Le générateur n'a pas renvoyé d'image ({raison or 'raison inconnue'}).")
 
@@ -1096,14 +1146,15 @@ def openrouter_image(consigne, image=None, format_="1:1"):
         raise ValueError(detail) from None
     d = (rep.get("data") or [{}])[0]
     if d.get("b64_json"):
-        return Image.open(io.BytesIO(base64.b64decode(d["b64_json"])))
+        return securite.ouvrir_image(io.BytesIO(base64.b64decode(d["b64_json"])))
     if str(d.get("url", "")).startswith("https://"):
         with urllib.request.urlopen(d["url"], timeout=60) as r:
-            return Image.open(io.BytesIO(r.read()))
+            return securite.ouvrir_image(io.BytesIO(r.read()))
     raise ValueError("Le générateur n'a pas renvoyé d'image.")
 
 
 def generer_image(consigne, image=None, format_="1:1"):
+    comptes.compter_ia()
     return (openrouter_image if OPENROUTER_CLE else gemini_image)(consigne, image, format_)
 
 
@@ -1140,7 +1191,7 @@ def ia_image():
     action = request.form.get("action", "")
     if not modele or action not in ACTIONS_IA or cle_photo not in {p["cle"] for p in modele["photos"]}:
         return jsonify({"error": "Demande incomplète."}), 400
-    appareil = (request.headers.get("X-Forwarded-For", request.remote_addr or "") or "").split(",")[0].strip()
+    appareil = adresse(request, "")
     jour = time.strftime("%Y-%m-%d")
     cle_q = (appareil, jour)
     if _quota_ia.get(cle_q, 0) >= IA_IMAGES_PAR_JOUR:
@@ -1150,8 +1201,11 @@ def ia_image():
     image = None
     f = request.files.get("image")
     if f:
-        image = ImageOps.exif_transpose(Image.open(f.stream))
-        image.thumbnail((1536, 1536))
+        try:
+            image = ImageOps.exif_transpose(securite.ouvrir_image(f.stream))
+            image.thumbnail((1536, 1536))
+        except Exception:
+            return jsonify({"error": "Format de photo non reconnu."}), 415
         if image.mode in ("RGBA", "LA"):
             fond = Image.new("RGB", image.size, "white"); fond.paste(image, mask=image.getchannel("A")); image = fond
     if action != "creer" and image is None:
@@ -1210,7 +1264,7 @@ def convertir():
     if not f:
         return jsonify({"error": "Aucune image."}), 400
     try:
-        image = ImageOps.exif_transpose(Image.open(f.stream)).convert("RGB")
+        image = ImageOps.exif_transpose(securite.ouvrir_image(f.stream)).convert("RGB")
     except Exception:
         return jsonify({"error": "Format de photo non reconnu."}), 415
     image.thumbnail((2400, 2400))
@@ -1223,8 +1277,8 @@ def convertir():
 
 @app.route("/capacites")
 def capacites():
-    return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": IA_IMAGE_OK, "ia_par_jour": IA_IMAGES_PAR_JOUR,
-                    "dictee_langues": bool(GEMINI_CLE), "claude": claude_disponible(), "prix_ia": PRIX_IA,
+    return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": IA_IMAGE_OK and comptes.ia_ouverte(), "ia_par_jour": IA_IMAGES_PAR_JOUR,
+                    "dictee_langues": bool(GEMINI_CLE) and comptes.ia_ouverte(), "claude": claude_disponible(), "prix_ia": PRIX_IA,
                     "serveur": renforce.capacites()})
 
 
@@ -1238,7 +1292,7 @@ def retoucher():
         return jsonify({"ok": False, "error": "Aucune image reçue."}), 400
     actions = [a for a in request.form.get("actions", "").split(",") if a]
     try:
-        image = ImageOps.exif_transpose(Image.open(fichier.stream))
+        image = ImageOps.exif_transpose(securite.ouvrir_image(fichier.stream))
         image.thumbnail((1600, 1600))
         image = image.convert("RGBA")
         debut = time.time()
@@ -1291,7 +1345,7 @@ def extraire():
         fichier = request.files.get("affiche")
         image_b64 = None
         if fichier and fichier.filename:
-            image = ImageOps.exif_transpose(Image.open(fichier.stream)).convert("RGB")
+            image = ImageOps.exif_transpose(securite.ouvrir_image(fichier.stream)).convert("RGB")
             image.thumbnail((1568, 1568))
             tampon = io.BytesIO()
             image.save(tampon, format="JPEG", quality=88)
@@ -1528,7 +1582,7 @@ def inspirer():
         fichier = request.files.get("affiche")
         if not fichier or not fichier.filename:
             return jsonify({"ok": False, "error": "Joignez l'affiche modèle."}), 400
-        image = ImageOps.exif_transpose(Image.open(fichier.stream)).convert("RGB")
+        image = ImageOps.exif_transpose(securite.ouvrir_image(fichier.stream)).convert("RGB")
         image.thumbnail((1200, 1200))
         tampon = io.BytesIO()
         image.save(tampon, format="JPEG", quality=85)
@@ -1553,7 +1607,7 @@ EXEMPLE_REFERENCE = "travail_portrait"
 
 
 def _rendu_jpeg(modele, chemin, echelle=1, textes=None):
-    html = html_affiche(modele, textes or creation.exemples(modele), {}, modele["couleurs"], apercu=True)
+    html = securite.verrouiller_scripts(html_affiche(modele, textes or creation.exemples(modele), {}, modele["couleurs"], apercu=True))
     rendre_png(html, modele["largeur"], modele["hauteur"], chemin, echelle)
     with open(chemin, "rb") as f:
         return base64.b64encode(f.read()).decode()
@@ -1632,13 +1686,16 @@ def creer_modele():
     fichier = request.files.get("affiche")
     if not fichier or not fichier.filename:
         return jsonify({"ok": False, "error": "Joignez l'affiche modèle."}), 400
-    appareil = (request.headers.get("X-Forwarded-For", request.remote_addr or "") or "").split(",")[0].strip()
+    appareil = adresse(request, "")
     cle_q = (appareil, time.strftime("%Y-%m-%d"))
     if _quota_creation.get(cle_q, 0) >= CREATIONS_PAR_JOUR:
         return jsonify({"ok": False, "error": f"Limite de {CREATIONS_PAR_JOUR} créations de modèle par jour atteinte. Réessayez demain."}), 429
+    try:
+        image = ImageOps.exif_transpose(securite.ouvrir_image(fichier.stream)).convert("RGB")
+        image.thumbnail((1400, 1400))
+    except Exception:
+        return jsonify({"ok": False, "error": "Format de photo non reconnu."}), 415
     _quota_creation[cle_q] = _quota_creation.get(cle_q, 0) + 1
-    image = ImageOps.exif_transpose(Image.open(fichier.stream)).convert("RGB")
-    image.thumbnail((1400, 1400))
     tampon = io.BytesIO()
     image.save(tampon, format="JPEG", quality=88)
     cle = uuid.uuid4().hex[:12]
@@ -1697,6 +1754,7 @@ def verifier():
 
 
 RENDUS = {}
+RENDUS_MAX = int(os.environ.get("RENDUS_MAX", "20"))  # créations en cours ou en attente : leurs photos occupent la mémoire
 
 
 def _rendu_affiche(cle, modele, textes, couleurs, fichiers, effets, calques, retouches, fmt=None):
@@ -1722,6 +1780,8 @@ def _rendu_affiche(cle, modele, textes, couleurs, fichiers, effets, calques, ret
         html = appliquer_calques(html, calques, sources, modele["largeur"], modele["hauteur"])
         html = ajouter_polices(html, modele, polices_utilisees(retouches, calques))
         html = appliquer_retouches(html, retouches)
+        if modele.get("perso"):
+            html = securite.verrouiller_scripts(html)
         rendre_png(html, modele["largeur"], modele["hauteur"], os.path.join(DOSSIER_SORTIE, nom), echelle=1.5 if fmt == "story" else 2)
         if job.get("mention"):
             ajouter_mention(os.path.join(DOSSIER_SORTIE, nom))
@@ -1730,7 +1790,7 @@ def _rendu_affiche(cle, modele, textes, couleurs, fichiers, effets, calques, ret
         app.logger.exception("Échec de génération")
         if job.get("debit"):  # création ratée : les points reviennent
             try:
-                comptes.crediter(job["debit"], comptes.POINTS_AFFICHE, "Remboursement : création non aboutie")
+                comptes.crediter(job["debit"], comptes.POINTS_AFFICHE, "Remboursement : création non aboutie", job.get("ref"))
             except Exception:
                 pass
         job.update(etat="erreur", erreur=f"La création n'a pas abouti ({e}). Réessayez.")
@@ -1784,6 +1844,14 @@ def generer():
             f = request.files.get(k)
             if f and f.filename:
                 fichiers[k] = SimpleNamespace(stream=io.BytesIO(f.read()), filename=f.filename)
+                try:  # taille lue dans l'en-tête, avant tout débit ; un fichier illisible suit le parcours habituel
+                    securite.ouvrir_image(io.BytesIO(fichiers[k].stream.getvalue()))
+                except ValueError as e:
+                    return jsonify({"ok": False, "error": str(e)}), 400
+                except Exception:
+                    pass
+        if sum(1 for v in list(RENDUS.values()) if v["etat"] == "en_cours") >= RENDUS_MAX:
+            return jsonify({"ok": False, "error": "Le serveur termine un autre traitement : réessayez dans une minute."}), 503
         fmt = request.form.get("format") or None
         if fmt and not formats.possible(modele, fmt):
             return jsonify({"ok": False, "error": "Ce modèle n'existe pas dans ce format."}), 400
@@ -1792,7 +1860,7 @@ def generer():
             if not c or comptes.RANG.get(c["formule"], 0) < comptes.RANG[besoin]:
                 return comptes.erreur("formule", f"{comptes.NOMS_FONCTIONS['/decliner']} est inclus à partir du pack {comptes.PACKS[besoin]['nom']}.", 402)
         # facturation : affiche gratuite du mois (modèle simple, avec mention), ou 20 points
-        mention, debit = False, None
+        mention, debit, ref = False, None, None
         if comptes.BASE_OK:
             c = comptes.compte_courant()
             appareil = request.headers.get("X-Appareil", "")[:64]
@@ -1803,14 +1871,14 @@ def generer():
                 comptes.utiliser_gratuite(c, appareil)
             elif not c:
                 return comptes.erreur("connexion", "Ce téléchargement demande un compte : créez-le en 1 minute (10 points offerts).", 401)
-            elif comptes.deja_payee(c["id"], affiche_id):
+            elif comptes.deja_payee(c["id"], affiche_id, modele):
                 pass  # même affiche corrigée dans les 24 h
-            elif comptes.debiter(c["id"], comptes.POINTS_AFFICHE, "Affiche « " + modele["nom"] + " »", "affiche:" + affiche_id if affiche_id else None):
-                debit = c["id"]
+            elif comptes.debiter(c["id"], comptes.POINTS_AFFICHE, comptes.motif_affiche(modele), comptes.ref_affiche(modele, affiche_id)):
+                debit, ref = c["id"], comptes.ref_affiche(modele, affiche_id)
             else:
                 return comptes.erreur("points", f"Il faut {comptes.POINTS_AFFICHE} points pour télécharger cette affiche ; votre solde est de {c['points']}.", 402)
         cle = uuid.uuid4().hex[:12]
-        RENDUS[cle] = {"etat": "en_cours", "debut": time.time(), "mention": mention, "debit": debit}
+        RENDUS[cle] = {"etat": "en_cours", "debut": time.time(), "mention": mention, "debit": debit, "ref": ref}
         for k in [k for k, v in RENDUS.items() if time.time() - v["debut"] > 3600]:
             RENDUS.pop(k, None)
         threading.Thread(target=_rendu_affiche, daemon=True, args=(
@@ -1827,7 +1895,7 @@ def suivi_rendu(cle):
     job = RENDUS.get(cle)
     if not job:
         return jsonify({"etat": "erreur", "erreur": "Le serveur a redémarré pendant la création. Relancez-la."}), 404
-    return jsonify({k: v for k, v in job.items() if k not in ("debut", "debit")})
+    return jsonify({k: v for k, v in job.items() if k not in ("debut", "debit", "ref")})
 
 
 # ---------- Déclinaisons, export imprimeur, effacement d'objet ----------
@@ -1858,10 +1926,10 @@ def lire_image_envoyee():
     f = request.files.get("image")
     if not f:
         raise ValueError("Aucune image reçue.")
-    im = ImageOps.exif_transpose(Image.open(f.stream))
-    if im.width * im.height > 40_000_000:
+    im = securite.ouvrir_image(f.stream)
+    if im.width * im.height > 40_000_000:  # avant exif_transpose, qui décode l'image
         raise ValueError("Image trop grande.")
-    return im
+    return ImageOps.exif_transpose(im)
 
 
 # ---------- Vidéo courte pour le statut WhatsApp (MP4, sans IA) ----------
@@ -2031,7 +2099,7 @@ def effacer():
         f = request.files.get("masque")
         if not f:
             return jsonify({"ok": False, "error": "Peignez d'abord l'objet à effacer."}), 400
-        masque = Image.open(f.stream).convert("L").resize(image.size, Image.NEAREST)
+        masque = securite.ouvrir_image(f.stream).convert("L").resize(image.size, Image.NEAREST)
         m = (np.array(masque) > 40).astype("uint8") * 255
         if m.sum() == 0:
             return jsonify({"ok": False, "error": "Peignez d'abord l'objet à effacer."}), 400
@@ -2067,7 +2135,7 @@ PARTAGES = {}
 
 
 def _appareil_du_jour():
-    appareil = (request.headers.get("X-Forwarded-For", request.remote_addr or "") or "").split(",")[0].strip()
+    appareil = adresse(request, "")
     return (appareil, time.strftime("%Y-%m-%d"))
 
 
@@ -2094,6 +2162,7 @@ def transcrire():
                 "Écris les nombres en chiffres. Réponds seulement par le texte.")
     corps = {"contents": [{"parts": [{"text": consigne}, {"inline_data": {"mime_type": mime, "data": base64.b64encode(donnees).decode()}}]}]}
     try:
+        comptes.compter_ia()
         req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TEXTE}:generateContent",
                                      data=json.dumps(corps).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_CLE})
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -2133,6 +2202,7 @@ def sous_titres():
     corps = {"contents": [{"parts": [{"text": consigne}, {"inline_data": {"mime_type": "audio/wav", "data": base64.b64encode(donnees).decode()}}]}],
              "generationConfig": {"responseMimeType": "application/json"}}
     try:
+        comptes.compter_ia()
         req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TEXTE}:generateContent",
                                      data=json.dumps(corps).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_CLE})
         with urllib.request.urlopen(req, timeout=90) as r:
@@ -2516,6 +2586,7 @@ def montage_voix_synthese():
     corps = {"contents": [{"parts": [{"text": texte}]}],
              "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voix}}}}}
     try:
+        comptes.compter_ia()
         req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_TTS}:generateContent",
                                      data=json.dumps(corps).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_CLE})
         with urllib.request.urlopen(req, timeout=90) as r:
@@ -2603,7 +2674,7 @@ def recevoir_partage():
     for f in request.files.getlist("image")[:1]:
         if f and f.filename:
             try:
-                im = ImageOps.exif_transpose(Image.open(f.stream)).convert("RGB")
+                im = ImageOps.exif_transpose(securite.ouvrir_image(f.stream)).convert("RGB")
                 im.thumbnail((1800, 1800))
                 tampon = io.BytesIO(); im.save(tampon, format="JPEG", quality=90); image = tampon.getvalue()
             except Exception:
@@ -2791,7 +2862,13 @@ def chat_editeur():
 
 @app.route("/sante")
 def sante():
-    """Diagnostic : clé Claude, appel Claude, fabrication d'une petite image."""
+    """Public : le service répond, rien d'autre (utilisable comme contrôle de santé Render).
+    Diagnostic complet (clé Claude, appel Claude, fabrication d'une petite image) : /sante?complet=1, administrateur seulement."""
+    if request.args.get("complet") != "1":
+        return jsonify({"ok": True})
+    refus = comptes.refus_diagnostic()
+    if refus:
+        return refus
     rapport = {"cle_claude": bool(os.environ.get("ANTHROPIC_API_KEY")), "modele_claude": MODELE_CLAUDE,
                "detourage": MODELE_DETOURAGE if DETOURAGE_IA else "désactivé"}
     if rapport["cle_claude"]:

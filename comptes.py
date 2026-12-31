@@ -17,9 +17,13 @@ import secrets
 import sqlite3
 import threading
 import time
+import unicodedata
 
-from flask import Blueprint, Response, g, jsonify, render_template, request
+from flask import Blueprint, Response, g, has_request_context, jsonify, render_template, request
 from werkzeug.security import check_password_hash, generate_password_hash
+
+import securite
+from adresse_visiteur import adresse
 
 bp = Blueprint("comptes", __name__)
 
@@ -52,6 +56,8 @@ COUTS_IA = {
     # serveur renforcé : 1 point par tranche de 90 s de son, 1 par voix nettoyée (2 min), 2 par passage stabilisé (60 s)
     "/montage/mots": 1, "/montage/debruiter": 1, "/montage/stabiliser": 2,
 }
+# traitements faits par notre propre serveur : sans appel payant, donc hors du plafond quotidien
+IA_LOCALE = {"/montage/mots", "/montage/debruiter", "/montage/stabiliser"}
 # exports payés en points hors IA (montage sans la mention « Fait avec Affiche+ »)
 COUTS_EXPORT = {"/montage/sans_mention": 20}
 # fonctions réservées à une formule
@@ -65,7 +71,20 @@ MODELES_GRATUITS = set(filter(None, os.environ.get("MODELES_GRATUITS", ",".join(
 OPERATEURS = ["Airtel Money", "Moov Money", "Nita", "Zamani Cash", "Autre"]
 NUMERO_PAIEMENT = os.environ.get("PAIEMENT_NUMERO", "")
 NOM_PAIEMENT = os.environ.get("PAIEMENT_NOM", "Affiche+")
-ADMINS = {re.sub(r"\D", "", t)[-8:] for t in os.environ.get("ADMIN_TELEPHONES", "").split(",") if re.sub(r"\D", "", t)}
+
+
+def normaliser_tel(t):
+    chiffres = re.sub(r"\D", "", str(t or ""))
+    if chiffres.startswith("00"):
+        chiffres = chiffres[2:]
+    if len(chiffres) == 8:
+        chiffres = "227" + chiffres
+    return chiffres if 8 <= len(chiffres) <= 15 else None
+
+
+# numéro COMPLET (indicatif compris) : comparer les 8 derniers chiffres laissait passer un numéro d'un autre pays
+ADMINS = set(filter(None, map(normaliser_tel, os.environ.get("ADMIN_TELEPHONES", "").split(","))))
+ADMIN_CLE = os.environ.get("ADMIN_CLE", "").strip()  # absente : administration fermée
 
 # ---------------------------------------------------------------- base de données
 URL_BASE = os.environ.get("DATABASE_URL", "")
@@ -106,6 +125,44 @@ def requete(sql, params=(), un=False, tous=False):
                 cx.close()
 
 
+def requetes_ensemble(lot):
+    """Plusieurs écritures dans UNE transaction : tout passe, ou rien."""
+    with _verrou:
+        cx = _connexion()
+        try:
+            cur = cx.cursor()
+            for sql, params in lot:
+                cur.execute(sql.replace("?", "%s") if EST_PG else sql, params)
+            cx.commit()
+        except Exception:
+            cx.rollback()
+            raise
+        finally:
+            if EST_PG:
+                cx.close()
+
+
+def normaliser_ref(ref):
+    """« ci2512 11.1532.a12345 » et « CI251211.1532.A12345 » sont la même référence de paiement."""
+    return re.sub(r"[^A-Z0-9]", "", unicodedata.normalize("NFKC", str(ref or "")).upper())
+
+
+def _unicite_paiements():
+    """Référence unique, sans casser une base existante : un doublon déjà enregistré reste, hors de l'index."""
+    try:
+        requete("SELECT ref_norm FROM paiements LIMIT 1", un=True)
+    except Exception:
+        requete("ALTER TABLE paiements ADD COLUMN ref_norm TEXT")
+    for pid, ref, statut in requete("SELECT id, reference, statut FROM paiements WHERE ref_norm IS NULL AND reference <> '' ORDER BY id", tous=True):
+        norme = normaliser_ref(ref)
+        if norme and (statut == "refuse" or not requete("SELECT 1 FROM paiements WHERE ref_norm = ? AND statut <> 'refuse'", (norme,), un=True)):
+            requete("UPDATE paiements SET ref_norm = ? WHERE id = ?", (norme, pid))
+    try:
+        requete("CREATE UNIQUE INDEX IF NOT EXISTS paiements_ref ON paiements (ref_norm) WHERE statut <> 'refuse'")
+    except Exception as e:  # le contrôle de /compte/achat reste actif
+        print(f"[comptes] index des références impossible : {e}", flush=True)
+
+
 def _creer_tables():
     auto = "SERIAL PRIMARY KEY" if EST_PG else "INTEGER PRIMARY KEY AUTOINCREMENT"
     for sql in (
@@ -119,10 +176,12 @@ def _creer_tables():
         f"""CREATE TABLE IF NOT EXISTS gratuits_appareil (appareil TEXT NOT NULL, mois TEXT NOT NULL, nombre INTEGER NOT NULL DEFAULT 0,
             PRIMARY KEY (appareil, mois))""",
         "CREATE INDEX IF NOT EXISTS mvt_compte ON mouvements (compte, quand)",
+        "CREATE TABLE IF NOT EXISTS ia_jour (jour TEXT PRIMARY KEY, nombre INTEGER NOT NULL DEFAULT 0)",
         f"""CREATE TABLE IF NOT EXISTS projets (compte INTEGER NOT NULL, id TEXT NOT NULL, titre TEXT, modele TEXT, quand BIGINT NOT NULL,
             taille INTEGER NOT NULL, contenu {'BYTEA' if EST_PG else 'BLOB'} NOT NULL, PRIMARY KEY (compte, id))""",
     ):
         requete(sql)
+    _unicite_paiements()
 
 
 try:
@@ -134,6 +193,61 @@ try:
 except Exception as e:  # le site reste utilisable sans comptes
     print(f"[comptes] base indisponible : {e}", flush=True)
     BASE_OK = False
+
+# ---------------------------------------------------------------- IA : réservée aux comptes, plafonnée par jour
+# Sans base, l'IA est fermée aux visiteurs (elle est payante et rien ne les limite). IA_SANS_COMPTE=1 la rouvre.
+IA_SANS_COMPTE = os.environ.get("IA_SANS_COMPTE", "").strip() == "1"
+IA_TOTAL_PAR_JOUR = int(os.environ.get("IA_TOTAL_PAR_JOUR", "300"))  # appels payants, tous visiteurs confondus
+_ia_memoire = {}
+_verrou_ia = threading.Lock()
+
+
+class PlafondIA(Exception):
+    """Plafond quotidien d'appels à l'IA atteint."""
+
+
+def ia_ouverte():
+    return BASE_OK or IA_SANS_COMPTE
+
+
+def _connecteur():
+    """Appel venu du connecteur du propriétaire (jeton vérifié) : il a déjà son propre plafond (MCP_IA_PAR_JOUR)."""
+    return has_request_context() and request.path == "/mcp"
+
+
+def ia_du_jour():
+    jour = time.strftime("%Y-%m-%d")
+    if BASE_OK:
+        try:
+            r = requete("SELECT nombre FROM ia_jour WHERE jour = ?", (jour,), un=True)
+            return r[0] if r else 0
+        except Exception:
+            pass
+    return _ia_memoire.get(jour, 0)
+
+
+def compter_ia():
+    """À appeler juste avant chaque appel payant. Lève PlafondIA si le plafond du jour est atteint."""
+    if _connecteur():
+        return
+    jour = time.strftime("%Y-%m-%d")
+    if BASE_OK:
+        try:
+            requete("INSERT INTO ia_jour (jour, nombre) VALUES (?, 0) ON CONFLICT (jour) DO NOTHING", (jour,))
+            if requete("UPDATE ia_jour SET nombre = nombre + 1 WHERE jour = ? AND nombre < ?", (jour, IA_TOTAL_PAR_JOUR)) != 1:
+                raise PlafondIA("plafond IA du jour atteint")
+            return
+        except PlafondIA:
+            raise
+        except Exception as e:
+            print(f"[comptes] compteur IA en mémoire : {e}", flush=True)
+    with _verrou_ia:
+        n = _ia_memoire.get(jour, 0)
+        if n >= IA_TOTAL_PAR_JOUR:
+            raise PlafondIA("plafond IA du jour atteint")
+        _ia_memoire.clear()
+        _ia_memoire[jour] = n + 1
+
 
 # ---------------------------------------------------------------- jetons de connexion
 SECRET = (os.environ.get("SECRET_KEY") or secrets.token_hex(32)).encode()
@@ -163,15 +277,6 @@ def lire_jeton(jeton):
 CHAMPS = "id, telephone, nom, points, formule, expire, mois, gratuites"
 
 
-def normaliser_tel(t):
-    chiffres = re.sub(r"\D", "", t or "")
-    if chiffres.startswith("00"):
-        chiffres = chiffres[2:]
-    if len(chiffres) == 8:
-        chiffres = "227" + chiffres
-    return chiffres if 8 <= len(chiffres) <= 15 else None
-
-
 def _ligne(r):
     return dict(zip(["id", "telephone", "nom", "points", "formule", "expire", "mois", "gratuites"], r)) if r else None
 
@@ -198,7 +303,7 @@ def compte_courant():
 
 
 def est_admin(c):
-    return bool(c) and c["telephone"][-8:] in ADMINS
+    return bool(c) and c["telephone"] in ADMINS
 
 
 def noter(uid, points, motif, ref=None):
@@ -216,8 +321,8 @@ def debiter(uid, points, motif, ref=None):
 
 
 def crediter(uid, points, motif, ref=None):
-    requete("UPDATE comptes SET points = points + ? WHERE id = ?", (points, uid))
-    noter(uid, points, motif, ref)
+    if requete("UPDATE comptes SET points = points + ? WHERE id = ?", (points, uid)) == 1:  # compte supprimé entre-temps : rien
+        noter(uid, points, motif, ref)
 
 
 def mois_courant():
@@ -248,12 +353,31 @@ def utiliser_gratuite(c, appareil):
                     (appareil, mois_courant()))
 
 
-def deja_payee(uid, affiche_id):
-    """Même affiche retéléchargée (après une correction) dans les 24 h : pas de nouveau débit."""
+def ref_affiche(modele, affiche_id):
+    """Référence de débit d'une affiche, liée à son modèle : un identifiant repris avec un autre modèle se paie de nouveau.
+    Modèle créé par le client : liée aussi à son gabarit, que le téléphone pourrait remplacer sous le même nom."""
+    if not affiche_id:
+        return None
+    cle = modele["id"]
+    if modele.get("perso"):
+        cle += "-" + hashlib.sha256(str(modele.get("gabarit")).encode()).hexdigest()[:12]
+    return f"affiche:{cle}:{affiche_id}"
+
+
+def motif_affiche(modele):
+    return "Affiche « " + modele["nom"] + " »"
+
+
+def deja_payee(uid, affiche_id, modele):
+    """Même affiche retéléchargée (après une correction) dans les 24 h : pas de nouveau débit.
+    Un débit remboursé (création ratée) ne compte pas comme payé."""
     if not affiche_id:
         return False
-    return requete("SELECT 1 FROM mouvements WHERE compte = ? AND ref = ? AND points < 0 AND quand > ?",
-                   (uid, "affiche:" + affiche_id, int(time.time()) - DUREE_RETELECHARGEMENT), un=True) is not None
+    # l'ancienne référence (sans le modèle) reste acceptée pour ce modèle : affiches payées juste avant la mise à jour
+    r = requete("""SELECT COALESCE(SUM(points), 0) FROM mouvements WHERE compte = ? AND quand > ?
+                   AND (ref = ? OR (ref = ? AND motif = ?))""",
+                (uid, int(time.time()) - DUREE_RETELECHARGEMENT, ref_affiche(modele, affiche_id), "affiche:" + affiche_id, motif_affiche(modele)), un=True)
+    return r[0] < 0
 
 
 def resume(c):
@@ -261,7 +385,7 @@ def resume(c):
         return None
     return {"telephone": c["telephone"], "nom": c["nom"], "points": c["points"], "affiches": c["points"] // POINTS_AFFICHE,
             "formule": c["formule"], "formule_nom": PACKS.get(c["formule"], {}).get("nom", "Gratuit"), "expire": c["expire"],
-            "gratuites": gratuites_restantes(c, None), "admin": est_admin(c)}
+            "gratuites": gratuites_restantes(c, None), "admin": est_admin(c) and bool(ADMIN_CLE)}
 
 
 def erreur(code, message, statut):
@@ -273,8 +397,12 @@ def controler():
     """Appelé avant chaque requête : IA et fonctions réservées. Retourne une réponse d'erreur, ou None."""
     chemin = request.path
     if chemin in COUTS_IA and request.method == "POST":
+        if not ia_ouverte():
+            return erreur("base", "Les comptes ne sont pas encore activés.", 503)
+        if ia_du_jour() >= IA_TOTAL_PAR_JOUR and chemin not in IA_LOCALE:
+            return erreur("limite", "Limite atteinte pour aujourd'hui. Réessayez demain.", 429)
         if not BASE_OK:
-            return None  # sans base, on ne bloque pas le service
+            return None  # IA_SANS_COMPTE=1 : seules les limites par appareil et le plafond du jour s'appliquent
         c = compte_courant()
         cout = COUTS_IA[chemin]
         if not c:
@@ -343,6 +471,50 @@ def inscription():
     return jsonify({"ok": True, "jeton": creer_jeton(uid), "compte": resume(charger(uid))})
 
 
+def _refus_code(r, pin):
+    """Vérifie le code secret (5 essais, puis 15 minutes de blocage). Renvoie l'erreur, ou None si le code est bon."""
+    uid, empreinte, echecs, bloque = r
+    if bloque and bloque > time.time():
+        return erreur("bloque", f"Trop d'essais. Réessayez dans {int((bloque - time.time()) // 60) + 1} minutes.", 429)
+    if not check_password_hash(empreinte, str(pin or "")):
+        echecs += 1
+        requete("UPDATE comptes SET echecs = ?, bloque = ? WHERE id = ?", (0 if echecs >= 5 else echecs, int(time.time()) + 900 if echecs >= 5 else None, uid))
+        return erreur("pin", "Code secret incorrect." + (" Compte bloqué 15 minutes." if echecs >= 5 else f" {5 - echecs} essai(s) restant(s)."), 401)
+    requete("UPDATE comptes SET echecs = 0, bloque = NULL WHERE id = ?", (uid,))
+    return None
+
+
+@bp.route("/compte/supprimer", methods=["POST"])
+def supprimer_compte():
+    """Efface réellement le compte sur le serveur, après vérification du code secret : profil, affiches et photos gardées en ligne,
+    « Mes infos » (logo), historique des points. Les paiements restent (comptabilité, référence non réutilisable), sans lien avec la personne."""
+    if not BASE_OK:
+        return erreur("base", "Les comptes ne sont pas encore activés.", 503)
+    c = compte_courant()
+    if not c:
+        return erreur("connexion", "Connectez-vous d'abord.", 401)
+    uid = c["id"]
+    r = requete("SELECT id, pin, echecs, bloque FROM comptes WHERE id = ?", (uid,), un=True)
+    refus = _refus_code(r, (request.get_json(silent=True) or {}).get("pin"))
+    if refus:
+        return refus
+    if requete("SELECT 1 FROM paiements WHERE compte = ? AND statut = 'attente'", (uid,), un=True):
+        # argent envoyé mais pas encore crédité : l'administrateur doit pouvoir retrouver le client
+        return erreur("attente", "Paiement en cours de vérification.", 409)
+    lot = [("DELETE FROM projets WHERE compte = ?", (uid,)),
+           ("DELETE FROM mouvements WHERE compte = ?", (uid,)),
+           ("UPDATE paiements SET compte = 0, par = NULL WHERE compte = ?", (uid,)),
+           ("DELETE FROM comptes WHERE id = ?", (uid,))]
+    try:
+        requete("SELECT 1 FROM videos_travaux LIMIT 1", un=True)
+        lot.insert(0, ("DELETE FROM videos_travaux WHERE compte = ?", (uid,)))
+    except Exception:
+        pass  # table créée par videos.py
+    requetes_ensemble(lot)
+    g.compte = None
+    return jsonify({"ok": True})
+
+
 @bp.route("/compte/connexion", methods=["POST"])
 def connexion():
     if not BASE_OK:
@@ -352,14 +524,10 @@ def connexion():
     r = requete("SELECT id, pin, echecs, bloque FROM comptes WHERE telephone = ?", (tel or "",), un=True)
     if not r:
         return erreur("inconnu", "Aucun compte avec ce numéro : créez-en un.", 404)
-    uid, empreinte, echecs, bloque = r
-    if bloque and bloque > time.time():
-        return erreur("bloque", f"Trop d'essais. Réessayez dans {int((bloque - time.time()) // 60) + 1} minutes.", 429)
-    if not check_password_hash(empreinte, str(d.get("pin", ""))):
-        echecs += 1
-        requete("UPDATE comptes SET echecs = ?, bloque = ? WHERE id = ?", (0 if echecs >= 5 else echecs, int(time.time()) + 900 if echecs >= 5 else None, uid))
-        return erreur("pin", "Code secret incorrect." + (" Compte bloqué 15 minutes." if echecs >= 5 else f" {5 - echecs} essai(s) restant(s)."), 401)
-    requete("UPDATE comptes SET echecs = 0, bloque = NULL WHERE id = ?", (uid,))
+    uid = r[0]
+    refus = _refus_code(r, d.get("pin"))
+    if refus:
+        return refus
     return jsonify({"ok": True, "jeton": creer_jeton(uid), "compte": resume(charger(uid))})
 
 
@@ -382,14 +550,21 @@ def achat():
         return erreur("connexion", "Connectez-vous d'abord.", 401)
     d = request.get_json(silent=True) or {}
     pack, operateur, ref = d.get("pack"), d.get("operateur"), str(d.get("reference", "")).strip()[:60]
-    if pack not in PACKS or operateur not in OPERATEURS or len(ref) < 4:
+    norme = normaliser_ref(ref)
+    if pack not in PACKS or operateur not in OPERATEURS or len(norme) < 4:
         return erreur("saisie", "Choisissez le pack et l'opérateur, puis entrez la référence du paiement (au moins 4 caractères).", 400)
-    if requete("SELECT 1 FROM paiements WHERE reference = ? AND statut <> 'refuse'", (ref,), un=True):
+    deja = lambda: requete("SELECT 1 FROM paiements WHERE ref_norm = ? AND statut <> 'refuse'", (norme,), un=True)
+    if deja():
         return erreur("saisie", "Cette référence a déjà été envoyée.", 409)
     if (requete("SELECT COUNT(*) FROM paiements WHERE compte = ? AND statut = 'attente'", (c["id"],), un=True) or [0])[0] >= 3:
         return erreur("saisie", "Vous avez déjà 3 paiements en attente de vérification.", 429)
-    requete("INSERT INTO paiements (compte, quand, pack, montant, operateur, reference) VALUES (?, ?, ?, ?, ?, ?)",
-            (c["id"], int(time.time()), pack, PACKS[pack]["prix"], operateur, ref))
+    try:
+        requete("INSERT INTO paiements (compte, quand, pack, montant, operateur, reference, ref_norm) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (c["id"], int(time.time()), pack, PACKS[pack]["prix"], operateur, ref, norme))
+    except Exception:
+        if deja():  # deux envois au même instant : l'index unique a refusé le second
+            return erreur("saisie", "Cette référence a déjà été envoyée.", 409)
+        raise
     return jsonify({"ok": True})
 
 
@@ -449,9 +624,33 @@ def projet(pid):
 
 
 # ---------------------------------------------------------------- administration
-def _admin():
+def _cle_admin(qui):
+    """Contrôle la clé ADMIN_CLE (en-tête X-Admin-Cle). Renvoie None si elle est bonne, sinon l'erreur."""
+    refus = erreur("cle_admin", "Réservé à l'administrateur.", 403)
+    if not ADMIN_CLE:
+        return erreur("admin", "Réservé à l'administrateur.", 403)
+    donnee = request.headers.get("X-Admin-Cle", "").strip()
+    if not donnee:
+        return refus
+    if securite.trop(("admin", qui), 8, 900, noter=False):
+        return erreur("bloque", "Trop d'essais. Réessayez dans 15 minutes.", 429)
+    if hmac.compare_digest(donnee.encode("utf-8", "replace"), ADMIN_CLE.encode()):
+        return None
+    securite.trop(("admin", qui), 8, 900)
+    return refus
+
+
+def refus_admin():
+    """None si la demande vient de l'administrateur : compte au numéro de ADMIN_TELEPHONES ET clé ADMIN_CLE."""
     c = compte_courant()
-    return c if est_admin(c) else None
+    if not est_admin(c):
+        return erreur("admin", "Réservé à l'administrateur.", 403)
+    return _cle_admin(c["id"])
+
+
+def refus_diagnostic():
+    """Diagnostic du serveur : comme l'administration ; sans base (aucun compte possible), la clé seule suffit."""
+    return refus_admin() if BASE_OK else _cle_admin(adresse(request))
 
 
 @bp.route("/admin")
@@ -461,8 +660,9 @@ def page_admin():
 
 @bp.route("/admin/donnees")
 def admin_donnees():
-    if not _admin():
-        return erreur("admin", "Réservé à l'administrateur.", 403)
+    refus = refus_admin()
+    if refus:
+        return refus
     attente = requete("""SELECT p.id, p.quand, p.pack, p.montant, p.operateur, p.reference, c.telephone, c.nom
                          FROM paiements p JOIN comptes c ON c.id = p.compte WHERE p.statut = 'attente' ORDER BY p.id""", tous=True)
     recents = requete("""SELECT p.id, p.quand, p.pack, p.montant, p.operateur, p.reference, c.telephone, c.nom, p.statut
@@ -477,9 +677,10 @@ def admin_donnees():
 
 @bp.route("/admin/paiement/<int:pid>", methods=["POST"])
 def admin_paiement(pid):
-    a = _admin()
-    if not a:
-        return erreur("admin", "Réservé à l'administrateur.", 403)
+    refus = refus_admin()
+    if refus:
+        return refus
+    a = compte_courant()
     action = (request.get_json(silent=True) or {}).get("action")
     r = requete("SELECT compte, pack, statut, reference FROM paiements WHERE id = ?", (pid,), un=True)
     if not r or r[2] != "attente" or action not in ("valider", "refuser"):
@@ -500,9 +701,9 @@ def admin_paiement(pid):
 
 @bp.route("/admin/crediter", methods=["POST"])
 def admin_crediter():
-    a = _admin()
-    if not a:
-        return erreur("admin", "Réservé à l'administrateur.", 403)
+    refus = refus_admin()
+    if refus:
+        return refus
     d = request.get_json(silent=True) or {}
     tel = normaliser_tel(d.get("telephone"))
     try:
