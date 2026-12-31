@@ -16,6 +16,9 @@ def suite(prefixe, noms):
 
 PHOTOS = {
     "vitrine_vignettes": {"modele_photo": "commercante", **suite("photo_", ["gp_foulard", "gp_voile", "gp_pagne", "gp_voile_noir"])},
+    "colonne_chaussures": {**suite("photo_", ["gp_bottine", "gp_derby", "gp_noir"]), "produit": "mocassins"},
+    "vedette_grille": {"vedette": "mocassins", "grande": "gp_collection",
+                       **suite("photo_", ["gp_derby", "gp_mocassin", "gp_sandale", "gp_bottine", "gp_richelieu", "gp_noir"])},
     "rayon_mode": {"tenues": "scene_abaya"},
     "eventail_boutique": {"personnes": "duo", **suite("cote_", ["gp_broderie", "gp_flacon", "gp_foulard", "gp_voile", "gp_couleurs", "gp_pot"]),
                           **suite("photo_", ["gp_portant", "gp_soins", "gp_pagne", "gp_savon"])},
