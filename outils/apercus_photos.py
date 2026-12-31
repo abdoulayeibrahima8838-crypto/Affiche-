@@ -75,7 +75,7 @@ PHOTOS = {
     "concours_produit": {"produit": "livre", "fond": "salle"},
     "offre_produit_prix": {"produit": "tshirt"},
     "gamme_ruban": {"visuel": "voiture", **suite("produit_", ["bidon_rouge", "bidon_noir", "bidon_or", "bidon_bleu", "bidon_vert", "bidon_rouge", "bidon_noir", "bidon_or"])},
-    "titre_produits": {"produits": "bidons"},
+    "titre_produits": {"produits": "bidons_marge"},
     "main_objet": {"main": "bidon_rouge"},
     "question_bulle": {"objet": "voiture"},
     "question_chiffre": {"gauche": "bidon_rouge", "droite": "bidon_or", "centre": "voiture"},
