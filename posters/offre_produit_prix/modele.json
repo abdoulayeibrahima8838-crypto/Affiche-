@@ -1,0 +1,171 @@
+{
+  "id": "offre_produit_prix",
+  "nom": "Offre – produit et prix en lignes",
+  "categorie": "boutique",
+  "domaine": "Commerce et mode",
+  "description": "Présenter un service ou un produit avec ses tarifs : titre en relief sur 3 lignes, produit détouré avec halo, trois lignes de prix, remarque encadrée, pastille « à partir de », slogan et pied de contacts avec logo rond.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#F28A00",
+    "accent": "#FFD84D"
+  },
+  "champs": [
+    {
+      "cle": "hashtag",
+      "label": "Mot-dièse",
+      "exemple": "#MON ATELIER",
+      "max": 20,
+      "aide": "Exemple : « #MON ATELIER ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "IMPRESSION",
+      "max": 12,
+      "aide": "Exemple : « IMPRESSION ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "DE T-SHIRTS",
+      "max": 12,
+      "aide": "Exemple : « DE T-SHIRTS ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "(Personnalisés)",
+      "max": 18,
+      "aide": "Exemple : « (Personnalisés) ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "prix_1",
+      "label": "Ligne de prix 1",
+      "exemple": "Création de votre visuel à partir de *5000 FCFA*",
+      "max": 90,
+      "aide": "Mots en gras entre *astérisques*. Exemple : « Création de votre visuel à partir de *5000 FCFA* ». Conseillé : 14 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prix_2",
+      "label": "Ligne de prix 2",
+      "exemple": "Impression en petite quantité à partir de *2500 FCFA le t-shirt*",
+      "max": 90,
+      "aide": "Mots en gras entre *astérisques*. Exemple : « Impression en petite quantité à partir de *2500 FCFA le t-shirt* ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "prix_3",
+      "label": "Ligne de prix 3",
+      "exemple": "Commande de plus de 50 pièces à partir de *1800 FCFA le t-shirt*",
+      "max": 90,
+      "aide": "Mots en gras entre *astérisques*. Exemple : « Commande de plus de 50 pièces à partir de *1800 FCFA le t-shirt* ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "remarque",
+      "label": "Remarque (NB)",
+      "exemple": "*NB :* livraison sous trois jours après validation de la maquette.",
+      "max": 120,
+      "aide": "Exemple : « *NB :* livraison sous trois jours après validation de la maquette. ». Conseillé : 18 mots environ."
+    },
+    {
+      "cle": "apartir_label",
+      "label": "Étiquette de la pastille",
+      "exemple": "À PARTIR DE",
+      "max": 14,
+      "aide": "Exemple : « À PARTIR DE ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "apartir",
+      "label": "Prix de la pastille",
+      "exemple": "1800 fcfa",
+      "max": 12,
+      "aide": "Exemple : « 1800 fcfa ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan (bandeau)",
+      "exemple": "Votre atelier d'impression et de création",
+      "max": 60,
+      "aide": "Exemple : « Votre atelier d'impression et de création ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "contact_1",
+      "label": "Contact 1",
+      "exemple": "Niamey : (+227) *90 00 00 00*",
+      "max": 40,
+      "aide": "Exemple : « Niamey : (+227) *90 00 00 00* ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "contact_2",
+      "label": "Contact 2",
+      "exemple": "Zinder : (+227) *80 00 00 00*",
+      "max": 40,
+      "aide": "Exemple : « Zinder : (+227) *80 00 00 00* ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site web",
+      "exemple": "www.monentreprise.com",
+      "max": 40,
+      "aide": "Exemple : « www.monentreprise.com ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "produit",
+      "label": "Produit (détouré)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "hashtag",
+        "titre_1",
+        "titre_2",
+        "titre_3"
+      ],
+      "photos": [
+        "produit",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Les prix",
+      "champs": [
+        "prix_1",
+        "prix_2",
+        "prix_3",
+        "remarque",
+        "apartir_label",
+        "apartir"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "slogan",
+        "contact_1",
+        "contact_2",
+        "site"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}{% import "_commun/gala.html" as g %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --r: {{ c.accent2 or '#E1141E' }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; background: var(--p); }
+{{ k.css_commun() }}
+{{ g.css() }}
+.personnes { position: absolute; left: 0; top: 130px; width: 560px; height: 950px; background-size: contain; background-repeat: no-repeat; background-position: left bottom; filter: drop-shadow(10px 10px 20px rgba(0,0,0,.4)); }
+.manus { position: absolute; left: 520px; top: 296px; width: 540px; height: 130px; text-align: center; font-family: 'Great Vibes'; font-size: 112px; line-height: 130px; white-space: nowrap; color: var(--r); -webkit-text-stroke: 6px #fff; paint-order: stroke fill; transform: rotate(-4deg); filter: drop-shadow(0 6px 6px rgba(0,0,0,.3)); }
+.infos { position: absolute; left: 555px; top: 700px; width: 470px; height: 124px; border-radius: 22px; background: #fff; display: flex; align-items: center; padding: 10px; }
+.infos > div { flex: 1; height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #111; min-width: 0; }
+.infos > div + div { border-left: 2px solid #222; }
+.infos svg { flex: none; width: 30px; height: 30px; }
+.infos .v { font-weight: 800; font-size: 20px; line-height: 1.2; text-align: center; max-height: 56px; text-transform: uppercase; }
+.infos .v b { font-size: 40px; line-height: 1; }
+.infos .h { font-family: 'Anton'; font-weight: 400; font-size: 36px; line-height: 44px; white-space: nowrap; height: 44px; }
+</style></head>
+<body>
+<div id="affiche">
+  {% if p.fond %}<div class="haut" style="height:470px;background-image:url('{{ p.fond }}')"></div>{% else %}<div class="haut vide" style="height:470px"></div>{% endif %}
+  <div class="vert" style="top:470px"><div class="filet"></div></div>
+  {{ ic.photo(p.personnes, 'personnes', '', apercu, silhouette) }}
+  {% if p.logo %}<div class="onglet-logo"><div style="background-image:url('{{ p.logo }}')"></div></div>{% endif %}
+  <div class="jaune fit" style="left:560px;width:470px;top:128px;height:84px;font-size:84px;line-height:84px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="jaune fit" style="left:560px;width:470px;top:206px;height:84px;font-size:84px;line-height:84px">{{ t.titre_2 }}</div>{% endif %}
+  <div class="manus fit">{{ t.manuscrit }}</div>
+  {% if t.titre_programme %}<div class="tagp" style="left:560px;top:442px">{{ t.titre_programme }}</div>{% endif %}
+  {% set items = [] %}{% for i in liste('prog_', 4) %}{% if t['prog_' ~ i] %}{% set _ = items.append(t['prog_' ~ i]) %}{% endif %}{% endfor %}
+  <div class="progl" style="left:575px;top:504px;width:470px;max-height:190px">{% for it in items %}<div class="l{{ loop.index }}" style="font-size:{{ 24 if items|length <= 4 else 21 }}px">{{ it }}</div>{% endfor %}</div>
+  <div class="infos">
+    <div>{{ ev.cal(c.accent2 or '#E1141E') }}<span class="v fit">{{ ev.gras(t.date) }}</span></div>
+    <div>{{ ev.horloge(c.accent2 or '#E1141E') }}<span class="h fit">{{ t.heure }}</span></div>
+    <div>{{ ic.pin(c.accent2 or '#E1141E') }}<span class="v fit" style="font-size:17px">{{ t.lieu }}</span></div>
+  </div>
+  <div class="pass" style="left:555px;top:848px;width:470px">{{ g.passes(t, ev) }}</div>
+  {% if t.note %}<div class="note fit" style="left:560px;top:946px;width:465px;height:44px;font-size:16px;text-align:center">{{ ev.gras(t.note) }}</div>{% endif %}
+  <div class="telg" style="left:620px;top:1004px;width:420px;height:56px"><span class="r">{{ ic.tel(c.principale) }}</span><span class="fit" style="flex:1;height:44px;line-height:44px">{{ t.telephone }}</span></div>
+</div>
+</body></html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; color: var(--a); background: radial-gradient(ellipse at 70% 40%, #fafafa, #e9e9e9 90%); }
+{{ k.css_commun() }}
+.grain { position: absolute; inset: 0; opacity: .35; background: repeating-radial-gradient(circle at 30% 20%, transparent 0 3px, rgba(0,0,0,.03) 3px 4px); }
+.personne { position: absolute; left: -40px; top: 110px; width: 600px; height: 1240px; background-size: contain; background-repeat: no-repeat; background-position: left bottom; }
+.t { position: absolute; left: 470px; right: 60px; height: 84px; font-family: 'Montserrat'; font-weight: 900; font-size: 78px; line-height: 84px; letter-spacing: -.02em; white-space: nowrap; }
+.texte { position: absolute; left: 472px; right: 70px; top: 420px; height: 210px; font-size: 30px; line-height: 1.25; }
+.texte b { font-weight: 700; }
+.reseaux { position: absolute; left: 474px; top: 650px; width: 400px; height: 96px; border-radius: 48px; background: linear-gradient(180deg, #f6f6f6, #ececec); box-shadow: 0 12px 24px rgba(0,0,0,.06); display: flex; align-items: center; gap: 16px; padding: 0 30px; }
+.reseaux span { flex: none; width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 13px; text-align: center; line-height: 1.05; padding: 6px; }
+.fl { position: absolute; left: 790px; top: 620px; width: 110px; height: 110px; }
+.signature { position: absolute; left: 520px; top: 770px; width: 360px; height: 40px; color: var(--p); font-weight: 700; font-style: italic; font-size: 27px; line-height: 40px; white-space: nowrap; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="grain"></div>
+  {{ ic.photo(p.personne, 'personne', '', apercu, silhouette) }}
+  <div class="t fit" style="top:184px">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="t fit" style="top:262px">{{ t.titre_2 }}</div>{% endif %}
+  {% if t.titre_3 %}<div class="t fit" style="top:340px;color:var(--p)">{{ t.titre_3 }}</div>{% endif %}
+  <div class="texte fit">{{ ev.gras(t.texte) }}</div>
+  {% set rs = [] %}{% for i in range(1, 4) %}{% if t['reseau_' ~ i] %}{% set _ = rs.append(t['reseau_' ~ i]) %}{% endif %}{% endfor %}
+  {% if rs %}<div class="reseaux" style="width:{{ 60 + rs|length * 88 }}px">{% set cols = ['#1877F2', '#111', 'linear-gradient(45deg,#f9a825,#e91e63,#7b1fa2)'] %}{% for r in rs %}<span style="background:{{ cols[loop.index0] }}"><span class="fit" style="max-height:54px;width:60px;height:auto">{{ r }}</span></span>{% endfor %}</div>
+  <svg class="fl" style="left:{{ 474 + 60 + rs|length * 88 + 10 }}px" viewBox="0 0 110 110" fill="none" stroke="{{ c.principale }}" stroke-width="3.5" stroke-linecap="round"><path d="M80 6C92 50 70 84 16 90"/><path d="M28 76 14 90l18 10"/></svg>{% endif %}
+  {% if t.signature %}<div class="signature fit">{{ t.signature }}</div>{% endif %}
+</div>
+</body></html>

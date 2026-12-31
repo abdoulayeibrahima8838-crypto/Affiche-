@@ -1,0 +1,815 @@
+{
+  "id": "message_scenes",
+  "ordre": 2,
+  "nom": "Message de sensibilisation en scènes",
+  "categorie": "video",
+  "domaine": "Vidéos",
+  "description": "Vidéo verticale de 30 s pour une campagne ou un message important : une phrase forte par scène (4 à 6), scènes claires et scènes en couleur pleine avec pictogramme, carte de 3 objectifs cochés, logo et slogan final.",
+  "largeur": 1080,
+  "hauteur": 1920,
+  "duree": 30,
+  "fps": 25,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E9A47",
+    "accent": "#EE7F1A"
+  },
+  "musique": "/static/videos/musique_message.m4a",
+  "apercu_video": "/static/videos/message_scenes.mp4",
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Petit titre en haut",
+      "exemple": "Campagne citoyenne",
+      "max": 26,
+      "aide": "Exemple : « Campagne citoyenne »."
+    },
+    {
+      "cle": "phrase_1",
+      "label": "Phrase 1",
+      "exemple": "Chaque goutte *compte.*",
+      "max": 46,
+      "aide": "Une phrase courte et forte. Mettez le mot à colorer entre *astérisques*.",
+      "requis": true
+    },
+    {
+      "cle": "etiquette_1",
+      "label": "Étiquette de la phrase 1 (facultatif)",
+      "exemple": "",
+      "max": 16,
+      "aide": "Public visé en 1 ou 2 mots (ex. « Parents »). Laissez vide si inutile."
+    },
+    {
+      "cle": "phrase_2",
+      "label": "Phrase 2",
+      "exemple": "Un robinet qui fuit, *ce sont des litres perdus.*",
+      "max": 56,
+      "aide": "Mettez le mot à colorer entre *astérisques*.",
+      "requis": true
+    },
+    {
+      "cle": "etiquette_2",
+      "label": "Étiquette de la phrase 2 (facultatif)",
+      "exemple": "",
+      "max": 16,
+      "aide": "Exemple : «  »."
+    },
+    {
+      "cle": "phrase_3",
+      "label": "Phrase 3",
+      "exemple": "Montrez *le bon geste* à vos enfants.",
+      "max": 50,
+      "aide": "Mettez le mot à colorer entre *astérisques*.",
+      "requis": true
+    },
+    {
+      "cle": "etiquette_3",
+      "label": "Étiquette de la phrase 3 (facultatif)",
+      "exemple": "Parent",
+      "max": 16,
+      "aide": "Exemple : « Parent »."
+    },
+    {
+      "cle": "phrase_4",
+      "label": "Phrase 4",
+      "exemple": "Réparez *vos fuites* sans attendre.",
+      "max": 50,
+      "aide": "Mettez le mot à colorer entre *astérisques*.",
+      "requis": true
+    },
+    {
+      "cle": "etiquette_4",
+      "label": "Étiquette de la phrase 4 (facultatif)",
+      "exemple": "Commerçant",
+      "max": 16,
+      "aide": "Exemple : « Commerçant »."
+    },
+    {
+      "cle": "phrase_5",
+      "label": "Phrase 5 (facultatif)",
+      "exemple": "",
+      "max": 50,
+      "aide": "Mettez le mot à colorer entre *astérisques*."
+    },
+    {
+      "cle": "etiquette_5",
+      "label": "Étiquette de la phrase 5 (facultatif)",
+      "exemple": "",
+      "max": 16,
+      "aide": "Exemple : «  »."
+    },
+    {
+      "cle": "phrase_6",
+      "label": "Phrase 6 (facultatif)",
+      "exemple": "",
+      "max": 50,
+      "aide": "Mettez le mot à colorer entre *astérisques*."
+    },
+    {
+      "cle": "etiquette_6",
+      "label": "Étiquette de la phrase 6 (facultatif)",
+      "exemple": "",
+      "max": 16,
+      "aide": "Exemple : «  »."
+    },
+    {
+      "cle": "avant_etiquette",
+      "label": "Texte avant les étiquettes",
+      "exemple": "Vous êtes…",
+      "max": 18,
+      "aide": "Exemple : « Vous êtes… »."
+    },
+    {
+      "cle": "objectifs_titre",
+      "label": "Titre des objectifs",
+      "exemple": "Nos objectifs",
+      "max": 26,
+      "aide": "Exemple : « Nos objectifs »."
+    },
+    {
+      "cle": "objectif_1",
+      "label": "Objectif 1",
+      "exemple": "Moins de gaspillage",
+      "max": 24,
+      "aide": "Exemple : « Moins de gaspillage ».",
+      "requis": true
+    },
+    {
+      "cle": "objectif_1_detail",
+      "label": "Détail de l'objectif 1",
+      "exemple": "dans chaque foyer",
+      "max": 34,
+      "aide": "Exemple : « dans chaque foyer »."
+    },
+    {
+      "cle": "objectif_2",
+      "label": "Objectif 2",
+      "exemple": "Des factures allégées",
+      "max": 24,
+      "aide": "Exemple : « Des factures allégées »."
+    },
+    {
+      "cle": "objectif_2_detail",
+      "label": "Détail de l'objectif 2",
+      "exemple": "chaque mois",
+      "max": 34,
+      "aide": "Exemple : « chaque mois »."
+    },
+    {
+      "cle": "objectif_3",
+      "label": "Objectif 3",
+      "exemple": "Un quartier plus propre",
+      "max": 24,
+      "aide": "Exemple : « Un quartier plus propre »."
+    },
+    {
+      "cle": "objectif_3_detail",
+      "label": "Détail de l'objectif 3",
+      "exemple": "pour tous",
+      "max": 34,
+      "aide": "Exemple : « pour tous »."
+    },
+    {
+      "cle": "slogan",
+      "label": "Slogan final",
+      "exemple": "« L'eau, *c'est la vie !* »",
+      "max": 50,
+      "aide": "Mettez le mot à colorer entre *astérisques*.",
+      "requis": true
+    },
+    {
+      "cle": "signature",
+      "label": "Signature",
+      "exemple": "Votre association",
+      "max": 34,
+      "aide": "Exemple : « Votre association »."
+    },
+    {
+      "cle": "contact",
+      "label": "Site ou numéro (facultatif)",
+      "exemple": "",
+      "max": 34,
+      "aide": "Exemple : «  »."
+    }
+  ],
+  "options": [
+    {
+      "cle": "picto_1",
+      "label": "Pictogramme de la phrase 1",
+      "defaut": "goutte",
+      "choix": [
+        {
+          "valeur": "sac",
+          "label": "Sac d’achat"
+        },
+        {
+          "valeur": "recu",
+          "label": "Reçu, facture"
+        },
+        {
+          "valeur": "main",
+          "label": "Main tendue"
+        },
+        {
+          "valeur": "telephone",
+          "label": "Téléphone"
+        },
+        {
+          "valeur": "goutte",
+          "label": "Goutte d’eau"
+        },
+        {
+          "valeur": "maison",
+          "label": "Maison"
+        },
+        {
+          "valeur": "coeur",
+          "label": "Cœur"
+        },
+        {
+          "valeur": "etoile",
+          "label": "Étoile"
+        },
+        {
+          "valeur": "bouclier",
+          "label": "Bouclier"
+        },
+        {
+          "valeur": "ampoule",
+          "label": "Ampoule, idée"
+        },
+        {
+          "valeur": "megaphone",
+          "label": "Mégaphone"
+        },
+        {
+          "valeur": "camion",
+          "label": "Camion, livraison"
+        },
+        {
+          "valeur": "argent",
+          "label": "Billet, argent"
+        },
+        {
+          "valeur": "horloge",
+          "label": "Horloge"
+        },
+        {
+          "valeur": "groupe",
+          "label": "Groupe de personnes"
+        },
+        {
+          "valeur": "ecole",
+          "label": "École"
+        },
+        {
+          "valeur": "sante",
+          "label": "Santé"
+        },
+        {
+          "valeur": "feuille",
+          "label": "Feuille, nature"
+        },
+        {
+          "valeur": "cadenas",
+          "label": "Cadenas, sécurité"
+        },
+        {
+          "valeur": "carte",
+          "label": "Carte, lieu"
+        },
+        {
+          "valeur": "coche",
+          "label": "Coche"
+        }
+      ]
+    },
+    {
+      "cle": "picto_2",
+      "label": "Pictogramme de la phrase 2",
+      "defaut": "maison",
+      "choix": [
+        {
+          "valeur": "sac",
+          "label": "Sac d’achat"
+        },
+        {
+          "valeur": "recu",
+          "label": "Reçu, facture"
+        },
+        {
+          "valeur": "main",
+          "label": "Main tendue"
+        },
+        {
+          "valeur": "telephone",
+          "label": "Téléphone"
+        },
+        {
+          "valeur": "goutte",
+          "label": "Goutte d’eau"
+        },
+        {
+          "valeur": "maison",
+          "label": "Maison"
+        },
+        {
+          "valeur": "coeur",
+          "label": "Cœur"
+        },
+        {
+          "valeur": "etoile",
+          "label": "Étoile"
+        },
+        {
+          "valeur": "bouclier",
+          "label": "Bouclier"
+        },
+        {
+          "valeur": "ampoule",
+          "label": "Ampoule, idée"
+        },
+        {
+          "valeur": "megaphone",
+          "label": "Mégaphone"
+        },
+        {
+          "valeur": "camion",
+          "label": "Camion, livraison"
+        },
+        {
+          "valeur": "argent",
+          "label": "Billet, argent"
+        },
+        {
+          "valeur": "horloge",
+          "label": "Horloge"
+        },
+        {
+          "valeur": "groupe",
+          "label": "Groupe de personnes"
+        },
+        {
+          "valeur": "ecole",
+          "label": "École"
+        },
+        {
+          "valeur": "sante",
+          "label": "Santé"
+        },
+        {
+          "valeur": "feuille",
+          "label": "Feuille, nature"
+        },
+        {
+          "valeur": "cadenas",
+          "label": "Cadenas, sécurité"
+        },
+        {
+          "valeur": "carte",
+          "label": "Carte, lieu"
+        },
+        {
+          "valeur": "coche",
+          "label": "Coche"
+        }
+      ]
+    },
+    {
+      "cle": "picto_3",
+      "label": "Pictogramme de la phrase 3",
+      "defaut": "groupe",
+      "choix": [
+        {
+          "valeur": "sac",
+          "label": "Sac d’achat"
+        },
+        {
+          "valeur": "recu",
+          "label": "Reçu, facture"
+        },
+        {
+          "valeur": "main",
+          "label": "Main tendue"
+        },
+        {
+          "valeur": "telephone",
+          "label": "Téléphone"
+        },
+        {
+          "valeur": "goutte",
+          "label": "Goutte d’eau"
+        },
+        {
+          "valeur": "maison",
+          "label": "Maison"
+        },
+        {
+          "valeur": "coeur",
+          "label": "Cœur"
+        },
+        {
+          "valeur": "etoile",
+          "label": "Étoile"
+        },
+        {
+          "valeur": "bouclier",
+          "label": "Bouclier"
+        },
+        {
+          "valeur": "ampoule",
+          "label": "Ampoule, idée"
+        },
+        {
+          "valeur": "megaphone",
+          "label": "Mégaphone"
+        },
+        {
+          "valeur": "camion",
+          "label": "Camion, livraison"
+        },
+        {
+          "valeur": "argent",
+          "label": "Billet, argent"
+        },
+        {
+          "valeur": "horloge",
+          "label": "Horloge"
+        },
+        {
+          "valeur": "groupe",
+          "label": "Groupe de personnes"
+        },
+        {
+          "valeur": "ecole",
+          "label": "École"
+        },
+        {
+          "valeur": "sante",
+          "label": "Santé"
+        },
+        {
+          "valeur": "feuille",
+          "label": "Feuille, nature"
+        },
+        {
+          "valeur": "cadenas",
+          "label": "Cadenas, sécurité"
+        },
+        {
+          "valeur": "carte",
+          "label": "Carte, lieu"
+        },
+        {
+          "valeur": "coche",
+          "label": "Coche"
+        }
+      ]
+    },
+    {
+      "cle": "picto_4",
+      "label": "Pictogramme de la phrase 4",
+      "defaut": "main",
+      "choix": [
+        {
+          "valeur": "sac",
+          "label": "Sac d’achat"
+        },
+        {
+          "valeur": "recu",
+          "label": "Reçu, facture"
+        },
+        {
+          "valeur": "main",
+          "label": "Main tendue"
+        },
+        {
+          "valeur": "telephone",
+          "label": "Téléphone"
+        },
+        {
+          "valeur": "goutte",
+          "label": "Goutte d’eau"
+        },
+        {
+          "valeur": "maison",
+          "label": "Maison"
+        },
+        {
+          "valeur": "coeur",
+          "label": "Cœur"
+        },
+        {
+          "valeur": "etoile",
+          "label": "Étoile"
+        },
+        {
+          "valeur": "bouclier",
+          "label": "Bouclier"
+        },
+        {
+          "valeur": "ampoule",
+          "label": "Ampoule, idée"
+        },
+        {
+          "valeur": "megaphone",
+          "label": "Mégaphone"
+        },
+        {
+          "valeur": "camion",
+          "label": "Camion, livraison"
+        },
+        {
+          "valeur": "argent",
+          "label": "Billet, argent"
+        },
+        {
+          "valeur": "horloge",
+          "label": "Horloge"
+        },
+        {
+          "valeur": "groupe",
+          "label": "Groupe de personnes"
+        },
+        {
+          "valeur": "ecole",
+          "label": "École"
+        },
+        {
+          "valeur": "sante",
+          "label": "Santé"
+        },
+        {
+          "valeur": "feuille",
+          "label": "Feuille, nature"
+        },
+        {
+          "valeur": "cadenas",
+          "label": "Cadenas, sécurité"
+        },
+        {
+          "valeur": "carte",
+          "label": "Carte, lieu"
+        },
+        {
+          "valeur": "coche",
+          "label": "Coche"
+        }
+      ]
+    },
+    {
+      "cle": "picto_5",
+      "label": "Pictogramme de la phrase 5",
+      "defaut": "etoile",
+      "choix": [
+        {
+          "valeur": "sac",
+          "label": "Sac d’achat"
+        },
+        {
+          "valeur": "recu",
+          "label": "Reçu, facture"
+        },
+        {
+          "valeur": "main",
+          "label": "Main tendue"
+        },
+        {
+          "valeur": "telephone",
+          "label": "Téléphone"
+        },
+        {
+          "valeur": "goutte",
+          "label": "Goutte d’eau"
+        },
+        {
+          "valeur": "maison",
+          "label": "Maison"
+        },
+        {
+          "valeur": "coeur",
+          "label": "Cœur"
+        },
+        {
+          "valeur": "etoile",
+          "label": "Étoile"
+        },
+        {
+          "valeur": "bouclier",
+          "label": "Bouclier"
+        },
+        {
+          "valeur": "ampoule",
+          "label": "Ampoule, idée"
+        },
+        {
+          "valeur": "megaphone",
+          "label": "Mégaphone"
+        },
+        {
+          "valeur": "camion",
+          "label": "Camion, livraison"
+        },
+        {
+          "valeur": "argent",
+          "label": "Billet, argent"
+        },
+        {
+          "valeur": "horloge",
+          "label": "Horloge"
+        },
+        {
+          "valeur": "groupe",
+          "label": "Groupe de personnes"
+        },
+        {
+          "valeur": "ecole",
+          "label": "École"
+        },
+        {
+          "valeur": "sante",
+          "label": "Santé"
+        },
+        {
+          "valeur": "feuille",
+          "label": "Feuille, nature"
+        },
+        {
+          "valeur": "cadenas",
+          "label": "Cadenas, sécurité"
+        },
+        {
+          "valeur": "carte",
+          "label": "Carte, lieu"
+        },
+        {
+          "valeur": "coche",
+          "label": "Coche"
+        }
+      ]
+    },
+    {
+      "cle": "picto_6",
+      "label": "Pictogramme de la phrase 6",
+      "defaut": "coeur",
+      "choix": [
+        {
+          "valeur": "sac",
+          "label": "Sac d’achat"
+        },
+        {
+          "valeur": "recu",
+          "label": "Reçu, facture"
+        },
+        {
+          "valeur": "main",
+          "label": "Main tendue"
+        },
+        {
+          "valeur": "telephone",
+          "label": "Téléphone"
+        },
+        {
+          "valeur": "goutte",
+          "label": "Goutte d’eau"
+        },
+        {
+          "valeur": "maison",
+          "label": "Maison"
+        },
+        {
+          "valeur": "coeur",
+          "label": "Cœur"
+        },
+        {
+          "valeur": "etoile",
+          "label": "Étoile"
+        },
+        {
+          "valeur": "bouclier",
+          "label": "Bouclier"
+        },
+        {
+          "valeur": "ampoule",
+          "label": "Ampoule, idée"
+        },
+        {
+          "valeur": "megaphone",
+          "label": "Mégaphone"
+        },
+        {
+          "valeur": "camion",
+          "label": "Camion, livraison"
+        },
+        {
+          "valeur": "argent",
+          "label": "Billet, argent"
+        },
+        {
+          "valeur": "horloge",
+          "label": "Horloge"
+        },
+        {
+          "valeur": "groupe",
+          "label": "Groupe de personnes"
+        },
+        {
+          "valeur": "ecole",
+          "label": "École"
+        },
+        {
+          "valeur": "sante",
+          "label": "Santé"
+        },
+        {
+          "valeur": "feuille",
+          "label": "Feuille, nature"
+        },
+        {
+          "valeur": "cadenas",
+          "label": "Cadenas, sécurité"
+        },
+        {
+          "valeur": "carte",
+          "label": "Carte, lieu"
+        },
+        {
+          "valeur": "coche",
+          "label": "Coche"
+        }
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (facultatif)",
+      "detourer": false,
+      "aide": "PNG de préférence ; il apparaît au début et à la fin."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le message",
+      "champs": [
+        "surtitre",
+        "phrase_1",
+        "phrase_2",
+        "phrase_3",
+        "phrase_4",
+        "phrase_5",
+        "phrase_6"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Publics et pictogrammes",
+      "champs": [
+        "avant_etiquette",
+        "etiquette_1",
+        "etiquette_2",
+        "etiquette_3",
+        "etiquette_4",
+        "etiquette_5",
+        "etiquette_6"
+      ],
+      "options": [
+        "picto_1",
+        "picto_2",
+        "picto_3",
+        "picto_4",
+        "picto_5",
+        "picto_6"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Objectifs",
+      "champs": [
+        "objectifs_titre",
+        "objectif_1",
+        "objectif_1_detail",
+        "objectif_2",
+        "objectif_2_detail",
+        "objectif_3",
+        "objectif_3_detail"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "La fin",
+      "champs": [
+        "slogan",
+        "signature",
+        "contact"
+      ],
+      "photos": []
+    }
+  ],
+  "consignes_ia": "Vidéo de sensibilisation en scènes (30 s). À partir de la phrase du client, écris 4 phrases fortes (5 ou 6 seulement si le message l'exige), chacune de 3 à 8 mots, du constat à l'action ; mets entre *astérisques* les 1 à 3 mots clés de chaque phrase. Étiquettes : le public concerné en 1-2 mots, seulement pour les phrases qui s'adressent à un public précis (sinon vide). 3 objectifs courts (2-4 mots) avec un détail court. Un slogan final entre « » avec un mot clé entre *astérisques*. Signature : le nom de l'organisation seulement si le client le donne."
+}

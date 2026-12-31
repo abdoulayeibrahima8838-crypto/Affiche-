@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --m: color-mix(in srgb, {{ c.principale }} 50%, {{ c.accent }}); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1240px; height: 1754px; }
+#affiche { position: relative; width: 1240px; height: 1754px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: var(--p); }
+.fit { overflow: hidden; min-width: 0; }
+.fond { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.voile { position: absolute; inset: 0; background: linear-gradient(170deg, color-mix(in srgb, var(--p) 88%, transparent) 0%, color-mix(in srgb, var(--m) 70%, transparent) 55%, color-mix(in srgb, var(--a) 80%, transparent) 100%); }
+.haut { position: absolute; left: 60px; top: 56px; right: 60px; height: 130px; display: flex; align-items: center; gap: 26px; }
+.haut img { max-height: 110px; max-width: 170px; }
+.haut .trait { flex: none; width: 3px; height: 110px; background: rgba(255,255,255,.7); }
+.haut .lignes { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-family: 'Montserrat'; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.haut .lignes div { height: 36px; font-size: 26px; white-space: nowrap; }
+.geant { position: absolute; left: 30px; width: 1180px; height: 330px; text-align: center; font-family: 'Archivo Black'; font-size: 310px; line-height: 1.05; white-space: nowrap; color: #fff; text-shadow: 14px 14px 0 rgba(255,255,255,.28); text-transform: uppercase; letter-spacing: -0.02em; }
+.personne { position: absolute; left: 220px; top: 430px; width: 800px; height: 1090px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; filter: drop-shadow(0 24px 34px rgba(0,0,0,.35)); }
+.plaque { position: absolute; left: 250px; top: 1170px; width: 740px; height: 180px; border-radius: 16px; background: linear-gradient(180deg, #2a2a2a, #0b0b0b); box-shadow: 0 20px 40px rgba(0,0,0,.4); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 30px; }
+.plaque .s { height: 82px; max-width: 680px; font-family: 'Archivo Black'; font-size: 70px; text-transform: uppercase; white-space: nowrap; }
+.plaque .n { display: flex; align-items: center; gap: 16px; height: 44px; max-width: 680px; font-family: 'Montserrat'; font-weight: 800; font-size: 32px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.plaque .n i { flex: none; width: 50px; height: 3px; background: var(--a); }
+.pilule { position: absolute; left: 340px; top: 1370px; width: 560px; height: 118px; border-radius: 999px; background: linear-gradient(90deg, #E0242A, var(--a)); display: flex; align-items: center; justify-content: center; padding: 0 40px; text-align: center; font-family: 'Montserrat'; font-weight: 800; font-size: 34px; line-height: 1.2; box-shadow: 0 14px 30px rgba(0,0,0,.3); }
+.bas { position: absolute; left: 60px; right: 60px; top: 1540px; height: 170px; display: flex; align-items: center; gap: 30px; }
+.hash { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.hash .d { flex: none; font-family: 'Archivo Black'; font-size: 120px; line-height: 1; color: var(--a); }
+.hash .t { font-family: 'Montserrat'; font-weight: 800; font-size: 30px; line-height: 1.15; max-height: 110px; overflow-wrap: anywhere; }
+.carte { flex: none; width: 260px; height: 150px; border-radius: 22px; background: #fff; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 14px; }
+.carte img { max-width: 110px; max-height: 110px; }
+</style></head>
+<body>
+<div id="affiche">
+  {% if p.fond_photo %}<div class="fond" style="background-image:url('{{ p.fond_photo }}')"></div>{% endif %}
+  <div class="voile"></div>
+  <div class="haut">
+    {% if p.logo %}<img src="{{ p.logo }}">{% endif %}{% if p.logo_2 %}<img src="{{ p.logo_2 }}">{% endif %}
+    {% if p.logo or p.logo_2 %}<div class="trait"></div>{% endif %}
+    <div class="lignes"><div class="fit">{{ t.organisation }}</div><div class="fit">{{ t.nom }}</div><div class="fit" style="color:var(--a)">{{ t.slogan_1 }} {{ t.slogan_2 }}</div></div>
+  </div>
+  <div class="geant fit" style="top:210px">{{ t.slogan_1 }}</div>
+  <div class="geant fit" style="top:520px">{{ t.slogan_2 }}</div>
+  {% if p.personne_photo or apercu %}<div class="personne" style="background-image:url('{{ p.personne_photo or silhouette }}'){% if not p.personne_photo %};opacity:.6{% endif %}"></div>{% endif %}
+  <div class="plaque"><div class="s fit">{{ t.slogan_1 }} {{ t.slogan_2 }}</div><div class="n"><i></i><span class="fit">{{ t.nom }}</span><i></i></div></div>
+  <div class="pilule"><span class="fit" style="max-height:90px">{{ t.fonction }}</span></div>
+  <div class="bas">
+    <div class="hash">{% if t.hashtag_1 %}<span class="d">#</span><span class="t fit">{{ t.hashtag_1 }}</span>{% endif %}</div>
+    {% if p.logo or p.logo_2 %}<div class="carte">{% if p.logo %}<img src="{{ p.logo }}">{% endif %}{% if p.logo_2 %}<img src="{{ p.logo_2 }}">{% endif %}</div>{% endif %}
+    <div class="hash" style="justify-content:flex-end;text-align:right">{% if t.hashtag_2 %}<span class="t fit">#{{ t.hashtag_2 }}{% if t.annee %}<br><span style="color:var(--a)">{{ t.annee }}</span>{% endif %}</span>{% elif t.annee %}<span class="t" style="color:var(--a);font-size:60px">{{ t.annee }}</span>{% endif %}</div>
+  </div>
+</div>
+</body></html>

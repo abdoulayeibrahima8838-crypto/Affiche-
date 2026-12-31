@@ -1,0 +1,194 @@
+{
+  "id": "formation_pastilles",
+  "nom": "Formation – programme en pastilles",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Formation ou atelier : grand titre + sous-titre dans une pastille, « Programme » manuscrit, points du programme en pastilles de deux couleurs, grand encadré avec le nombre de places, la date et l'heure, logo et condition en bas.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Poppins",
+    "Montserrat",
+    "Great Vibes"
+  ],
+  "couleurs": {
+    "principale": "#C2257A",
+    "accent": "#C93A22"
+  },
+  "listes": [
+    {
+      "prefixe": "prog_",
+      "suffixes": [
+        ""
+      ],
+      "base": 5,
+      "max": 6
+    }
+  ],
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Surtitre",
+      "exemple": "INITIATION À LA COUTURE",
+      "max": 34,
+      "aide": "Exemple : « INITIATION À LA COUTURE ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "Atelier",
+      "max": 12,
+      "aide": "Exemple : « Atelier ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre (dans la pastille)",
+      "exemple": "pour les débutantes",
+      "max": 26,
+      "aide": "Exemple : « pour les débutantes ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "programme",
+      "label": "Mot manuscrit",
+      "exemple": "Programme :",
+      "max": 14,
+      "aide": "Exemple : « Programme : ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "prog_1",
+      "label": "Point du programme 1",
+      "exemple": "Choisir son tissu",
+      "max": 32,
+      "aide": "Une ligne courte. Exemple : « Choisir son tissu ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prog_2",
+      "label": "Point du programme 2",
+      "exemple": "Prendre les mesures",
+      "max": 32,
+      "aide": "Une ligne courte. Exemple : « Prendre les mesures ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "prog_3",
+      "label": "Point du programme 3",
+      "exemple": "Couper un patron simple",
+      "max": 32,
+      "aide": "Une ligne courte. Exemple : « Couper un patron simple ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "prog_4",
+      "label": "Point du programme 4",
+      "exemple": "Coudre à la machine",
+      "max": 32,
+      "aide": "Une ligne courte. Exemple : « Coudre à la machine ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "prog_5",
+      "label": "Point du programme 5",
+      "exemple": "Finitions et repassage",
+      "max": 32,
+      "aide": "Une ligne courte. Exemple : « Finitions et repassage ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "nombre",
+      "label": "Chiffre",
+      "exemple": "8",
+      "max": 3,
+      "aide": "Exemple : « 8 ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "nombre_texte",
+      "label": "Texte du chiffre",
+      "exemple": "places disponibles",
+      "max": 22,
+      "aide": "Exemple : « places disponibles ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "precision",
+      "label": "Précision",
+      "exemple": "pour les femmes du quartier et des environs.",
+      "max": 60,
+      "aide": "Exemple : « pour les femmes du quartier et des environs. ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "date",
+      "label": "Date",
+      "exemple": "Samedi 14 mars 2027",
+      "max": 30,
+      "aide": "Exemple : « Samedi 14 mars 2027 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "heure",
+      "label": "Heure",
+      "exemple": "9H00",
+      "max": 8,
+      "aide": "Exemple : « 9H00 ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "organisateur",
+      "label": "Nom de l'organisateur",
+      "exemple": "Atelier des Couturières",
+      "max": 40,
+      "aide": "Exemple : « Atelier des Couturières ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "condition",
+      "label": "Condition",
+      "exemple": "Les conditions d'inscription sont dans la légende de cette publication !",
+      "max": 90,
+      "aide": "Exemple : « Les conditions d'inscription sont dans la légende de cette publication ! ». Conseillé : 14 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre",
+        "sous_titre"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le programme",
+      "champs": [
+        "programme",
+        "prog_1",
+        "prog_2",
+        "prog_3",
+        "prog_4",
+        "prog_5"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Places et date",
+      "champs": [
+        "nombre",
+        "nombre_texte",
+        "precision",
+        "date",
+        "heure",
+        "organisateur",
+        "condition"
+      ],
+      "photos": []
+    }
+  ]
+}

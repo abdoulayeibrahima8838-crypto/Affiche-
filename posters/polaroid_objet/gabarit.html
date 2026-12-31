@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --n: {{ c.accent }}; }
+#affiche { background: linear-gradient(180deg, #F3F3F3, #E2E2E2); color: var(--n); }
+.logo { position: absolute; left: 60px; top: 0; width: 180px; height: 200px; background: var(--p); display: flex; align-items: center; justify-content: center; }
+.logo img { max-width: 140px; max-height: 140px; }
+.film { position: absolute; left: 700px; top: 0; width: 90px; height: 420px; background: color-mix(in srgb, var(--p) 70%, #000); background-image: repeating-linear-gradient(180deg, transparent 0 18px, #F3F3F3 18px 30px); background-size: 14px 30px; background-repeat: repeat-y; background-position: 6px 0; box-shadow: inset -6px 0 0 color-mix(in srgb, var(--p) 70%, #000); }
+.polaroid { position: absolute; left: 200px; top: 230px; width: 400px; height: 360px; background: #fff; padding: 20px 20px 70px; transform: rotate(-4deg); box-shadow: 0 20px 40px rgba(0,0,0,.2); }
+.polaroid div { width: 100%; height: 100%; background-size: cover; background-position: center; background-color: #ccc; }
+.objet { position: absolute; left: 470px; top: 300px; width: 620px; height: 640px; filter: drop-shadow(0 30px 30px rgba(0,0,0,.35)); }
+.m1 { position: absolute; left: 60px; top: 660px; width: 560px; height: 104px; font-family: 'Montserrat'; font-weight: 400; font-size: 96px; color: var(--p); text-transform: uppercase; white-space: nowrap; }
+.m2 { position: absolute; left: 60px; width: 560px; height: 108px; font-family: 'Montserrat'; font-weight: 900; font-size: 104px; line-height: 1.02; color: var(--p); text-transform: uppercase; white-space: nowrap; letter-spacing: -0.02em; }
+.date { position: absolute; left: 60px; top: 990px; height: 60px; padding: 0 20px; background: var(--p); color: #fff; display: flex; align-items: center; font-family: 'Montserrat'; font-weight: 600; font-size: 34px; letter-spacing: .06em; white-space: nowrap; }
+.badge { position: absolute; left: 760px; top: 960px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #3a3a3a, #111 70%); border: 12px solid #2b2b2b; box-shadow: 0 0 0 4px #888, 0 20px 30px rgba(0,0,0,.35); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; }
+.badge b { height: 80px; max-width: 200px; font-family: 'Montserrat'; font-weight: 900; font-size: 70px; white-space: nowrap; }
+.badge span { height: 54px; max-width: 180px; font-family: 'Montserrat'; font-weight: 700; font-size: 22px; line-height: 1.2; text-transform: uppercase; }
+.carte { position: absolute; left: 60px; top: 1080px; width: 640px; height: 230px; border-radius: 0 40px 40px 0; background: color-mix(in srgb, var(--p) 80%, #fff); color: #fff; padding: 26px 34px; }
+.carte p { height: 120px; font-size: 24px; line-height: 1.45; }
+.carte div { display: flex; align-items: center; gap: 10px; height: 44px; margin-top: 14px; font-weight: 600; font-size: 24px; white-space: nowrap; }
+.carte svg { flex: none; width: 30px; height: 30px; }
+
+</style></head><body><div id="affiche">
+{% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
+<div class="film"></div>
+<div class="polaroid"><div {% if p.photo %}style="background-image:url('{{ p.photo }}')"{% endif %}></div></div>
+{{ ic.photo(p.objet_photo,'objet contain','',apercu,silhouette) }}
+<div class="m1 fit">{{ t.mot_1 }}</div>
+{% if t.mot_2 %}<div class="m2 fit" style="top:764px">{{ t.mot_2 }}</div>{% endif %}
+<div class="m2 fit" style="top:{{ 872 if t.mot_2 else 764 }}px">{{ t.mot_3 }}</div>
+{% if t.date %}<div class="date" style="top:{{ 990 if t.mot_2 else 890 }}px"><span class="fit">{{ t.date }}</span></div>{% endif %}
+{% if t.badge_valeur %}<div class="badge"><b class="fit">{{ t.badge_valeur }}</b><span class="fit">{{ t.badge_texte }}</span></div>{% endif %}
+<div class="carte"><p class="fit">{{ t.texte }}</p>{% if t.site %}<div>{{ ic.insta() }}{{ ic.wa() }}<span class="fit">{{ t.site }}</span></div>{% endif %}</div>
+</div></body></html>

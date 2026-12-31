@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --t: {{ c.principale }}; --o: {{ c.accent }}; --nuit: #0B1230; --gris: #A9B0C3; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff;
+  background: radial-gradient(circle at 85% 88%, rgba(120,80,220,.45), transparent 40%), radial-gradient(circle at 50% -5%, rgba(255,255,255,.12), transparent 35%), var(--nuit); }
+.fit { overflow: hidden; min-width: 0; }
+.reseau-l { position: absolute; fill: none; stroke: color-mix(in srgb, var(--t) 35%, transparent); stroke-width: 1.2; }
+.reseau-l circle { fill: var(--t); stroke: none; opacity: .7; }
+.sur { position: absolute; left: 60px; top: 58px; width: 600px; height: 30px; display: flex; align-items: center; gap: 16px; font-family: 'Montserrat'; font-weight: 600; font-size: 20px; letter-spacing: .3em; text-transform: uppercase; color: var(--t); white-space: nowrap; }
+.sur i { flex: none; width: 48px; height: 2px; background: var(--t); }
+.tl { position: absolute; left: 58px; width: 610px; white-space: nowrap; line-height: 1.05; }
+.g { font-family: 'Montserrat'; font-weight: 900; font-size: 84px; height: 92px; letter-spacing: -0.02em; }
+.s { font-family: 'Playfair Display'; font-style: italic; font-weight: 400; font-size: 66px; height: 80px; }
+.places { position: absolute; left: 712px; top: 60px; width: 310px; height: 52px; border-radius: 999px; border: 2px solid var(--o); color: var(--o); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 20px; white-space: nowrap; padding: 0 14px; }
+.date { position: absolute; left: 712px; top: 132px; width: 310px; height: 390px; border-radius: 26px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,.45); }
+.date .haut { height: 296px; background: var(--o); color: var(--nuit); text-align: center; padding-top: 24px; }
+.date .jour { height: 30px; font-family: 'Montserrat'; font-weight: 800; font-size: 22px; letter-spacing: .3em; text-transform: uppercase; }
+.date .num { height: 150px; font-family: 'Montserrat'; font-weight: 900; font-size: 150px; line-height: 1; }
+.date .mois { height: 44px; font-family: 'Montserrat'; font-weight: 800; font-size: 36px; text-transform: uppercase; }
+.date .an { height: 26px; font-weight: 600; font-size: 20px; letter-spacing: .4em; }
+.date .bas { height: 94px; background: #fff; color: var(--nuit); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.date .bas small { font-size: 16px; color: #5a6380; }
+.date .bas strong { display: flex; align-items: center; gap: 8px; font-family: 'Montserrat'; font-weight: 800; font-size: 30px; }
+.photos { position: absolute; left: 58px; top: 560px; width: 964px; height: 300px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.photo { position: relative; border-radius: 22px; overflow: hidden; background-size: cover; background-position: center; background-color: #1A2350; border: 1px solid rgba(255,255,255,.12); }
+.photo span { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; padding: 40px 22px 0; background: linear-gradient(0deg, rgba(0,0,0,.75), transparent); font-weight: 600; font-size: 26px; white-space: nowrap; }
+.prog { position: absolute; left: 58px; top: 890px; width: 580px; height: 280px; }
+.prog h3 { display: flex; align-items: center; gap: 16px; height: 46px; font-family: 'Playfair Display'; font-style: italic; font-weight: 400; font-size: 36px; color: var(--o); }
+.prog h3 i { flex: 1; height: 1px; background: color-mix(in srgb, var(--o) 50%, transparent); }
+.pl { display: flex; align-items: center; gap: 16px; height: 56px; margin-top: 2px; }
+.pl .ic { flex: none; width: 46px; height: 46px; border-radius: 12px; background: #17204A; color: var(--t); display: flex; align-items: center; justify-content: center; font-family: 'Montserrat'; font-weight: 800; font-size: 18px; }
+.pl div { min-width: 0; flex: 1; display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
+.pl strong { font-family: 'Montserrat'; font-weight: 800; font-size: 23px; flex: none; max-width: 260px; }
+.pl span { color: var(--gris); font-size: 18px; flex: 1; }
+.livre { position: absolute; left: 700px; top: 905px; width: 300px; height: 250px; }
+.couv { position: absolute; left: 60px; top: 10px; width: 200px; height: 230px; border-radius: 6px 14px 14px 6px; background: linear-gradient(135deg, color-mix(in srgb, var(--t) 85%, #fff), color-mix(in srgb, var(--t) 60%, #000)); transform: perspective(600px) rotateY(-24deg); box-shadow: 18px 18px 40px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; color: var(--nuit); font-family: 'Montserrat'; font-weight: 900; font-size: 26px; line-height: 1.2; }
+.tranche { position: absolute; left: 58px; top: 16px; width: 22px; height: 214px; background: color-mix(in srgb, var(--t) 45%, #000); transform: perspective(600px) rotateY(50deg); border-radius: 4px 0 0 4px; }
+.infos { position: absolute; left: 58px; top: 1182px; width: 964px; height: 110px; display: grid; grid-template-columns: 1.15fr 1fr 1.15fr; gap: 14px; }
+.case { border-radius: 20px; background: #141C44; border: 1px solid rgba(255,255,255,.1); padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
+.case small { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); white-space: nowrap; }
+.case .prix { align-self: flex-start; padding: 3px 12px; border-radius: 999px; background: var(--t); color: var(--nuit); font-family: 'Montserrat'; font-weight: 900; font-size: 24px; white-space: nowrap; }
+.case .det { font-size: 15px; line-height: 1.3; color: #dfe3ee; height: 20px; white-space: nowrap; }
+.case.or { background: var(--o); color: var(--nuit); }
+.case.or small { color: color-mix(in srgb, var(--nuit) 70%, transparent); }
+.case.or strong { font-family: 'Montserrat'; font-weight: 900; font-size: 26px; white-space: nowrap; height: 32px; }
+.pied { position: absolute; left: 58px; right: 58px; top: 1306px; height: 30px; display: flex; justify-content: space-between; align-items: center; gap: 30px; }
+.pied .m { font-weight: 600; font-size: 15px; letter-spacing: .3em; text-transform: uppercase; color: var(--gris); white-space: nowrap; flex: 1; }
+.pied .o { font-size: 20px; white-space: nowrap; text-align: right; flex: 1; }
+.pied .o em { font-family: 'Playfair Display'; font-style: italic; color: var(--o); margin-right: 8px; }
+</style></head>
+<body>
+<div id="affiche">
+  <svg class="reseau-l" style="left:-20px;top:860px;width:300px;height:300px" viewBox="0 0 300 300"><path d="M10 40 90 90 60 180 160 230 240 140 90 90M160 230 280 290M60 180 10 260"/><circle cx="90" cy="90" r="4"/><circle cx="60" cy="180" r="4"/><circle cx="160" cy="230" r="4"/><circle cx="240" cy="140" r="4"/></svg>
+  <svg class="reseau-l" style="left:860px;top:520px;width:240px;height:240px" viewBox="0 0 240 240"><path d="M20 20 120 70 200 30M120 70 150 180 230 220M150 180 40 210"/><circle cx="120" cy="70" r="4"/><circle cx="150" cy="180" r="4"/><circle cx="200" cy="30" r="4"/></svg>
+
+  <div class="sur"><i></i><span class="fit">{{ t.surtitre }}</span></div>
+  <div class="tl g fit" style="top:108px">{{ t.titre_1 }}</div>
+  <div class="tl g fit" style="top:200px;color:var(--t)">{{ t.titre_2 }}</div>
+  {% if t.titre_3 %}<div class="tl s fit" style="top:296px;color:#C9CEDB">{{ t.titre_3 }}</div>{% endif %}
+  {% if t.titre_4 %}<div class="tl g fit" style="top:376px">{{ t.titre_4 }}</div>{% endif %}
+  {% if t.titre_5 %}<div class="tl s fit" style="top:470px;color:var(--o)">{{ t.titre_5 }}</div>{% endif %}
+
+  {% if t.places %}<div class="places"><span class="fit">{{ t.places }}</span></div>{% endif %}
+  <div class="date">
+    <div class="haut">
+      <div class="jour fit">{{ t.jour }}</div>
+      <div class="num fit">{{ t.date_num }}</div>
+      <div class="mois fit">{{ t.mois }}</div>
+      <div class="an fit">{{ t.annee }}</div>
+    </div>
+    <div class="bas"><small>À partir de</small><strong><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ t.heure or "—" }}</strong></div>
+  </div>
+
+  <div class="photos">
+    <div class="photo" {% if p.lieu_photo %}style="background-image:url('{{ p.lieu_photo }}')"{% endif %}>{% if t.photo_1_legende %}<span class="fit">{{ t.photo_1_legende }}</span>{% endif %}</div>
+    <div class="photo" {% if p.salle_photo %}style="background-image:url('{{ p.salle_photo }}')"{% endif %}>{% if t.photo_2_legende %}<span class="fit">{{ t.photo_2_legende }}</span>{% endif %}</div>
+  </div>
+
+  <div class="prog">
+    <h3>Au programme <i></i></h3>
+    {% for i in liste('prog_', 4, '_titre') %}{% if t['prog_' ~ i ~ '_titre'] %}
+    <div class="pl"><span class="ic">{{ "%02d" % i }}</span><div><strong class="fit">{{ t['prog_' ~ i ~ '_titre'] }}</strong><span class="fit">{{ t['prog_' ~ i ~ '_detail'] }}</span></div></div>
+    {% endif %}{% endfor %}
+  </div>
+
+  <div class="livre">
+    <svg style="position:absolute;left:150px;top:0;width:150px;height:150px" viewBox="0 0 150 150" fill="none" stroke="var(--t)" stroke-width="2" opacity=".6"><path d="M20 75h40l15-30h40M75 45v-30M60 75l15 30h55M75 105v35"/><circle cx="20" cy="75" r="5"/><circle cx="115" cy="45" r="5"/><circle cx="130" cy="105" r="5"/><circle cx="75" cy="15" r="5"/></svg>
+    <div class="tranche"></div>
+    <div class="couv"><span class="fit" style="max-height:180px">{{ t.mots_cles }}</span></div>
+  </div>
+
+  <div class="infos">
+    <div class="case"><small>Participation</small><span class="prix fit">{{ t.prix }}</span>{% if t.inclus %}<span class="det fit">{{ t.inclus }}</span>{% endif %}</div>
+    <div class="case"><small>Matériel</small><span class="det fit" style="font-size:19px;height:50px;white-space:normal">{{ t.materiel or "Aucun" }}</span></div>
+    <div class="case or"><small>Inscription</small><strong class="fit">{{ t.telephone }}</strong>{% if t.telephone_2 %}<span class="det fit" style="color:var(--nuit)">{{ t.telephone_2 }}</span>{% endif %}</div>
+  </div>
+
+  <div class="pied">
+    <span class="m fit">{{ t.mention }}</span>
+    {% if t.organisateur %}<span class="o fit"><em>by</em>{{ t.organisateur }}</span>{% endif %}
+  </div>
+</div>
+</body></html>

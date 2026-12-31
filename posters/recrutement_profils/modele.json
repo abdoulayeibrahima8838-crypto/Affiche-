@@ -1,0 +1,166 @@
+{
+  "id": "recrutement_profils",
+  "nom": "Recrutement – profils recherchés",
+  "categorie": "service",
+  "domaine": "Services",
+  "description": "Offre d'emploi ou de stage : titre géant sur 2 lignes, sous-titre, encadré « Profils recherchés » avec liste, texte avec mots en gras, chevrons, objet ou photo à droite et pied avec boutons de téléchargement ou contact.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2D4BA8",
+    "accent": "#3A7BFF"
+  },
+  "listes": [
+    {
+      "prefixe": "profil_",
+      "suffixes": [
+        ""
+      ],
+      "base": 3,
+      "max": 5
+    }
+  ],
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Nous",
+      "max": 10,
+      "aide": "Exemple : « Nous ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "recrutons",
+      "max": 10,
+      "aide": "Exemple : « recrutons ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "petit",
+      "label": "Petit mot",
+      "exemple": "Postes",
+      "max": 8,
+      "aide": "Exemple : « Postes ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "à pourvoir rapidement",
+      "max": 26,
+      "aide": "Exemple : « à pourvoir rapidement ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "titre_liste",
+      "label": "Titre de la liste",
+      "exemple": "Profils recherchés",
+      "max": 22,
+      "aide": "Exemple : « Profils recherchés ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "profil_1",
+      "label": "Profil 1",
+      "exemple": "Vendeur ou vendeuse",
+      "max": 28,
+      "aide": "Une ligne courte. Exemple : « Vendeur ou vendeuse ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "profil_2",
+      "label": "Profil 2",
+      "exemple": "Livreur à moto",
+      "max": 28,
+      "aide": "Une ligne courte. Exemple : « Livreur à moto ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "profil_3",
+      "label": "Profil 3",
+      "exemple": "Comptable débutant",
+      "max": 28,
+      "aide": "Une ligne courte. Exemple : « Comptable débutant ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Texte (mots en gras entre *astérisques*)",
+      "exemple": "Nous cherchons des personnes *sérieuses, souriantes et motivées* pour rejoindre une équipe qui grandit.",
+      "max": 150,
+      "aide": "Exemple : « Nous cherchons des personnes *sérieuses, souriantes et motivées* pour rejoindre une équipe qui grandit. ». Conseillé : 23 mots environ."
+    },
+    {
+      "cle": "magasins",
+      "label": "Texte au-dessus des boutons de téléchargement",
+      "exemple": "Disponible dès maintenant !",
+      "max": 40,
+      "aide": "Exemple : « Disponible dès maintenant ! ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "store_1",
+      "label": "Bouton 1",
+      "exemple": "App Store",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « App Store ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "store_2",
+      "label": "Bouton 2",
+      "exemple": "Google Play",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « Google Play ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "contact",
+      "label": "Contact (si pas de boutons)",
+      "exemple": "",
+      "max": 40,
+      "aide": "Ex. : envoyez votre CV au +227 90 00 00 00. Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "objet",
+      "label": "Objet ou photo à droite (détouré)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "L'offre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "petit",
+        "sous_titre",
+        "titre_liste",
+        "profil_1",
+        "profil_2",
+        "profil_3",
+        "texte"
+      ],
+      "photos": [
+        "objet"
+      ]
+    },
+    {
+      "titre": "Pied",
+      "champs": [
+        "magasins",
+        "store_1",
+        "store_2",
+        "contact"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "id": "conseil_nuit",
+  "nom": "Conseil – problème en or sur fond nuit",
+  "categorie": "service",
+  "domaine": "Conseil et marketing digital",
+  "description": "Publication sombre et premium : question en grand or, deux encadrés d'explication, étiquettes d'appel et visuel à droite.",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#B3121B",
+    "accent": "#F6CE6E"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de votre cabinet",
+      "exemple": "Cabinet Kandé",
+      "max": 24,
+      "aide": "Exemple : « Cabinet Kandé ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "surtitre",
+      "label": "Début de la question",
+      "exemple": "Votre dossier",
+      "max": 22,
+      "aide": "Exemple : « Votre dossier ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_1",
+      "label": "Grand titre, ligne 1",
+      "exemple": "est rejeté",
+      "max": 14,
+      "aide": "Exemple : « est rejeté ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Grand titre, ligne 2",
+      "exemple": "encore ?",
+      "max": 14,
+      "aide": "Exemple : « encore ? ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Suite",
+      "exemple": "et vous ne savez plus *quoi fournir.*",
+      "max": 56,
+      "aide": "Exemple : « et vous ne savez plus *quoi fournir.* ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Encadré 1",
+      "exemple": "Vos *pièces* doivent correspondre aux informations demandées. Une différence suffit à bloquer la demande.",
+      "max": 140,
+      "aide": "Exemple : « Vos *pièces* doivent correspondre aux informations demandées. Une différence suffit à bloquer la demande. ». Conseillé : 22 mots environ."
+    },
+    {
+      "cle": "texte_2",
+      "label": "Encadré 2",
+      "exemple": "*Chez nous,* on relit votre dossier et on le prépare avant le dépôt.",
+      "max": 110,
+      "aide": "Exemple : « *Chez nous,* on relit votre dossier et on le prépare avant le dépôt. ». Conseillé : 17 mots environ."
+    },
+    {
+      "cle": "etiquette",
+      "label": "Étiquette 1",
+      "exemple": "ENVOYEZ « DOSSIER »",
+      "max": 24,
+      "aide": "Exemple : « ENVOYEZ « DOSSIER » ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "etiquette_2",
+      "label": "Étiquette 2",
+      "exemple": "BLOQUÉ À L'ENVOI ?",
+      "max": 24,
+      "aide": "Exemple : « BLOQUÉ À L'ENVOI ? ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Nom sur les réseaux",
+      "exemple": "@votreboutique",
+      "max": 26,
+      "aide": "Exemple : « @votreboutique ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 24,
+      "aide": "Numéro avec l'indicatif. Exemple : « +227 90 00 00 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "visuel",
+      "label": "Visuel à droite (personne ou objet)",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La question",
+      "champs": [
+        "marque",
+        "surtitre",
+        "titre_1",
+        "titre_2",
+        "sous_titre"
+      ],
+      "photos": [
+        "visuel"
+      ]
+    },
+    {
+      "titre": "L'explication",
+      "champs": [
+        "texte",
+        "texte_2",
+        "etiquette",
+        "etiquette_2"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "reseau",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ]
+}

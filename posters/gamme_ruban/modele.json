@@ -1,0 +1,203 @@
+{
+  "id": "gamme_ruban",
+  "nom": "Gamme – ruban et produits",
+  "categorie": "boutique",
+  "description": "Présenter une gamme de produits (lubrifiants, pièces, boissons, cosmétiques…) : titre dans un ruban incliné, visuel principal à droite, jusqu'à 8 produits alignés, 4 points forts et contacts.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1 (fine)",
+      "exemple": "Pièces auto",
+      "max": 20,
+      "aide": "Le type de produits. Exemple : « Pièces auto ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2 (grasse)",
+      "exemple": "TOUTES MARQUES",
+      "max": 24,
+      "aide": "Pour qui ou pour quoi : la ligne la plus visible. Exemple : « TOUTES MARQUES ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "valeur_1",
+      "label": "Point fort 1",
+      "exemple": "Qualité",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Qualité ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "valeur_2",
+      "label": "Point fort 2",
+      "exemple": "Garantie",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Garantie ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "valeur_3",
+      "label": "Point fort 3",
+      "exemple": "Prix justes",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Prix justes ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "valeur_4",
+      "label": "Point fort 4",
+      "exemple": "Conseil",
+      "max": 14,
+      "aide": "Un mot fort qui résume un avantage. Exemple : « Conseil ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, Quartier",
+      "max": 40,
+      "aide": "Quartier et ville, ou un repère connu. Exemple : « Niamey, Quartier ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "partenaire_texte",
+      "label": "Badge partenaire",
+      "exemple": "Partenaire *agréé* de la marque",
+      "max": 60,
+      "aide": "Une courte mention de partenariat. Les *mots entre astérisques* sont mis en couleur. Laissez vide pour ne pas afficher de badge. Exemple : « Partenaire *agréé* de la marque ». Conseillé : 9 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "visuel",
+      "label": "Visuel principal (véhicules, machine, client…)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produit_1",
+      "label": "Produit 1",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produit_2",
+      "label": "Produit 2",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produit_3",
+      "label": "Produit 3",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produit_4",
+      "label": "Produit 4",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produit_5",
+      "label": "Produit 5",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produit_6",
+      "label": "Produit 6",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produit_7",
+      "label": "Produit 7",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produit_8",
+      "label": "Produit 8",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "partenaire_logo",
+      "label": "Logo du partenaire (si vous êtes autorisé à l'utiliser)",
+      "detourer": false,
+      "aide": "Le logo de la marque que vous distribuez, seulement si vous avez son accord. Laissez vide sinon."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2"
+      ],
+      "photos": [
+        "logo",
+        "visuel"
+      ]
+    },
+    {
+      "titre": "Vos produits",
+      "champs": [],
+      "photos": [
+        "produit_1",
+        "produit_2",
+        "produit_3",
+        "produit_4",
+        "produit_5",
+        "produit_6",
+        "produit_7",
+        "produit_8"
+      ]
+    },
+    {
+      "titre": "Points forts",
+      "champs": [
+        "valeur_1",
+        "valeur_2",
+        "valeur_3",
+        "valeur_4"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "adresse",
+        "telephone",
+        "partenaire_texte"
+      ],
+      "photos": [
+        "partenaire_logo"
+      ]
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

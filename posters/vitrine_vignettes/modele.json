@@ -1,0 +1,195 @@
+{
+  "id": "vitrine_vignettes",
+  "nom": "Vitrine – modèle et 4 vignettes",
+  "categorie": "boutique",
+  "domaine": "Beauté et cosmétiques",
+  "description": "Boutique de foulards, coiffes, mèches, bijoux : grande photo d'une personne, accroche sur 3 lignes, liste d'articles dans un encadré et 4 vignettes de produits.",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Playfair Display",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#4A0D78",
+    "accent": "#A21FD6"
+  },
+  "champs": [
+    {
+      "cle": "nom",
+      "label": "Nom de la boutique",
+      "exemple": "Chez Amina",
+      "max": 16,
+      "aide": "Exemple : « Chez Amina ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "genre",
+      "label": "Spécialité (sous le nom)",
+      "exemple": "Foulards & coiffes",
+      "max": 22,
+      "aide": "Exemple : « Foulards & coiffes ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Accroche, ligne 1",
+      "exemple": "Portez votre",
+      "max": 16,
+      "aide": "Exemple : « Portez votre ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Accroche, ligne 2",
+      "exemple": "culture avec",
+      "max": 16,
+      "aide": "Exemple : « culture avec ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_3",
+      "label": "Accroche, ligne 3",
+      "exemple": "élégance.",
+      "max": 16,
+      "aide": "Exemple : « élégance. ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Phrase sous l'accroche",
+      "exemple": "Des coiffes pour femmes, dans toutes les couleurs.",
+      "max": 70,
+      "aide": "Exemple : « Des coiffes pour femmes, dans toutes les couleurs. ». Conseillé : 11 mots environ."
+    },
+    {
+      "cle": "art_1",
+      "label": "Article 1",
+      "exemple": "Foulards",
+      "max": 20,
+      "aide": "Exemple : « Foulards ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "art_2",
+      "label": "Article 2",
+      "exemple": "Bonnets en satin",
+      "max": 20,
+      "aide": "Exemple : « Bonnets en satin ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_3",
+      "label": "Article 3",
+      "exemple": "Turbans",
+      "max": 20,
+      "aide": "Exemple : « Turbans ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_4",
+      "label": "Article 4",
+      "exemple": "Attachés de tête",
+      "max": 20,
+      "aide": "Exemple : « Attachés de tête ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_5",
+      "label": "Article 5",
+      "exemple": "Gele",
+      "max": 20,
+      "aide": "Exemple : « Gele ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 24,
+      "aide": "Numéro avec l'indicatif. Exemple : « +227 90 00 00 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Grand marché, Niamey",
+      "max": 34,
+      "aide": "Exemple : « Grand marché, Niamey ». Conseillé : 5 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    },
+    {
+      "cle": "modele_photo",
+      "label": "Personne portant votre produit",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    },
+    {
+      "cle": "photo_1",
+      "label": "Vignette 1",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_2",
+      "label": "Vignette 2",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_3",
+      "label": "Vignette 3",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "photo_4",
+      "label": "Vignette 4",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La boutique",
+      "champs": [
+        "nom",
+        "genre",
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "sous_titre"
+      ],
+      "photos": [
+        "logo",
+        "modele_photo"
+      ]
+    },
+    {
+      "titre": "Vos articles",
+      "champs": [
+        "art_1",
+        "art_2",
+        "art_3",
+        "art_4",
+        "art_5"
+      ],
+      "photos": [
+        "photo_1",
+        "photo_2",
+        "photo_3",
+        "photo_4"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+{% include "_commun/service.css" %}
+#affiche { background: radial-gradient(circle at 30% 60%, color-mix(in srgb, var(--p) 70%, #fff) 0%, var(--p) 45%, var(--f) 100%); }
+.grain { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.2px); background-size: 6px 6px; }
+.faisceau { position: absolute; left: -100px; top: 380px; width: 900px; height: 360px; background: rgba(255,255,255,.14); filter: blur(40px); transform: rotate(18deg); }
+.titre { position: absolute; left: 80px; width: 720px; height: 104px; text-align: center; font-size: 92px; }
+.sous { position: absolute; left: 120px; top: 290px; width: 640px; height: 140px; text-align: center; font-size: 28px; line-height: 1.45; }
+.sous b { color: var(--a); font-style: italic; }
+.fleche { position: absolute; left: 640px; top: 340px; width: 220px; height: 220px; fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 14; }
+.rangement { position: absolute; left: -40px; top: 430px; width: 320px; height: 800px; border-radius: 0 18px 0 0; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.12)); border: 3px solid rgba(255,255,255,.25); }
+.etagere { position: absolute; left: -40px; width: 320px; height: 12px; background: rgba(255,255,255,.3); }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="grain"></div>
+  <div class="faisceau"></div>
+  <div class="bulle" style="left:50px;top:60px;width:90px;height:90px"></div><div class="bulle" style="left:160px;top:150px;width:50px;height:50px"></div>
+  {% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
+  <div class="titre serif fit" style="top:72px">{{ t.titre_1 }}</div>
+  <div class="titre serif fit" style="top:176px">{{ t.titre_2 }}</div>
+  {% if t.sous_titre %}<div class="sous fit">{{ t.sous_titre }}{% if t.mots_accent %}<br><b>{{ t.mots_accent }}</b>{% endif %}</div>{% endif %}
+  <svg class="fleche" viewBox="0 0 220 220"><path d="M10 20 C 120 0, 170 60, 120 100 C 80 130, 60 80, 110 70 C 170 60, 200 140, 190 205"/></svg>
+  <svg style="position:absolute;left:813px;top:542px;width:30px;height:24px" viewBox="0 0 30 24"><path d="M2 2 15 22 28 2z" fill="#fff"/></svg>
+  {% if p.rangement_photo %}<div class="detoure" style="left:-60px;top:420px;width:380px;height:820px;background-image:url('{{ p.rangement_photo }}');background-position:left bottom"></div>
+  {% else %}<div class="rangement"></div>{% for y in [560, 720, 880, 1040] %}<div class="etagere" style="top:{{ y }}px"></div>{% endfor %}{% endif %}
+  {% if p.personne_photo or apercu %}<div class="detoure" style="left:160px;top:520px;width:500px;height:704px;background-image:url('{{ p.personne_photo or silhouette }}'){% if not p.personne_photo %};opacity:.55{% endif %}"></div>{% endif %}
+  <div class="panneau" style="right:40px;top:580px;width:440px">
+    {% include "_commun/service_cartes.html" %}
+  </div>
+  {% include "_commun/service_bas.html" %}
+</div>
+</body></html>

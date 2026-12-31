@@ -1,0 +1,249 @@
+{
+  "id": "formation_bloc",
+  "nom": "Formation – programme et personne",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Annoncer une formation : titre dans un ruban + grand titre condensé, programme en liste dans un grand bloc arrondi, prix, dates, places limitées, personne qui déborde du bloc et barre de contact.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Anton",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1F4FB4",
+    "accent": "#EE6A2C"
+  },
+  "listes": [
+    {
+      "prefixe": "prog_",
+      "suffixes": [
+        ""
+      ],
+      "base": 6,
+      "max": 8
+    }
+  ],
+  "champs": [
+    {
+      "cle": "ruban",
+      "label": "Ruban au-dessus du titre",
+      "exemple": "Formation en",
+      "max": 22,
+      "aide": "Exemple : « Formation en ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre",
+      "label": "Grand titre",
+      "exemple": "MARKETING DIGITAL",
+      "max": 24,
+      "aide": "Le sujet, en peu de mots. Exemple : « MARKETING DIGITAL ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Apprenez à vendre plus grâce aux réseaux sociaux",
+      "max": 70,
+      "aide": "Exemple : « Apprenez à vendre plus grâce aux réseaux sociaux ». Conseillé : 11 mots environ."
+    },
+    {
+      "cle": "etiquette_programme",
+      "label": "Titre du programme",
+      "exemple": "Programme",
+      "max": 16,
+      "aide": "Exemple : « Programme ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "prog_1",
+      "label": "Point du programme 1",
+      "exemple": "Bâtir sa stratégie en ligne",
+      "max": 42,
+      "aide": "Une ligne courte. Exemple : « Bâtir sa stratégie en ligne ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prog_2",
+      "label": "Point du programme 2",
+      "exemple": "Animer une page professionnelle",
+      "max": 42,
+      "aide": "Une ligne courte. Exemple : « Animer une page professionnelle ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_3",
+      "label": "Point du programme 3",
+      "exemple": "Créer des visuels avec le téléphone",
+      "max": 42,
+      "aide": "Une ligne courte. Exemple : « Créer des visuels avec le téléphone ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_4",
+      "label": "Point du programme 4",
+      "exemple": "Écrire des textes qui font agir",
+      "max": 42,
+      "aide": "Une ligne courte. Exemple : « Écrire des textes qui font agir ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_5",
+      "label": "Point du programme 5",
+      "exemple": "Lancer une publicité payante",
+      "max": 42,
+      "aide": "Une ligne courte. Exemple : « Lancer une publicité payante ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "prog_6",
+      "label": "Point du programme 6",
+      "exemple": "Lire ses statistiques",
+      "max": 42,
+      "aide": "Une ligne courte. Exemple : « Lire ses statistiques ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "bonus_1",
+      "label": "Avantage 1",
+      "exemple": "Une attestation de fin de formation",
+      "max": 44,
+      "aide": "Une ligne courte. Exemple : « Une attestation de fin de formation ». Conseillé : 7 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "bonus_2",
+      "label": "Avantage 2",
+      "exemple": "Deux semaines de suivi",
+      "max": 44,
+      "aide": "Une ligne courte. Exemple : « Deux semaines de suivi ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "bonus_3",
+      "label": "Avantage 3",
+      "exemple": "Supports de cours offerts",
+      "max": 44,
+      "aide": "Une ligne courte. Exemple : « Supports de cours offerts ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "prix_label",
+      "label": "Mot avant le prix",
+      "exemple": "Participation",
+      "max": 16,
+      "aide": "Exemple : « Participation ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "prix",
+      "label": "Prix",
+      "exemple": "30.000F",
+      "max": 12,
+      "aide": "Exemple : « 30.000F ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "dates",
+      "label": "Dates",
+      "exemple": "12-24 Janv.",
+      "max": 18,
+      "aide": "Exemple : « 12-24 Janv. ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "heure",
+      "label": "Heure",
+      "exemple": "17h00 - 19h00",
+      "max": 18,
+      "aide": "Exemple : « 17h00 - 19h00 ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "places",
+      "label": "Places",
+      "exemple": "Places limitées : 15",
+      "max": 30,
+      "aide": "Exemple : « Places limitées : 15 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "inscription",
+      "label": "Texte devant le numéro",
+      "exemple": "Inscription au",
+      "max": 18,
+      "aide": "Exemple : « Inscription au ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, *Plateau*",
+      "max": 44,
+      "aide": "Quartier et ville, ou un repère connu. Les *mots entre astérisques* sont en gras. Exemple : « Niamey, *Plateau* ». Conseillé : 7 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    },
+    {
+      "cle": "personne",
+      "label": "Personne (détourée automatiquement)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "ruban",
+        "titre",
+        "sous_titre"
+      ],
+      "photos": [
+        "logo",
+        "personne"
+      ]
+    },
+    {
+      "titre": "Le programme",
+      "champs": [
+        "etiquette_programme",
+        "prog_1",
+        "prog_2",
+        "prog_3",
+        "prog_4",
+        "prog_5",
+        "prog_6",
+        "bonus_1",
+        "bonus_2",
+        "bonus_3"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Prix et dates",
+      "champs": [
+        "prix_label",
+        "prix",
+        "dates",
+        "heure",
+        "places"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "inscription",
+        "telephone",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "id": "mois_appel",
+  "nom": "Vœux du mois – appel entrant",
+  "categorie": "fete",
+  "domaine": "Fêtes et vœux",
+  "description": "Souhaiter un bon mois de façon originale : avatar et nom en haut, carte en verre avec un « appel entrant » du mois, phrase élégante, nom du mois en lettres géantes, personne détourée et contacts.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Anton",
+    "Playfair Display",
+    "Poppins",
+    "Great Vibes"
+  ],
+  "couleurs": {
+    "principale": "#7B3FF2",
+    "accent": "#C77DFF"
+  },
+  "champs": [
+    {
+      "cle": "nom_1",
+      "label": "Nom, ligne 1",
+      "exemple": "Ali",
+      "max": 12,
+      "aide": "Exemple : « Ali ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "nom_2",
+      "label": "Nom, ligne 2",
+      "exemple": "Créations",
+      "max": 14,
+      "aide": "Exemple : « Créations ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "appel_1",
+      "label": "Appel, ligne 1",
+      "exemple": "Bonjour",
+      "max": 12,
+      "aide": "Exemple : « Bonjour ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "appel_2",
+      "label": "Appel, ligne 2",
+      "exemple": "Mars",
+      "max": 12,
+      "aide": "Exemple : « Mars ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "phrase",
+      "label": "Phrase",
+      "exemple": "Excellent mois",
+      "max": 22,
+      "aide": "Exemple : « Excellent mois ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "liaison",
+      "label": "Petit mot manuscrit",
+      "exemple": "de",
+      "max": 4,
+      "aide": "Exemple : « de ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "mois",
+      "label": "Mois (lettres géantes)",
+      "exemple": "MARS",
+      "max": 9,
+      "aide": "Exemple : « MARS ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "reseau",
+      "label": "Compte réseau",
+      "exemple": "Ali Créations",
+      "max": 24,
+      "aide": "Exemple : « Ali Créations ». Conseillé : 4 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "avatar",
+      "label": "Avatar ou logo rond",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    },
+    {
+      "cle": "personne",
+      "label": "Personne détourée (assise, souriante…)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Vous",
+      "champs": [
+        "nom_1",
+        "nom_2"
+      ],
+      "photos": [
+        "avatar",
+        "personne"
+      ]
+    },
+    {
+      "titre": "Le mois",
+      "champs": [
+        "appel_1",
+        "appel_2",
+        "phrase",
+        "liaison",
+        "mois",
+        "telephone",
+        "reseau"
+      ],
+      "photos": []
+    }
+  ]
+}

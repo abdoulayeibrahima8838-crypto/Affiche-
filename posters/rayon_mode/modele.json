@@ -1,0 +1,134 @@
+{
+  "id": "rayon_mode",
+  "nom": "Rayon mode – bande diagonale",
+  "categorie": "boutique",
+  "domaine": "Commerce et mode",
+  "description": "Boutique de vêtements : nom élégant à étoiles, carte « Nous vendons », grande photo des tenues et bande de contact en diagonale avec bouton de commande.",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Playfair Display",
+    "Great Vibes",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#C3075C",
+    "accent": "#6E0233"
+  },
+  "champs": [
+    {
+      "cle": "nom",
+      "label": "Nom",
+      "exemple": "Zeinab",
+      "max": 12,
+      "aide": "Exemple : « Zeinab ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "mot",
+      "label": "Mot manuscrit",
+      "exemple": "Collections",
+      "max": 14,
+      "aide": "Exemple : « Collections ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "tagline",
+      "label": "Étiquette en haut à droite",
+      "exemple": "Mode femme · Gros et détail",
+      "max": 40,
+      "aide": "Exemple : « Mode femme · Gros et détail ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "titre_liste",
+      "label": "Titre de la carte",
+      "exemple": "Nous vendons",
+      "max": 16,
+      "aide": "Exemple : « Nous vendons ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "art_1",
+      "label": "Article 1",
+      "exemple": "Abayas",
+      "max": 18,
+      "aide": "Exemple : « Abayas ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "art_2",
+      "label": "Article 2",
+      "exemple": "Voiles",
+      "max": 18,
+      "aide": "Exemple : « Voiles ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "art_3",
+      "label": "Article 3",
+      "exemple": "Ensembles",
+      "max": 18,
+      "aide": "Exemple : « Ensembles ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 24,
+      "aide": "Numéro avec l'indicatif. Exemple : « +227 90 00 00 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "reseau",
+      "label": "Nom sur les réseaux",
+      "exemple": "@votreboutique",
+      "max": 26,
+      "aide": "Exemple : « @votreboutique ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "Commandez",
+      "max": 14,
+      "aide": "Exemple : « Commandez ». Conseillé : 2 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "tenues",
+      "label": "Vos tenues (portant, mannequins, personne)",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La boutique",
+      "champs": [
+        "nom",
+        "mot",
+        "tagline"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Vos articles",
+      "champs": [
+        "titre_liste",
+        "art_1",
+        "art_2",
+        "art_3"
+      ],
+      "photos": [
+        "tenues"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "reseau",
+        "bouton"
+      ],
+      "photos": []
+    }
+  ]
+}

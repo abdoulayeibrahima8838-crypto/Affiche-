@@ -1,0 +1,317 @@
+{
+  "id": "lancement_produit",
+  "nom": "Lancement de livre ou de produit",
+  "categorie": "video",
+  "domaine": "Vidéos",
+  "description": "Vidéo verticale de 30 s pour lancer un livre ou un produit : titre qui frappe, produit qui s'envole, présentation de l'auteur ou du vendeur, liste des points forts, chiffre clé, publics visés et appel à commander avec prix et numéro.",
+  "largeur": 1080,
+  "hauteur": 1920,
+  "duree": 30,
+  "fps": 25,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E4FD8",
+    "accent": "#F7A823"
+  },
+  "musique": "/static/videos/musique_lancement.m4a",
+  "apercu_video": "/static/videos/lancement_produit.mp4",
+  "champs": [
+    {
+      "cle": "surtitre",
+      "label": "Surtitre",
+      "exemple": "Nouveau livre",
+      "max": 24,
+      "aide": "Ce que vous annoncez, en 2 ou 3 mots. Exemple : « Nouveau livre », « Nouveau produit »."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, début",
+      "exemple": "Gérez votre",
+      "max": 16,
+      "aide": "Début du nom du produit ou du livre. Exemple : « Gérez votre ».",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, mot fort",
+      "exemple": "BOUTIQUE",
+      "max": 12,
+      "aide": "Le mot qui doit frapper, écrit en très grand. Exemple : « BOUTIQUE ».",
+      "requis": true
+    },
+    {
+      "cle": "accroche",
+      "label": "Phrase du ruban",
+      "exemple": "Le guide pratique pour vendre plus",
+      "max": 40,
+      "aide": "Une phrase courte qui donne envie. Exemple : « Le guide pratique pour vendre plus »."
+    },
+    {
+      "cle": "badge_haut",
+      "label": "Pastille, petit texte",
+      "exemple": "Édition",
+      "max": 12,
+      "aide": "Exemple : « Édition », « Nouveau », « Prix »."
+    },
+    {
+      "cle": "badge_bas",
+      "label": "Pastille, grand texte",
+      "exemple": "2027",
+      "max": 8,
+      "aide": "Exemple : « 2027 », « -20 % »."
+    },
+    {
+      "cle": "nom_1",
+      "label": "Prénom ou 1re ligne du nom",
+      "exemple": "Prénom",
+      "max": 14,
+      "aide": "Auteur, vendeur ou nom de la boutique. Exemple : « Prénom »."
+    },
+    {
+      "cle": "nom_2",
+      "label": "Nom ou 2e ligne",
+      "exemple": "Nom",
+      "max": 14,
+      "aide": "Exemple : « Nom »."
+    },
+    {
+      "cle": "fonction",
+      "label": "Fonction ou présentation",
+      "exemple": "Commerçante et formatrice, 15 ans d'expérience",
+      "max": 70,
+      "aide": "Qui est cette personne, en une phrase."
+    },
+    {
+      "cle": "programme_titre",
+      "label": "Titre de la liste",
+      "exemple": "Au programme",
+      "max": 22,
+      "aide": "Exemple : « Au programme », « Ce qu'il contient », « Les atouts »."
+    },
+    {
+      "cle": "point_1",
+      "label": "Point 1",
+      "exemple": "Tenir son cahier de caisse",
+      "max": 34,
+      "aide": "Un point fort ou un chapitre, en quelques mots.",
+      "requis": true
+    },
+    {
+      "cle": "point_2",
+      "label": "Point 2",
+      "exemple": "Fixer le bon prix",
+      "max": 34,
+      "aide": "Exemple : « Fixer le bon prix »."
+    },
+    {
+      "cle": "point_3",
+      "label": "Point 3",
+      "exemple": "Gérer son stock",
+      "max": 34,
+      "aide": "Exemple : « Gérer son stock »."
+    },
+    {
+      "cle": "point_4",
+      "label": "Point 4",
+      "exemple": "Fidéliser ses clients",
+      "max": 34,
+      "aide": "Laisser vide pour n'avoir que 3 points."
+    },
+    {
+      "cle": "point_5",
+      "label": "Point 5",
+      "exemple": "Épargner chaque mois",
+      "max": 34,
+      "aide": "Laisser vide pour n'avoir que 4 points."
+    },
+    {
+      "cle": "chiffre",
+      "label": "Chiffre clé",
+      "exemple": "120+",
+      "max": 8,
+      "aide": "Un chiffre qui impressionne. Exemple : « 120+ », « 3 ans ». Laisser vide pour ne pas l'afficher."
+    },
+    {
+      "cle": "chiffre_legende",
+      "label": "Sous le chiffre",
+      "exemple": "conseils pratiques et exemples",
+      "max": 50,
+      "aide": "Ce que compte le chiffre."
+    },
+    {
+      "cle": "publics_titre",
+      "label": "Titre des publics",
+      "exemple": "Pour vous",
+      "max": 20,
+      "aide": "Exemple : « Pour vous », « Idéal pour »."
+    },
+    {
+      "cle": "public_1",
+      "label": "Public 1",
+      "exemple": "Commerçants",
+      "max": 16,
+      "aide": "Exemple : « Commerçants »."
+    },
+    {
+      "cle": "public_2",
+      "label": "Public 2",
+      "exemple": "Artisans",
+      "max": 16,
+      "aide": "Exemple : « Artisans »."
+    },
+    {
+      "cle": "public_3",
+      "label": "Public 3",
+      "exemple": "Étudiants",
+      "max": 16,
+      "aide": "Laisser vide si inutile."
+    },
+    {
+      "cle": "public_4",
+      "label": "Public 4",
+      "exemple": "Entrepreneurs",
+      "max": 16,
+      "aide": "Laisser vide si inutile."
+    },
+    {
+      "cle": "phrase",
+      "label": "Phrase forte",
+      "exemple": "Vendez plus, stressez moins.",
+      "max": 40,
+      "aide": "Une phrase courte qui conclut. Laisser vide si inutile."
+    },
+    {
+      "cle": "appel_1",
+      "label": "Appel, ligne 1",
+      "exemple": "Commandez",
+      "max": 14,
+      "aide": "Exemple : « Commandez », « Réservez »."
+    },
+    {
+      "cle": "appel_2",
+      "label": "Appel, ligne 2",
+      "exemple": "dès maintenant",
+      "max": 18,
+      "aide": "Exemple : « dès maintenant »."
+    },
+    {
+      "cle": "prix_label",
+      "label": "Pastille prix, petit texte",
+      "exemple": "Prix",
+      "max": 12,
+      "aide": "Exemple : « Prix », « Seulement »."
+    },
+    {
+      "cle": "prix",
+      "label": "Prix",
+      "exemple": "5 000 F",
+      "max": 10,
+      "aide": "Exemple : « 5 000 F ». Laisser vide pour ne pas afficher de prix."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 20,
+      "aide": "Le numéro pour commander.",
+      "requis": true
+    },
+    {
+      "cle": "signature",
+      "label": "Dernière ligne",
+      "exemple": "Livraison partout à Niamey",
+      "max": 50,
+      "aide": "Où trouver le produit, livraison, horaires…"
+    }
+  ],
+  "photos": [
+    {
+      "cle": "produit",
+      "label": "Photo du produit ou couverture du livre",
+      "detourer": true,
+      "aide": "Photo nette, de face, sur fond simple. Sans photo, une couverture est dessinée avec votre titre."
+    },
+    {
+      "cle": "personne",
+      "label": "Photo de l'auteur ou du vendeur",
+      "detourer": true,
+      "aide": "Photo du buste, bien éclairée ; le fond est retiré. Sans photo, les initiales sont affichées."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (facultatif)",
+      "detourer": false,
+      "aide": "PNG de préférence."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "surtitre",
+        "titre_1",
+        "titre_2",
+        "accroche",
+        "badge_haut",
+        "badge_bas"
+      ],
+      "photos": [
+        "produit",
+        "logo"
+      ]
+    },
+    {
+      "titre": "La personne",
+      "champs": [
+        "nom_1",
+        "nom_2",
+        "fonction"
+      ],
+      "photos": [
+        "personne"
+      ]
+    },
+    {
+      "titre": "Les points forts",
+      "champs": [
+        "programme_titre",
+        "point_1",
+        "point_2",
+        "point_3",
+        "point_4",
+        "point_5"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Chiffre et publics",
+      "champs": [
+        "chiffre",
+        "chiffre_legende",
+        "publics_titre",
+        "public_1",
+        "public_2",
+        "public_3",
+        "public_4",
+        "phrase"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Commander",
+      "champs": [
+        "appel_1",
+        "appel_2",
+        "prix_label",
+        "prix",
+        "telephone",
+        "signature"
+      ],
+      "photos": []
+    }
+  ],
+  "consignes_ia": "Vidéo de lancement en 6 scènes. À partir de la phrase du client, propose : surtitre (2-3 mots), titre_1 (début du nom, ≤16 car.) et titre_2 (UN mot fort en capitales, ≤12 car.), accroche (≤40 car.), pastille (badge_haut ≤12, badge_bas ≤8, ex. année ou réduction), nom_1/nom_2 et fonction (≤70 car.) seulement si le client les donne, 3 à 5 points forts (≤34 car. chacun, commencer par un verbe ou un nom), un chiffre clé uniquement s'il est fourni par le client (ne jamais inventer de chiffre), 2 à 4 publics (1-2 mots), une phrase forte (≤40 car.), l'appel à commander, le prix tel que donné et le téléphone tel que donné. N'invente ni prix, ni numéro, ni nom, ni chiffre : laisse vide ce qui manque. Français simple, ton positif, pas de point final dans les titres."
+}

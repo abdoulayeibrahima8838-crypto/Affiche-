@@ -1,0 +1,255 @@
+{
+  "id": "presentation_appli",
+  "ordre": 4,
+  "nom": "Présentation d'application",
+  "categorie": "video",
+  "domaine": "Vidéos",
+  "description": "Vidéo verticale de 36 s pour présenter une application ou un site : fond nuit avec lueurs dorées, téléphone qui montre 3 à 5 captures d'écran avec légende, écran du nom et du slogan, carte finale avec badge.",
+  "largeur": 1080,
+  "hauteur": 1920,
+  "duree": 36,
+  "fps": 25,
+  "polices": [
+    "Montserrat",
+    "Poppins",
+    "Playfair Display"
+  ],
+  "couleurs": {
+    "principale": "#0E2149",
+    "accent": "#E2B04A"
+  },
+  "musique": "/static/videos/musique_appli.m4a",
+  "apercu_video": "/static/videos/presentation_appli.mp4",
+  "champs": [
+    {
+      "cle": "nom_appli",
+      "label": "Nom de l'application ou du site",
+      "exemple": "MonMarché",
+      "max": 18,
+      "aide": "Exemple : « MonMarché ».",
+      "requis": true
+    },
+    {
+      "cle": "site",
+      "label": "Site ou lien",
+      "exemple": "monmarche.app",
+      "max": 30,
+      "aide": "Exemple : « monmarche.app »."
+    },
+    {
+      "cle": "ecran_1",
+      "label": "Écran 1 : légende",
+      "exemple": "Créez votre compte",
+      "max": 30,
+      "aide": "Exemple : « Créez votre compte ».",
+      "requis": true
+    },
+    {
+      "cle": "ecran_1_suite",
+      "label": "Écran 1 : 2e ligne (en couleur)",
+      "exemple": "en quelques instants",
+      "max": 32,
+      "aide": "Exemple : « en quelques instants »."
+    },
+    {
+      "cle": "ecran_2",
+      "label": "Écran 2 : légende",
+      "exemple": "Choisissez vos articles",
+      "max": 30,
+      "aide": "Exemple : « Choisissez vos articles ».",
+      "requis": true
+    },
+    {
+      "cle": "ecran_2_suite",
+      "label": "Écran 2 : 2e ligne (en couleur)",
+      "exemple": "dans les rayons",
+      "max": 32,
+      "aide": "Exemple : « dans les rayons »."
+    },
+    {
+      "cle": "ecran_3",
+      "label": "Écran 3 : légende",
+      "exemple": "Payez par mobile",
+      "max": 30,
+      "aide": "Exemple : « Payez par mobile ».",
+      "requis": true
+    },
+    {
+      "cle": "ecran_3_suite",
+      "label": "Écran 3 : 2e ligne (en couleur)",
+      "exemple": "en toute sécurité",
+      "max": 32,
+      "aide": "Exemple : « en toute sécurité »."
+    },
+    {
+      "cle": "ecran_4",
+      "label": "Écran 4 : légende (facultatif)",
+      "exemple": "Suivez la livraison",
+      "max": 30,
+      "aide": "Exemple : « Suivez la livraison »."
+    },
+    {
+      "cle": "ecran_4_suite",
+      "label": "Écran 4 : 2e ligne (en couleur)",
+      "exemple": "jusqu'à votre porte",
+      "max": 32,
+      "aide": "Exemple : « jusqu'à votre porte »."
+    },
+    {
+      "cle": "ecran_5",
+      "label": "Écran 5 : légende (facultatif)",
+      "exemple": "",
+      "max": 30,
+      "aide": "Exemple : «  »."
+    },
+    {
+      "cle": "ecran_5_suite",
+      "label": "Écran 5 : 2e ligne (en couleur)",
+      "exemple": "",
+      "max": 32,
+      "aide": "Exemple : «  »."
+    },
+    {
+      "cle": "slogan_1",
+      "label": "Slogan, ligne 1",
+      "exemple": "Votre marché,",
+      "max": 30,
+      "aide": "Exemple : « Votre marché, »."
+    },
+    {
+      "cle": "slogan_2",
+      "label": "Slogan, ligne 2 (italique)",
+      "exemple": "toujours dans la poche.",
+      "max": 34,
+      "aide": "Exemple : « toujours dans la poche. »."
+    },
+    {
+      "cle": "badge",
+      "label": "Badge de la carte finale",
+      "exemple": "Nouveau",
+      "max": 16,
+      "aide": "Exemple : « Nouveau »."
+    },
+    {
+      "cle": "fin_1",
+      "label": "Carte finale, ligne 1",
+      "exemple": "Disponible",
+      "max": 24,
+      "aide": "Exemple : « Disponible »."
+    },
+    {
+      "cle": "fin_2",
+      "label": "Carte finale, ligne 2 (en couleur)",
+      "exemple": "dès aujourd'hui.",
+      "max": 26,
+      "aide": "Exemple : « dès aujourd'hui. »."
+    },
+    {
+      "cle": "fin_phrase",
+      "label": "Phrase de la carte finale",
+      "exemple": "Téléchargez-la et faites vos courses sans bouger.",
+      "max": 80,
+      "aide": "Exemple : « Téléchargez-la et faites vos courses sans bouger. »."
+    },
+    {
+      "cle": "contact",
+      "label": "Numéro ou mention en bas (facultatif)",
+      "exemple": "",
+      "max": 34,
+      "aide": "Exemple : «  »."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (facultatif)",
+      "detourer": false,
+      "aide": "PNG de préférence ; il apparaît au début et à la fin."
+    },
+    {
+      "cle": "capture_1",
+      "label": "Écran 1 : capture d'écran",
+      "detourer": false,
+      "aide": "Capture verticale de votre application ou de votre site sur téléphone. Sans capture, un écran simple est dessiné."
+    },
+    {
+      "cle": "capture_2",
+      "label": "Écran 2 : capture d'écran",
+      "detourer": false,
+      "aide": "Capture verticale de votre application ou de votre site sur téléphone. Sans capture, un écran simple est dessiné."
+    },
+    {
+      "cle": "capture_3",
+      "label": "Écran 3 : capture d'écran",
+      "detourer": false,
+      "aide": "Capture verticale de votre application ou de votre site sur téléphone. Sans capture, un écran simple est dessiné."
+    },
+    {
+      "cle": "capture_4",
+      "label": "Écran 4 : capture d'écran",
+      "detourer": false,
+      "aide": "Capture verticale de votre application ou de votre site sur téléphone. Sans capture, un écran simple est dessiné."
+    },
+    {
+      "cle": "capture_5",
+      "label": "Écran 5 : capture d'écran",
+      "detourer": false,
+      "aide": "Capture verticale de votre application ou de votre site sur téléphone. Sans capture, un écran simple est dessiné."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "L'application",
+      "champs": [
+        "nom_appli",
+        "site"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Écrans 1 à 3",
+      "champs": [
+        "ecran_1",
+        "ecran_1_suite",
+        "ecran_2",
+        "ecran_2_suite",
+        "ecran_3",
+        "ecran_3_suite"
+      ],
+      "photos": [
+        "capture_1",
+        "capture_2",
+        "capture_3"
+      ]
+    },
+    {
+      "titre": "Écrans 4 et 5",
+      "champs": [
+        "ecran_4",
+        "ecran_4_suite",
+        "ecran_5",
+        "ecran_5_suite"
+      ],
+      "photos": [
+        "capture_4",
+        "capture_5"
+      ]
+    },
+    {
+      "titre": "La fin",
+      "champs": [
+        "slogan_1",
+        "slogan_2",
+        "badge",
+        "fin_1",
+        "fin_2",
+        "fin_phrase",
+        "contact"
+      ],
+      "photos": []
+    }
+  ],
+  "consignes_ia": "Présentation d'application (36 s). À partir de la demande, écris pour 3 à 5 écrans une légende en 2 lignes : la 1re est l'action (verbe à l'impératif, ≤ 30 car.), la 2e le bénéfice (≤ 32 car.), dans l'ordre d'utilisation de l'appli. Slogan en 2 lignes (la 2e plus poétique), badge (1-2 mots), carte finale en 2 lignes et une phrase d'appel (≤ 80 car.). Le nom de l'appli et le site : seulement ceux donnés par le client."
+}

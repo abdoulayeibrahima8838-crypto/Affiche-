@@ -1,0 +1,142 @@
+{
+  "id": "voeux_examens",
+  "nom": "Vœux de réussite – portrait géant",
+  "categorie": "ecole",
+  "domaine": "Écoles",
+  "description": "Bonne chance aux examens, vœux d'un candidat ou d'une association : titre géant sur 3 lignes, portrait à droite, plaque avec le nom et la fonction.",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#5C0A10",
+    "accent": "#C62F33"
+  },
+  "champs": [
+    {
+      "cle": "organisation",
+      "label": "Organisation",
+      "exemple": "AMICALE DES ÉTUDIANTS",
+      "max": 28,
+      "aide": "Exemple : « AMICALE DES ÉTUDIANTS ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "organisation_2",
+      "label": "Établissement",
+      "exemple": "Université de Niamey",
+      "max": 40,
+      "aide": "Exemple : « Université de Niamey ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Mot géant 1",
+      "exemple": "BONNE",
+      "max": 7,
+      "aide": "Exemple : « BONNE ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Mot géant 2",
+      "exemple": "CHANCE",
+      "max": 7,
+      "aide": "Exemple : « CHANCE ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_3",
+      "label": "Mot géant 3",
+      "exemple": "À TOUS",
+      "max": 7,
+      "aide": "Exemple : « À TOUS ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "occasion",
+      "label": "Pour quelle occasion",
+      "exemple": "POUR VOS EXAMENS",
+      "max": 30,
+      "aide": "Exemple : « POUR VOS EXAMENS ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "prenom",
+      "label": "Prénom",
+      "exemple": "RAKIA",
+      "max": 9,
+      "aide": "Exemple : « RAKIA ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "nom",
+      "label": "Nom",
+      "exemple": "MAHAMANE SANI",
+      "max": 22,
+      "aide": "Exemple : « MAHAMANE SANI ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "fonction",
+      "label": "Fonction (3 lignes courtes)",
+      "exemple": "Candidate au secrétariat général",
+      "max": 36,
+      "aide": "Exemple : « Candidate au secrétariat général ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "badge",
+      "label": "Petit badge",
+      "exemple": "Ensemble on réussit",
+      "max": 26,
+      "aide": "Exemple : « Ensemble on réussit ». Conseillé : 4 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    },
+    {
+      "cle": "portrait",
+      "label": "Portrait (buste, de face)",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "L'organisation",
+      "champs": [
+        "organisation",
+        "organisation_2"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Le message",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "occasion",
+        "badge"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "La personne",
+      "champs": [
+        "prenom",
+        "nom",
+        "fonction"
+      ],
+      "photos": [
+        "portrait"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "id": "conseil_alerte",
+  "nom": "Conseil – question choc et liste",
+  "categorie": "service",
+  "domaine": "Conseil et marketing digital",
+  "description": "Publication de conseil ou d'agence : grande question, explication, encadrés « pas de panique », liste de ce que vous faites et personne surprise à droite.",
+  "nouveau": true,
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Playfair Display",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#B51A0E",
+    "accent": "#F2791F"
+  },
+  "champs": [
+    {
+      "cle": "marque",
+      "label": "Nom de votre cabinet",
+      "exemple": "Cabinet Kandé",
+      "max": 24,
+      "aide": "Exemple : « Cabinet Kandé ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "surtitre",
+      "label": "Mot au-dessus",
+      "exemple": "VOTRE",
+      "max": 14,
+      "aide": "Exemple : « VOTRE ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Grand mot 1",
+      "exemple": "Compte",
+      "max": 10,
+      "aide": "Exemple : « Compte ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Grand mot 2",
+      "exemple": "bloqué ?",
+      "max": 10,
+      "aide": "Exemple : « bloqué ? ». Conseillé : 2 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "texte",
+      "label": "Explication",
+      "exemple": "Votre activité dépend de la *publicité.* Quand le compte est restreint, vos annonces s'arrêtent et les clients se font rares.",
+      "max": 150,
+      "aide": "Exemple : « Votre activité dépend de la *publicité.* Quand le compte est restreint, vos annonces s'arrêtent et les clients se font rares. ». Conseillé : 23 mots environ."
+    },
+    {
+      "cle": "bulle",
+      "label": "Bulle",
+      "exemple": "PAS DE PANIQUE !",
+      "max": 20,
+      "aide": "Exemple : « PAS DE PANIQUE ! ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "encadre",
+      "label": "Encadré coloré",
+      "exemple": "Comprenez d'abord la cause, pour éviter un second blocage.",
+      "max": 90,
+      "aide": "Exemple : « Comprenez d'abord la cause, pour éviter un second blocage. ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "aide",
+      "label": "Encadré sombre",
+      "exemple": "NOUS POUVONS VOUS AIDER",
+      "max": 30,
+      "aide": "Exemple : « NOUS POUVONS VOUS AIDER ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "point_1",
+      "label": "Point 1",
+      "exemple": "Nous examinons votre situation",
+      "max": 44,
+      "aide": "Exemple : « Nous examinons votre situation ». Conseillé : 7 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "point_2",
+      "label": "Point 2",
+      "exemple": "Nous repérons la cause du blocage",
+      "max": 44,
+      "aide": "Exemple : « Nous repérons la cause du blocage ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "point_3",
+      "label": "Point 3",
+      "exemple": "Nous vous guidons pas à pas",
+      "max": 44,
+      "aide": "Exemple : « Nous vous guidons pas à pas ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "point_4",
+      "label": "Point 4",
+      "exemple": "Nous suivons jusqu'au résultat",
+      "max": 44,
+      "aide": "Exemple : « Nous suivons jusqu'au résultat ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "reseau",
+      "label": "Nom sur les réseaux",
+      "exemple": "@votreboutique",
+      "max": 26,
+      "aide": "Exemple : « @votreboutique ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 24,
+      "aide": "Numéro avec l'indicatif. Exemple : « +227 90 00 00 00 ». Conseillé : 4 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "personne",
+      "label": "Personne (expression marquée, téléphone en main)",
+      "detourer": true,
+      "aide": "Photo nette sur un fond simple : le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La question",
+      "champs": [
+        "marque",
+        "surtitre",
+        "titre_1",
+        "titre_2",
+        "texte"
+      ],
+      "photos": [
+        "personne"
+      ]
+    },
+    {
+      "titre": "La réponse",
+      "champs": [
+        "bulle",
+        "encadre",
+        "aide",
+        "point_1",
+        "point_2",
+        "point_3",
+        "point_4"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "reseau",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ]
+}

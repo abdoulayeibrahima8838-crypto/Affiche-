@@ -1,0 +1,290 @@
+{
+  "id": "guide_etapes",
+  "ordre": 3,
+  "nom": "Guide en étapes",
+  "categorie": "video",
+  "domaine": "Vidéos",
+  "description": "Vidéo de 40 s qui explique un chemin ou une démarche étape par étape : titre, 3 à 5 étapes numérotées avec une capture ou un plan dans une fenêtre, pastille, légende en bas, et fin avec logo, phrase et site. Format vertical ou horizontal.",
+  "largeur": 1080,
+  "hauteur": 1920,
+  "format": "vertical",
+  "formats": {
+    "vertical": [
+      1080,
+      1920
+    ],
+    "horizontal": [
+      1920,
+      1080
+    ]
+  },
+  "duree": 40,
+  "fps": 25,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2E7D32",
+    "accent": "#F08A1C"
+  },
+  "musique": "/static/videos/musique_guide.m4a",
+  "apercu_video": "/static/videos/guide_etapes.mp4",
+  "champs": [
+    {
+      "cle": "lieu",
+      "label": "Petit titre (lieu ou thème)",
+      "exemple": "Votre quartier",
+      "max": 24,
+      "aide": "Exemple : « Votre quartier »."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Comment venir",
+      "max": 22,
+      "aide": "Exemple : « Comment venir ».",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2 (en couleur)",
+      "exemple": "à notre boutique ?",
+      "max": 24,
+      "aide": "Exemple : « à notre boutique ? »."
+    },
+    {
+      "cle": "intro",
+      "label": "Légende de l'introduction",
+      "exemple": "Suivez ces étapes simples, depuis le grand marché.",
+      "max": 90,
+      "aide": "Exemple : « Suivez ces étapes simples, depuis le grand marché. »."
+    },
+    {
+      "cle": "etape_1",
+      "label": "Étape 1 : titre",
+      "exemple": "Le grand marché",
+      "max": 24,
+      "aide": "Exemple : « Le grand marché ».",
+      "requis": true
+    },
+    {
+      "cle": "etape_1_pastille",
+      "label": "Étape 1 : pastille",
+      "exemple": "Point de départ",
+      "max": 22,
+      "aide": "Exemple : « Point de départ »."
+    },
+    {
+      "cle": "etape_1_legende",
+      "label": "Étape 1 : légende",
+      "exemple": "Partez de l'entrée principale du grand marché.",
+      "max": 90,
+      "aide": "Exemple : « Partez de l'entrée principale du grand marché. »."
+    },
+    {
+      "cle": "etape_2",
+      "label": "Étape 2 : titre",
+      "exemple": "La pharmacie",
+      "max": 24,
+      "aide": "Exemple : « La pharmacie ».",
+      "requis": true
+    },
+    {
+      "cle": "etape_2_pastille",
+      "label": "Étape 2 : pastille",
+      "exemple": "Tournez à droite",
+      "max": 22,
+      "aide": "Exemple : « Tournez à droite »."
+    },
+    {
+      "cle": "etape_2_legende",
+      "label": "Étape 2 : légende",
+      "exemple": "Au carrefour de la pharmacie, prenez à droite.",
+      "max": 90,
+      "aide": "Exemple : « Au carrefour de la pharmacie, prenez à droite. »."
+    },
+    {
+      "cle": "etape_3",
+      "label": "Étape 3 : titre",
+      "exemple": "Le terrain de sport",
+      "max": 24,
+      "aide": "Exemple : « Le terrain de sport ».",
+      "requis": true
+    },
+    {
+      "cle": "etape_3_pastille",
+      "label": "Étape 3 : pastille",
+      "exemple": "Continuez tout droit",
+      "max": 22,
+      "aide": "Exemple : « Continuez tout droit »."
+    },
+    {
+      "cle": "etape_3_legende",
+      "label": "Étape 3 : légende",
+      "exemple": "Longez le terrain de sport sur 200 mètres.",
+      "max": 90,
+      "aide": "Exemple : « Longez le terrain de sport sur 200 mètres. »."
+    },
+    {
+      "cle": "etape_4",
+      "label": "Étape 4 : titre (facultatif)",
+      "exemple": "La boutique",
+      "max": 24,
+      "aide": "Exemple : « La boutique »."
+    },
+    {
+      "cle": "etape_4_pastille",
+      "label": "Étape 4 : pastille",
+      "exemple": "Arrivée",
+      "max": 22,
+      "aide": "Exemple : « Arrivée »."
+    },
+    {
+      "cle": "etape_4_legende",
+      "label": "Étape 4 : légende",
+      "exemple": "La boutique est en face, porte bleue.",
+      "max": 90,
+      "aide": "Exemple : « La boutique est en face, porte bleue. »."
+    },
+    {
+      "cle": "etape_5",
+      "label": "Étape 5 : titre (facultatif)",
+      "exemple": "",
+      "max": 24,
+      "aide": "Exemple : «  »."
+    },
+    {
+      "cle": "etape_5_pastille",
+      "label": "Étape 5 : pastille",
+      "exemple": "",
+      "max": 22,
+      "aide": "Exemple : «  »."
+    },
+    {
+      "cle": "etape_5_legende",
+      "label": "Étape 5 : légende",
+      "exemple": "",
+      "max": 90,
+      "aide": "Exemple : «  »."
+    },
+    {
+      "cle": "fin_petit",
+      "label": "Petit titre de fin",
+      "exemple": "En cas de doute",
+      "max": 24,
+      "aide": "Exemple : « En cas de doute »."
+    },
+    {
+      "cle": "fin_phrase",
+      "label": "Phrase de fin",
+      "exemple": "Appelez-nous, on vous guide !",
+      "max": 40,
+      "aide": "Exemple : « Appelez-nous, on vous guide ! ».",
+      "requis": true
+    },
+    {
+      "cle": "fin_bouton",
+      "label": "Site ou numéro (bouton)",
+      "exemple": "+227 90 00 00 00",
+      "max": 28,
+      "aide": "Exemple : « +227 90 00 00 00 »."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (facultatif)",
+      "detourer": false,
+      "aide": "PNG de préférence ; il apparaît au début et à la fin."
+    },
+    {
+      "cle": "etape_1_image",
+      "label": "Étape 1 : capture ou plan",
+      "detourer": false,
+      "aide": "Capture d'écran d'une carte ou d'une page, ou photo du lieu. Sans image, un petit plan est dessiné."
+    },
+    {
+      "cle": "etape_2_image",
+      "label": "Étape 2 : capture ou plan",
+      "detourer": false,
+      "aide": "Capture d'écran d'une carte ou d'une page, ou photo du lieu. Sans image, un petit plan est dessiné."
+    },
+    {
+      "cle": "etape_3_image",
+      "label": "Étape 3 : capture ou plan",
+      "detourer": false,
+      "aide": "Capture d'écran d'une carte ou d'une page, ou photo du lieu. Sans image, un petit plan est dessiné."
+    },
+    {
+      "cle": "etape_4_image",
+      "label": "Étape 4 : capture ou plan",
+      "detourer": false,
+      "aide": "Capture d'écran d'une carte ou d'une page, ou photo du lieu. Sans image, un petit plan est dessiné."
+    },
+    {
+      "cle": "etape_5_image",
+      "label": "Étape 5 : capture ou plan",
+      "detourer": false,
+      "aide": "Capture d'écran d'une carte ou d'une page, ou photo du lieu. Sans image, un petit plan est dessiné."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "lieu",
+        "titre_1",
+        "titre_2",
+        "intro"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Étapes 1 et 2",
+      "champs": [
+        "etape_1",
+        "etape_1_pastille",
+        "etape_1_legende",
+        "etape_2",
+        "etape_2_pastille",
+        "etape_2_legende"
+      ],
+      "photos": [
+        "etape_1_image",
+        "etape_2_image"
+      ]
+    },
+    {
+      "titre": "Étapes 3 à 5",
+      "champs": [
+        "etape_3",
+        "etape_3_pastille",
+        "etape_3_legende",
+        "etape_4",
+        "etape_4_pastille",
+        "etape_4_legende",
+        "etape_5",
+        "etape_5_pastille",
+        "etape_5_legende"
+      ],
+      "photos": [
+        "etape_3_image",
+        "etape_4_image",
+        "etape_5_image"
+      ]
+    },
+    {
+      "titre": "La fin",
+      "champs": [
+        "fin_petit",
+        "fin_phrase",
+        "fin_bouton"
+      ],
+      "photos": []
+    }
+  ],
+  "consignes_ia": "Guide en étapes (40 s). À partir de la demande, écris un titre en 2 lignes (la 2e est la partie importante), une légende d'introduction (≤ 90 car.), puis 3 à 5 étapes dans l'ordre : titre court (lieu ou action, ≤ 24 car.), pastille (2-3 mots, ex. « Tournez à droite », « Arrivée ») et une légende claire d'une phrase (≤ 90 car.). Ne reprends que les lieux et repères que le client donne ; n'invente aucun nom de rue ni distance. Fin : petit titre, phrase d'appel, et le site ou numéro du client."
+}

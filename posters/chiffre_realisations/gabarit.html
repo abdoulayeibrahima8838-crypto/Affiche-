@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}{% import "_commun/appli.html" as ap %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1080px; }
+#affiche { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: radial-gradient(ellipse at 80% 20%, color-mix(in srgb, var(--p) 80%, #3b82ff), color-mix(in srgb, var(--p) 55%, #000) 90%); }
+{{ k.css_commun() }}
+{{ ap.css() }}
+.ondes { position: absolute; inset: 0; opacity: .08; background: repeating-radial-gradient(ellipse at 120% 110%, transparent 0 22px, #fff 23px 24px); }
+.chiffre { position: absolute; left: 96px; top: 50px; width: 440px; height: 170px; font-family: 'Montserrat'; font-weight: 900; font-size: 170px; line-height: 170px; letter-spacing: -.07em; white-space: nowrap; }
+.etq { position: absolute; left: 180px; top: 196px; width: 232px; height: 80px; background: var(--a); transform: rotate(-2deg); display: flex; align-items: center; justify-content: center; font-family: 'Montserrat'; font-weight: 900; font-size: 44px; letter-spacing: -.03em; padding: 0 12px; white-space: nowrap; }
+.texte { position: absolute; left: 98px; top: 306px; width: 420px; height: 160px; font-size: 22px; line-height: 1.38; }
+.boite { position: absolute; left: 102px; top: 490px; width: 308px; height: 296px; border-radius: 16px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); padding: 22px 30px; }
+.boite h3 { height: 40px; font-weight: 800; font-size: 28px; line-height: 40px; white-space: nowrap; border-bottom: 2px solid color-mix(in srgb, var(--p) 60%, #4d8dff); padding-bottom: 46px; margin-bottom: 8px; }
+.boite div { flex: none; display: flex; align-items: center; gap: 12px; height: 33px; font-size: 24px; white-space: nowrap; }
+.boite div i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--a); box-shadow: inset 0 0 0 3px var(--a), inset 0 0 0 5px #fff; }
+.ordi { position: absolute; left: 540px; top: 120px; width: 480px; height: 700px; }
+.ecran { position: absolute; left: 150px; top: 0; width: 290px; height: 640px; border-radius: 8px 8px 0 0; background: #fff center top / cover no-repeat; box-shadow: 0 20px 40px rgba(0,0,0,.3); transform: skewY(-3deg); }
+.ecran.vide { background: linear-gradient(180deg, #eef1f7 0 6%, color-mix(in srgb, var(--p) 60%, #000) 6% 34%, #f5f6f9 34%); }
+.clavier { position: absolute; left: 0; top: 600px; width: 430px; height: 90px; background: linear-gradient(180deg, #e9eaee, #b7b9c0); clip-path: polygon(34% 0, 100% 0, 92% 70%, 0 100%); border-radius: 8px; }
+.clavier::after { content: ''; position: absolute; left: 36%; top: 8%; width: 56%; height: 38%; background: repeating-linear-gradient(90deg, #333 0 14px, #555 14px 16px); transform: skewX(-30deg); opacity: .8; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="ondes"></div>
+  <div class="chiffre fit">{{ t.chiffre }}</div>
+  <div class="etq"><span class="fit">{{ t.chiffre_label }}</span></div>
+  {% if t.texte %}<div class="texte fit">{{ t.texte }}</div>{% endif %}
+  {% set items = [] %}{% for i in liste('type_', 6) %}{% if t['type_' ~ i] %}{% set _ = items.append(t['type_' ~ i]) %}{% endif %}{% endfor %}
+  <div class="boite">{% if t.titre_liste %}<h3 class="fit" style="height:44px;padding-bottom:0;margin-bottom:12px">{{ t.titre_liste }}</h3>{% endif %}{% for it in items %}<div class="l{{ loop.index }}"><i></i><span class="fit">{{ it }}</span></div>{% endfor %}</div>
+  <div class="ordi">{% if p.capture %}<div class="ecran" style="background-image:url('{{ p.capture }}')"></div>{% else %}<div class="ecran vide"></div>{% endif %}<div class="clavier"></div></div>
+  {{ ap.barre(t, p, ic, 'left:100px;top:880px;width:880px;height:150px', c.accent) }}
+</div>
+</body></html>

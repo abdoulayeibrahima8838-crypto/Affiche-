@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+{% import "_commun/kit.html" as k %}{% import "_commun/icones.html" as ic %}{% import "_commun/ev.html" as ev %}
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1300px; }
+#affiche { position: relative; width: 1080px; height: 1300px; overflow: hidden; font-family: 'Poppins', sans-serif; color: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--p) 55%, #fff), color-mix(in srgb, var(--p) 25%, #fff) 70%, color-mix(in srgb, var(--p) 15%, #fff)); }
+{{ k.css_commun() }}
+.motif { position: absolute; inset: 0; opacity: .08; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cpath d='M60 40c-30 30-10 80 20 120M100 40c30 30 10 80-20 120' fill='none' stroke='%23fff' stroke-width='18' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.t1 { position: absolute; left: 160px; right: 160px; top: 90px; height: 170px; text-align: center; font-family: 'Playfair Display'; font-weight: 900; font-style: italic; font-size: 156px; line-height: 170px; white-space: nowrap; color: var(--a); -webkit-text-stroke: 6px #fff; paint-order: stroke fill; text-shadow: 6px 8px 0 color-mix(in srgb, var(--a) 60%, #000); }
+.t2 { position: absolute; left: 160px; right: 160px; top: 240px; height: 160px; text-align: center; font-family: 'Playfair Display'; font-weight: 900; font-style: italic; font-size: 150px; line-height: 160px; white-space: nowrap; color: var(--p); -webkit-text-stroke: 6px #fff; paint-order: stroke fill; text-shadow: 6px 8px 0 color-mix(in srgb, var(--a) 60%, #000); }
+.blob { position: absolute; left: 110px; top: 410px; width: 880px; height: 720px; }
+.message { position: absolute; left: 230px; right: 230px; top: 500px; height: 160px; text-align: center; font-style: italic; font-weight: 300; font-size: 31px; line-height: 1.3; display: flex; align-items: center; justify-content: center; }
+.message b { font-weight: 800; }
+.symb { position: absolute; top: 790px; width: 200px; height: 340px; opacity: .22; }
+.personne { position: absolute; left: 230px; top: 640px; width: 620px; height: 660px; background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+.sig { position: absolute; left: 60px; top: 1244px; width: 400px; height: 34px; font-size: 20px; line-height: 34px; color: color-mix(in srgb, var(--a) 70%, #000); white-space: nowrap; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="motif"></div>
+  <div class="t1 fit">{{ t.titre_1 }}</div>
+  {% if t.titre_2 %}<div class="t2 fit">{{ t.titre_2 }}</div>{% endif %}
+  <svg class="blob" viewBox="0 0 880 720" preserveAspectRatio="none"><path d="M40 70C170 20 330 40 500 50S800 0 840 60c40 80 20 240 30 380s30 230-50 260C640 740 300 690 140 700S0 640 10 500 -40 110 40 70z" fill="{{ c.principale }}"/></svg>
+  {% set sym = (t.symbole or 'ruban')|lower %}
+  {% for x in (200, 680) %}<svg class="symb" style="left:{{ x }}px" viewBox="0 0 100 170" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    {% if 'cœur' in sym or 'coeur' in sym %}<path d="M50 150S8 112 8 70a24 24 0 0 1 42-16 24 24 0 0 1 42 16c0 42-42 80-42 80z"/>
+    {% elif 'goutte' in sym %}<path d="M50 10S12 70 12 104a38 38 0 0 0 76 0C88 70 50 10 50 10z"/>
+    {% elif 'étoile' in sym or 'etoile' in sym %}<path d="M50 20l11 32h34l-27 20 10 33-28-20-28 20 10-33L5 52h34z"/>
+    {% else %}<path d="M30 160 70 70C82 42 72 12 50 12S18 42 30 70l40 90"/>{% endif %}</svg>{% endfor %}
+  <div class="message"><span class="fit" style="max-height:160px">{{ ev.gras(t.message) }}</span></div>
+  {{ ic.photo(p.personne, 'personne', '', apercu, silhouette) }}
+  {% if t.signature %}<div class="sig fit">{{ t.signature }}</div>{% endif %}
+</div>
+</body></html>

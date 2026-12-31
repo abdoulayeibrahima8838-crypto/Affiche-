@@ -1,0 +1,220 @@
+{
+  "id": "arc_sombre",
+  "nom": "Service – arc lumineux sur fond sombre",
+  "categorie": "service",
+  "domaine": "Photo, vidéo et événements",
+  "description": "Photographe, vidéaste, DJ, mécanicien, informaticien ou tout professionnel : titre fort en 3 lignes, liste de services, objet du métier en rond, portrait devant un grand arc de couleur.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Anton",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1E1E1E",
+    "accent": "#FFC107"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Gardez",
+      "max": 15,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Gardez ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "vos plus",
+      "max": 15,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « vos plus ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "titre_3",
+      "label": "Titre, ligne 3",
+      "exemple": "beaux moments",
+      "max": 21,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « beaux moments ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "encadre",
+      "label": "Texte encadré",
+      "exemple": "Studio photo et vidéo",
+      "max": 45,
+      "aide": "Texte encadré. Exemple : « Studio photo et vidéo ». Conseillé : 7 mots environ."
+    },
+    {
+      "cle": "service_1",
+      "label": "Service 1",
+      "exemple": "Mariages",
+      "max": 36,
+      "requis": true,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Mariages ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_2",
+      "label": "Service 2",
+      "exemple": "Baptêmes",
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Baptêmes ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_3",
+      "label": "Service 3",
+      "exemple": "Mode",
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Mode ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_4",
+      "label": "Service 4",
+      "exemple": "Entreprises",
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Entreprises ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "service_5",
+      "label": "Service 5",
+      "exemple": "Vidéo et drone",
+      "max": 36,
+      "aide": "Un service que vous proposez, en quelques mots. Exemple : « Vidéo et drone ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "pourquoi",
+      "label": "Titre « pourquoi nous »",
+      "exemple": "Pourquoi nous choisir ?",
+      "max": 39,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Pourquoi nous choisir ? ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Matériel professionnel, retouches soignées et livraison rapide de vos photos.",
+      "max": 180,
+      "aide": "Une ou deux phrases qui présentent votre offre. Exemple : « Matériel professionnel, retouches soignées et livraison rapide de vos photos. ». Conseillé : 28 mots environ."
+    },
+    {
+      "cle": "citation",
+      "label": "Citation",
+      "exemple": "Vos souvenirs méritent le meilleur.",
+      "max": 75,
+      "aide": "Citation. Exemple : « Vos souvenirs méritent le meilleur. ». Conseillé : 12 mots environ."
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "Réservez",
+      "max": 18,
+      "aide": "L'action à faire : « Réservez », « Appelez », « Inscrivez-vous »…. Exemple : « Réservez ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Site ou réseau",
+      "exemple": "@votrestudio",
+      "max": 42,
+      "aide": "Site web ou compte de réseau social (@nom). Exemple : « @votrestudio ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 51,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 8 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Vous, avec votre outil de travail",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "objet_photo",
+      "label": "Un objet du métier (rond)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "produits_photo",
+      "label": "Votre matériel (bas)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "titre_3",
+        "encadre"
+      ],
+      "photos": [
+        "portrait_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Vos services",
+      "champs": [
+        "service_1",
+        "service_2",
+        "service_3",
+        "service_4",
+        "service_5"
+      ],
+      "photos": [
+        "objet_photo"
+      ]
+    },
+    {
+      "titre": "Pourquoi vous",
+      "champs": [
+        "pourquoi",
+        "texte",
+        "citation"
+      ],
+      "photos": [
+        "produits_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "bouton",
+        "site",
+        "telephone",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ],
+  "listes": [
+    {
+      "prefixe": "service_",
+      "suffixes": [
+        ""
+      ],
+      "base": 5,
+      "max": 9
+    }
+  ]
+}

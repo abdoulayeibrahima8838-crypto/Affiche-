@@ -1,0 +1,150 @@
+{
+  "id": "chantier_etapes",
+  "nom": "Chantier – étapes numérotées",
+  "categorie": "service",
+  "domaine": "Immobilier et construction",
+  "description": "Entreprise de construction, bureau d'études, agence ou centre de formation qui présente ses étapes ou son processus en 5 points, avec un portrait du professionnel et un bouton de contact.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#C8161D",
+    "accent": "#FFFFFF"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1",
+      "exemple": "Votre projet",
+      "max": 24,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Votre projet ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "de construction",
+      "max": 27,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « de construction ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "etapes_titre",
+      "label": "Titre du cadre",
+      "exemple": "Étapes",
+      "max": 21,
+      "aide": "Une ligne du titre : ce qu'on doit lire en premier. Faites court et fort. Exemple : « Étapes ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "etape_1",
+      "label": "Étape 1",
+      "exemple": "Étude et plans",
+      "max": 42,
+      "requis": true,
+      "aide": "Une étape de votre travail, en quelques mots. Exemple : « Étude et plans ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "etape_2",
+      "label": "Étape 2",
+      "exemple": "Préparation du terrain",
+      "max": 42,
+      "requis": true,
+      "aide": "Une étape de votre travail, en quelques mots. Exemple : « Préparation du terrain ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "etape_3",
+      "label": "Étape 3",
+      "exemple": "Gros œuvre",
+      "max": 42,
+      "aide": "Une étape de votre travail, en quelques mots. Exemple : « Gros œuvre ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "etape_4",
+      "label": "Étape 4",
+      "exemple": "Contrôle qualité",
+      "max": 42,
+      "aide": "Une étape de votre travail, en quelques mots. Exemple : « Contrôle qualité ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "etape_5",
+      "label": "Étape 5",
+      "exemple": "Remise des clés",
+      "max": 42,
+      "aide": "Une étape de votre travail, en quelques mots. Exemple : « Remise des clés ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "Contactez-nous",
+      "max": 27,
+      "aide": "L'action à faire : « Réservez », « Appelez », « Inscrivez-vous »…. Exemple : « Contactez-nous ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "portrait_photo",
+      "label": "Le professionnel (casque, gilet…)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "titre_1",
+        "titre_2"
+      ],
+      "photos": [
+        "portrait_photo",
+        "logo"
+      ]
+    },
+    {
+      "titre": "Les étapes",
+      "champs": [
+        "etapes_titre",
+        "etape_1",
+        "etape_2",
+        "etape_3",
+        "etape_4",
+        "etape_5"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "bouton",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ],
+  "listes": [
+    {
+      "prefixe": "etape_",
+      "suffixes": [
+        ""
+      ],
+      "base": 5,
+      "max": 8
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "id": "livraison_ruban",
+  "nom": "Livraison – bandeaux de titre",
+  "categorie": "service",
+  "domaine": "Livraison et transport",
+  "description": "Service de livraison, coursier, transport de colis ou de courses : titre sur bandeaux, pastille ronde, livreur souriant, objets livrés et bas de page avec numéros et adresse.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#E0681B",
+    "accent": "#7A1E12"
+  },
+  "champs": [
+    {
+      "cle": "accroche",
+      "label": "Accroche (petit bandeau)",
+      "exemple": "Rapide, fiable, à votre porte",
+      "max": 51,
+      "aide": "Une phrase courte qui donne envie. Exemple : « Rapide, fiable, à votre porte ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "titre_1",
+      "label": "Titre, bandeau 1",
+      "exemple": "Livraison",
+      "max": 18,
+      "requis": true,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « Livraison ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, bandeau 2",
+      "exemple": "& courses",
+      "max": 21,
+      "aide": "Le mot ou la ligne principale de l'affiche : ce qu'on doit lire en premier. Exemple : « & courses ». Conseillé : 3 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Nous livrons vos colis, repas et courses en toute sécurité.",
+      "max": 135,
+      "aide": "Une ou deux phrases qui présentent votre offre. Exemple : « Nous livrons vos colis, repas et courses en toute sécurité. ». Conseillé : 21 mots environ."
+    },
+    {
+      "cle": "pastille",
+      "label": "Pastille ronde",
+      "exemple": "Rapide · Sûr · Pas cher",
+      "max": 42,
+      "aide": "Pastille ronde. Exemple : « Rapide · Sûr · Pas cher ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "requis": true,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "telephone_2",
+      "label": "Deuxième numéro",
+      "exemple": "",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Quartier, Niamey",
+      "max": 66,
+      "requis": true,
+      "aide": "Quartier et ville, ou un repère connu (« près du marché »). Pas besoin de l'adresse complète. Exemple : « Quartier, Niamey ». Conseillé : 10 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "livreur_photo",
+      "label": "Le livreur",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "objets_photo",
+      "label": "Ce que vous livrez (colis, panier…)",
+      "detourer": true,
+      "aide": "Photo nette, de face, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le titre",
+      "champs": [
+        "accroche",
+        "titre_1",
+        "titre_2",
+        "texte",
+        "pastille"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Les photos",
+      "champs": [],
+      "photos": [
+        "livreur_photo",
+        "objets_photo"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "telephone",
+        "telephone_2",
+        "adresse"
+      ],
+      "photos": []
+    }
+  ]
+}

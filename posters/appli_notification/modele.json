@@ -1,0 +1,147 @@
+{
+  "id": "appli_notification",
+  "nom": "Application – téléphone et notification",
+  "categorie": "service",
+  "domaine": "Applications et numérique",
+  "description": "Montrer un avantage de votre application : titre en haut, sous-titre, grand téléphone avec la capture, personne détourée, carte de notification et pied avec boutons de téléchargement, logo et code QR.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Anton",
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#2F6BE0",
+    "accent": "#F4C430"
+  },
+  "champs": [
+    {
+      "cle": "titre",
+      "label": "Titre",
+      "exemple": "Avec MonAppli, suivez chaque commande en direct !",
+      "max": 60,
+      "aide": "Exemple : « Avec MonAppli, suivez chaque commande en direct ! ». Conseillé : 9 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Vous savez toujours où se trouve votre colis, du magasin jusqu'à chez vous.",
+      "max": 100,
+      "aide": "Exemple : « Vous savez toujours où se trouve votre colis, du magasin jusqu'à chez vous. ». Conseillé : 15 mots environ."
+    },
+    {
+      "cle": "notif_app",
+      "label": "Notification : nom de l'appli",
+      "exemple": "MonAppli",
+      "max": 16,
+      "aide": "Exemple : « MonAppli ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "notif_heure",
+      "label": "Notification : heure",
+      "exemple": "10:42",
+      "max": 6,
+      "aide": "Exemple : « 10:42 ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "notif_titre",
+      "label": "Notification : titre",
+      "exemple": "Votre colis arrive",
+      "max": 30,
+      "aide": "Exemple : « Votre colis arrive ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "notif_texte",
+      "label": "Notification : texte",
+      "exemple": "Le livreur est à cinq minutes de chez vous. Préparez la monnaie si vous payez en espèces.",
+      "max": 110,
+      "aide": "Exemple : « Le livreur est à cinq minutes de chez vous. Préparez la monnaie si vous payez en espèces. ». Conseillé : 17 mots environ."
+    },
+    {
+      "cle": "magasins",
+      "label": "Texte au-dessus des boutons de téléchargement",
+      "exemple": "Disponible dès maintenant !",
+      "max": 40,
+      "aide": "Exemple : « Disponible dès maintenant ! ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "store_1",
+      "label": "Bouton 1",
+      "exemple": "App Store",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « App Store ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "store_2",
+      "label": "Bouton 2",
+      "exemple": "Google Play",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « Google Play ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "lien",
+      "label": "Lien du code QR",
+      "exemple": "monappli.com",
+      "max": 40,
+      "aide": "Le code QR mène à cette adresse. Laissez vide pour le retirer. Exemple : « monappli.com ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "capture",
+      "label": "Capture d'écran de l'application ou du site",
+      "detourer": false,
+      "aide": "Capture d'écran prise sur le téléphone : elle est placée dans le téléphone de l'affiche."
+    },
+    {
+      "cle": "personne",
+      "label": "Personne détourée (assise, avec son téléphone)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le message",
+      "champs": [
+        "titre",
+        "sous_titre"
+      ],
+      "photos": [
+        "capture",
+        "personne"
+      ]
+    },
+    {
+      "titre": "La notification",
+      "champs": [
+        "notif_app",
+        "notif_heure",
+        "notif_titre",
+        "notif_texte"
+      ],
+      "photos": [
+        "logo"
+      ]
+    },
+    {
+      "titre": "Téléchargement",
+      "champs": [
+        "magasins",
+        "store_1",
+        "store_2",
+        "lien"
+      ],
+      "photos": []
+    }
+  ]
+}

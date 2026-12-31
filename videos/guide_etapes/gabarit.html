@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; --fond: color-mix(in srgb, {{ c.accent }} 6%, #FFFDF9); --encre: #1E2320; --f: color-mix(in srgb, {{ c.principale }} 75%, #000); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: {{ L }}px; height: {{ H }}px; overflow: hidden; background: #000; }
+#v { position: relative; width: {{ L }}px; height: {{ H }}px; overflow: hidden; font-family: 'Poppins', sans-serif; color: var(--encre); background: var(--fond); }
+.m { font-family: 'Montserrat', sans-serif; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.soleil { position: absolute; width: 1400px; height: 1400px; opacity: .55;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--a) 26%, transparent) 0deg 5deg, transparent 5deg 12deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 20%, transparent 100%); mask-image: radial-gradient(closest-side, #000 20%, transparent 100%); }
+.bas { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--p) 10%, transparent)); }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.petit { position: absolute; font-family: 'Montserrat', sans-serif; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--a); white-space: nowrap; }
+.titre { position: absolute; color: var(--p); }
+.titre em { font-style: normal; color: var(--a); display: block; }
+.fenetre { position: absolute; border-radius: 34px; background: #fff; overflow: hidden; box-shadow: 0 30px 70px rgba(30,40,30,.16), 0 0 0 1px rgba(0,0,0,.05); }
+.fenetre img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fenetre svg.plan { position: absolute; inset: 0; width: 100%; height: 100%; }
+.numero { position: absolute; top: 18px; right: 30px; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 120px; color: var(--a); line-height: 1; text-shadow: 0 6px 18px rgba(0,0,0,.12); }
+.pastille { position: absolute; height: 62px; border-radius: 31px; background: var(--p); color: #fff; padding: 0 30px; display: flex; align-items: center; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 30px; white-space: nowrap; box-shadow: 0 10px 22px rgba(0,0,0,.14); }
+.repere { position: absolute; display: flex; align-items: center; gap: 18px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 36px; white-space: nowrap; }
+.repere i { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 6px solid var(--p); background: #fff; }
+.repere small { display: block; font-size: 20px; letter-spacing: .2em; text-transform: uppercase; color: var(--p); opacity: .8; }
+.legende { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: {{ 920 if fmt == 'vertical' else 1500 }}px; border-radius: 20px; background: color-mix(in srgb, var(--f) 92%, transparent); color: #fff; padding: 18px 34px; text-align: center; font-weight: 600; line-height: 1.3; }
+.mot { display: inline-block; }
+.logo-rond { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 30px 60px rgba(0,0,0,.14); display: flex; align-items: center; justify-content: center; }
+.logo-rond div { width: 72%; height: 72%; background-size: contain; background-position: center; background-repeat: no-repeat; }
+.logo-rond svg { width: 50%; height: 50%; }
+.bouton { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 60px; background: var(--a); color: #fff; padding: 0 56px; display: flex; align-items: center; font-family: 'Montserrat', sans-serif; font-weight: 900; white-space: nowrap; box-shadow: 0 20px 40px color-mix(in srgb, var(--a) 40%, transparent); }
+.coin-logo { position: absolute; background-size: contain; background-repeat: no-repeat; background-position: right center; }
+/* ---- vertical ---- */
+.vertical .soleil { right: -700px; top: -700px; }
+.vertical .petit { left: 70px; top: 150px; font-size: 26px; }
+.vertical .titre { left: 66px; right: 70px; top: 196px; font-size: 92px; }
+.vertical .fenetre { left: 70px; right: 70px; top: 560px; height: 700px; }
+.vertical .pastille { left: 70px; top: 470px; }
+.vertical .repere { left: 74px; top: 1310px; }
+.vertical .legende { bottom: 230px; font-size: 38px; }
+.vertical .coin-logo { right: 70px; top: 60px; width: 200px; height: 80px; }
+.vertical .logo-rond { left: 50%; top: 420px; width: 440px; height: 440px; margin-left: -220px; }
+.vertical #sfin .petit { left: 0; right: 0; top: 960px; text-align: center; font-size: 30px; }
+.vertical #sfin .phrase { position: absolute; left: 70px; right: 70px; top: 1020px; text-align: center; font-size: 96px; color: var(--p); }
+.vertical #sfin .bouton { top: 1420px; height: 120px; font-size: 52px; }
+/* ---- horizontal ---- */
+.horizontal .soleil { right: -600px; top: -760px; }
+.horizontal .petit { left: 90px; top: 110px; font-size: 22px; }
+.horizontal .titre { left: 86px; width: 760px; top: 150px; font-size: 80px; }
+.horizontal .fenetre { left: 900px; right: 90px; top: 120px; height: 640px; }
+.horizontal .pastille { left: 90px; top: 430px; }
+.horizontal .repere { left: 94px; top: 540px; }
+.horizontal .legende { bottom: 70px; font-size: 32px; }
+.horizontal .coin-logo { right: 90px; top: 30px; width: 170px; height: 70px; display: none; }
+.horizontal .logo-rond { left: 50%; top: 110px; width: 320px; height: 320px; margin-left: -160px; }
+.horizontal #sfin .petit { left: 0; right: 0; top: 500px; text-align: center; font-size: 26px; }
+.horizontal #sfin .phrase { position: absolute; left: 160px; right: 160px; top: 550px; text-align: center; font-size: 84px; color: var(--p); }
+.horizontal #sfin .bouton { top: 800px; height: 104px; font-size: 46px; }
+</style></head>
+<body>
+<div id="v" class="{{ fmt }}">
+  <div class="soleil"></div>
+  <div class="bas"></div>
+  {% if p.logo %}<div class="coin-logo" style="background-image:url('{{ p.logo }}')"></div>{% endif %}
+
+  {% set etapes = [] %}{% for i in range(1, 6) %}{% if t['etape_' ~ i] %}{% set _ = etapes.append(i) %}{% endif %}{% endfor %}
+  {% macro plan(graine, final, tous) -%}
+  <svg class="plan" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
+    <rect width="1000" height="700" fill="#F3F1EC"/>
+    {% for k in range(9) %}{% set y = (k * 97 + graine * 41) % 700 %}<path d="M-20 {{ y }} L1020 {{ (y + (k % 3 - 1) * 60 + graine * 13) % 760 - 30 }}" stroke="#fff" stroke-width="{{ 22 if k % 3 == 0 else 12 }}"/>{% endfor %}
+    {% for k in range(7) %}{% set x = (k * 151 + graine * 67) % 1000 %}<path d="M{{ x }} -20 L{{ (x + (k % 2) * 80 - 40) }} 720" stroke="#fff" stroke-width="{{ 18 if k % 2 == 0 else 10 }}"/>{% endfor %}
+    <path d="M-20 {{ 520 - graine * 30 }} C 300 {{ 420 + graine * 20 }}, 600 {{ 640 - graine * 25 }}, 1020 {{ 460 + graine * 15 }}" stroke="#BFD9EA" stroke-width="44" fill="none"/>
+    <rect x="{{ 120 + graine * 90 }}" y="{{ 140 + (graine * 53) % 200 }}" width="180" height="120" rx="14" fill="#DDEBD8"/>
+    {% if tous %}
+    {% for k in range(tous) %}<g class="pin" transform="translate({{ 160 + k * (680 / ((tous - 1) or 1)) }} {{ 330 + ((k * 137) % 3 - 1) * 110 }})"><circle r="38" fill="{{ c.principale }}"/><text y="13" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="38" fill="#fff">{{ k + 1 }}</text></g>{% endfor %}
+    {% else %}
+    <path class="trajet" d="M 120 {{ 600 - graine * 20 }} L {{ 300 + graine * 30 }} {{ 470 - graine * 10 }} L {{ 520 + graine * 20 }} {{ 470 - graine * 10 }} L {{ 600 + graine * 10 }} {{ 260 + graine * 15 }} L {{ 820 - graine * 15 }} {{ 220 + graine * 20 }}" fill="none" stroke="{{ c.principale }}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+    <circle cx="120" cy="{{ 600 - graine * 20 }}" r="18" fill="#fff" stroke="{{ c.principale }}" stroke-width="8"/>
+    <g class="pin" transform="translate({{ 820 - graine * 15 }} {{ 220 + graine * 20 }})"><path d="M0 0 C -40 -50, -40 -100, 0 -100 C 40 -100, 40 -50, 0 0 Z" fill="{{ c.accent if final else c.principale }}"/><circle cy="-66" r="14" fill="#fff"/></g>
+    {% endif %}
+  </svg>
+  {%- endmacro %}
+
+  <!-- introduction -->
+  <section class="scene" id="sintro">
+    <div class="petit">{{ t.lieu }}</div>
+    <div class="titre m" data-fit-h="{{ 260 if fmt == 'vertical' else 260 }}">{{ t.titre_1 }}<em>{{ t.titre_2 }}</em></div>
+    <div class="fenetre">{{ plan(0, False, etapes|length) }}<div class="numero">{{ etapes|length }}</div></div>
+    {% if t.intro %}<div class="legende" data-fit-h="{{ 200 if fmt == 'vertical' else 130 }}">{{ t.intro }}</div>{% endif %}
+  </section>
+
+  {% for i in etapes %}
+  <section class="scene etape" data-k="{{ loop.index0 }}">
+    <div class="petit">Étape {{ loop.index }} / {{ etapes|length }}</div>
+    <div class="titre m" data-fit-h="{{ 200 if fmt == 'vertical' else 260 }}">{{ t['etape_' ~ i] }}</div>
+    {% if t['etape_' ~ i ~ '_pastille'] %}<div class="pastille">{{ t['etape_' ~ i ~ '_pastille'] }}</div>{% endif %}
+    <div class="fenetre">{% if p['etape_' ~ i ~ '_image'] %}<img src="{{ p['etape_' ~ i ~ '_image'] }}" alt="">{% else %}{{ plan(loop.index, loop.last, 0) }}{% endif %}<div class="numero">{{ loop.index }}</div></div>
+    <div class="repere"><i></i><span><small>{{ 'Arrivée' if loop.last else ('Départ' if loop.first else 'Repère') }}</small>{{ t['etape_' ~ i] }}</span></div>
+    {% if t['etape_' ~ i ~ '_legende'] %}<div class="legende" data-fit-h="{{ 200 if fmt == 'vertical' else 130 }}">{{ t['etape_' ~ i ~ '_legende'] }}</div>{% endif %}
+  </section>
+  {% endfor %}
+
+  <section class="scene" id="sfin">
+    <div class="logo-rond">{% if p.logo %}<div style="background-image:url('{{ p.logo }}')"></div>{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="{{ c.principale }}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{% endif %}</div>
+    <div class="petit">{{ t.fin_petit }}</div>
+    <div class="phrase m" data-fit-h="{{ 300 if fmt == 'vertical' else 200 }}">{{ t.fin_phrase }}</div>
+    {% if t.fin_bouton %}<div class="bouton" data-fit="{{ 900 if fmt == 'vertical' else 1300 }}">{{ t.fin_bouton }}</div>{% endif %}
+  </section>
+</div>
+<script>
+window.__duree = {{ duree }};
+{% include "_commun/moteur.js" %}
+window.__scenario = function ({ anim, ease, p, lerp }) {
+  const D = window.__duree, INTRO = 6, FIN = D - 6;
+  const et = [...document.querySelectorAll('.etape')], n = et.length || 1, pas = (FIN - INTRO) / n;
+  // légendes : mot par mot, comme des sous-titres
+  document.querySelectorAll('.legende').forEach(el => { const w = el.textContent.trim().split(/[ \t\n]+/); el.textContent = ''; w.forEach((x, i) => { const s = document.createElement('span'); s.className = 'mot'; s.textContent = x; el.append(s); if (i < w.length - 1) el.append(' '); }); });
+  window.__moteur.ajuster();
+  anim('.soleil', t => ({ r: t * 3 }));
+  const scene = (sel, a, b, entree) => anim(sel, t => {
+    if (t < a - 0.2 || t >= b + 0.2) return { o: 0 };
+    const k = ease.out(p(t, a - 0.2, a + 0.6)), s = p(t, b - 0.2, b + 0.2);
+    return { o: Math.min(entree ? p(t, a - 0.2, a + 0.2) : 1, 1 - s), x: entree * (1 - k) * 120 - s * 120 };
+  });
+  const contenu = (racine, a, dernier) => {
+    const q = s => racine.querySelector(s) || document.createElement('i');
+    anim(q('.petit'), t => ({ o: p(t, a + 0.1, a + 0.5), prop: { 'letter-spacing': lerp(0.5, 0.26, ease.out(p(t, a + 0.1, a + 1))) + 'em' } }));
+    anim(q('.titre'), t => ({ o: p(t, a + 0.2, a + 0.6), y: lerp(40, 0, ease.out(p(t, a + 0.2, a + 0.8))), flou: 10 * (1 - p(t, a + 0.2, a + 0.7)) }));
+    anim(q('.pastille'), t => ({ o: p(t, a + 0.5, a + 0.7), s: lerp(0.4, 1, ease.back(p(t, a + 0.5, a + 1))) }));
+    anim(q('.fenetre'), t => ({ o: p(t, a + 0.4, a + 0.8), y: lerp(80, 0, ease.out(p(t, a + 0.4, a + 1.1))), s: lerp(0.94, 1, ease.out(p(t, a + 0.4, a + 1.1))) }));
+    anim(q('.numero'), t => ({ o: p(t, a + 0.9, a + 1.1), s: lerp(2, 1, ease.out(p(t, a + 0.9, a + 1.4))) }));
+    const img = racine.querySelector('.fenetre img');
+    if (img) anim(img, t => ({ s: 1.02 + 0.06 * p(t, a, a + pas) }));
+    racine.querySelectorAll('.trajet').forEach(tr => anim(tr, t => ({ prop: { 'stroke-dashoffset': (100 * (1 - ease.inout(p(t, a + 1.0, a + Math.min(3.2, pas - 0.8))))).toFixed(2) } })));
+    racine.querySelectorAll('.pin').forEach((pn, j) => { const [tx, ty] = (pn.getAttribute('transform').match(/-?[\d.]+/g) || [0, 0]).map(Number), tr0 = `translate(${tx}px, ${ty}px)`; pn.removeAttribute('transform'); anim(pn, t => { const d = racine.querySelector('.trajet') ? a + Math.min(3.2, pas - 0.8) : a + 1.0 + j * 0.35; const e = ease.back(p(t, d, d + 0.5)); return { o: p(t, d, d + 0.1), prop: { transform: `${tr0} scale(${Math.max(0.001, e).toFixed(3)})` } }; }); });
+    anim(q('.repere'), t => ({ o: p(t, a + 0.9, a + 1.3), x: lerp(-40, 0, ease.out(p(t, a + 0.9, a + 1.5))) }));
+    const mots = racine.querySelectorAll('.legende .mot');
+    anim(q('.legende'), t => ({ o: p(t, a + 1.0, a + 1.3), prop: { transform: `translateX(-50%) translateY(${lerp(30, 0, ease.out(p(t, a + 1.0, a + 1.5))).toFixed(1)}px)` } }));
+    mots.forEach((mo, i) => anim(mo, t => { const d = a + 1.1 + i * Math.min(0.14, (pas * 0.5) / mots.length); return { o: 0.25 + 0.75 * p(t, d, d + 0.12) }; }));
+  };
+  scene('#sintro', 0, INTRO, 0); contenu(document.getElementById('sintro'), 0);
+  et.forEach((sc, k) => { const a = INTRO + k * pas; scene(sc, a, a + pas, 1); contenu(sc, a, k === n - 1); });
+  // fin
+  anim('#sfin', t => ({ o: t >= FIN - 0.02 ? p(t, FIN, FIN + 0.4) : 0 }));
+  anim('#sfin .logo-rond', t => ({ s: lerp(0, 1, ease.back(p(t, FIN + 0.1, FIN + 0.8))) }));
+  anim('#sfin .petit', t => ({ o: p(t, FIN + 0.5, FIN + 0.9) }));
+  anim('#sfin .phrase', t => ({ o: p(t, FIN + 0.7, FIN + 1.1), y: lerp(50, 0, ease.out(p(t, FIN + 0.7, FIN + 1.3))) }));
+  anim('#sfin .bouton', t => ({ o: p(t, FIN + 1.2, FIN + 1.4), prop: { transform: `translateX(-50%) scale(${(lerp(0.5, 1, ease.back(p(t, FIN + 1.2, FIN + 1.7))) * (1 + 0.03 * Math.sin(t * 4))).toFixed(4)})` } }));
+};
+</script>
+</body></html>

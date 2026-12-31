@@ -1,0 +1,125 @@
+{
+  "id": "question_chiffre",
+  "nom": "Question – chiffre géant",
+  "categorie": "service",
+  "description": "Interpeller avec un chiffre (« Que faire avec 5 000 F ? ») : question sur 3 lignes, chiffre géant en relief, deux mains de part et d'autre et véhicule ou produit au centre.",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Archivo Black",
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#1BA0C4"
+  },
+  "champs": [
+    {
+      "cle": "ligne_1",
+      "label": "Question, ligne 1",
+      "exemple": "Que pouvez-vous",
+      "max": 30,
+      "aide": "Exemple : « Que pouvez-vous ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "ligne_2",
+      "label": "Question, ligne 2",
+      "exemple": "faire avec",
+      "max": 30,
+      "aide": "Exemple : « faire avec ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "chiffre",
+      "label": "Chiffre géant",
+      "exemple": "5000F",
+      "max": 8,
+      "aide": "Un montant, une durée, un nombre. Exemple : « 5000F ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "ligne_3",
+      "label": "Question, ligne 3",
+      "exemple": "chez nous ?",
+      "max": 30,
+      "aide": "Exemple : « chez nous ? ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "etiquette_contact",
+      "label": "Étiquette des contacts",
+      "exemple": "Nous contacter",
+      "max": 28,
+      "aide": "Le petit titre de la bande des contacts. Exemple : « Nous contacter ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, Quartier",
+      "max": 40,
+      "aide": "Quartier et ville, ou un repère connu. Exemple : « Niamey, Quartier ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "gauche",
+      "label": "Image à gauche (main, outil…)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "droite",
+      "label": "Image à droite (main avec billet…)",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "centre",
+      "label": "Véhicule ou produit au centre",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La question",
+      "champs": [
+        "ligne_1",
+        "ligne_2",
+        "chiffre",
+        "ligne_3"
+      ],
+      "photos": [
+        "logo",
+        "gauche",
+        "droite",
+        "centre"
+      ]
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "etiquette_contact",
+        "adresse",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

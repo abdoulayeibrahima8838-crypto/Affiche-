@@ -1,0 +1,93 @@
+{
+  "id": "appli_banniere",
+  "nom": "Application – bannière paysage",
+  "categorie": "service",
+  "domaine": "Applications et numérique",
+  "description": "Bannière large (couverture Facebook, YouTube, site) pour une application : grand titre, pastille avec drapeau ou icône, boutons de téléchargement et téléphone incliné avec la capture d'écran.",
+  "largeur": 1920,
+  "hauteur": 1080,
+  "polices": [
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#3F63D8",
+    "accent": "#7FA2FF"
+  },
+  "champs": [
+    {
+      "cle": "titre_1",
+      "label": "Titre, ligne 1 (mot en gras entre *astérisques*)",
+      "exemple": "La boutique *préférée*",
+      "max": 30,
+      "aide": "Exemple : « La boutique *préférée* ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre_2",
+      "label": "Titre, ligne 2",
+      "exemple": "des Nigériens !",
+      "max": 26,
+      "aide": "Exemple : « des Nigériens ! ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "pastille",
+      "label": "Pastille (mot en gras entre *astérisques*)",
+      "exemple": "au *Niger*",
+      "max": 16,
+      "aide": "Exemple : « au *Niger* ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "drapeau",
+      "label": "Drapeau dans la pastille (oui ou non)",
+      "exemple": "oui",
+      "max": 3,
+      "aide": "Écrivez « oui » pour afficher le drapeau du Niger. Exemple : « oui ». Conseillé : 1 mot environ."
+    },
+    {
+      "cle": "magasins",
+      "label": "Texte au-dessus des boutons de téléchargement",
+      "exemple": "Disponible dès maintenant !",
+      "max": 40,
+      "aide": "Exemple : « Disponible dès maintenant ! ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "store_1",
+      "label": "Bouton 1",
+      "exemple": "App Store",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « App Store ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "store_2",
+      "label": "Bouton 2",
+      "exemple": "Google Play",
+      "max": 14,
+      "aide": "Laissez vide pour retirer le bouton. Exemple : « Google Play ». Conseillé : 2 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "capture",
+      "label": "Capture d'écran de l'application ou du site",
+      "detourer": false,
+      "aide": "Capture d'écran prise sur le téléphone : elle est placée dans le téléphone de l'affiche."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "La bannière",
+      "champs": [
+        "titre_1",
+        "titre_2",
+        "pastille",
+        "drapeau",
+        "magasins",
+        "store_1",
+        "store_2"
+      ],
+      "photos": [
+        "capture"
+      ]
+    }
+  ]
+}

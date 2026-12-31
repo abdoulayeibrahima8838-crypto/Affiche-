@@ -1,0 +1,343 @@
+{
+  "id": "forum_jours",
+  "nom": "Forum – trois journées en cartes",
+  "categorie": "evenement",
+  "domaine": "Formations et événements pro",
+  "description": "Forum, salon ou festival sur plusieurs jours : onglets de thèmes colorés, édition et année en grand, titre à empattements, trois cartes « Jour 1 / 2 / 3 », raisons de s'inscrire, organisateur, code QR et contacts.",
+  "largeur": 1080,
+  "hauteur": 1350,
+  "polices": [
+    "Playfair Display",
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#25305A",
+    "accent": "#E0663E"
+  },
+  "champs": [
+    {
+      "cle": "nom_1",
+      "label": "Nom de l'événement, ligne 1",
+      "exemple": "Salon des Jeunes",
+      "max": 26,
+      "aide": "Exemple : « Salon des Jeunes ». Conseillé : 4 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "nom_2",
+      "label": "Nom, ligne 2",
+      "exemple": "Entrepreneurs",
+      "max": 26,
+      "aide": "Exemple : « Entrepreneurs ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "onglet_1",
+      "label": "Onglet 1",
+      "exemple": "Agriculture",
+      "max": 14,
+      "aide": "Exemple : « Agriculture ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "onglet_2",
+      "label": "Onglet 2",
+      "exemple": "Commerce",
+      "max": 14,
+      "aide": "Exemple : « Commerce ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "onglet_3",
+      "label": "Onglet 3",
+      "exemple": "Artisanat",
+      "max": 14,
+      "aide": "Exemple : « Artisanat ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "onglet_4",
+      "label": "Onglet 4",
+      "exemple": "Numérique",
+      "max": 14,
+      "aide": "Exemple : « Numérique ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "edition",
+      "label": "Étiquette",
+      "exemple": "ÉDITION",
+      "max": 12,
+      "aide": "Exemple : « ÉDITION ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "annee",
+      "label": "Année ou numéro",
+      "exemple": "2027",
+      "max": 6,
+      "aide": "Exemple : « 2027 ». Conseillé : 1 mot environ.",
+      "requis": true
+    },
+    {
+      "cle": "titre",
+      "label": "Titre",
+      "exemple": "Votre projet mérite de grandir.",
+      "max": 60,
+      "aide": "Exemple : « Votre projet mérite de grandir. ». Conseillé : 9 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "dates",
+      "label": "Dates",
+      "exemple": "12, 13 et 14 mai 2027",
+      "max": 30,
+      "aide": "Exemple : « 12, 13 et 14 mai 2027 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "lieu",
+      "label": "Lieu",
+      "exemple": "Niamey",
+      "max": 30,
+      "aide": "Exemple : « Niamey ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "theme",
+      "label": "Thème (en italique)",
+      "exemple": "« Créer, financer, réussir : l'entreprise au service du Niger »",
+      "max": 100,
+      "aide": "Exemple : « « Créer, financer, réussir : l'entreprise au service du Niger » ». Conseillé : 15 mots environ."
+    },
+    {
+      "cle": "texte",
+      "label": "Texte",
+      "exemple": "Porteurs de projets et jeunes patrons : trois jours pour apprendre, rencontrer et se lancer.",
+      "max": 120,
+      "aide": "Exemple : « Porteurs de projets et jeunes patrons : trois jours pour apprendre, rencontrer et se lancer. ». Conseillé : 18 mots environ."
+    },
+    {
+      "cle": "bouton",
+      "label": "Bouton",
+      "exemple": "CE QUI VOUS ATTEND",
+      "max": 26,
+      "aide": "Exemple : « CE QUI VOUS ATTEND ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "jour_1",
+      "label": "Jour 1 : étiquette",
+      "exemple": "JOUR 1",
+      "max": 10,
+      "aide": "Exemple : « JOUR 1 ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "jour_1_titre",
+      "label": "Jour 1 : titre",
+      "exemple": "Idées et projets :",
+      "max": 30,
+      "aide": "Exemple : « Idées et projets : ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "jour_1_texte",
+      "label": "Jour 1 : texte",
+      "exemple": "Trouver la bonne idée et rédiger son plan d'affaires.",
+      "max": 90,
+      "aide": "Exemple : « Trouver la bonne idée et rédiger son plan d'affaires. ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "jour_2",
+      "label": "Jour 2 : étiquette",
+      "exemple": "JOUR 2",
+      "max": 10,
+      "aide": "Exemple : « JOUR 2 ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "jour_2_titre",
+      "label": "Jour 2 : titre",
+      "exemple": "Financement :",
+      "max": 30,
+      "aide": "Exemple : « Financement : ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "jour_2_texte",
+      "label": "Jour 2 : texte",
+      "exemple": "Banques, microfinance et subventions pour démarrer.",
+      "max": 90,
+      "aide": "Exemple : « Banques, microfinance et subventions pour démarrer. ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "jour_3",
+      "label": "Jour 3 : étiquette",
+      "exemple": "JOUR 3",
+      "max": 10,
+      "aide": "Exemple : « JOUR 3 ». Conseillé : 2 mots environ."
+    },
+    {
+      "cle": "jour_3_titre",
+      "label": "Jour 3 : titre",
+      "exemple": "Rencontres :",
+      "max": 30,
+      "aide": "Exemple : « Rencontres : ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "jour_3_texte",
+      "label": "Jour 3 : texte",
+      "exemple": "Visites d'entreprises et échanges avec des chefs d'entreprise.",
+      "max": 90,
+      "aide": "Exemple : « Visites d'entreprises et échanges avec des chefs d'entreprise. ». Conseillé : 14 mots environ."
+    },
+    {
+      "cle": "pourquoi",
+      "label": "Titre des raisons",
+      "exemple": "POURQUOI VENIR ?",
+      "max": 26,
+      "aide": "Exemple : « POURQUOI VENIR ? ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "raison_1",
+      "label": "Raison 1",
+      "exemple": "Rencontrer des investisseurs",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Rencontrer des investisseurs ». Conseillé : 8 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "raison_2",
+      "label": "Raison 2",
+      "exemple": "Échanger avec des experts",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Échanger avec des experts ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "raison_3",
+      "label": "Raison 3",
+      "exemple": "Trouver des partenaires",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Trouver des partenaires ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "raison_4",
+      "label": "Raison 4",
+      "exemple": "Participer aux ateliers",
+      "max": 50,
+      "aide": "Une ligne courte. Exemple : « Participer aux ateliers ». Conseillé : 8 mots environ."
+    },
+    {
+      "cle": "organise",
+      "label": "Texte « organisé par »",
+      "exemple": "ORGANISÉ PAR LE CLUB DES JEUNES",
+      "max": 40,
+      "aide": "Exemple : « ORGANISÉ PAR LE CLUB DES JEUNES ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "devise",
+      "label": "Devise (manuscrite)",
+      "exemple": "Oser pour réussir !",
+      "max": 30,
+      "aide": "Exemple : « Oser pour réussir ! ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "site",
+      "label": "Lien du code QR",
+      "exemple": "monevenement.com",
+      "max": 40,
+      "aide": "Le code QR mène à cette adresse. Exemple : « monevenement.com ». Conseillé : 6 mots environ."
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "email",
+      "label": "E-mail",
+      "exemple": "contact@monevenement.com",
+      "max": 40,
+      "aide": "Exemple : « contact@monevenement.com ». Conseillé : 6 mots environ."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible."
+    },
+    {
+      "cle": "personne",
+      "label": "Personne à droite (détourée)",
+      "detourer": true,
+      "aide": "Photo de la personne, du buste à la taille, sur un fond simple si possible. Pour une personne mineure, l'accord des parents est nécessaire."
+    },
+    {
+      "cle": "logo_organisateur",
+      "label": "Logo de l'organisateur (facultatif)",
+      "detourer": false,
+      "aide": "Photo nette et bien éclairée. Elle sera recadrée pour remplir sa place ; vous pourrez la retoucher."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "L'événement",
+      "champs": [
+        "nom_1",
+        "nom_2",
+        "onglet_1",
+        "onglet_2",
+        "onglet_3",
+        "onglet_4",
+        "edition",
+        "annee"
+      ],
+      "photos": [
+        "logo",
+        "personne"
+      ]
+    },
+    {
+      "titre": "Le message",
+      "champs": [
+        "titre",
+        "dates",
+        "lieu",
+        "theme",
+        "texte",
+        "bouton"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les trois jours",
+      "champs": [
+        "jour_1",
+        "jour_1_titre",
+        "jour_1_texte",
+        "jour_2",
+        "jour_2_titre",
+        "jour_2_texte",
+        "jour_3",
+        "jour_3_titre",
+        "jour_3_texte"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Inscription",
+      "champs": [
+        "pourquoi",
+        "raison_1",
+        "raison_2",
+        "raison_3",
+        "raison_4",
+        "organise",
+        "devise",
+        "site",
+        "telephone",
+        "email"
+      ],
+      "photos": [
+        "logo_organisateur"
+      ]
+    }
+  ]
+}

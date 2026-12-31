@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+{% include "_commun/service.css" %}
+#affiche { background: #F3F5F8; }
+.photo { position: absolute; left: 0; top: 0; width: 1080px; height: 860px; background-size: cover; background-position: center top; }
+.vide { background: linear-gradient(180deg, #F7F8FA, #E6EAF0); }
+.degrade { position: absolute; left: 0; top: 520px; width: 1080px; height: 720px; background: linear-gradient(180deg, rgba(30,107,240,0) 0%, var(--p) 38%, var(--f) 100%); }
+.arc { position: absolute; left: 60px; top: 650px; width: 960px; height: 960px; border-radius: 50%; border: 3px solid rgba(255,255,255,.5); background: rgba(255,255,255,.06); }
+.reflet { position: absolute; border-radius: 50%; border-top: 14px solid rgba(255,255,255,.4); filter: blur(3px); }
+.titre { position: absolute; left: 90px; width: 900px; height: 116px; text-align: center; font-size: 104px; }
+.sous { position: absolute; left: 120px; top: 1080px; width: 840px; height: 110px; text-align: center; font-size: 32px; line-height: 1.5; }
+.sous mark { background: var(--a); color: #fff; font-style: italic; font-weight: 800; padding: 2px 12px; border-radius: 6px; white-space: nowrap; }
+.point { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #fff; opacity: .7; }
+</style></head>
+<body>
+<div id="affiche">
+  <div class="photo{% if not p.equipe_photo %} vide{% endif %}" {% if p.equipe_photo %}style="background-image:url('{{ p.equipe_photo }}')"{% endif %}></div>
+  {% if not p.equipe_photo and apercu %}{% for x in [150, 420, 690] %}<div class="detoure" style="left:{{ x }}px;top:150px;width:260px;height:520px;background-image:url('{{ silhouette }}');filter:brightness(.6);opacity:.5"></div>{% endfor %}{% endif %}
+  <div class="degrade"></div>
+  <div class="arc"></div>
+  <div class="reflet" style="left:120px;top:690px;width:420px;height:420px;transform:rotate(-30deg)"></div>
+  <div class="reflet" style="left:160px;top:740px;width:260px;height:260px;transform:rotate(-34deg);border-top-width:8px"></div>
+  <div class="point" style="left:880px;top:760px"></div><div class="point" style="left:930px;top:820px;width:6px;height:6px"></div><div class="point" style="left:180px;top:1000px;width:7px;height:7px"></div>
+  {% if p.logo %}<div class="logo"><img src="{{ p.logo }}"></div>{% endif %}
+  <div class="titre serif fit" style="top:820px">{{ t.titre_1 }}</div>
+  <div class="titre serif fit" style="top:936px">{{ t.titre_2 }}</div>
+  {% if t.sous_titre or t.surligne %}<div class="sous fit">{{ t.sous_titre }} {% if t.surligne %}<mark>{{ t.surligne }}</mark>{% endif %}</div>{% endif %}
+  {% include "_commun/service_bas.html" %}
+</div>
+</body></html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+{% import "_commun/icones.html" as ic %}
+<style>
+{{ polices|safe }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.fit { overflow: hidden; min-width: 0; }
+.cover { background-size: cover; background-position: center; }
+.contain { background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+body { width: 1080px; height: 1350px; }
+#affiche { position: relative; width: 1080px; height: 1350px; overflow: hidden; font-family: 'Poppins', sans-serif; }
+
+:root { --p: {{ c.principale }}; --b: {{ c.accent }}; }
+#affiche { background: radial-gradient(circle at 60% 40%, color-mix(in srgb, var(--p) 75%, #ff8a3d), var(--p) 50%, color-mix(in srgb, var(--p) 50%, #000)); color: var(--b); }
+.reflet { position: absolute; left: 300px; top: -60px; width: 900px; height: 1100px; opacity: .22; filter: grayscale(.3); -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); background-position: center top; }
+.banniere { position: absolute; left: 80px; top: 0; width: 150px; height: 600px; background: var(--b); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.banniere span { height: 76px; font-family: 'Archivo Black'; font-size: 72px; line-height: 1; color: var(--p); text-transform: uppercase; }
+.eclat { position: absolute; left: 450px; top: 520px; width: 520px; height: 520px; background: radial-gradient(circle, rgba(255,240,200,.95) 0%, rgba(255,200,120,.5) 8%, transparent 35%); }
+.eclat::before, .eclat::after { content: ''; position: absolute; left: 50%; top: 50%; width: 600px; height: 4px; margin: -2px 0 0 -300px; background: linear-gradient(90deg, transparent, rgba(255,230,180,.9), transparent); transform: rotate(-25deg); }
+.eclat::after { transform: rotate(35deg); }
+.perso { position: absolute; left: 60px; top: 330px; width: 640px; height: 820px; filter: drop-shadow(0 20px 30px rgba(0,0,0,.4)); }
+.pastille { position: absolute; right: 70px; top: 290px; width: 170px; height: 170px; border-radius: 50%; background: var(--b); color: var(--p); border: 6px solid color-mix(in srgb, var(--p) 40%, #fff); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Archivo Black'; line-height: 1; }
+.pastille b { font-size: 64px; } .pastille span { font-size: 32px; text-transform: uppercase; margin-top: 4px; }
+.serpentin { position: absolute; right: 120px; top: 40px; width: 60px; height: 220px; fill: none; stroke: #F2C14E; stroke-width: 8; stroke-linecap: round; }
+.grand { position: absolute; left: 30px; top: 1020px; width: 1020px; height: 200px; text-align: center; font-family: 'Archivo Black'; font-size: 220px; line-height: 1; white-space: nowrap; letter-spacing: -0.02em; text-shadow: 0 10px 20px rgba(0,0,0,.35); }
+.prenom { position: absolute; left: 140px; top: 1210px; width: 800px; height: 110px; text-align: center; font-family: 'Great Vibes'; font-size: 90px; white-space: nowrap; padding: 0 16px; }
+.msg { position: absolute; right: 60px; top: 500px; width: 300px; height: 120px; text-align: right; font-family: 'Montserrat'; font-weight: 600; font-size: 26px; line-height: 1.35; }
+
+</style></head><body><div id="affiche">
+{% if p.personne_photo %}<div class="reflet cover" style="background-image:url('{{ p.personne_photo }}')"></div>{% endif %}
+<div class="eclat"></div>
+<div class="banniere">{% for ch in t.vertical[:7] %}<span>{{ ch }}</span>{% endfor %}</div>
+<svg class="serpentin" viewBox="0 0 60 220"><path d="M30 0 C 0 30, 60 50, 30 80 S 0 130, 30 160 S 60 200, 30 220"/></svg>
+<div class="pastille"><b>{{ t.jour }}</b><span>{{ t.mois }}</span></div>
+{% if t.message %}<div class="msg fit">{{ t.message }}</div>{% endif %}
+{{ ic.photo(p.personne_photo,'perso contain','',apercu,silhouette) }}
+<div class="grand fit">{{ t.grand_mot }}</div>
+<div class="prenom fit">{{ t.prenom }}</div>
+</div></body></html>

@@ -1,0 +1,157 @@
+{
+  "id": "jeu_equations",
+  "nom": "Jeu – énigme en images",
+  "categorie": "service",
+  "description": "Jeu ou résultat d'énigme avec vos produits : jusqu'à 3 objets en photo (A, B, C) et des lignes du type « A + A + A = 45 ».",
+  "largeur": 1080,
+  "hauteur": 1080,
+  "polices": [
+    "Archivo Black",
+    "Poppins",
+    "Montserrat"
+  ],
+  "couleurs": {
+    "principale": "#E3141F",
+    "accent": "#3BC6E8"
+  },
+  "champs": [
+    {
+      "cle": "titre",
+      "label": "Titre de la bulle",
+      "exemple": "À VOUS DE JOUER",
+      "max": 18,
+      "aide": "À VOUS DE JOUER, BONNE RÉPONSE… Exemple : « À VOUS DE JOUER ». Conseillé : 3 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "sous_titre",
+      "label": "Sous-titre",
+      "exemple": "Trouvez la valeur de chaque produit",
+      "max": 60,
+      "aide": "Une phrase courte. Exemple : « Trouvez la valeur de chaque produit ». Conseillé : 9 mots environ."
+    },
+    {
+      "cle": "ligne_1",
+      "label": "Ligne 1 du jeu",
+      "exemple": "A + A + A = 30",
+      "max": 30,
+      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « A + A + A = 30 ». Conseillé : 5 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "ligne_2",
+      "label": "Ligne 2 du jeu",
+      "exemple": "A + B + B = 20",
+      "max": 30,
+      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « A + B + B = 20 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "ligne_3",
+      "label": "Ligne 3 du jeu",
+      "exemple": "B + C + C = 14",
+      "max": 30,
+      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « B + C + C = 14 ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "ligne_4",
+      "label": "Ligne 4 du jeu",
+      "exemple": "C + B + A = ?",
+      "max": 30,
+      "aide": "Écrivez avec les lettres A, B, C (vos 3 photos), des + et un résultat. Exemple de forme : A + B + C = 26. Exemple : « C + B + A = ? ». Conseillé : 5 mots environ."
+    },
+    {
+      "cle": "etiquette_contact",
+      "label": "Étiquette des contacts",
+      "exemple": "Nous contacter",
+      "max": 28,
+      "aide": "Le petit titre de la bande des contacts. Exemple : « Nous contacter ». Conseillé : 4 mots environ."
+    },
+    {
+      "cle": "adresse",
+      "label": "Adresse",
+      "exemple": "Niamey, Quartier",
+      "max": 40,
+      "aide": "Quartier et ville, ou un repère connu. Exemple : « Niamey, Quartier ». Conseillé : 6 mots environ.",
+      "requis": true
+    },
+    {
+      "cle": "telephone",
+      "label": "Téléphone / WhatsApp",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Numéro joignable, avec l'indicatif +227 de préférence. Exemple : « +227 90 00 00 00 ». Conseillé : 5 mots environ.",
+      "requis": true
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (PNG)",
+      "detourer": false,
+      "aide": "Votre logo, en PNG si possible ; le fond est retiré automatiquement."
+    },
+    {
+      "cle": "objet_a",
+      "label": "Objet A",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "objet_b",
+      "label": "Objet B",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    },
+    {
+      "cle": "objet_c",
+      "label": "Objet C",
+      "detourer": true,
+      "aide": "Photo nette, bien éclairée, sur un fond simple si possible : le fond sera retiré automatiquement."
+    }
+  ],
+  "listes": [
+    {
+      "prefixe": "ligne_",
+      "suffixes": [
+        ""
+      ],
+      "base": 4,
+      "max": 5
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le jeu",
+      "champs": [
+        "titre",
+        "sous_titre"
+      ],
+      "photos": [
+        "logo",
+        "objet_a",
+        "objet_b",
+        "objet_c"
+      ]
+    },
+    {
+      "titre": "Les lignes",
+      "champs": [
+        "ligne_1",
+        "ligne_2",
+        "ligne_3",
+        "ligne_4"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Contact",
+      "champs": [
+        "etiquette_contact",
+        "adresse",
+        "telephone"
+      ],
+      "photos": []
+    }
+  ],
+  "domaine": "Auto, moto et carburant"
+}

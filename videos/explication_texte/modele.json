@@ -1,0 +1,208 @@
+{
+  "id": "explication_texte",
+  "ordre": 5,
+  "nom": "Explication en texte animé",
+  "categorie": "video",
+  "domaine": "Vidéos",
+  "description": "Vidéo horizontale de 36 s qui explique une règle ou une offre en texte animé : phrases qui apparaissent avec flou, mots clés entourés, cartes de chiffres qui comptent, fond bleu à courbes et logo final dans une carte blanche.",
+  "largeur": 1920,
+  "hauteur": 1080,
+  "format": "horizontal",
+  "formats": {
+    "horizontal": [
+      1920,
+      1080
+    ],
+    "vertical": [
+      1080,
+      1920
+    ]
+  },
+  "duree": 36,
+  "fps": 25,
+  "polices": [
+    "Montserrat",
+    "Poppins"
+  ],
+  "couleurs": {
+    "principale": "#1D3FBF",
+    "accent": "#7FB2FF"
+  },
+  "musique": "/static/videos/musique_explication.m4a",
+  "apercu_video": "/static/videos/explication_texte.mp4",
+  "champs": [
+    {
+      "cle": "question",
+      "label": "Question d'accroche",
+      "exemple": "Un retard de *paiement ?*",
+      "max": 44,
+      "aide": "Mettez le mot à colorer entre *astérisques*.",
+      "requis": true
+    },
+    {
+      "cle": "phrase_1",
+      "label": "Phrase 1",
+      "exemple": "Ce n'est pas une sanction, c'est *une règle.*",
+      "max": 56,
+      "aide": "Mettez le mot à colorer entre *astérisques*.",
+      "requis": true
+    },
+    {
+      "cle": "phrase_2",
+      "label": "Phrase 2",
+      "exemple": "Plus vous attendez, *plus la note grimpe.*",
+      "max": 56,
+      "aide": "Mettez le mot à colorer entre *astérisques*.",
+      "requis": true
+    },
+    {
+      "cle": "phrase_3",
+      "label": "Phrase 3",
+      "exemple": "Exemple : *50 000 F* d'abonnement.",
+      "max": 56,
+      "aide": "Mettez le mot à colorer entre *astérisques*."
+    },
+    {
+      "cle": "phrase_4",
+      "label": "Phrase 4 (facultatif)",
+      "exemple": "Payez à temps et *gardez vos avantages.*",
+      "max": 56,
+      "aide": "Mettez le mot à colorer entre *astérisques*."
+    },
+    {
+      "cle": "phrase_5",
+      "label": "Phrase 5 (facultatif)",
+      "exemple": "",
+      "max": 56,
+      "aide": "Mettez le mot à colorer entre *astérisques*."
+    },
+    {
+      "cle": "cartes_titre",
+      "label": "Titre des cartes",
+      "exemple": "Les frais de retard",
+      "max": 30,
+      "aide": "Exemple : « Les frais de retard »."
+    },
+    {
+      "cle": "carte_1_libelle",
+      "label": "Carte 1 : libellé",
+      "exemple": "Après 1 semaine",
+      "max": 24,
+      "aide": "Exemple : « Après 1 semaine ».",
+      "requis": true
+    },
+    {
+      "cle": "carte_1_valeur",
+      "label": "Carte 1 : valeur",
+      "exemple": "2 000 F",
+      "max": 14,
+      "aide": "Un nombre (avec unité) : il est compté à l'écran.",
+      "requis": true
+    },
+    {
+      "cle": "carte_2_libelle",
+      "label": "Carte 2 : libellé",
+      "exemple": "Après 2 semaines",
+      "max": 24,
+      "aide": "Exemple : « Après 2 semaines »."
+    },
+    {
+      "cle": "carte_2_valeur",
+      "label": "Carte 2 : valeur",
+      "exemple": "5 000 F",
+      "max": 14,
+      "aide": "Exemple : « 5 000 F »."
+    },
+    {
+      "cle": "carte_3_libelle",
+      "label": "Carte 3 : libellé",
+      "exemple": "Après 1 mois",
+      "max": 24,
+      "aide": "Exemple : « Après 1 mois »."
+    },
+    {
+      "cle": "carte_3_valeur",
+      "label": "Carte 3 : valeur",
+      "exemple": "10 000 F",
+      "max": 14,
+      "aide": "Exemple : « 10 000 F »."
+    },
+    {
+      "cle": "conclusion",
+      "label": "Phrase finale",
+      "exemple": "Payez *à temps.*",
+      "max": 36,
+      "aide": "Mettez le mot à colorer entre *astérisques*.",
+      "requis": true
+    },
+    {
+      "cle": "devise",
+      "label": "Devise sous le logo",
+      "exemple": "Simple, clair, *utile.*",
+      "max": 44,
+      "aide": "Mettez le mot à colorer entre *astérisques*."
+    },
+    {
+      "cle": "contact",
+      "label": "Numéro ou site (facultatif)",
+      "exemple": "+227 90 00 00 00",
+      "max": 30,
+      "aide": "Exemple : « +227 90 00 00 00 »."
+    },
+    {
+      "cle": "source",
+      "label": "Petite mention en bas (facultatif)",
+      "exemple": "",
+      "max": 40,
+      "aide": "Ex. la source d'une règle. Laissez vide si inutile."
+    }
+  ],
+  "photos": [
+    {
+      "cle": "logo",
+      "label": "Logo (facultatif)",
+      "detourer": false,
+      "aide": "PNG de préférence ; il apparaît au début et à la fin."
+    }
+  ],
+  "etapes": [
+    {
+      "titre": "Le message",
+      "champs": [
+        "question",
+        "phrase_1",
+        "phrase_2",
+        "phrase_3",
+        "phrase_4",
+        "phrase_5"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "Les chiffres",
+      "champs": [
+        "cartes_titre",
+        "carte_1_libelle",
+        "carte_1_valeur",
+        "carte_2_libelle",
+        "carte_2_valeur",
+        "carte_3_libelle",
+        "carte_3_valeur"
+      ],
+      "photos": []
+    },
+    {
+      "titre": "La fin",
+      "champs": [
+        "conclusion",
+        "devise",
+        "contact",
+        "source"
+      ],
+      "photos": [
+        "logo"
+      ]
+    }
+  ],
+  "consignes_ia": "Explication en texte animé (36 s). À partir de la demande, écris une question d'accroche courte, puis 3 à 5 phrases de 6 à 10 mots qui expliquent pas à pas ; dans chaque phrase, entoure de *astérisques* 1 à 3 mots clés. Cartes : 2 ou 3 paliers (libellé court + valeur chiffrée) UNIQUEMENT avec des chiffres donnés par le client, sinon garde les valeurs actuelles. Phrase finale courte à l'impératif avec un mot clé, devise courte. Ne donne aucune source juridique inventée."
+}

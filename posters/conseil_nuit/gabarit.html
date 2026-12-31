@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<style>
+{{ polices|safe }}
+:root { --p: {{ c.principale }}; --a: {{ c.accent }}; }
+{% import "_commun/studio.html" as s %}{% import "_commun/kit.html" as k %}{{ s.base() }}
+#affiche .mv { font-weight: 800; }
+
+#affiche { background: radial-gradient(circle at 85% 30%, var(--p), color-mix(in srgb, var(--p) 35%, #000) 38%, #0B0708 75%); color: #fff; }
+.g { left: 56px; width: 700px; height: 112px; font: 900 92px 'Montserrat'; white-space: nowrap; text-transform: uppercase; -webkit-background-clip: text; background-clip: text; color: transparent; background-image: linear-gradient(180deg, #FFF1C2, var(--a) 55%, #C8902E); }
+.carte { left: 56px; width: 560px; border-radius: 24px; border: 2px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); padding: 24px 30px; font-size: 26px; line-height: 1.55; }
+.carte .mv, .st .mv { color: var(--a); }
+
+</style></head>
+<body>
+<div id="affiche">
+<div class="a" style="left:56px;top:40px;width:600px;height:60px;display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:12px;background:var(--a);flex:none;display:flex;align-items:center;justify-content:center">{{ s.ico('courbe', 28, '#fff', 2.6) }}</span><span class="fit un" style="width:520px;height:38px;font-size:28px;font-weight:700">{{ t.marque }}</span></div>
+  <svg class="a" style="left:0;top:0" width="1080" height="1350" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"><path d="M620 0 1080 460M760 0 1080 320M900 0 1080 180"/></svg>
+  {{ s.perso(p, 'visuel', 'right:-40px;top:460px;width:540px;height:790px;-webkit-mask-image:linear-gradient(#000 82%,transparent)', apercu, '#F6CE6E') }}
+  <div class="a fit un" style="left:58px;top:152px;width:700px;height:58px;font-size:44px;font-weight:700">{{ t.surtitre }}</div>
+  <div class="a g fit" style="top:214px">{{ t.titre_1 }}</div>
+  <div class="a g fit" style="top:322px">{{ t.titre_2 }}</div>
+  <div class="a fit st" style="left:58px;top:446px;width:600px;height:100px;font-size:33px;font-weight:600">{{ k.colorer(t.sous_titre, 'mv') }}</div>
+  {% if t.texte %}<div class="a carte" style="top:590px"><div class="fit" style="max-height:170px">{{ k.colorer(t.texte, 'mv') }}</div></div>{% endif %}
+  {% if t.texte_2 %}<div class="a carte" style="top:842px"><div class="fit" style="max-height:128px">{{ k.colorer(t.texte_2, 'mv') }}</div></div>{% endif %}
+  <div class="a" style="left:56px;top:1070px;width:620px;display:flex;flex-direction:column;align-items:flex-start;gap:18px">
+    {% if t.etiquette %}<div style="height:66px;padding:0 30px;border-radius:12px;background:var(--a);color:#2A1503;display:flex;align-items:center;font:900 26px 'Montserrat';transform:rotate(-2deg)"><span class="fit un" style="max-width:520px">{{ t.etiquette }}</span></div>{% endif %}
+    {% if t.etiquette_2 %}<div style="height:66px;padding:0 30px;border-radius:12px;background:#fff;color:var(--p);display:flex;align-items:center;font:900 26px 'Montserrat'"><span class="fit un" style="max-width:520px">{{ t.etiquette_2 }}</span></div>{% endif %}
+  </div>
+
+  <div class="a" style="left:40px;top:1256px;width:1000px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:25px;font-weight:600">
+    <div style="display:flex;align-items:center;gap:20px">{{ s.ico('coeur', 30) }}{{ s.ico('bulle', 30) }}{{ s.ico('envoi', 30) }}<span class="fit un" style="max-width:300px;height:34px;margin-left:8px">{{ t.reseau }}</span></div>
+    <div style="display:flex;align-items:center;gap:12px">{{ s.ico('tel', 30) }}<span class="fit un" style="max-width:300px;height:34px">{{ t.telephone }}</span>{{ s.ico('signet', 30) }}</div>
+  </div>
+</div>
+</body></html>
