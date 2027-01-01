@@ -1332,7 +1332,7 @@ def convertir():
 @app.route("/capacites")
 def capacites():
     return jsonify({"detourage_ia": DETOURAGE_IA, "ia_image": IA_IMAGE_OK and comptes.ia_ouverte(), "ia_par_jour": IA_IMAGES_PAR_JOUR,
-                    "dictee_langues": bool(GEMINI_CLE) and comptes.ia_ouverte(), "claude": claude_disponible(), "prix_ia": PRIX_IA, "agent": agent.ACTIF,
+                    "dictee_langues": bool(GEMINI_CLE) and comptes.ia_ouverte(), "claude": claude_disponible(), "prix_ia": PRIX_IA, "agent": agent.POUR_TOUS,
                     "serveur": renforce.capacites()})
 
 
