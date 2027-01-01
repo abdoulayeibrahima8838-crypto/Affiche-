@@ -385,25 +385,28 @@ function rappelsAgent() {
   const a = el('a', { href: url, download: 'publications.ics' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-/* ---- branchements : seulement si le serveur ouvre l'agent (AGENT_CONTENU=1) ---- */
+/* ---- branchements : visible seulement pour les comptes autorisés, ou pour tous (AGENT_CONTENU=tous) ---- */
 (async function () {
-  let ouvert = false;
-  try { ouvert = !!(await (await fetch('/capacites')).json()).agent; } catch (e) {}
-  if (!ouvert) return;
+  let pourTous = false;
+  try { pourTous = !!(await (await fetch('/capacites')).json()).agent; } catch (e) {}
   ROUTES_IA.push('/agent/programme', '/agent/texte', '/agent/affiche', '/agent/video', '/agent/corriger', '/agent/suite');
   $('ag-entree').append(el('button', { class: 'bandeau-inspi', type: 'button', onclick: ouvrirAgent }, el('span', { class: 'ic', 'aria-hidden': 'true', html: AG_IC.agent }),
     el('span', { class: 'tx' }, el('strong', {}, TX.accueil_titre), el('span', {}, TX.accueil_texte)), el('span', { class: 'fl', 'aria-hidden': 'true' }, '→')));
   $('ag-suite').append(el('div', { class: 'corriger' }, el('span', { class: 'surtitre' }, TX.suite_titre), el('p', { class: 'sous', style: 'font-size:12.5px;margin:0' }, TX.suite_texte),
     el('button', { class: 'btn', id: 'ag-suite-btn', type: 'button', onclick: suiteAgent }, TX.suite_bouton)));
+  const montrer = () => { const oui = pourTous || !!(POINTS.compte && POINTS.compte.agent); $('ag-entree').hidden = !oui; $('ag-suite').hidden = !oui; if (!oui && /^e-agent/.test(ecranActif())) aller('e-galerie'); };
+  montrer();
   // compte changé ou perdu : les contenus d'un autre compte ne restent pas à l'écran
   const points = window.chargerPoints; let vu;
   window.chargerPoints = async function () {
     await points();
     const id = POINTS.compte ? POINTS.compte.telephone : null;
     if (vu !== undefined && id !== vu) Object.assign(AG, { regles: null, contenus: [], charge: false, lundi: '' });
-    vu = id;
+    vu = id; montrer();
     const b = $('ag-suite-btn'), t = POINTS.tarifs && POINTS.tarifs.couts_ia; if (b && t && comptesActifs()) { AG.couts.suite = t['/agent/suite']; if (!b.disabled) b.textContent = TX.suite_bouton + agFrais('suite'); }
   };
+  // premier chargement du compte, lancé avant ce fichier
+  const attente = setInterval(() => { if (POINTS.charge) { clearInterval(attente); montrer(); } }, 150);
   // retour sur l'agent (bouton du téléphone) : la liste est redessinée
   new MutationObserver(() => { if ($('e-agent').classList.contains('actif') && !AG.chargement) { AG.charge ? dessinerAgent() : POINTS.compte ? ouvrirAgent() : dessinerAgent(); } })
     .observe($('e-agent'), { attributes: true, attributeFilter: ['class'] });

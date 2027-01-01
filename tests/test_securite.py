@@ -674,6 +674,7 @@ def _faux_agent(monkeypatch, whatsapp="Wax à 12 000 F, au 90 00 00 00", faceboo
 @pytest.fixture
 def agent_ouvert(monkeypatch):
     monkeypatch.setattr(AGT, "ACTIF", True)
+    monkeypatch.setattr(AGT, "POUR_TOUS", True)
 
 
 def _semaine_prochaine():
@@ -781,3 +782,19 @@ def test_agent_aucun_chiffre_invente(texte, attendu, monkeypatch):
     monkeypatch.setattr(AGT, "aujourdhui", lambda: datetime.date(2027, 1, 1))
     r = AGT.lire_regles({**REGLES, "contact": "+227 91 87 04 34"})
     assert AGT.garder_faits(texte, AGT.sources_de(r))[1] == (attendu or [])
+
+
+def test_agent_reserve_au_proprietaire(cli, monkeypatch):
+    """AGENT_CONTENU=1 : seuls le propriétaire et les numéros invités ; les autres ne voient rien."""
+    recus = _faux_agent(monkeypatch)
+    monkeypatch.setattr(AGT, "ACTIF", True)
+    monkeypatch.setattr(AGT, "INVITES", {"22793000009"})
+    C.requete("DELETE FROM comptes WHERE telephone IN ('22790000001', '22793000009')")
+    moi, h = compte(cli, "90 00 00 01", 20)
+    invite, h2 = compte(cli, "93000009", 20)
+    autre, h3 = compte(cli, points=20)
+    assert cli.get("/capacites").get_json()["agent"] is False and cli.get("/agent").status_code == 404
+    assert [cli.get("/compte", headers=x).get_json()["compte"]["agent"] for x in (h, h2, h3)] == [True, True, False]
+    assert [cli.get("/agent", headers=x).status_code for x in (h, h2, h3)] == [200, 200, 404]
+    assert cli.put("/agent/regles", json=REGLES, headers=h3).status_code == 404 and cli.post("/agent/programme", json={}, headers=h3).status_code == 404
+    assert solde(autre) == 20 and recus == []

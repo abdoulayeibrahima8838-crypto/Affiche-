@@ -18,6 +18,7 @@ La création de l'image n'appelle pas Claude : les retouches après création so
 - Facultatif : `CLAUDE_MODEL` ; `DETOURAGE=1` (et décommenter rembg dans requirements.txt).
 
 ## Sécurité (variables Render)
+- `AGENT_CONTENU` : absente = agent contenu fermé ; `1` = réservé à `ADMIN_TELEPHONES` et à `AGENT_TELEPHONES` (numéros invités, séparés par des virgules) ; `tous` = ouvert à tous les clients connectés.
 - `ADMIN_TELEPHONES` : numéro(s) complet(s) de l'administrateur (8 chiffres = Niger). `ADMIN_CLE` : longue clé secrète demandée en plus sur `/admin` ; sans elle, l'administration est fermée.
 - `SECRET_KEY` : signature des connexions (sinon tout le monde est déconnecté à chaque redémarrage).
 - `IA_SANS_COMPTE=1` : rouvre l'IA aux visiteurs quand il n'y a pas de base de comptes (fermée par défaut). `IA_TOTAL_PAR_JOUR` (300) : plafond d'appels payants des visiteurs ; le connecteur garde le sien (`MCP_IA_PAR_JOUR`).

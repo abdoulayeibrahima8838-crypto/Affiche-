@@ -387,7 +387,7 @@ def resume(c):
         return None
     return {"telephone": c["telephone"], "nom": c["nom"], "points": c["points"], "affiches": c["points"] // POINTS_AFFICHE,
             "formule": c["formule"], "formule_nom": PACKS.get(c["formule"], {}).get("nom", "Gratuit"), "expire": c["expire"],
-            "gratuites": gratuites_restantes(c, None), "admin": est_admin(c) and bool(ADMIN_CLE)}
+            "gratuites": gratuites_restantes(c, None), "admin": est_admin(c) and bool(ADMIN_CLE), "agent": _agent_permis(c)}
 
 
 def erreur(code, message, statut):
@@ -484,6 +484,11 @@ def _refus_code(r, pin):
         return erreur("pin", "Code secret incorrect." + (" Compte bloqué 15 minutes." if echecs >= 5 else f" {5 - echecs} essai(s) restant(s)."), 401)
     requete("UPDATE comptes SET echecs = 0, bloque = NULL WHERE id = ?", (uid,))
     return None
+
+
+def _agent_permis(c):
+    import sys
+    return "agent" in sys.modules and sys.modules["agent"].permis(c)
 
 
 def _tables_agent(uid):

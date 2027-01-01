@@ -5,7 +5,8 @@ Principes :
 - les affiches et les vidéos passent par l'éditeur habituel (mêmes modèles, mêmes points, mêmes corrections gratuites) ;
 - aucun chiffre qui ne vient pas du client : tout nombre inconnu de ses règles est retiré et signalé (garder_faits) ;
 - un compte est nécessaire (les règles et les contenus le suivent) ; chaque appel à l'IA est dans comptes.COUTS_IA.
-Désactivé par défaut : AGENT_CONTENU=1 l'ouvre."""
+Désactivé par défaut. AGENT_CONTENU=1 : réservé au propriétaire (ADMIN_TELEPHONES) et aux numéros de AGENT_TELEPHONES ;
+AGENT_CONTENU=tous : ouvert à tous les clients connectés."""
 import datetime
 import json
 import os
@@ -21,7 +22,17 @@ import comptes
 from comptes import erreur, requete
 
 bp = Blueprint("agent", __name__)
-ACTIF = os.environ.get("AGENT_CONTENU", "").strip() == "1"
+_mode = os.environ.get("AGENT_CONTENU", "").strip().lower()
+ACTIF = _mode in ("1", "tous")
+POUR_TOUS = _mode == "tous"
+INVITES = set(filter(None, map(comptes.normaliser_tel, os.environ.get("AGENT_TELEPHONES", "").split(","))))
+
+
+def permis(c):
+    """Ce compte peut-il utiliser l'agent ? Pour les autres, rien ne montre qu'il existe."""
+    return bool(ACTIF and c and (POUR_TOUS or c["telephone"] in comptes.ADMINS or c["telephone"] in INVITES))
+
+
 MAX_CONTENUS = 150           # par compte ; les plus anciens s'effacent
 MAX_RETENUES = 12
 TYPES = ("texte", "affiche", "video")
@@ -453,7 +464,7 @@ class _Seul:
 
 @bp.before_request
 def ouvert():
-    if not ACTIF:
+    if not ACTIF or not POUR_TOUS and comptes.BASE_OK and not permis(comptes.compte_courant()):
         return erreur("inconnu", "Page introuvable.", 404)
     if not comptes.BASE_OK:
         return erreur("base", "Les comptes ne sont pas encore activés.", 503)
