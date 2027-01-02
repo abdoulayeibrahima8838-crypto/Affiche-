@@ -69,6 +69,10 @@ app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 Mo par envoi
 import comptes  # noqa: E402
 import formats  # noqa: E402  (statut et carré recomposés)
 app.register_blueprint(comptes.bp)
+import copie  # noqa: E402  (copie de nuit chiffrée)
+import verification  # noqa: E402  (preuve du contact : e-mail ou WhatsApp)
+app.register_blueprint(copie.bp)
+app.register_blueprint(verification.bp)
 
 
 # débit par adresse, large : au Niger, beaucoup de clients partagent la même adresse (nombre d'appels, fenêtre en secondes)

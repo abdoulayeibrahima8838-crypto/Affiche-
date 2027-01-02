@@ -84,8 +84,16 @@ def normaliser_tel(t):
     return chiffres if 8 <= len(chiffres) <= 15 else None
 
 
+def identifiant(x):
+    """Contact d'un compte : adresse e-mail en minuscules, ou numéro complet. Gardé dans la colonne « telephone »."""
+    x = str(x or "").strip().lower()
+    if "@" in x:
+        return x if re.fullmatch(r"[^@\s<>\"'&]{1,64}@[^@\s<>\"'&]{1,190}\.[^@\s<>\"'&]{2,}", x) else None
+    return normaliser_tel(x)
+
+
 # numéro COMPLET (indicatif compris) : comparer les 8 derniers chiffres laissait passer un numéro d'un autre pays
-ADMINS = set(filter(None, map(normaliser_tel, os.environ.get("ADMIN_TELEPHONES", "").split(","))))
+ADMINS = set(filter(None, map(identifiant, os.environ.get("ADMIN_TELEPHONES", "").split(","))))
 ADMIN_CLE = os.environ.get("ADMIN_CLE", "").strip()  # absente : administration fermée
 
 # ---------------------------------------------------------------- phase pilote
@@ -97,8 +105,8 @@ VIDEO_OUVERTE = os.environ.get("VIDEO_OUVERTE", "").strip() == "1"
 MESSAGE_PILOTE = "Phase pilote : accès sur invitation."
 # ouverts sans compte validé : la page (avec le contact), la connexion, les catalogues ; /admin et /mcp ont leur propre contrôle
 CHEMINS_LIBRES = {"/", "/sw.js", "/sante", "/favicon.ico", "/modeles", "/capacites", "/partage", "/admin", "/mcp",
-                  "/compte", "/compte/tarifs", "/compte/inscription", "/compte/connexion", "/compte/supprimer"}
-PREFIXES_LIBRES = ("/static/", "/admin/", "/mcp/")
+                  "/compte", "/compte/tarifs", "/compte/inscription", "/compte/connexion", "/compte/supprimer", "/copie"}
+PREFIXES_LIBRES = ("/static/", "/admin/", "/mcp/", "/compte/code/")
 CHEMINS_VIDEO = {"/videos", "/animer", "/sous_titres", "/agent/video", "/agent/suite"}
 PREFIXES_VIDEO = ("/video/", "/montage/")
 
@@ -204,6 +212,12 @@ def _creer_tables():
         requete("SELECT valide FROM comptes LIMIT 1", un=True)
     except Exception:
         requete("ALTER TABLE comptes ADD COLUMN valide INTEGER NOT NULL DEFAULT 1")
+    # part du solde venue des packs, seule à expirer (sans date pour les comptes d'avant : leurs points restent)
+    try:
+        requete("SELECT points_pack, points_expire FROM comptes LIMIT 1", un=True)
+    except Exception:
+        requete("ALTER TABLE comptes ADD COLUMN points_pack INTEGER NOT NULL DEFAULT 0")
+        requete("ALTER TABLE comptes ADD COLUMN points_expire BIGINT")
 
 
 try:
@@ -296,25 +310,38 @@ def lire_jeton(jeton):
 
 
 # ---------------------------------------------------------------- comptes
-CHAMPS = "id, telephone, nom, points, formule, expire, mois, gratuites, valide"
+CHAMPS = "id, telephone, nom, points, formule, expire, mois, gratuites, valide, points_pack, points_expire"
 
 
 def _ligne(r):
-    return dict(zip(["id", "telephone", "nom", "points", "formule", "expire", "mois", "gratuites", "valide"], r)) if r else None
+    return dict(zip(CHAMPS.split(", "), r)) if r else None
 
 
 def charger(uid):
     c = _ligne(requete(f"SELECT {CHAMPS} FROM comptes WHERE id = ?", (uid,), un=True))
     if not c:
         return None
-    # points achetés expirés : la formule redevient gratuite et le solde acheté est retiré
-    if c["expire"] and c["expire"] < time.time():
-        if c["points"] > 0:
-            requete("UPDATE comptes SET points = 0 WHERE id = ?", (uid,))
-            noter(uid, -c["points"], "Points expirés")
-        requete("UPDATE comptes SET formule = 'gratuit', expire = NULL WHERE id = ?", (uid,))
+    maintenant = int(time.time())
+    # packs expirés : seuls les points de pack non utilisés partent ; les points offerts ou ajoutés à la main restent
+    if c["points_expire"] and c["points_expire"] < maintenant:
+        reste = min(c["points_pack"], c["points"])
+        if requete("UPDATE comptes SET points = points - ?, points_pack = 0, points_expire = NULL WHERE id = ? AND points >= ? AND points_expire = ?",
+                   (reste, uid, reste, c["points_expire"])) == 1 and reste:
+            noter(uid, -reste, "Points expirés")
+        return charger(uid)
+    # formule terminée : celle d'un autre pack encore valable prend la suite, sinon retour au gratuit
+    if c["expire"] and c["expire"] < maintenant:
+        appliquer_formule(uid)
         return charger(uid)
     return c
+
+
+def appliquer_formule(uid):
+    """Formule la plus haute parmi les packs payés encore valables, jusqu'à la fin de CE pack (un petit pack ne prolonge pas une formule plus haute)."""
+    duree = VALIDITE_JOURS * 86400
+    packs = requete("SELECT pack, traite FROM paiements WHERE compte = ? AND statut = 'valide' AND traite > ?", (uid, int(time.time()) - duree), tous=True)
+    pack, traite = max(packs, key=lambda x: (RANG.get(x[0], 0), x[1]), default=("gratuit", None))
+    requete("UPDATE comptes SET formule = ?, expire = ? WHERE id = ?", (pack, traite and traite + duree, uid))
 
 
 def compte_courant():
@@ -329,7 +356,7 @@ def est_admin(c):
 
 
 def acces_permis(c):
-    return not PILOTE or bool(c) and (bool(c["valide"]) or est_admin(c))
+    return not PILOTE or bool(c) and (c["valide"] == 1 or est_admin(c))
 
 
 def video_permise(c):
@@ -354,7 +381,9 @@ def debiter(uid, points, motif, ref=None):
     """Retire des points s'il y en a assez (une seule requête : pas de double dépense)."""
     if points <= 0:
         return True
-    ok = requete("UPDATE comptes SET points = points - ? WHERE id = ? AND points >= ?", (points, uid, points)) == 1
+    # les points de pack, qui expirent, sont utilisés en premier
+    ok = requete("UPDATE comptes SET points = points - ?, points_pack = CASE WHEN points_pack > ? THEN points_pack - ? ELSE 0 END WHERE id = ? AND points >= ?",
+                 (points, points, points, uid, points)) == 1
     if ok:
         noter(uid, -points, motif, ref)
     return ok
@@ -495,10 +524,12 @@ def _packs_affiches():
 
 @bp.route("/compte/tarifs")
 def tarifs():
+    import verification
     return jsonify({"ok": True, "prix_point": PRIX_POINT, "points_affiche": POINTS_AFFICHE, "gratuites_par_mois": GRATUITES_PAR_MOIS,
                     "bonus": BONUS_INSCRIPTION, "validite_jours": VALIDITE_JOURS, "packs": _packs_affiches(), "couts_ia": COUTS_IA,
                     "formules": FORMULE_REQUISE, "gratuits": sorted(MODELES_GRATUITS), "operateurs": OPERATEURS,
-                    "numero": NUMERO_PAIEMENT, "nom_paiement": NOM_PAIEMENT, "actif": BASE_OK, "base_durable": EST_PG})
+                    "numero": NUMERO_PAIEMENT, "nom_paiement": NOM_PAIEMENT, "actif": BASE_OK, "base_durable": EST_PG,
+                    "verif": {"email": bool(verification.canal("@")), "whatsapp": bool(verification.canal("0"))}})
 
 
 @bp.route("/compte/inscription", methods=["POST"])
@@ -506,19 +537,31 @@ def inscription():
     if not BASE_OK:
         return erreur("base", "Les comptes ne sont pas encore activés.", 503)
     d = request.get_json(silent=True) or {}
-    tel, pin, nom = normaliser_tel(d.get("telephone")), str(d.get("pin", "")), str(d.get("nom", "")).strip()[:60]
-    if not tel:
-        return erreur("saisie", "Numéro de téléphone incorrect.", 400)
+    tel, pin, nom = identifiant(d.get("telephone")), str(d.get("pin", "")), str(d.get("nom", "")).strip()[:60]
+    import verification
+    if not tel or "@" in tel and not verification.canal(tel):  # une adresse e-mail n'est acceptée que si elle peut être prouvée
+        return erreur("saisie", "Numéro de téléphone ou adresse e-mail incorrect." if verification.canal("@") else "Numéro de téléphone incorrect.", 400)
     if not re.fullmatch(r"\d{4,6}", pin):
         return erreur("saisie", "Le code secret doit avoir 4 à 6 chiffres.", 400)
     if requete("SELECT 1 FROM comptes WHERE telephone = ?", (tel,), un=True):
+        return erreur("existe", "Ce contact a déjà un compte : connectez-vous." if "@" in tel else "Ce numéro a déjà un compte : connectez-vous.", 409)
+    if verification.canal(tel):
+        return verification.demander("inscription", tel, pin, nom)
+    uid = ouvrir_compte(tel, generate_password_hash(pin), nom)
+    if not uid:
         return erreur("existe", "Ce numéro a déjà un compte : connectez-vous.", 409)
-    valide = 0 if PILOTE and tel not in ADMINS else 1  # pendant le pilote : en attente de l'administrateur
-    requete("INSERT INTO comptes (telephone, pin, nom, points, cree, valide) VALUES (?, ?, ?, ?, ?, ?)",
-            (tel, generate_password_hash(pin), nom, BONUS_INSCRIPTION, int(time.time()), valide))
-    uid = requete("SELECT id FROM comptes WHERE telephone = ?", (tel,), un=True)[0]
-    noter(uid, BONUS_INSCRIPTION, "Points offerts à l'inscription")
     return jsonify({"ok": True, "jeton": creer_jeton(uid), "compte": resume(charger(uid))})
+
+
+def ouvrir_compte(contact, empreinte, nom):
+    """Crée le compte et ses points offerts. None si le contact vient d'être pris."""
+    valide = 0 if PILOTE and contact not in ADMINS else 1  # pendant le pilote : en attente de l'administrateur
+    if requete("INSERT INTO comptes (telephone, pin, nom, points, cree, valide) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (telephone) DO NOTHING",
+               (contact, empreinte, nom, BONUS_INSCRIPTION, int(time.time()), valide)) != 1:
+        return None
+    uid = requete("SELECT id FROM comptes WHERE telephone = ?", (contact,), un=True)[0]
+    noter(uid, BONUS_INSCRIPTION, "Points offerts à l'inscription")
+    return uid
 
 
 def _refus_code(r, pin):
@@ -566,6 +609,7 @@ def supprimer_compte():
            *_tables_agent(uid),
            ("DELETE FROM mouvements WHERE compte = ?", (uid,)),
            ("UPDATE paiements SET compte = 0, par = NULL WHERE compte = ?", (uid,)),
+           ("DELETE FROM verifs WHERE contact = ?", (c["telephone"],)),
            ("DELETE FROM comptes WHERE id = ?", (uid,))]
     try:
         requete("SELECT 1 FROM videos_travaux LIMIT 1", un=True)
@@ -582,10 +626,10 @@ def connexion():
     if not BASE_OK:
         return erreur("base", "Les comptes ne sont pas encore activés.", 503)
     d = request.get_json(silent=True) or {}
-    tel = normaliser_tel(d.get("telephone"))
+    tel = identifiant(d.get("telephone"))
     r = requete("SELECT id, pin, echecs, bloque FROM comptes WHERE telephone = ?", (tel or "",), un=True)
     if not r:
-        return erreur("inconnu", "Aucun compte avec ce numéro : créez-en un.", 404)
+        return erreur("inconnu", "Aucun compte avec ce contact : créez-en un." if "@" in (tel or "") else "Aucun compte avec ce numéro : créez-en un.", 404)
     uid = r[0]
     refus = _refus_code(r, d.get("pin"))
     if refus:
@@ -734,22 +778,23 @@ def admin_donnees():
     ca = requete("SELECT COALESCE(SUM(montant), 0) FROM paiements WHERE statut = 'valide' AND traite >= ?", (debut_mois,), un=True)[0]
     nb = requete("SELECT COUNT(*) FROM comptes", un=True)[0]
     cles = ["id", "quand", "pack", "montant", "operateur", "reference", "telephone", "nom"]
-    demandes = requete("SELECT id, telephone, nom, cree FROM comptes WHERE valide = 0 ORDER BY id DESC LIMIT 200", tous=True)
-    return jsonify({"ok": True, "demandes": [dict(zip(["id", "telephone", "nom", "cree"], x)) for x in demandes],
+    liste = lambda v: [dict(zip(["id", "telephone", "nom", "cree"], x)) for x in
+                       requete("SELECT id, telephone, nom, cree FROM comptes WHERE valide = ? ORDER BY id DESC LIMIT 200", (v,), tous=True) if x[1] not in ADMINS]
+    return jsonify({"ok": True, "demandes": liste(0), "autorises": liste(1), "fermes": liste(-1),
                     "attente": [dict(zip(cles, x)) for x in attente], "recents": [dict(zip(cles + ["statut"], x)) for x in recents],
                     "chiffre_mois": ca, "comptes": nb, "base_durable": EST_PG, "packs": PACKS})
 
 
 @bp.route("/admin/acces", methods=["POST"])
 def admin_acces():
-    """Invitation : « valider » ouvre l'accès à un compte, « retirer » le ferme. Le compte est désigné par son numéro."""
+    """Invitation : « valider » ouvre l'accès à un compte ; « refuser » et « retirer » le ferment. Le compte est désigné par son contact."""
     refus = refus_admin()
     if refus:
         return refus
     d = request.get_json(silent=True) or {}
-    tel, action = normaliser_tel(d.get("telephone")), d.get("action")
-    if action not in ("valider", "retirer") or requete("UPDATE comptes SET valide = ? WHERE telephone = ?",
-                                                      (1 if action == "valider" else 0, tel or "")) != 1:
+    tel, action = identifiant(d.get("telephone")), d.get("action")
+    if action not in ("valider", "refuser", "retirer") or requete("UPDATE comptes SET valide = ? WHERE telephone = ?",
+                                                      (1 if action == "valider" else -1, tel or "")) != 1:
         return erreur("saisie", MESSAGE_PILOTE, 400)
     return jsonify({"ok": True})
 
@@ -771,9 +816,10 @@ def admin_paiement(pid):
         return erreur("saisie", "Déjà traité.", 409)
     if action == "valider":
         p = PACKS[pack]
-        c = charger(uid)
-        formule = pack if RANG[pack] >= RANG.get(c["formule"], 0) else c["formule"]
-        requete("UPDATE comptes SET formule = ?, expire = ? WHERE id = ?", (formule, int(time.time()) + VALIDITE_JOURS * 86400, uid))
+        charger(uid)  # fait partir d'abord ce qui a déjà expiré
+        appliquer_formule(uid)
+        # racheter un pack prolonge aussi les points de pack restants
+        requete("UPDATE comptes SET points_pack = points_pack + ?, points_expire = ? WHERE id = ?", (p["points"], int(time.time()) + VALIDITE_JOURS * 86400, uid))
         crediter(uid, p["points"], f"Pack {p['nom']} ({p['prix']} F)", "paiement:" + ref)
     return jsonify({"ok": True})
 
@@ -784,7 +830,7 @@ def admin_crediter():
     if refus:
         return refus
     d = request.get_json(silent=True) or {}
-    tel = normaliser_tel(d.get("telephone"))
+    tel = identifiant(d.get("telephone"))
     try:
         pts = int(d.get("points"))
     except (TypeError, ValueError):

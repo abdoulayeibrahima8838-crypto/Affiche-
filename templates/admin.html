@@ -43,6 +43,7 @@ function donnerCle(ev) { ev.preventDefault(); try { sessionStorage.setItem('affi
 const api = (url, corps) => fetch(url, { method: corps ? 'POST' : 'GET', headers: { 'Authorization': 'Bearer ' + jeton, 'X-Admin-Cle': cleAdmin(), 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined }).then(r => r.json());
 const fcfa = n => Number(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' F';
 const date = t => new Date(t * 1000).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const contact = t => String(t).includes('@') ? t : '+' + t;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 async function charger() {
   const z = $('contenu');
@@ -54,13 +55,16 @@ async function charger() {
   h += `<div class="chiffres"><div><strong>${d.attente.length}</strong><span>paiement(s) à vérifier</span></div><div><strong>${fcfa(d.chiffre_mois)}</strong><span>validé ce mois-ci</span></div><div><strong>${d.comptes}</strong><span>comptes clients</span></div></div>`;
   h += `<h2>Demandes d'accès</h2>`;
   h += d.demandes.length ? d.demandes.map(c => `<div class="carte">
-      <div class="ligne"><strong>${esc(c.nom || 'Sans nom')} · +${esc(c.telephone)}</strong><small>${date(c.cree)}</small></div>
-      <div class="boutons"><button class="ok" onclick="inviter('${esc(c.telephone)}', this)">Valider l'accès</button></div>
+      <div class="ligne"><strong>${esc(c.nom || 'Sans nom')} · ${esc(contact(c.telephone))}</strong><small>${date(c.cree)}</small></div>
+      <div class="boutons"><button class="ok" onclick="acces('${esc(c.telephone)}', 'valider', this)">Valider l'accès</button><button class="non" onclick="acces('${esc(c.telephone)}', 'refuser', this)">Refuser</button></div>
     </div>`).join('') : '<p class="vide">Aucune demande en attente.</p>';
+  const liste = (titre, l, action, bouton, genre) => l.length ? `<h2>${titre}</h2>` + l.map(c => `<div class="carte"><div class="ligne"><span>${esc(c.nom || 'Sans nom')} · ${esc(contact(c.telephone))}</span><small>${date(c.cree)}</small></div>
+      <div class="boutons"><button class="${genre}" onclick="acces('${esc(c.telephone)}', '${action}', this)">${bouton}</button></div></div>`).join('') : '';
+  h += liste('Comptes autorisés', d.autorises, 'retirer', "Retirer l'accès", 'non') + liste('Accès refusés ou retirés', d.fermes, 'valider', "Valider l'accès", 'ok');
   h += `<h2>À vérifier</h2>`;
   h += d.attente.length ? d.attente.map(p => `<div class="carte">
       <div class="ligne"><strong>Pack ${esc(d.packs[p.pack] ? d.packs[p.pack].nom : p.pack)} · ${fcfa(p.montant)}</strong><small>${date(p.quand)}</small></div>
-      <div>${esc(p.nom || 'Sans nom')} · +${esc(p.telephone)} · ${esc(p.operateur)}</div>
+      <div>${esc(p.nom || 'Sans nom')} · ${esc(contact(p.telephone))} · ${esc(p.operateur)}</div>
       <div>Référence : <span class="ref">${esc(p.reference)}</span></div>
       <small>Vérifiez dans votre historique ${esc(p.operateur)} que ${fcfa(p.montant)} sont bien arrivés avec cette référence.</small>
       <div class="boutons"><button class="ok" onclick="traiter(${p.id}, 'valider', this)">Valider : créditer ${d.packs[p.pack] ? d.packs[p.pack].points : ''} points</button><button class="non" onclick="traiter(${p.id}, 'refuser', this)">Refuser</button></div>
@@ -68,7 +72,7 @@ async function charger() {
   h += `<h2>Ajouter ou retirer des points</h2>
     <form onsubmit="crediter(event)"><input name="telephone" inputmode="tel" placeholder="Téléphone du client" required><input name="points" inputmode="numeric" placeholder="Points (ex. 20 ou -20)" required>
     <input name="motif" placeholder="Motif (ex. geste commercial)"><button type="submit">Appliquer</button></form><p id="cr-msg" class="vide"></p>`;
-  h += `<h2>Derniers paiements traités</h2>` + (d.recents.length ? d.recents.map(p => `<div class="carte"><div class="ligne"><span>+${esc(p.telephone)} · Pack ${esc(d.packs[p.pack] ? d.packs[p.pack].nom : p.pack)} · ${fcfa(p.montant)}</span><strong class="statut-${p.statut}">${p.statut === 'valide' ? 'Validé' : 'Refusé'}</strong></div><small>${esc(p.operateur)} · réf. ${esc(p.reference)} · ${date(p.quand)}</small></div>`).join('') : '<p class="vide">Rien pour le moment.</p>');
+  h += `<h2>Derniers paiements traités</h2>` + (d.recents.length ? d.recents.map(p => `<div class="carte"><div class="ligne"><span>${esc(contact(p.telephone))} · Pack ${esc(d.packs[p.pack] ? d.packs[p.pack].nom : p.pack)} · ${fcfa(p.montant)}</span><strong class="statut-${p.statut}">${p.statut === 'valide' ? 'Validé' : 'Refusé'}</strong></div><small>${esc(p.operateur)} · réf. ${esc(p.reference)} · ${date(p.quand)}</small></div>`).join('') : '<p class="vide">Rien pour le moment.</p>');
   z.innerHTML = h;
 }
 async function traiter(id, action, b) {
@@ -78,16 +82,17 @@ async function traiter(id, action, b) {
   if (!r.ok) alert(r.error);
   charger();
 }
-async function inviter(telephone, b) {
+async function acces(telephone, action, b) {
+  if (action !== 'valider' && !confirm(action === 'refuser' ? 'Refuser cet accès ?' : "Retirer l'accès de ce compte ?")) return;
   b.disabled = true;
-  const r = await api('/admin/acces', { telephone, action: 'valider' });
+  const r = await api('/admin/acces', { telephone, action });
   if (!r.ok) alert(r.error);
   charger();
 }
 async function crediter(ev) {
   ev.preventDefault(); const f = ev.target;
   const r = await api('/admin/crediter', { telephone: f.telephone.value, points: f.points.value, motif: f.motif.value });
-  $('cr-msg').textContent = r.ok ? `Fait. Nouveau solde de +${r.compte.telephone} : ${r.compte.points} points.` : r.error;
+  $('cr-msg').textContent = r.ok ? `Fait. Nouveau solde de ${contact(r.compte.telephone)} : ${r.compte.points} points.` : r.error;
   if (r.ok) { f.reset(); }
 }
 charger();

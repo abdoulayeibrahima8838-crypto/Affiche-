@@ -622,7 +622,7 @@ function dessinerPorte() {
   if (POINTS.acces !== undefined) p.hidden = POINTS.acces;
   document.querySelector('main').inert = !p.hidden;
   if (p.hidden) { etatPorte = null; return; }
-  const T = POINTS.tarifs, c = POINTS.compte, etat = [!!T, !!c, PT.mode].join();
+  const T = POINTS.tarifs, c = POINTS.compte, etat = [!!T, !!c, PT.mode, PT.verif && PT.verif.ref].join();
   if (etat === etatPorte) return;  // ne pas effacer ce que la personne est en train d'écrire
   etatPorte = etat;
   const z = $('porte-connexion'); z.innerHTML = '';
@@ -647,7 +647,7 @@ function dessinerPoints() {
   if (!c) { if (!porteFermee()) dessinerConnexion(z, T); return; }
   const exp = c.expire ? new Date(c.expire * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : null;
   z.append(el('div', { class: 'solde' },
-    el('span', { class: 'surtitre' }, c.nom ? `${c.nom} · +${c.telephone}` : '+' + c.telephone),
+    el('span', { class: 'surtitre' }, (c.nom ? c.nom + ' · ' : '') + (c.telephone.includes('@') ? '' : '+') + c.telephone),
     el('strong', {}, pts(c.points)),
     el('span', {}, `≈ ${c.affiches} affiche${c.affiches > 1 ? 's' : ''} · formule ${c.formule_nom}${exp ? ` jusqu'au ${exp}` : ''}`),
     el('span', { class: 'sous', style: 'font-size:12.5px' }, `Affiches gratuites ce mois-ci (modèles « Gratuit », avec mention) : ${c.gratuites}`)));
@@ -678,31 +678,72 @@ function dessinerPoints() {
     el('button', { class: 'btn', type: 'button', onclick: seDeconnecter }, 'Se déconnecter'),
     TEXTES_SUPPRESSION ? el('button', { class: 'btn', type: 'button', onclick: supprimerCompteServeur }, TEXTES_SUPPRESSION.bouton) : null));
 }
+/* compte ouvert ou retrouvé : on garde la connexion et on affiche l'espace */
+async function entrer(r, creer) {
+  try { localStorage.setItem('affiche-jeton', r.jeton); } catch (e) {}
+  PT.verif = null; POINTS.compte = r.compte; PT.message = creer ? `Bienvenue ! ${POINTS.tarifs.bonus} points vous sont offerts.` : '';
+  await chargerPoints(); dessinerPoints(); toast(creer ? 'Compte créé.' : 'Connecté.');
+}
+const posterCompte = async (url, corps) => {
+  const r = await (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })).json();
+  if (!r.ok) throw new Error(r.error);
+  return r;
+};
+/* preuve du contact, comme sur Fisca AI : code reçu par e-mail, ou code ENVOYÉ depuis son WhatsApp */
+function dessinerVerif(z) {
+  const V = PT.verif, msg = el('p', { class: 'erreur', style: 'display:none' });
+  const dire = e => { msg.textContent = e.message || 'Impossible pour le moment.'; msg.style.display = ''; };
+  const retour = el('button', { class: 'mini-lien', type: 'button', style: 'align-self:center', onclick: () => { PT.verif = null; dessinerPoints(); } }, "Changer l'e-mail ou le numéro");
+  if (V.besoin === 'email') {
+    const code = el('input', { id: 'pt-code', inputmode: 'numeric', maxlength: 6, autocomplete: 'one-time-code' });
+    const ok = el('button', { class: 'btn or plein', type: 'button', onclick: async () => {
+      msg.style.display = 'none'; ok.disabled = true;
+      try { await entrer(await posterCompte('/compte/code/verifier', { ref: V.ref, code: code.value }), V.creer); } catch (e) { dire(e); }
+      ok.disabled = false;
+    } }, 'Vérifier le code');
+    z.append(el('div', { class: 'titre-bloc', style: 'padding:0' }, el('h1', { style: 'font-size:24px' }, 'Vérifiez votre e-mail'),
+      el('p', { class: 'sous' }, `Un code à 6 chiffres vient de partir vers ${V.contact}. Il est valable 5 minutes.`)),
+      el('fieldset', {}, el('div', { class: 'champ' }, el('label', { for: 'pt-code' }, 'Code reçu'), code)), msg, ok, retour);
+    return;
+  }
+  z.append(el('div', { class: 'titre-bloc', style: 'padding:0' }, el('h1', { style: 'font-size:24px' }, 'Vérifiez votre numéro'),
+    el('p', { class: 'sous' }, "Touchez le bouton, puis envoyez le message déjà écrit, sans le changer, depuis le WhatsApp de ce numéro. Revenez ensuite ici : la suite se fait toute seule. Le code est valable 5 minutes.")),
+    el('a', { class: 'btn or plein', href: V.lien, target: '_blank', rel: 'noopener', style: 'display:flex;align-items:center;justify-content:center;text-decoration:none' }, 'Envoyer le code sur WhatsApp'), msg, retour);
+  const suivre = async () => {
+    if (PT.verif !== V || !msg.isConnected) return;
+    let r = null;
+    try { r = await (await fetch('/compte/code/statut', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: V.ref, attente: V.attente }) })).json(); } catch (e) {}  // réseau coupé : on réessaie
+    if (PT.verif !== V) return;
+    if (r && r.jeton) { await entrer(r, V.creer); return; }
+    if (r && !r.ok) { dire(new Error(r.error)); return; }
+    setTimeout(suivre, 3000);
+  };
+  setTimeout(suivre, 3000);
+}
 function dessinerConnexion(z, T) {
-  const creer = PT.mode === 'creer';
-  z.append(el('div', { class: 'titre-bloc', style: 'padding:0' }, el('h1', { style: 'font-size:24px' }, creer ? 'Créez votre compte' : 'Connectez-vous'),
-    el('p', { class: 'sous' }, creer ? `${T.bonus} points offerts pour essayer l'IA. Vos points vous suivent sur tous vos téléphones.` : 'Avec votre numéro et votre code secret.')));
-  const tel = el('input', { id: 'pt-tel', inputmode: 'tel', placeholder: 'Ex. : 90 00 00 00', autocomplete: 'tel', maxlength: 20 });
+  if (PT.verif) { dessinerVerif(z); return; }
+  const creer = PT.mode === 'creer', oubli = PT.mode === 'oubli', verif = T.verif || {}, prouvable = verif.email || verif.whatsapp;
+  z.append(el('div', { class: 'titre-bloc', style: 'padding:0' }, el('h1', { style: 'font-size:24px' }, creer ? 'Créez votre compte' : oubli ? 'Code secret oublié' : 'Connectez-vous'),
+    el('p', { class: 'sous' }, creer ? `${T.bonus} points offerts pour essayer l'IA. Vos points vous suivent sur tous vos téléphones.`
+      : oubli ? 'Choisissez un nouveau code secret, puis prouvez que ce contact est le vôtre.' : verif.email ? 'Avec votre numéro ou votre e-mail, et votre code secret.' : 'Avec votre numéro et votre code secret.')));
+  const tel = el('input', { id: 'pt-tel', inputmode: verif.email ? 'email' : 'tel', placeholder: 'Ex. : 90 00 00 00', autocomplete: verif.email ? 'username' : 'tel', maxlength: verif.email ? 200 : 20 });
   const nom = el('input', { id: 'pt-nom', placeholder: 'Ex. : Boutique Al Baraka', maxlength: 60 });
-  const pin = el('input', { id: 'pt-pin', type: 'password', inputmode: 'numeric', placeholder: '4 à 6 chiffres', maxlength: 6, autocomplete: creer ? 'new-password' : 'current-password' });
+  const pin = el('input', { id: 'pt-pin', type: 'password', inputmode: 'numeric', placeholder: '4 à 6 chiffres', maxlength: 6, autocomplete: creer || oubli ? 'new-password' : 'current-password' });
   const champ = (id, lib, inp) => el('div', { class: 'champ' }, el('label', { for: id }, lib), inp);
   const msg = el('p', { class: 'erreur', style: 'display:none' });
   const ok = el('button', { class: 'btn or plein', type: 'button', onclick: async () => {
     msg.style.display = 'none'; ok.disabled = true;
     try {
-      const r = await (await fetch(creer ? '/compte/inscription' : '/compte/connexion', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ telephone: tel.value, pin: pin.value, nom: nom.value }) })).json();
-      if (!r.ok) throw new Error(r.error);
-      try { localStorage.setItem('affiche-jeton', r.jeton); } catch (e) {}
-      POINTS.compte = r.compte; PT.message = creer ? `Bienvenue ! ${T.bonus} points vous sont offerts.` : '';
-      await chargerPoints(); dessinerPoints(); toast(creer ? 'Compte créé.' : 'Connecté.');
+      const r = await posterCompte(creer ? '/compte/inscription' : oubli ? '/compte/code/oubli' : '/compte/connexion', { telephone: tel.value, pin: pin.value, nom: nom.value });
+      if (r.besoin) { PT.verif = { ...r, creer, contact: tel.value.trim() }; dessinerPoints(); } else await entrer(r, creer);
     } catch (e) { msg.textContent = e.message || 'Impossible pour le moment.'; msg.style.display = ''; }
     ok.disabled = false;
-  } }, creer ? 'Créer mon compte' : 'Me connecter');
-  z.append(el('fieldset', {}, champ('pt-tel', 'Numéro de téléphone', tel), creer ? champ('pt-nom', 'Nom de votre activité (facultatif)', nom) : null,
-    champ('pt-pin', 'Code secret', pin)), msg, ok,
-    el('button', { class: 'mini-lien', type: 'button', style: 'align-self:center', onclick: () => { PT.mode = creer ? 'connexion' : 'creer'; dessinerPoints(); } },
-      creer ? 'J\'ai déjà un compte' : 'Créer un compte'));
+  } }, creer ? 'Créer mon compte' : oubli ? 'Continuer' : 'Me connecter');
+  const vers = (mode, texte) => el('button', { class: 'mini-lien', type: 'button', style: 'align-self:center', onclick: () => { PT.mode = mode; dessinerPoints(); } }, texte);
+  z.append(el('fieldset', {}, champ('pt-tel', verif.email ? 'Numéro de téléphone ou e-mail' : 'Numéro de téléphone', tel), creer ? champ('pt-nom', 'Nom de votre activité (facultatif)', nom) : null,
+    champ('pt-pin', oubli ? 'Nouveau code secret' : 'Code secret', pin)), msg, ok,
+    vers(creer || oubli ? 'connexion' : 'creer', creer ? 'J\'ai déjà un compte' : oubli ? 'Retour à la connexion' : 'Créer un compte'));
+  if (!creer && !oubli && prouvable) z.append(vers('oubli', 'Code secret oublié ?'));
   // pendant le pilote, rien n'est utilisable sans compte validé
   if (!$('porte')) z.append(el('p', { class: 'note', style: 'font-size:12.5px' }, `Sans compte : ${T.gratuites_par_mois} affiches gratuites par mois avec les modèles « Gratuit » (petite mention « Fait avec Affiche+ »). Gardez votre code secret : il protège vos points.`));
 }

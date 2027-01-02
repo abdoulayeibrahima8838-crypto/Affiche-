@@ -1,0 +1,32 @@
+# Copie de sécurité d'Affiche+, chaque nuit, hors de Neon et de Render.
+# Elle est chiffrée avant de quitter le serveur : sans la clé privée du responsable, personne ne peut l'ouvrir, GitHub compris.
+# GitHub signe lui-même un billet, que le serveur vérifie : aucun mot de passe ici. En cas d'échec, GitHub prévient par e-mail.
+# À placer aussi sur la branche principale : GitHub ne lance les tâches planifiées que depuis elle.
+name: Copie de sécurité
+on:
+  schedule:
+    - cron: "37 2 * * *"   # 3 h 37 à Niamey
+  workflow_dispatch:
+permissions:
+  id-token: write
+jobs:
+  copie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prendre la copie chiffrée
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 6 --retry-delay 20 --retry-all-errors https://affiche.fiscaai.net/sante > /dev/null
+          billet=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=affiche-copie" | jq -r .value)
+          nom="copie-affiche-$(date -u +%F).json"
+          curl -fsS --retry 3 --retry-delay 30 --retry-all-errors -H "Authorization: Bearer $billet" -o "$nom" https://affiche.fiscaai.net/copie
+          jq -e '.copie.v == 1 and (.copie.k | length > 300) and (.copie.d | length > 300)' "$nom" > /dev/null
+          ls -l "$nom"; echo "nom=$nom" >> "$GITHUB_ENV"
+      - name: La garder 14 jours
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.nom }}
+          path: ${{ env.nom }}
+          retention-days: 14
+          if-no-files-found: error
