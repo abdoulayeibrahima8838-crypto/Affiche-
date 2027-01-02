@@ -32,6 +32,10 @@ La création de l'image n'appelle pas Claude : les retouches après création so
 - Images IA : `IA_IMAGES_PAR_COMPTE` (10 par compte et par mois ; administrateur non limité). S'ajoute à `IA_IMAGES_PAR_JOUR` et `IA_IMAGES_TOTAL_JOUR`.
 - Montage vidéo et motion design (pages, routes, outils du connecteur) : administrateur seul. `VIDEO_OUVERTE=1` les rouvre.
 
+## Vérification du contact et copie de nuit
+- Méthode de Fisca AI (`verification.py`), éteinte sans réglages. WhatsApp : `VERIF_CLE` (même valeur que `VERIF_CLE_AFFICHE` dans Fisca AI) ; la personne envoie le code au numéro de Fisca AI. E-mail : `BREVO_API_KEY` + `EMAIL_EXPEDITEUR`, ou `GMAIL_ADRESSE` + `GMAIL_MOT_DE_PASSE_APP`.
+- Copie chiffrée (`copie.py`) : `COPIE_CLE` (clé publique, celle de Lissafi+ convient) et `COPIE_DEPOT` (`abdoulayeibrahima8838-crypto/affiche-`). Le fichier `.github/workflows/copie.yml` doit aussi être sur `main`.
+
 ## En local
     pip install -r requirements.txt
     playwright install chromium
