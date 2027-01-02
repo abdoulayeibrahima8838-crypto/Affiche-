@@ -141,3 +141,24 @@ def test_paiement_valide_ouvre_la_formule(cli):
     assert cli.post(f"/admin/paiement/{pid}", json={"action": "valider"}, headers=a).get_json()["ok"]
     assert C.charger(uid)["formule"] == "pro" and C.charger(uid)["points"] == C.BONUS_INSCRIPTION + 200
     assert cli.post("/imprimeur", data=image(), headers=h).status_code == 200
+
+
+def test_plafond_d_images_ia_par_compte(cli, monkeypatch):
+    from PIL import Image
+    monkeypatch.setattr(A, "IA_IMAGE_OK", True)
+    monkeypatch.setattr(A, "consigne_ia", lambda *a: {"refus": "", "consigne": "x", "resume": "ok"})
+    fabriquees = []
+    monkeypatch.setattr(A, "generer_image", lambda *a: fabriquees.append(1) or Image.new("RGB", (8, 8)))
+    monkeypatch.setattr(C, "IA_IMAGES_PAR_COMPTE", 2)
+    monkeypatch.setattr(A, "IA_IMAGES_PAR_JOUR", 100)
+    monkeypatch.setattr(A, "IA_IMAGES_TOTAL_JOUR", 100)
+    A._quota_ia.clear()
+    modele = A.MODELES["promo"]
+    forme = {"modele": "promo", "photo": modele["photos"][0]["cle"], "action": "creer"}
+    uid, h = compte(cli, points=100)
+    valider(cli, uid)
+    assert [cli.post("/ia_image", data=dict(forme), headers=h).status_code for _ in range(3)] == [200, 200, 429]
+    assert len(fabriquees) == 2 and C.charger(uid)["points"] == 94
+    a = admin(cli)
+    C.requete("UPDATE comptes SET points = 100 WHERE telephone = '22790000001'")
+    assert [cli.post("/ia_image", data=dict(forme), headers=a).status_code for _ in range(3)] == [200, 200, 200]

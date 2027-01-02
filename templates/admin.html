@@ -52,6 +52,11 @@ async function charger() {
   let h = '';
   if (!d.base_durable) h += `<p class="note">Attention : les comptes sont gardés dans un fichier temporaire. Sur Render gratuit, ils sont effacés à chaque mise à jour du site. Ajoutez une base PostgreSQL (DATABASE_URL) avant de vendre.</p>`;
   h += `<div class="chiffres"><div><strong>${d.attente.length}</strong><span>paiement(s) à vérifier</span></div><div><strong>${fcfa(d.chiffre_mois)}</strong><span>validé ce mois-ci</span></div><div><strong>${d.comptes}</strong><span>comptes clients</span></div></div>`;
+  h += `<h2>Demandes d'accès</h2>`;
+  h += d.demandes.length ? d.demandes.map(c => `<div class="carte">
+      <div class="ligne"><strong>${esc(c.nom || 'Sans nom')} · +${esc(c.telephone)}</strong><small>${date(c.cree)}</small></div>
+      <div class="boutons"><button class="ok" onclick="inviter('${esc(c.telephone)}', this)">Valider l'accès</button></div>
+    </div>`).join('') : '<p class="vide">Aucune demande en attente.</p>';
   h += `<h2>À vérifier</h2>`;
   h += d.attente.length ? d.attente.map(p => `<div class="carte">
       <div class="ligne"><strong>Pack ${esc(d.packs[p.pack] ? d.packs[p.pack].nom : p.pack)} · ${fcfa(p.montant)}</strong><small>${date(p.quand)}</small></div>
@@ -70,6 +75,12 @@ async function traiter(id, action, b) {
   if (action === 'refuser' && !confirm('Refuser ce paiement ?')) return;
   b.disabled = true;
   const r = await api('/admin/paiement/' + id, { action });
+  if (!r.ok) alert(r.error);
+  charger();
+}
+async function inviter(telephone, b) {
+  b.disabled = true;
+  const r = await api('/admin/acces', { telephone, action: 'valider' });
   if (!r.ok) alert(r.error);
   charger();
 }

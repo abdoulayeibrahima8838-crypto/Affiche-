@@ -29,6 +29,7 @@ La création de l'image n'appelle pas Claude : les retouches après création so
 ## Phase pilote
 - **Fermée par défaut** : seuls les comptes validés par l'administrateur utilisent le site ; les comptes déjà inscrits gardent leur accès. `PILOTE=0` rouvre le site à tous.
 - Il faut `DATABASE_URL` (sans base de comptes, personne n'entre), `ADMIN_TELEPHONES`, `ADMIN_CLE` et `SECRET_KEY`. Créer le compte administrateur **avant** d'annoncer le site (le numéro n'est pas vérifié par SMS).
+- Images IA : `IA_IMAGES_PAR_COMPTE` (10 par compte et par mois ; administrateur non limité). S'ajoute à `IA_IMAGES_PAR_JOUR` et `IA_IMAGES_TOTAL_JOUR`.
 - Montage vidéo et motion design (pages, routes, outils du connecteur) : administrateur seul. `VIDEO_OUVERTE=1` les rouvre.
 
 ## En local

@@ -336,6 +336,16 @@ def video_permise(c):
     return VIDEO_OUVERTE or est_admin(c)
 
 
+# images IA : plafond par compte et par mois, pour maîtriser le coût (l'administrateur n'est pas limité)
+IA_IMAGES_PAR_COMPTE = int(os.environ.get("IA_IMAGES_PAR_COMPTE", "10"))
+
+
+def images_ia_du_mois(uid):
+    """Images réussies ce mois-ci, d'après l'historique des débits (il survit aux redémarrages)."""
+    debut = int(time.mktime(time.strptime(mois_courant() + "-01", "%Y-%m-%d")))
+    return requete("SELECT COUNT(*) FROM mouvements WHERE compte = ? AND motif = 'IA : ia_image' AND quand >= ?", (uid, debut), un=True)[0]
+
+
 def noter(uid, points, motif, ref=None):
     requete("INSERT INTO mouvements (compte, quand, points, motif, ref) VALUES (?, ?, ?, ?, ?)", (uid, int(time.time()), points, motif, ref))
 

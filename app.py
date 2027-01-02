@@ -1248,9 +1248,16 @@ def ia_image():
     appareil = adresse(request, "")
     jour = time.strftime("%Y-%m-%d")
     cle_q = (appareil, jour)
-    if _quota_ia.get(cle_q, 0) >= IA_IMAGES_PAR_JOUR:
+    compte = comptes.compte_courant()
+    libre = comptes.est_admin(compte)  # ni plafond par compte, ni limites du jour
+    reste_mois = None
+    if compte and not libre:
+        reste_mois = comptes.IA_IMAGES_PAR_COMPTE - comptes.images_ia_du_mois(compte["id"])
+        if reste_mois <= 0:
+            return jsonify({"error": f"Limite de {comptes.IA_IMAGES_PAR_COMPTE} images IA par mois atteinte pour votre compte."}), 429
+    if not libre and _quota_ia.get(cle_q, 0) >= IA_IMAGES_PAR_JOUR:
         return jsonify({"error": f"Limite de {IA_IMAGES_PAR_JOUR} images IA par jour atteinte. Réessayez demain."}), 429
-    if _quota_ia.get(("total", jour), 0) >= IA_IMAGES_TOTAL_JOUR:
+    if not libre and _quota_ia.get(("total", jour), 0) >= IA_IMAGES_TOTAL_JOUR:
         return jsonify({"error": "Toutes les images IA du jour ont été utilisées. Réessayez demain."}), 429
     image = None
     f = request.files.get("image")
@@ -1289,15 +1296,16 @@ def ia_image():
     cle_t = ("total", jour)
     for k in [k for k in list(_quota_ia) if k[1] != jour]:
         _quota_ia.pop(k, None)
-    _quota_ia[cle_q] = _quota_ia.get(cle_q, 0) + 1
-    _quota_ia[cle_t] = _quota_ia.get(cle_t, 0) + 1
+    compte_pour = 0 if libre else 1
+    _quota_ia[cle_q] = _quota_ia.get(cle_q, 0) + compte_pour
+    _quota_ia[cle_t] = _quota_ia.get(cle_t, 0) + compte_pour
     try:
         debut = time.time()
         sortie = generer_image(c["consigne"], image, format_)
         journal(f"Image IA ({action}) : image {sortie.size} en {time.time() - debut:.1f} s")
     except Exception as e:
-        _quota_ia[cle_q] -= 1
-        _quota_ia[cle_t] -= 1
+        _quota_ia[cle_q] -= compte_pour
+        _quota_ia[cle_t] -= compte_pour
         journal(f"Image IA impossible : {e}")
         if isinstance(e, SoldeIA):
             return jsonify({"error": "Les images IA sont en pause pour le moment. Votre photo n'a pas été modifiée."}), 503
@@ -1307,7 +1315,8 @@ def ia_image():
     tampon.seek(0)
     rep = send_file(tampon, mimetype="image/jpeg")
     rep.headers["X-Resume"] = base64.b64encode(c.get("resume", "").encode()).decode()
-    rep.headers["X-Reste"] = str(IA_IMAGES_PAR_JOUR - _quota_ia[cle_q])
+    reste = IA_IMAGES_PAR_JOUR - _quota_ia[cle_q]
+    rep.headers["X-Reste"] = str(reste if reste_mois is None else min(reste, reste_mois - 1))
     return rep
 
 
