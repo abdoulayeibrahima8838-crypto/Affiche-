@@ -1806,9 +1806,24 @@ OUTILS = [
 PAR_NOM = {o[0]: o for o in OUTILS}
 
 
+OUTILS_VIDEO = {"lister_modeles_video", "creer_video", "etat_video"}
+
+
+def _video_permise():
+    """Vidéos en pause : le connecteur ne les propose que si le compte administrateur est déclaré et créé."""
+    import comptes
+    if comptes.VIDEO_OUVERTE:
+        return True
+    try:
+        return bool(comptes.BASE_OK and _compte_payeur())
+    except ErreurOutil:
+        return False
+
+
 def _definitions():
+    video = _video_permise()
     return [{"name": nom, "title": titre, "description": desc, "inputSchema": schema, "annotations": {"title": titre, **annot}}
-            for nom, titre, desc, schema, annot, _ in OUTILS]
+            for nom, titre, desc, schema, annot, _ in OUTILS if video or nom not in OUTILS_VIDEO]
 
 
 def _verifier_arguments(schema, args):
@@ -1836,6 +1851,9 @@ def _appeler_outil(nom, args):
     o = PAR_NOM[nom]
     debut = time.time()
     try:
+        if nom in OUTILS_VIDEO and not _video_permise():
+            import comptes
+            raise ErreurOutil(comptes.MESSAGE_PILOTE)
         _verifier_arguments(o[3], args)
         res = o[5](args)
         res.setdefault("isError", False)

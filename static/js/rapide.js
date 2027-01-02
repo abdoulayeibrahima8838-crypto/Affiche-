@@ -539,8 +539,11 @@ async function chargerPoints() {
     if (r.compte === null && envoye && envoye === jeton()) { try { localStorage.removeItem('affiche-jeton'); } catch (e) {} }  // jeton périmé
     POINTS.compte = r.compte; POINTS.gratuites = r.compte ? r.compte.gratuites : (r.gratuites || 0);
     POINTS.mouvements = r.mouvements || []; POINTS.paiements = r.paiements || [];
+    POINTS.acces = !!r.acces; POINTS.video = !!r.video;
+    document.body.classList.toggle('video', POINTS.video);
+    try { localStorage.setItem('affiche-acces', POINTS.acces ? '1' : '0'); localStorage.setItem('affiche-video', POINTS.video ? '1' : '0'); } catch (e) {}
   } catch (e) {}
-  POINTS.charge = true; majFrais();
+  POINTS.charge = true; majFrais(); dessinerPorte();
 }
 let minuteurPoints = null;
 const rechargerPoints = () => { clearTimeout(minuteurPoints); minuteurPoints = setTimeout(chargerPoints, 600); };
@@ -611,16 +614,37 @@ async function supprimerCompteServeur() {
   } catch (e) { toast(e.message); }
 }
 
+/* ---- phase pilote : écran fermé tant que le compte n'est pas validé ---- */
+const porteFermee = () => !!($('porte') && !$('porte').hidden);
+let etatPorte = null;
+function dessinerPorte() {
+  const p = $('porte'); if (!p) return;
+  if (POINTS.acces !== undefined) p.hidden = POINTS.acces;
+  document.querySelector('main').inert = !p.hidden;
+  if (p.hidden) { etatPorte = null; return; }
+  const T = POINTS.tarifs, c = POINTS.compte, etat = [!!T, !!c, PT.mode].join();
+  if (etat === etatPorte) return;  // ne pas effacer ce que la personne est en train d'écrire
+  etatPorte = etat;
+  const z = $('porte-connexion'); z.innerHTML = '';
+  if (c) z.append(el('button', { class: 'btn', type: 'button', onclick: seDeconnecter }, 'Se déconnecter'));
+  else if (T && T.actif) dessinerConnexion(z, T);
+}
+function seDeconnecter() {
+  try { localStorage.removeItem('affiche-jeton'); } catch (e) {}
+  POINTS.compte = null; chargerPoints().then(dessinerPoints);
+}
+
 /* ---- écran « Mes points » ---- */
-const PT = { mode: 'creer', pack: null, operateur: null };
+const PT = { mode: document.getElementById('porte') ? 'connexion' : 'creer', pack: null, operateur: null };
 function ouvrirPoints(message) { PT.message = message || ''; PT.pack = null; aller('e-points'); chargerPoints().then(dessinerPoints); dessinerPoints(); }
 function dessinerPoints() {
   const z = $('pts-contenu'); if (!z) return; z.innerHTML = '';
   const T = POINTS.tarifs, c = POINTS.compte;
+  dessinerPorte();
   if (!T) { z.append(el('p', { class: 'sous' }, 'Chargement…')); return; }
   if (!T.actif) { z.append(el('p', { class: 'note' }, 'Les comptes ne sont pas encore activés sur ce serveur. Tout reste utilisable gratuitement pour le moment.')); return; }
   if (PT.message) z.append(el('div', { class: 'adapte' }, el('p', { style: 'margin:0' }, PT.message)));
-  if (!c) { dessinerConnexion(z, T); return; }
+  if (!c) { if (!porteFermee()) dessinerConnexion(z, T); return; }
   const exp = c.expire ? new Date(c.expire * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : null;
   z.append(el('div', { class: 'solde' },
     el('span', { class: 'surtitre' }, c.nom ? `${c.nom} · +${c.telephone}` : '+' + c.telephone),
@@ -651,7 +675,7 @@ function dessinerPoints() {
       el('b', { class: m.points > 0 ? 'plus' : '' }, m.points ? (m.points > 0 ? '+' : '') + m.points : '—')))));
   z.append(el('div', { class: 'outils', style: 'margin-top:8px' },
     c.admin ? el('a', { class: 'btn', href: '/admin', style: 'text-decoration:none;display:inline-flex;align-items:center' }, 'Administration') : null,
-    el('button', { class: 'btn', type: 'button', onclick: () => { try { localStorage.removeItem('affiche-jeton'); } catch (e) {} POINTS.compte = null; chargerPoints().then(dessinerPoints); } }, 'Se déconnecter'),
+    el('button', { class: 'btn', type: 'button', onclick: seDeconnecter }, 'Se déconnecter'),
     TEXTES_SUPPRESSION ? el('button', { class: 'btn', type: 'button', onclick: supprimerCompteServeur }, TEXTES_SUPPRESSION.bouton) : null));
 }
 function dessinerConnexion(z, T) {
@@ -678,8 +702,9 @@ function dessinerConnexion(z, T) {
   z.append(el('fieldset', {}, champ('pt-tel', 'Numéro de téléphone', tel), creer ? champ('pt-nom', 'Nom de votre activité (facultatif)', nom) : null,
     champ('pt-pin', 'Code secret', pin)), msg, ok,
     el('button', { class: 'mini-lien', type: 'button', style: 'align-self:center', onclick: () => { PT.mode = creer ? 'connexion' : 'creer'; dessinerPoints(); } },
-      creer ? 'J\'ai déjà un compte' : 'Créer un compte'),
-    el('p', { class: 'note', style: 'font-size:12.5px' }, `Sans compte : ${T.gratuites_par_mois} affiches gratuites par mois avec les modèles « Gratuit » (petite mention « Fait avec Affiche+ »). Gardez votre code secret : il protège vos points.`));
+      creer ? 'J\'ai déjà un compte' : 'Créer un compte'));
+  // pendant le pilote, rien n'est utilisable sans compte validé
+  if (!$('porte')) z.append(el('p', { class: 'note', style: 'font-size:12.5px' }, `Sans compte : ${T.gratuites_par_mois} affiches gratuites par mois avec les modèles « Gratuit » (petite mention « Fait avec Affiche+ »). Gardez votre code secret : il protège vos points.`));
 }
 function dessinerPaiement(z, T, c) {
   const p = T.packs[PT.pack];

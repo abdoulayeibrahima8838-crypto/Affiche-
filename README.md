@@ -26,6 +26,11 @@ La création de l'image n'appelle pas Claude : les retouches après création so
 - `/sante` : réponse légère publique. Diagnostic complet : `/sante?complet=1` avec l'en-tête `X-Admin-Cle` (et la connexion administrateur si les comptes sont actifs).
 - Essais : `python3 -m pytest tests -q` (aucun appel extérieur ; Chromium nécessaire).
 
+## Phase pilote
+- **Fermée par défaut** : seuls les comptes validés par l'administrateur utilisent le site ; les comptes déjà inscrits gardent leur accès. `PILOTE=0` rouvre le site à tous.
+- Il faut `DATABASE_URL` (sans base de comptes, personne n'entre), `ADMIN_TELEPHONES`, `ADMIN_CLE` et `SECRET_KEY`. Créer le compte administrateur **avant** d'annoncer le site (le numéro n'est pas vérifié par SMS).
+- Montage vidéo et motion design (pages, routes, outils du connecteur) : administrateur seul. `VIDEO_OUVERTE=1` les rouvre.
+
 ## En local
     pip install -r requirements.txt
     playwright install chromium

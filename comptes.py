@@ -88,6 +88,21 @@ def normaliser_tel(t):
 ADMINS = set(filter(None, map(normaliser_tel, os.environ.get("ADMIN_TELEPHONES", "").split(","))))
 ADMIN_CLE = os.environ.get("ADMIN_CLE", "").strip()  # absente : administration fermée
 
+# ---------------------------------------------------------------- phase pilote
+# Aucun accès public : seuls les comptes validés par l'administrateur (et les comptes déjà inscrits) utilisent le site.
+# Fermé par défaut. PILOTE=0 rouvre le site à tous.
+PILOTE = os.environ.get("PILOTE", "").strip() != "0"
+# Montage vidéo et motion design en pause : réservés à l'administrateur. VIDEO_OUVERTE=1 les rouvre.
+VIDEO_OUVERTE = os.environ.get("VIDEO_OUVERTE", "").strip() == "1"
+MESSAGE_PILOTE = "Phase pilote : accès sur invitation."
+# ouverts sans compte validé : la page (avec le contact), la connexion, les catalogues ; /admin et /mcp ont leur propre contrôle
+CHEMINS_LIBRES = {"/", "/sw.js", "/sante", "/favicon.ico", "/modeles", "/capacites", "/partage", "/admin", "/mcp",
+                  "/compte", "/compte/tarifs", "/compte/inscription", "/compte/connexion", "/compte/supprimer"}
+PREFIXES_LIBRES = ("/static/", "/admin/", "/mcp/")
+CHEMINS_VIDEO = {"/videos", "/animer", "/sous_titres", "/agent/video", "/agent/suite"}
+PREFIXES_VIDEO = ("/video/", "/montage/")
+
+
 # ---------------------------------------------------------------- base de données
 URL_BASE = os.environ.get("DATABASE_URL", "")
 EST_PG = URL_BASE.startswith(("postgres://", "postgresql://"))
@@ -184,6 +199,11 @@ def _creer_tables():
     ):
         requete(sql)
     _unicite_paiements()
+    # comptes inscrits avant la phase pilote : la valeur par défaut (1) leur garde l'accès
+    try:
+        requete("SELECT valide FROM comptes LIMIT 1", un=True)
+    except Exception:
+        requete("ALTER TABLE comptes ADD COLUMN valide INTEGER NOT NULL DEFAULT 1")
 
 
 try:
@@ -276,11 +296,11 @@ def lire_jeton(jeton):
 
 
 # ---------------------------------------------------------------- comptes
-CHAMPS = "id, telephone, nom, points, formule, expire, mois, gratuites"
+CHAMPS = "id, telephone, nom, points, formule, expire, mois, gratuites, valide"
 
 
 def _ligne(r):
-    return dict(zip(["id", "telephone", "nom", "points", "formule", "expire", "mois", "gratuites"], r)) if r else None
+    return dict(zip(["id", "telephone", "nom", "points", "formule", "expire", "mois", "gratuites", "valide"], r)) if r else None
 
 
 def charger(uid):
@@ -306,6 +326,14 @@ def compte_courant():
 
 def est_admin(c):
     return bool(c) and c["telephone"] in ADMINS
+
+
+def acces_permis(c):
+    return not PILOTE or bool(c) and (bool(c["valide"]) or est_admin(c))
+
+
+def video_permise(c):
+    return VIDEO_OUVERTE or est_admin(c)
 
 
 def noter(uid, points, motif, ref=None):
@@ -387,7 +415,7 @@ def resume(c):
         return None
     return {"telephone": c["telephone"], "nom": c["nom"], "points": c["points"], "affiches": c["points"] // POINTS_AFFICHE,
             "formule": c["formule"], "formule_nom": PACKS.get(c["formule"], {}).get("nom", "Gratuit"), "expire": c["expire"],
-            "gratuites": gratuites_restantes(c, None), "admin": est_admin(c) and bool(ADMIN_CLE), "agent": _agent_permis(c)}
+            "gratuites": gratuites_restantes(c, None), "acces": acces_permis(c), "video": video_permise(c), "admin": est_admin(c) and bool(ADMIN_CLE), "agent": _agent_permis(c)}
 
 
 def erreur(code, message, statut):
@@ -398,6 +426,10 @@ def erreur(code, message, statut):
 def controler():
     """Appelé avant chaque requête : IA et fonctions réservées. Retourne une réponse d'erreur, ou None."""
     chemin = request.path
+    libre = chemin in CHEMINS_LIBRES or chemin.startswith(PREFIXES_LIBRES)
+    video = chemin in CHEMINS_VIDEO or chemin.startswith(PREFIXES_VIDEO)
+    if PILOTE and not libre and not acces_permis(compte_courant()) or video and not video_permise(compte_courant()):
+        return erreur("pilote", MESSAGE_PILOTE, 403)
     if chemin in COUTS_IA and request.method == "POST":
         if not ia_ouverte():
             return erreur("base", "Les comptes ne sont pas encore activés.", 503)
@@ -425,7 +457,7 @@ def controler():
     elif chemin in FORMULE_REQUISE and request.method == "POST" and BASE_OK:
         c = compte_courant()
         besoin = FORMULE_REQUISE[chemin]
-        if not c or RANG.get(c["formule"], 0) < RANG[besoin]:
+        if not (chemin in CHEMINS_VIDEO and est_admin(c)) and (not c or RANG.get(c["formule"], 0) < RANG[besoin]):
             return erreur("formule", f"{NOMS_FONCTIONS[chemin]} est inclus à partir du pack {PACKS[besoin]['nom']}.", 402)
     return None
 
@@ -446,10 +478,15 @@ def apres(reponse):
 
 
 # ---------------------------------------------------------------- routes client
+def _packs_affiches():
+    """Vidéos en pause : on ne les annonce pas dans les formules."""
+    return {k: {**p, "inclus": [t for t in p["inclus"] if VIDEO_OUVERTE or "Vidéo" not in t]} for k, p in PACKS.items()}
+
+
 @bp.route("/compte/tarifs")
 def tarifs():
     return jsonify({"ok": True, "prix_point": PRIX_POINT, "points_affiche": POINTS_AFFICHE, "gratuites_par_mois": GRATUITES_PAR_MOIS,
-                    "bonus": BONUS_INSCRIPTION, "validite_jours": VALIDITE_JOURS, "packs": PACKS, "couts_ia": COUTS_IA,
+                    "bonus": BONUS_INSCRIPTION, "validite_jours": VALIDITE_JOURS, "packs": _packs_affiches(), "couts_ia": COUTS_IA,
                     "formules": FORMULE_REQUISE, "gratuits": sorted(MODELES_GRATUITS), "operateurs": OPERATEURS,
                     "numero": NUMERO_PAIEMENT, "nom_paiement": NOM_PAIEMENT, "actif": BASE_OK, "base_durable": EST_PG})
 
@@ -466,8 +503,9 @@ def inscription():
         return erreur("saisie", "Le code secret doit avoir 4 à 6 chiffres.", 400)
     if requete("SELECT 1 FROM comptes WHERE telephone = ?", (tel,), un=True):
         return erreur("existe", "Ce numéro a déjà un compte : connectez-vous.", 409)
-    requete("INSERT INTO comptes (telephone, pin, nom, points, cree) VALUES (?, ?, ?, ?, ?)",
-            (tel, generate_password_hash(pin), nom, BONUS_INSCRIPTION, int(time.time())))
+    valide = 0 if PILOTE and tel not in ADMINS else 1  # pendant le pilote : en attente de l'administrateur
+    requete("INSERT INTO comptes (telephone, pin, nom, points, cree, valide) VALUES (?, ?, ?, ?, ?, ?)",
+            (tel, generate_password_hash(pin), nom, BONUS_INSCRIPTION, int(time.time()), valide))
     uid = requete("SELECT id FROM comptes WHERE telephone = ?", (tel,), un=True)[0]
     noter(uid, BONUS_INSCRIPTION, "Points offerts à l'inscription")
     return jsonify({"ok": True, "jeton": creer_jeton(uid), "compte": resume(charger(uid))})
@@ -548,11 +586,12 @@ def connexion():
 @bp.route("/compte")
 def mon_compte():
     c = compte_courant()
+    etat = {"pilote": PILOTE, "acces": acces_permis(c), "video": video_permise(c)}
     if not c:
-        return jsonify({"ok": True, "compte": None, "gratuites": gratuites_restantes(None, request.headers.get("X-Appareil", "")[:64])})
+        return jsonify({"ok": True, "compte": None, "gratuites": gratuites_restantes(None, request.headers.get("X-Appareil", "")[:64]), **etat})
     mvts = requete("SELECT quand, points, motif FROM mouvements WHERE compte = ? ORDER BY id DESC LIMIT 30", (c["id"],), tous=True)
     pay = requete("SELECT id, quand, pack, montant, operateur, reference, statut FROM paiements WHERE compte = ? ORDER BY id DESC LIMIT 10", (c["id"],), tous=True)
-    return jsonify({"ok": True, "compte": resume(c),
+    return jsonify({"ok": True, "compte": resume(c), **etat,
                     "mouvements": [{"quand": q, "points": p, "motif": m} for q, p, m in mvts],
                     "paiements": [dict(zip(["id", "quand", "pack", "montant", "operateur", "reference", "statut"], x)) for x in pay]})
 
@@ -685,8 +724,24 @@ def admin_donnees():
     ca = requete("SELECT COALESCE(SUM(montant), 0) FROM paiements WHERE statut = 'valide' AND traite >= ?", (debut_mois,), un=True)[0]
     nb = requete("SELECT COUNT(*) FROM comptes", un=True)[0]
     cles = ["id", "quand", "pack", "montant", "operateur", "reference", "telephone", "nom"]
-    return jsonify({"ok": True, "attente": [dict(zip(cles, x)) for x in attente], "recents": [dict(zip(cles + ["statut"], x)) for x in recents],
+    demandes = requete("SELECT id, telephone, nom, cree FROM comptes WHERE valide = 0 ORDER BY id DESC LIMIT 200", tous=True)
+    return jsonify({"ok": True, "demandes": [dict(zip(["id", "telephone", "nom", "cree"], x)) for x in demandes],
+                    "attente": [dict(zip(cles, x)) for x in attente], "recents": [dict(zip(cles + ["statut"], x)) for x in recents],
                     "chiffre_mois": ca, "comptes": nb, "base_durable": EST_PG, "packs": PACKS})
+
+
+@bp.route("/admin/acces", methods=["POST"])
+def admin_acces():
+    """Invitation : « valider » ouvre l'accès à un compte, « retirer » le ferme. Le compte est désigné par son numéro."""
+    refus = refus_admin()
+    if refus:
+        return refus
+    d = request.get_json(silent=True) or {}
+    tel, action = normaliser_tel(d.get("telephone")), d.get("action")
+    if action not in ("valider", "retirer") or requete("UPDATE comptes SET valide = ? WHERE telephone = ?",
+                                                      (1 if action == "valider" else 0, tel or "")) != 1:
+        return erreur("saisie", MESSAGE_PILOTE, 400)
+    return jsonify({"ok": True})
 
 
 @bp.route("/admin/paiement/<int:pid>", methods=["POST"])

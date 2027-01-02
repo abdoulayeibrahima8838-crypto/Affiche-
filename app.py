@@ -1003,7 +1003,7 @@ def _contexte_version():
 
 @app.route("/")
 def index():
-    rep = make_response(render_template("index.html"))
+    rep = make_response(render_template("index.html", pilote=comptes.PILOTE))
     rep.headers["Cache-Control"] = "no-cache"
     return rep
 

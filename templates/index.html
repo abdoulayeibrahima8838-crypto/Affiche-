@@ -458,6 +458,16 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 .ambiance .reglage .segment { grid-template-columns: repeat(var(--n, 3), 1fr); }
 .ambiance .reglage .segment button { height: 34px; font-size: 12px; }
 .ambiance .attention { font-size: 13px; line-height: 1.45; color: var(--corail-clair); }
+/* Montage vidéo et motion design : visibles seulement quand le serveur le permet */
+body:not(.video) [data-video] { display: none !important; }
+{% if pilote %}
+.porte { position: fixed; inset: 0; z-index: 15; overflow-y: auto; background: var(--fond); padding: 32px 16px 48px; }
+.porte[hidden] { display: none; }
+.porte-contenu { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.porte-contenu h1 { margin: 0; font-size: 24px; text-align: center; }
+.porte-contenu > a { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+#porte-connexion { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+{% endif %}
 .mini-lien { border: 0; background: none; color: var(--or); font-size: 13px; font-weight: 600; padding: 4px 0; }
 
 /* Grand aperçu */
@@ -487,6 +497,21 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
 </style>
 </head>
 <body>
+{% if pilote %}
+<!-- PHASE PILOTE : accès sur invitation (le serveur refuse de son côté les comptes non validés) -->
+<div class="porte" id="porte">
+  <div class="porte-contenu">
+    <img src="/static/marque/logo.svg" alt="Affiche+" height="34" style="align-self:center;height:34px;width:auto">
+    <h1>Phase pilote : accès sur invitation.</h1>
+    <a class="btn or plein" href="https://wa.me/22796534494" target="_blank" rel="noopener">Demander l'accès sur WhatsApp</a>
+    <div id="porte-connexion"></div>
+  </div>
+</div>
+{% endif %}
+<script>
+/* dernier état connu, pour ne pas faire clignoter l'écran d'un invité (le serveur reste seul juge) */
+try { if (localStorage.getItem('affiche-jeton')) { const p = document.getElementById('porte'); if (p && localStorage.getItem('affiche-acces') === '1') p.hidden = true; if (localStorage.getItem('affiche-video') === '1') document.body.classList.add('video'); } } catch (e) {}
+</script>
 <main class="app">
 
 <!-- 1. GALERIE -->
@@ -518,8 +543,8 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
   <div id="occasions" class="occasions"></div>
   <div class="outils">
     <button class="outil" type="button" onclick="ouvrirInspiration()"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="13" height="16" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/><path d="m7 13 2.5-3 2 2.5L13 11"/></svg></span><strong>Copier un style</strong><span>Envoyez une affiche</span></button>
-    <button class="outil" type="button" onclick="ouvrirVideos()"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-2.5v9L17 14"/></svg></span><strong>Vidéos</strong><span>Animées, à vos infos</span></button>
-    <button class="outil" type="button" onclick="ouvrirMontages()"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><strong>Montage</strong><span>Coupez, assemblez</span></button>
+    <button class="outil" type="button" data-video onclick="ouvrirVideos()"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-2.5v9L17 14"/></svg></span><strong>Vidéos</strong><span>Animées, à vos infos</span></button>
+    <button class="outil" type="button" data-video onclick="ouvrirMontages()"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></span><strong>Montage</strong><span>Coupez, assemblez</span></button>
   </div>
   <button class="recherche recherche-bouton" type="button" onclick="ouvrirRayon('Tout', true)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="recherche-invite">Rechercher un modèle…</span></button>
   <div class="titre-section"><h2>Nouveautés</h2><button type="button" class="lien-section" onclick="ouvrirRayon('Nouveautés')">Voir tout</button></div>
@@ -752,7 +777,7 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
     <p class="sous" style="font-size:12.5px;margin:0">Pour votre statut, vos groupes WhatsApp et Facebook : prêt à copier.</p>
     <div id="legende-zone" style="display:flex;flex-direction:column;gap:10px"></div>
     <button class="btn" id="btn-legende" onclick="ecrireLegende()">Écrire le texte de publication</button></div>
-  <div id="ag-suite"></div>
+  <div id="ag-suite" data-video></div>
   <div class="corriger"><span class="surtitre">Corriger sans rien perdre</span>
     <div class="grille-corr">
       <button class="btn" onclick="retoucher(0)">Textes</button>
@@ -768,11 +793,13 @@ h2.section { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em
       <button class="btn" onclick="decliner('story')">Statut WhatsApp</button>
       <button class="btn" onclick="decliner('paysage')">Bannière</button>
     </div>
+    <div data-video style="display:contents">
     <span class="surtitre" style="margin-top:6px">Vidéo pour le statut WhatsApp · 7 s</span>
     <div class="grille-corr">
       <button class="btn" onclick="animer('zoom')">Zoom doux</button>
       <button class="btn" onclick="animer('eclat')">Reflet brillant</button>
       <button class="btn" onclick="animer('glisse')">Arrivée par le bas</button>
+    </div>
     </div>
     <span class="surtitre" style="margin-top:6px">Pour l'imprimeur · PDF</span>
     <div class="grille-corr">
